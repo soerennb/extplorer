@@ -4,6 +4,18 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-11-30
+
+### Security
+
+- Update Symfony HTTP Client to 7.4.25, including fixes for CVE-2026-133750, CVE-2026-133757, CVE-2026-133758 and CVE-2026-134792.
+- Require Alpine libxml2 2.13.9-r5 or later in both Docker build stages to address the six high-severity findings in the previous container scan.
+
+### Changed
+
+- Update Composer dependencies and development tools, including PHP Secure Communications Library, Nyholm PSR-7, HTTP Discovery, JWT Library, PHP Parser and PHPStan.
+- Update Vue, Playwright, PostCSS, source-map-js and the bundled Bootstrap, SweetAlert2 and diff2html browser assets.
+
 ## [3.2.0] - 2026-11-07
 
 ### Added
