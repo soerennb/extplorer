@@ -10,7 +10,7 @@ RUN apk add --no-cache \
         'curl>=8.23.0-r0' \
         icu-libs \
         libpng \
-        'libxml2>=2.13.9-r3' \
+        'libxml2>=2.13.9-r5' \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
     && apk add --no-cache --virtual .build-deps \
@@ -60,7 +60,7 @@ RUN apk add --no-cache \
         'curl>=8.23.0-r0' \
         icu-libs \
         libpng \
-        'libxml2>=2.13.9-r3' \
+        'libxml2>=2.13.9-r5' \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
         sqlite-libs \
