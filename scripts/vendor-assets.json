@@ -33,13 +33,14 @@
     },
     {
       "name": "sweetalert2",
-      "version": "11.26.25",
-      "source": "https://registry.npmjs.org/sweetalert2/-/sweetalert2-11.26.25.tgz",
-      "integrity": "sha512-+hunCOJdJ6FLj04T9YSLvvZXRjsvIkTeTKP2e4VF8CaBias961BTnWiSFAy7F/CM5eq3QK2Rraoc5Gzftslvkg==",
+      "version": "11.26.26",
+      "source": "https://registry.npmjs.org/sweetalert2/-/sweetalert2-11.26.26.tgz",
+      "integrity": "sha512-ihhDJ/0wA+jpuakxnD5CTBzhos96NVSnt7iHoIS6IaqHFwkQNQ2Q4BJwXeHARfsCvhVH4o1GMm80LZRWN9ST6g==",
       "files": {
-        "public/assets/js/sweetalert2.min.js": "520341374aa1ee4387d6564e46c0fb0485addc98431ee246cd1be6368fedb1b0",
-        "public/assets/js/sweetalert2.all.min.js": "4e86f0e22e4771b5b8aac24c613c661806a678b1afa284d03cf6ad03d3e21a0a",
-        "public/assets/css/sweetalert2.min.css": "a1173e56fd474be04ddbefa81bd75cc465627ef2f5db261792e7d25fb7871743"
+        "public/assets/js/sweetalert2.min.js": "f4bfbd113bc52f347ce8b0d474f07733d726975f435a465c58a58d48b4ceccd3",
+        "public/assets/js/sweetalert2.all.min.js": "69b14d2b66bed32148742a10dad05301ea0b227798a85b596393dc7f66fc43c0",
+        "public/assets/css/sweetalert2.min.css": "a1173e56fd474be04ddbefa81bd75cc465627ef2f5db261792e7d25fb7871743",
+        "public/assets/licenses/sweetalert2.txt": "f4241641df235ea73c9390ff9354623cc0eaa54af5d242dd38872c196d7202bc"
       }
     },
     {
@@ -53,17 +54,18 @@
     },
     {
       "name": "diff2html",
-      "version": "3.4.56",
-      "source": "https://registry.npmjs.org/diff2html/-/diff2html-3.4.56.tgz",
-      "integrity": "sha512-u9gfn+BlbHcyO7vItCIC4z49LJDUt31tODzOfAuJ5R1E7IdlRL6KjugcB9zOpejD+XiR+dDZbsnHSQ3g6A/u8A==",
+      "version": "3.4.66",
+      "source": "https://registry.npmjs.org/diff2html/-/diff2html-3.4.66.tgz",
+      "integrity": "sha512-sI5cbfuagU0JmVCmNad+f244qRTr6KPfMOpOZpctqZOUf5EMjcAOVu5jPnhgO2a8kLws7NeKatNRWOUowMPKmQ==",
       "embeddedDependencies": [
-        "diff@^8.0.3",
-        "@profoundlogic/hogan@^3.0.4",
-        "highlight.js@11.11.1"
+        "diff@9.0.0",
+        "@profoundlogic/hogan@3.0.4",
+        "highlight.js@11.12.0"
       ],
       "files": {
-        "public/assets/js/diff2html-ui.min.js": "997a0ea9db84c0abcce35c64159afe46d30dcfdfd243415619d9b3e81017138b",
-        "public/assets/css/diff2html.min.css": "d3ecc0e9b2b1e5c8466c19de29bed052fd0863475d25829ecc858446efded372"
+        "public/assets/js/diff2html-ui.min.js": "c23d7abdeab5e8496d14c32559185f450a7ef442475dff2f9304fbd53301d3d0",
+        "public/assets/css/diff2html.min.css": "f85956a8a126182cbb2509e0025ad645b07d8d457eaafece8ad416a5be00d66c",
+        "public/assets/licenses/diff2html.txt": "6de794566a8feb4233594420299cec2dbfba51ae57201763541a5e7d627cb245"
       }
     },
     {
