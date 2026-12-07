@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       source_run:
-        description: Completed Release run with successful archive and both image verification jobs
+        description: Completed Release run with successful archive and image verification jobs
         required: true
         type: string
 
@@ -18,10 +18,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Resume publication of existing verified artifacts
+  source:
+    name: Verify the original release artifacts
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      release_tag: ${{ steps.source.outputs.release_tag }}
+      release_sha: ${{ steps.source.outputs.release_sha }}
+      requires_compose: ${{ steps.source.outputs.requires_compose }}
+      compose_verified: ${{ steps.source.outputs.compose_verified }}
+      has_publication_evidence: ${{ steps.source.outputs.has_publication_evidence }}
+      app_digest: ${{ steps.app.outputs.manifest_digest }}
+      nginx_digest: ${{ steps.nginx.outputs.manifest_digest }}
     steps:
       - name: Checkout maintained publication tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +46,81 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_SOURCE_RUN: ${{ inputs.source_run }}
         run: node scripts/release-publication.cjs source-run
+      - name: Download original verified application manifest
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.source_run }}
+          name: container-manifest
+          path: release-artifacts
+      - name: Download original verified Nginx manifest
+        if: steps.source.outputs.requires_compose == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.source_run }}
+          name: nginx-manifest
+          path: nginx-artifacts
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Verify original application manifest identity
+        id: app
+        env:
+          RELEASE_TAG: ${{ steps.source.outputs.release_tag }}
+          RELEASE_SHA: ${{ steps.source.outputs.release_sha }}
+        run: node scripts/release-publication.cjs source-manifest
+      - name: Verify original Nginx manifest identity
+        if: steps.source.outputs.requires_compose == 'true'
+        id: nginx
+        env:
+          IMAGE_NAME: ghcr.io/soerennb/extplorer3-nginx
+          RELEASE_DIRECTORY: nginx-artifacts
+          RELEASE_TAG: ${{ steps.source.outputs.release_tag }}
+          RELEASE_SHA: ${{ steps.source.outputs.release_sha }}
+        run: node scripts/release-publication.cjs source-manifest
+
+  verify-compose:
+    name: Verify the Docker stack if the original run did not
+    needs: source
+    if: needs.source.outputs.requires_compose == 'true' && needs.source.outputs.compose_verified != 'true'
+    uses: ./.github/workflows/verify-release-compose.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      release_tag: ${{ needs.source.outputs.release_tag }}
+      release_sha: ${{ needs.source.outputs.release_sha }}
+      app_digest: ${{ needs.source.outputs.app_digest }}
+      nginx_digest: ${{ needs.source.outputs.nginx_digest }}
+      source_run: ${{ inputs.source_run }}
+
+  publish:
+    name: Resume publication of existing verified artifacts
+    needs: [source, verify-compose]
+    if: >-
+      always() &&
+      needs.source.result == 'success' &&
+      (
+        needs.source.outputs.requires_compose != 'true' ||
+        needs.source.outputs.compose_verified == 'true' ||
+        needs.verify-compose.result == 'success'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout maintained publication tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout the verified release changelog
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.release_sha }}
+          path: release-source
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
       - name: Download original verified archive
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -42,33 +128,37 @@ jobs:
           run-id: ${{ inputs.source_run }}
           name: release-archive
           path: release-artifacts
-      - name: Download original verified manifest
+      - name: Download verified Compose bundle
+        if: needs.source.outputs.requires_compose == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ inputs.source_run }}
-          name: container-manifest
-          path: release-artifacts
-      - name: Download original verified Compose bundle
-        if: steps.source.outputs.requires_compose == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ inputs.source_run }}
+          run-id: ${{ needs.source.outputs.compose_verified == 'true' && inputs.source_run || github.run_id }}
           name: release-compose
           path: verified-compose
-      - name: Download original release notes
+      - name: Download original release notes if available
+        if: needs.source.outputs.has_publication_evidence == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ inputs.source_run }}
           name: release-publication
           path: original-publication
-      - name: Reuse original release notes
+      - name: Prepare verified release files
+        env:
+          RELEASE_TAG: ${{ needs.source.outputs.release_tag }}
+          RELEASE_SHA: ${{ needs.source.outputs.release_sha }}
+          RELEASE_SOURCE_RUN: ${{ inputs.source_run }}
+          RELEASE_CHANGELOG: release-source/CHANGELOG.md
+          MANIFEST_DIGEST: ${{ needs.source.outputs.app_digest }}
         run: |
-          cp original-publication/release-notes.md release-artifacts/release-notes.md
           if [ -d verified-compose/release-artifacts ]; then
             cp verified-compose/release-artifacts/* release-artifacts/
+          fi
+          if [ -f original-publication/release-notes.md ]; then
+            cp original-publication/release-notes.md release-artifacts/release-notes.md
+          else
+            node scripts/prepare-release-notes.cjs
           fi
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -78,19 +168,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Verify original manifest identity
-        id: manifest
-        env:
-          RELEASE_TAG: ${{ steps.source.outputs.release_tag }}
-          RELEASE_SHA: ${{ steps.source.outputs.release_sha }}
-        run: node scripts/release-publication.cjs source-manifest
       - name: Resume coordinated publication without rebuilding
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ steps.source.outputs.release_tag }}
-          RELEASE_SHA: ${{ steps.source.outputs.release_sha }}
-          MANIFEST_DIGEST: ${{ steps.manifest.outputs.manifest_digest }}
-          RELEASE_GATES: '{"archive":"success","container":"success","compose":"${{ steps.source.outputs.requires_compose == ''true'' && ''success'' || ''skipped'' }}"}'
+          RELEASE_TAG: ${{ needs.source.outputs.release_tag }}
+          RELEASE_SHA: ${{ needs.source.outputs.release_sha }}
+          MANIFEST_DIGEST: ${{ needs.source.outputs.app_digest }}
+          RELEASE_GATES: '{"archive":"success","container":"success","compose":"${{ needs.source.outputs.requires_compose == ''true'' && ''success'' || ''skipped'' }}"}'
         run: node scripts/release-publication.cjs publish
       - name: Retain resumed publication evidence
         if: always()

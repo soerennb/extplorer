@@ -208,11 +208,12 @@ GitHub and GHCR. A failed rollback remains an explicit failure requiring retry.
 
 If publication tooling itself requires a correction, merge the fix into `main`
 and dispatch **Resume verified release publication** with the original Release
-run ID. It checks the unchanged tag/commit, the archive, both architectures for
-each image, both manifests and the public Compose deployment for releases from
-3.2.2 onward. It downloads the original artifacts and release notes.
-It uses the maintained publication script without rebuilding or moving the
-version tag. Authenticated draft lookup uses the releases listing because the
+run ID. It checks the unchanged tag and commit, the archive, both architectures
+for each image and their manifests. For releases from 3.2.2 onward it reuses a
+successful public Compose deployment or runs that verification with the
+original ZIP and image digests. It reuses the saved notes or prepares them from
+the tagged changelog and verified artifacts. This keeps the original builds and
+version tag intact. Authenticated draft lookup uses the releases listing because the
 release-by-tag endpoint does not return drafts.
 
 On failure, rerun **failed jobs**, reusing successful jobs' artifacts rather
