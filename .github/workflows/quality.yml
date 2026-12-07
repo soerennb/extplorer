@@ -91,7 +91,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, dom, gd, intl, mbstring, sqlite3, xml, zip
-          tools: composer:2.11.1
+          tools: composer:2.11.3
           coverage: none
 
       - name: Cache Composer downloads
@@ -214,10 +214,10 @@ jobs:
         with:
           php-version: '8.2'
           extensions: curl, dom, gd, intl, mbstring, sqlite3, xml, zip
-          tools: composer:2.11.1
+          tools: composer:2.11.3
           coverage: none
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -238,7 +238,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -303,7 +303,7 @@ jobs:
               docker/nginx/default.conf > "$temporary_directory/default.conf"
           docker run --rm \
             -v "$temporary_directory/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-            nginx:1.31.8-alpine3.24 nginx -t
+            nginx:1.31.10-alpine3.24 nginx -t
 
       - name: Validate Apache configuration
         if: matrix.server == 'apache'
@@ -349,7 +349,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -426,7 +426,7 @@ jobs:
         with:
           php-version: "8.5"
           extensions: curl, dom, gd, intl, mbstring, sqlite3, xml, zip
-          tools: composer:2.11.1
+          tools: composer:2.11.3
           coverage: none
 
       - name: Install remote test dependencies

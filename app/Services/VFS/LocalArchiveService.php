@@ -153,7 +153,7 @@ final class LocalArchiveService
                 $this->ensureExtractionDirectory($fullDest, $created);
                 $this->preflightZipEntries($zip, $fullDest);
                 for ($i = 0; $i < $zip->numFiles; $i++) {
-                    $this->operationBudget?->tick();
+                    $this->operationBudget->tick();
                     $this->extractZipEntry($zip, $i, $fullDest, $created);
                 }
                 $zip->close();

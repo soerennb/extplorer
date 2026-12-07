@@ -1,18 +1,22 @@
-FROM php:8.5.12-fpm-alpine3.24 AS builder
+FROM php:8.5.13-fpm-alpine3.24 AS builder
 
 ARG APP_VERSION=dev
 
-# Keep fixed Brotli, curl, libxml2 and nghttp2 versions in both PHP stages.
-# CVE-2026-111497, CVE-2026-92392, CVE-2026-86144 and CVE-2026-58055.
+# Keep the Alpine security minimums aligned in both PHP stages.
 RUN apk add --no-cache \
         ca-certificates \
         'brotli-libs>=1.2.1-r0' \
+        'busybox>=1.37.0-r32' \
         'curl>=8.23.0-r0' \
         icu-libs \
+        'libcrypto3>=3.5.10-r0' \
         libpng \
+        'libssl3>=3.5.10-r0' \
         'libxml2>=2.13.9-r5' \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
+        'openssl>=3.5.10-r0' \
+        'ssl_client>=1.37.0-r32' \
     && apk add --no-cache --virtual .build-deps \
         icu-dev \
         libpng-dev \
@@ -28,7 +32,7 @@ RUN apk add --no-cache \
 WORKDIR /app
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-COPY --from=composer:2.11.1 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/local/bin/composer
 
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
@@ -48,7 +52,7 @@ RUN find /app -type f ! -path '/app/writable/*' -print0 \
     | sha256sum \
     | awk '{print $1}' > /image-content-sha256
 
-FROM php:8.5.12-fpm-alpine3.24
+FROM php:8.5.13-fpm-alpine3.24
 
 ARG APP_VERSION=dev
 ENV EXTPLORER_IMAGE_VERSION=${APP_VERSION}
@@ -57,13 +61,18 @@ ENV EXTPLORER_IMAGE_VERSION=${APP_VERSION}
 RUN apk add --no-cache \
         ca-certificates \
         'brotli-libs>=1.2.1-r0' \
+        'busybox>=1.37.0-r32' \
         'curl>=8.23.0-r0' \
         icu-libs \
+        'libcrypto3>=3.5.10-r0' \
         libpng \
+        'libssl3>=3.5.10-r0' \
         'libxml2>=2.13.9-r5' \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
+        'openssl>=3.5.10-r0' \
         sqlite-libs \
+        'ssl_client>=1.37.0-r32' \
         su-exec \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \

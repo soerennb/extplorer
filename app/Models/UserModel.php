@@ -122,7 +122,7 @@ class UserModel
     {
         static $dummyHash = null;
         $dummyHash ??= password_hash('extplorer-timing-equalizer', PASSWORD_DEFAULT);
-        password_verify($password, $dummyHash);
+        password_verify($password, $dummyHash); // @phpstan-ignore function.resultUnused (The verification cost is intentional.)
     }
 
     public function saveUsers(array $users): void

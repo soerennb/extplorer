@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-12-07",
   "packages": [
     {
       "name": "vue",
-      "version": "3.5.46",
-      "source": "https://registry.npmjs.org/vue/-/vue-3.5.46.tgz",
-      "integrity": "sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==",
+      "version": "3.5.47",
+      "source": "https://registry.npmjs.org/vue/-/vue-3.5.47.tgz",
+      "integrity": "sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==",
       "files": {
-        "public/assets/js/vue.runtime.global.prod.js": "7fa5a979be40c495ff48665d5f43a3d7d961951b008fc2ff57821f2296287bf2"
+        "public/assets/js/vue.runtime.global.prod.js": "073ca6e06d839cab07c6bfe33951f01490219427534c6b259a4a1b6860d245c0"
       }
     },
     {
@@ -54,17 +54,17 @@
     },
     {
       "name": "diff2html",
-      "version": "3.4.66",
-      "source": "https://registry.npmjs.org/diff2html/-/diff2html-3.4.66.tgz",
-      "integrity": "sha512-sI5cbfuagU0JmVCmNad+f244qRTr6KPfMOpOZpctqZOUf5EMjcAOVu5jPnhgO2a8kLws7NeKatNRWOUowMPKmQ==",
+      "version": "3.8.1",
+      "source": "https://registry.npmjs.org/diff2html/-/diff2html-3.8.1.tgz",
+      "integrity": "sha512-bnT3sL4M/CTp8T/Oey43dooMLMZnsARjhP8YEyvvkwNzZbfA8y3+dRIlOGFuV9+7glC/oYLABMGjkz0+nsTfIA==",
       "embeddedDependencies": [
         "diff@9.0.0",
         "@profoundlogic/hogan@3.0.4",
         "highlight.js@11.12.0"
       ],
       "files": {
-        "public/assets/js/diff2html-ui.min.js": "c23d7abdeab5e8496d14c32559185f450a7ef442475dff2f9304fbd53301d3d0",
-        "public/assets/css/diff2html.min.css": "f85956a8a126182cbb2509e0025ad645b07d8d457eaafece8ad416a5be00d66c",
+        "public/assets/js/diff2html-ui.min.js": "28321c1bb2b28ebd055bc95c9ecd686ede3a433e9741d8fb676739224c7a870e",
+        "public/assets/css/diff2html.min.css": "1ef9da449d2372613223d55e863e79f90f8775be46b3772acee4eed6fb5b0d9e",
         "public/assets/licenses/diff2html.txt": "6de794566a8feb4233594420299cec2dbfba51ae57201763541a5e7d627cb245"
       }
     },
