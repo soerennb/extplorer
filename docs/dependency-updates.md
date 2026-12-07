@@ -70,7 +70,7 @@ dependencies embedded in their bundles.
 | Remix Icon | 4.9.1 | `remixicon.css` and `remixicon.woff2`; icon rules match the upstream package, with the font-face narrowed to the shipped WOFF2 font and local path. |
 | Ace | 1.45.2 | `public/assets/vendor/ace/`; `scripts/ensure-ace-assets.sh` verifies the pinned `ace-builds` tarball's SHA-512 SRI before copying modes, workers and themes. |
 | jsdiff (`diff` npm package) | 9.0.0 | `public/assets/js/diff.min.js`; byte-for-byte identical to the publisher's package bundle. |
-| diff2html | 3.4.66 | `diff2html-ui.min.js` and `diff2html.min.css`; byte-for-byte identical to the publisher's npm bundle. The UI bundle includes `diff@9.0.0`, `@profoundlogic/hogan@3.0.4` and `highlight.js@11.12.0`. |
+| diff2html | 3.8.1 | `diff2html-ui.min.js` and `diff2html.min.css`; byte-for-byte identical to the publisher's npm bundle. The UI bundle includes `diff@9.0.0`, `@profoundlogic/hogan@3.0.4` and `highlight.js@11.12.0`. |
 
 The machine-readable [vendor asset manifest](../scripts/vendor-assets.json)
 records the exact npm package version, registry tarball URL, publisher SRI and
