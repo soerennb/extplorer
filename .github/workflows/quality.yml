@@ -283,16 +283,29 @@ jobs:
           fi
 
   webserver:
-    name: Web server compatibility (${{ matrix.server }})
-    runs-on: ubuntu-latest
+    name: Web server compatibility (${{ matrix.server }}, ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        server: [apache, nginx]
+        include:
+          - server: apache
+            arch: amd64
+            runner: ubuntu-latest
+          - server: nginx
+            arch: amd64
+            runner: ubuntu-latest
+          - server: nginx
+            arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build Nginx sidecar
+        if: matrix.server == 'nginx'
+        run: docker build --pull --tag extplorer-nginx:ci ./docker/nginx
 
       - name: Validate Nginx configuration
         if: matrix.server == 'nginx'
@@ -303,7 +316,17 @@ jobs:
               docker/nginx/default.conf > "$temporary_directory/default.conf"
           docker run --rm \
             -v "$temporary_directory/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-            nginx:1.31.10-alpine3.24 nginx -t
+            extplorer-nginx:ci nginx -t
+
+      - name: Scan Nginx sidecar for high and critical vulnerabilities
+        if: matrix.server == 'nginx'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: extplorer-nginx:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
 
       - name: Validate Apache configuration
         if: matrix.server == 'apache'

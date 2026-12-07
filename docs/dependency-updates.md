@@ -19,7 +19,7 @@ than ignoring the advisory or weakening the audit.
 | Alpine libxml2 library | Dockerfile, both PHP stages | Require `libxml2>=2.13.9-r5` for CVE-2026-86144 and the six additional findings in the 2026-11-30 scan; scan the rebuilt runtime image. |
 | Alpine Brotli and curl libraries | Dockerfile, both PHP stages | Require `brotli-libs>=1.2.1-r0` for CVE-2026-111497 and `curl>=8.23.0-r0` for CVE-2026-92392; scan the rebuilt runtime image. |
 | Alpine BusyBox and OpenSSL packages | Dockerfile, both PHP stages | Require `busybox` and `ssl_client` at 1.37.0-r32 or later for CVE-2026-140044, and `libcrypto3`, `libssl3` and `openssl` at 3.5.10-r0 or later for CVE-2026-107494 and CVE-2026-124709. |
-| Nginx | Compose and the Quality syntax-check image | Keep both images aligned within the existing 1.31/Alpine 3.24 line. |
+| Nginx | `docker/nginx/Dockerfile`, built by Compose and Quality | Stay within the 1.31/Alpine 3.24 line. Use the official multi-architecture digest and maintain fixed BusyBox, OpenSSL and libxml2 package minimums. |
 | PECL extensions | Dockerfile | Review Redis and SSH2 advisories and compatible updates separately. |
 | GitHub Actions | Workflow and composite-action SHA pins | Keep immutable SHA pins and update their version comments together. |
 
@@ -134,6 +134,9 @@ Run them against the newly built image, not a previous tag. Keep the Composer,
 NPM and container audit thresholds and release gates intact. Record unfixed
 container findings separately even though the existing scan ignores them for
 its exit status.
+
+Quality builds, syntax-checks and scans the Nginx sidecar on AMD64 and ARM64
+using the same Dockerfile that Compose deploys.
 
 A network error, unavailable registry or GitHub job that never acquires a runner
 is an incomplete check. Restore access or rerun the failed jobs; do not record
