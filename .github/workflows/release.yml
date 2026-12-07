@@ -284,7 +284,8 @@ jobs:
           node scripts/prepare-release-compose.cjs
           mkdir compose-bundle
           tar -xzf "release-artifacts/eXtplorer-${RELEASE_TAG#v}-compose.tar.gz" -C compose-bundle
-          export DOCKER_CONFIG="$(mktemp -d)"
+          DOCKER_CONFIG="$(mktemp -d)"
+          export DOCKER_CONFIG
           compose=(docker compose -f compose-bundle/docker-compose.yml)
           "${compose[@]}" config --format json | jq -e --arg php "ghcr.io/soerennb/extplorer3@$MANIFEST_DIGEST" \
             --arg nginx "ghcr.io/soerennb/extplorer3-nginx@$NGINX_DIGEST" \
