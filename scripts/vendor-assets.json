@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-17",
+  "generatedAt": "2026-12-07",
   "packages": [
     {
       "name": "vue",
-      "version": "3.5.46",
-      "source": "https://registry.npmjs.org/vue/-/vue-3.5.46.tgz",
-      "integrity": "sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==",
+      "version": "3.5.47",
+      "source": "https://registry.npmjs.org/vue/-/vue-3.5.47.tgz",
+      "integrity": "sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==",
       "files": {
-        "public/assets/js/vue.runtime.global.prod.js": "7fa5a979be40c495ff48665d5f43a3d7d961951b008fc2ff57821f2296287bf2"
+        "public/assets/js/vue.runtime.global.prod.js": "073ca6e06d839cab07c6bfe33951f01490219427534c6b259a4a1b6860d245c0"
       }
     },
     {

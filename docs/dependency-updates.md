@@ -18,6 +18,7 @@ than ignoring the advisory or weakening the audit.
 | Alpine nghttp2 library | Dockerfile, both PHP stages | Require `nghttp2-libs>=1.70.0-r0` for CVE-2026-58055; verify installed versions and scan the rebuilt runtime image. |
 | Alpine libxml2 library | Dockerfile, both PHP stages | Require `libxml2>=2.13.9-r5` for CVE-2026-86144 and the six additional findings in the 2026-11-30 scan; scan the rebuilt runtime image. |
 | Alpine Brotli and curl libraries | Dockerfile, both PHP stages | Require `brotli-libs>=1.2.1-r0` for CVE-2026-111497 and `curl>=8.23.0-r0` for CVE-2026-92392; scan the rebuilt runtime image. |
+| Alpine BusyBox and OpenSSL packages | Dockerfile, both PHP stages | Require `busybox` and `ssl_client` at 1.37.0-r32 or later for CVE-2026-140044, and `libcrypto3`, `libssl3` and `openssl` at 3.5.10-r0 or later for CVE-2026-107494 and CVE-2026-124709. |
 | Nginx | Compose and the Quality syntax-check image | Keep both images aligned within the existing 1.31/Alpine 3.24 line. |
 | PECL extensions | Dockerfile | Review Redis and SSH2 advisories and compatible updates separately. |
 | GitHub Actions | Workflow and composite-action SHA pins | Keep immutable SHA pins and update their version comments together. |
@@ -54,15 +55,15 @@ the resulting lockfile. Do not use `npm audit fix --force`.
 
 ## Copied browser asset inventory
 
-Inventory checked on 2026-11-17. These files are shipped to browsers, but only
+Inventory checked on 2026-12-07. These files are shipped to browsers, but only
 Vue's active runtime is currently generated from an NPM-locked dependency.
 Composer and NPM audits alone do not cover all shipped browser libraries or
 dependencies embedded in their bundles.
 
 | Library | Bundled version | Files and update source |
 | --- | --- | --- |
-| Vue, active runtime | 3.5.46 | `public/assets/js/vue.runtime.global.prod.js`; `npm run build:js` copies it from the locked `vue` package and uses the locked compiler. |
-| Vue, legacy full builds | Removed | The unused 3.5.41 full builds are no longer shipped; only the locked 3.5.46 runtime used by the application remains. The audit advisory applied to the package's server-renderer dependency, which was not present in those browser files. |
+| Vue, active runtime | 3.5.47 | `public/assets/js/vue.runtime.global.prod.js`; `npm run build:js` copies it from the locked `vue` package and uses the locked compiler. |
+| Vue, legacy full builds | Removed | The unused 3.5.41 full builds are no longer shipped; only the locked 3.5.47 runtime used by the application remains. The audit advisory applied to the package's server-renderer dependency, which was not present in those browser files. |
 | Bootstrap | 5.3.9 | `bootstrap.bundle.min.js` and `bootstrap.min.css`; obtain matching JS/CSS from the [Bootstrap package](https://www.npmjs.com/package/bootstrap). |
 | SweetAlert2 | 11.26.26 | `sweetalert2.min.js` and `sweetalert2.all.min.js`; use matching files from the [publisher release](https://github.com/sweetalert2/sweetalert2/releases). |
 | SweetAlert2, copied stylesheet | 11.26.26 | `sweetalert2.min.css` is byte-for-byte identical to the CSS shipped by `sweetalert2@11.26.26`. |
