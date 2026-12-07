@@ -132,7 +132,8 @@ services:
       start_period: 10s
 
   extplorer-web:
-    image: nginx:1.31.10-alpine3.24
+    build: ./docker/nginx
+    pull_policy: build
     restart: unless-stopped
     read_only: true
     security_opt:

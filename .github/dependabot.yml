@@ -29,7 +29,9 @@ updates:
           - patch
 
   - package-ecosystem: docker
-    directory: /
+    directories:
+      - /
+      - /docker/nginx
     schedule:
       interval: weekly
       day: monday

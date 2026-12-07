@@ -22,7 +22,7 @@ connects only the Nginx `extplorer-web` service to Dokploy's external Traefik ne
 7. Use `docker-compose.secrets.yml.example` as a template for a Dokploy secret file. Keep the administrator password and
    encryption key outside ordinary environment variables where Dokploy supports secret mounts. The overlay handles root-owned
    mode-600 secret files during initialization and drops the long-running PHP-FPM process to `www-data`.
-8. Deploy and wait for the `extplorer-init`, `extplorer-app` and `extplorer-web` health states before considering the release successful.
+8. Deploy from the repository so Compose can build the patched Nginx image from `docker/nginx`. Wait for the `extplorer-init`, `extplorer-app` and `extplorer-web` health states before considering the release successful.
 
 The override intentionally removes host port publishing. Traefik reaches `extplorer-web` over the external network, while
 `extplorer-app` and `extplorer-init` continue to use the private `extplorer-net` network.

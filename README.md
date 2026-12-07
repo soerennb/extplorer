@@ -52,7 +52,7 @@ Prebuilt images are published to GHCR and intended to run as a multi-container s
 
 ### Quick Start (Compose)
 
-**Important:** To deploy via Docker, you must have the full repository (including the `docker/` directory) because the `nginx` service mounts the local configuration file.
+Docker deployment requires the full repository, including `docker/`. Compose builds the patched Nginx sidecar from `docker/nginx` and mounts its configuration from that directory.
 
 **Command line:**
 ```bash
@@ -76,7 +76,7 @@ still executed as `www-data` (UID 82). Keep the host secret file readable only b
 **Note for Portainer Users:** Do **not** simply paste the `docker-compose.yml` into the Web Editor. Use the "Repository" method to ensure Portainer clones the configuration files along with the compose file.
 
 - `ghcr.io/soerennb/extplorer3:latest` for the `extplorer-app` service (php-fpm); `latest` tracks the newest release that passed the release gates
-- `nginx:1.31.10-alpine3.24` for the `extplorer-web` service
+- `extplorer-web` built from `nginx:1.31.10-alpine3.24` with Alpine security updates
 - An `extplorer-init` service that populates the shared code volume on first run and on image updates
 
 ### Volumes
@@ -89,8 +89,9 @@ store uploads or application state in the code volume.
 
 ### Update Flow
 
-1. Pull the selected image: `docker compose pull`
-2. Deploy and wait for `extplorer-init`, `extplorer-app` readiness and `extplorer-web` health: `docker compose up -d --wait`
+1. Update the repository to pick up changes to the deployment files and the Nginx build.
+2. Pull the selected application image with `docker compose pull --ignore-buildable`.
+3. Run `docker compose up -d --wait`. Compose builds the Nginx sidecar and waits for `extplorer-init`, `extplorer-app` and `extplorer-web`.
 
 The init container compares both the image version and a content hash with the active release. A changed image is staged,
 syntax-checked and switched atomically; previous releases remain available for rollback. The startup log contains the
