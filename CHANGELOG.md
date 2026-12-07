@@ -4,6 +4,19 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-07
+
+### Security
+
+- Update CodeIgniter to 4.7.7 and the OpenID client and JWT libraries to 1.1.1 and 4.3.1.
+- Update PHP-FPM to 8.5.13 and Nginx to 1.31.10. Apply the Alpine security fixes for BusyBox, OpenSSL and libxml2 to the affected images.
+- Update the Composer build tool to 2.11.3.
+
+### Changed
+
+- Publish a separate AMD64 and ARM64 Nginx image and a deployment bundle that pins both container images by digest.
+- Update OTPHP, Vue, Playwright, diff2html, PHPStan, Node.js and the Node setup action.
+
 ## [3.2.1] - 2026-11-30
 
 ### Security

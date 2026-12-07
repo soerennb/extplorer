@@ -15,6 +15,7 @@ function option(name, fallback) {
 }
 const baseline = JSON.parse(fs.readFileSync(option('--baseline', 'tests/release/baseline-3.1.1.json')));
 const output = option('--output', 'build/release-upgrade-results.json');
+const composeFile = path.resolve(option('--compose-file', 'docker-compose.yml'));
 const fixture = path.resolve('tests/release/upgrade-state.php');
 const router = path.resolve('tests/e2e/native-router.php');
 const results = [];
@@ -116,16 +117,17 @@ async function dockerUpgrade(root, candidate, browser) {
     fs.mkdirSync(external, { mode: 0o777 });
     fs.chmodSync(external, 0o777);
     fs.writeFileSync(secret, 'e2e-admin-password\n', { mode: 0o600 });
-    const env = { ...process.env, COMPOSE_PROJECT_NAME: `release-upgrade-${process.pid}`, EXTPLORER_HTTP_PORT: String(port), EXTPLORER_BASE_URL: base + '/', E2E_BASE_URL: base, EXTPLORER_ADMIN_PASSWORD_HOST_FILE: secret };
-    const flags = ['compose', '-f', 'docker-compose.yml', '-f', 'docker-compose.secrets.yml.example', '-f', 'tests/e2e/docker-compose.yml', '-f', override];
+    const env = { ...process.env, COMPOSE_DISABLE_ENV_FILE: '1', COMPOSE_PROJECT_NAME: `release-upgrade-${process.pid}`, EXTPLORER_HTTP_PORT: String(port), EXTPLORER_BASE_URL: base + '/', E2E_BASE_URL: base, EXTPLORER_ADMIN_PASSWORD_HOST_FILE: secret };
+    const flags = ['compose', '-f', composeFile, '-f', 'docker-compose.secrets.yml.example', '-f', 'tests/e2e/docker-compose.yml', '-f', override];
     const compose = (args, options = {}) => run('docker', [...flags, ...args], { env, ...options });
+    const oldImage = `ghcr.io/soerennb/extplorer3@${baseline.image_digest}`;
     const selectImage = (image) => fs.writeFileSync(override, JSON.stringify({ services: {
         'extplorer-init': { image, pull_policy: 'never' },
         'extplorer-app': { image, pull_policy: 'never', volumes: [`${fixture}:/opt/release-upgrade-state.php:ro`, `${external}:/opt/upgrade-mount`], environment: { EXTPLORER_ENCRYPTION_KEY: 'release-upgrade-fixture-key-2026-10-19', UPGRADE_MOUNT_ROOT: '/opt/upgrade-mount', EXTPLORER_MOUNT_ROOT_ALLOWLIST: '/opt/upgrade-mount' } },
+        ...(image === oldImage && baseline.nginx_image ? { 'extplorer-web': { image: baseline.nginx_image, pull_policy: 'always' } } : {}),
     } }));
     const check = (phase) => record('docker', compose(['exec', '-T', '--user', '82:82', 'extplorer-app', 'php', '/opt/release-upgrade-state.php', '/var/www/html/current', phase]));
     const start = () => compose(['up', '--detach', '--wait', '--wait-timeout', '180']);
-    const oldImage = `ghcr.io/soerennb/extplorer3@${baseline.image_digest}`;
     run('docker', ['pull', oldImage]);
     selectImage(oldImage);
     try {
@@ -171,7 +173,7 @@ async function main() {
         await nativeUpgrade(root, oldZip, newZip, browser);
         if (candidate) await dockerUpgrade(root, candidate, browser);
         fs.mkdirSync('build', { recursive: true });
-        fs.writeFileSync(output, JSON.stringify({ baseline, candidate_zip_sha256: crypto.createHash('sha256').update(fs.readFileSync(newZip)).digest('hex'), candidate_image: candidate || null, results }, null, 2) + '\n');
+        fs.writeFileSync(output, JSON.stringify({ baseline, candidate_zip_sha256: crypto.createHash('sha256').update(fs.readFileSync(newZip)).digest('hex'), candidate_image: candidate || null, compose_file: candidate ? composeFile : null, results }, null, 2) + '\n');
     } finally { await browser.close(); fs.rmSync(root, { recursive: true, force: true }); }
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });

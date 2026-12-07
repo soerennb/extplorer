@@ -1,0 +1,6 @@
+{
+  "tag": "v3.2.1",
+  "zip_sha256": "4369a48ce799f366837538386c93adad030dfa8de5ab39d1a1fcb78afb9be7a9",
+  "image_digest": "sha256:11147932dedb5e6a2f3465af941ae6da6933dc43bc26f6181b2664718deacf2e",
+  "nginx_image": "nginx:1.31.10-alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae"
+}
