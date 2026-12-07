@@ -14,6 +14,13 @@ function versionOf(tag) {
     return tag.slice(1);
 }
 
+function requiresCompose(tag) {
+    const [major, minor, patch] = versionOf(tag).split('-')[0].split('.').map(Number);
+    return major > 3 || (major === 3 && (minor > 2 || (minor === 2 && patch >= 2)));
+}
+
+function composeFilename(tag) { return `eXtplorer-${versionOf(tag)}-compose.tar.gz`; }
+
 function assertManifest(manifest, digest) {
     if (!/^sha256:[a-f0-9]{64}$/.test(manifest.digest) || (digest && manifest.digest !== digest)) {
         throw new Error('Unexpected manifest digest');
@@ -137,15 +144,25 @@ function verifySourceRun(run, jobs, tagSha) {
         || !['failure', 'success'].includes(run.conclusion) || run.head_sha !== tagSha) {
         throw new Error('Source must be a completed tag Release run for the unchanged commit');
     }
-    for (const name of ['Verify existing gates for release SHA', 'Create deployable archive',
+    const required = ['Verify existing gates for release SHA', 'Create deployable archive',
         'Publish container image / Build amd64 image', 'Publish container image / Build arm64 image',
-        'Publish container image / Create multi-architecture manifest']) {
+        'Publish container image / Create multi-architecture manifest'];
+    const compose = requiresCompose(run.head_branch);
+    if (compose) required.push('Publish Nginx image / Build amd64 image', 'Publish Nginx image / Build arm64 image',
+        'Publish Nginx image / Create multi-architecture manifest', 'Verify the published Docker stack');
+    for (const name of required) {
         if (!jobs.some((job) => job.name === name && job.conclusion === 'success')) throw new Error(`Source gate did not succeed: ${name}`);
     }
     return { tag: run.head_branch, sha: run.head_sha };
 }
 
-function publishRelease(options, remote, releases) {
+function verifyChecksum(directory, file) {
+    const [digest, filename] = fs.readFileSync(path.join(directory, `${file}.sha256`), 'utf8').trim().split(/\s+/);
+    if (digest !== sha256(path.join(directory, file)) || filename !== file) throw new Error(`Artifact checksum mismatch: ${file}`);
+    return digest;
+}
+
+function publishRelease(options, remote, releases, nginxRegistry) {
     const { tag, sha, digest, directory, gates } = options;
     const version = versionOf(tag);
     if (!/^[a-f0-9]{40}$/.test(sha) || !['archive', 'container'].every((gate) => gates[gate] === 'success')) {
@@ -153,9 +170,18 @@ function publishRelease(options, remote, releases) {
     }
     const archive = `eXtplorer-${version}-release.zip`;
     const files = [archive, `${archive}.sha256`];
-    const checksum = fs.readFileSync(path.join(directory, files[1]), 'utf8').trim().split(/\s+/);
-    if (checksum[0] !== sha256(path.join(directory, archive)) || checksum[1] !== archive) throw new Error('Archive checksum mismatch');
+    verifyChecksum(directory, archive);
     assertManifest(remote.inspect(version), digest);
+    if (requiresCompose(tag)) {
+        if (gates.compose !== 'success') throw new Error('Successful Compose deployment gate for the release SHA required');
+        const bundle = composeFilename(tag);
+        const evidence = JSON.parse(fs.readFileSync(path.join(directory, 'compose-verification.json'), 'utf8'));
+        if (evidence.tag !== tag || evidence.sha !== sha || evidence.app !== digest ||
+            evidence.checksum !== verifyChecksum(directory, bundle)) throw new Error('Compose bundle differs from verified release artifacts');
+        if (!/^sha256:[a-f0-9]{64}$/.test(evidence.nginx)) throw new Error('Missing verified Nginx digest');
+        assertManifest(nginxRegistry.inspect(version), evidence.nginx);
+        files.push(bundle, `${bundle}.sha256`);
+    }
     let release = releases.get(tag);
     if (!release) {
         release = releases.create(tag, sha, path.join(directory, 'release-notes.md'));
@@ -212,7 +238,7 @@ if (require.main === module) {
                     if (batch.length < 100) break;
                 }
                 const source = verifySourceRun(run, jobs, commit);
-                fs.appendFileSync(process.env.GITHUB_OUTPUT, `release_tag=${source.tag}\nrelease_sha=${source.sha}\n`);
+                fs.appendFileSync(process.env.GITHUB_OUTPUT, `release_tag=${source.tag}\nrelease_sha=${source.sha}\nrequires_compose=${requiresCompose(source.tag)}\n`);
                 break;
             }
             case 'source-manifest': {
@@ -238,11 +264,12 @@ if (require.main === module) {
             }
             case 'publish':
                 publishRelease({ tag, sha: process.env.RELEASE_SHA, digest: process.env.MANIFEST_DIGEST,
-                    directory: process.env.RELEASE_DIRECTORY || 'release-artifacts', gates: JSON.parse(process.env.RELEASE_GATES || '{}') }, remote, releases);
+                    directory: process.env.RELEASE_DIRECTORY || 'release-artifacts', gates: JSON.parse(process.env.RELEASE_GATES || '{}') },
+                remote, releases, registry('ghcr.io/soerennb/extplorer3-nginx'));
                 break;
             default: throw new Error('Usage: node scripts/release-publication.cjs <manifest|publish|promote|source-run|source-manifest>');
         }
     } catch (error) { console.error(error); process.exitCode = 1; }
 }
 
-module.exports = { assertManifest, createVersionManifest, promoteAliases, publishRelease, github, verifySourceRun };
+module.exports = { assertManifest, composeFilename, createVersionManifest, promoteAliases, publishRelease, github, requiresCompose, verifySourceRun, versionOf };

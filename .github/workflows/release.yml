@@ -227,14 +227,107 @@ jobs:
       contents: read
       packages: write
 
+  nginx:
+    name: Publish Nginx image
+    needs: [release-preflight, quality, security, secret]
+    if: >-
+      always() &&
+      needs.release-preflight.result == 'success' &&
+      (
+        needs.release-preflight.outputs.checks_reusable == 'true' ||
+        (
+          needs.quality.result == 'success' &&
+          needs.security.result == 'success' &&
+          needs.secret.result == 'success'
+        )
+      )
+    uses: ./.github/workflows/publish-container.yml
+    with:
+      release_tag: ${{ github.ref_name }}
+      sidecar: true
+    permissions:
+      contents: read
+      packages: write
+
+  compose:
+    name: Verify the published Docker stack
+    needs: [release-preflight, archive, container, nginx]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Setup PHP for the native upgrade fixture
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: zip, json, gd, ftp, intl, mbstring, curl
+          tools: composer:2.11.3
+      - name: Download verified archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-archive
+          path: release-artifacts
+      - name: Prepare and pull the digest-pinned Compose bundle anonymously
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ needs.release-preflight.outputs.checked_sha }}
+          MANIFEST_DIGEST: ${{ needs.container.outputs.manifest_digest }}
+          NGINX_DIGEST: ${{ needs.nginx.outputs.manifest_digest }}
+          EXTPLORER_BASE_URL: https://extplorer.example/
+        run: |
+          node scripts/prepare-release-compose.cjs
+          mkdir compose-bundle
+          tar -xzf "release-artifacts/eXtplorer-${RELEASE_TAG#v}-compose.tar.gz" -C compose-bundle
+          export DOCKER_CONFIG="$(mktemp -d)"
+          compose=(docker compose -f compose-bundle/docker-compose.yml)
+          "${compose[@]}" config --format json | jq -e --arg php "ghcr.io/soerennb/extplorer3@$MANIFEST_DIGEST" \
+            --arg nginx "ghcr.io/soerennb/extplorer3-nginx@$NGINX_DIGEST" \
+            '.services as $services | $services["extplorer-init"].image == $php and $services["extplorer-app"].image == $php
+            and $services["extplorer-web"].image == $nginx and ($services["extplorer-web"] | has("build") | not)'
+          if ! "${compose[@]}" pull; then
+            echo "::error::Anonymous pull failed. For a new GHCR package, verify its public visibility in Package settings before retrying." >&2
+            exit 1
+          fi
+      - name: Verify 3.2.1 upgrade and rollback with the released Compose bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERIFIED_IMAGE: ghcr.io/soerennb/extplorer3@${{ needs.container.outputs.manifest_digest }}
+        run: |
+          npm ci
+          npm run e2e:install
+          gh release download v3.2.1 --repo "$GITHUB_REPOSITORY" --pattern eXtplorer-3.2.1-release.zip --dir baseline
+          node tests/e2e/release-upgrade.cjs baseline/eXtplorer-3.2.1-release.zip \
+            "release-artifacts/eXtplorer-${GITHUB_REF_NAME#v}-release.zip" "$VERIFIED_IMAGE" \
+            --baseline tests/release/baseline-3.2.1.json --compose-file compose-bundle/docker-compose.yml \
+            --output build/release-compose-upgrade-results.json
+      - name: Retain verified Compose bundle and evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-compose
+          path: |
+            release-artifacts/eXtplorer-*-compose.tar.gz
+            release-artifacts/eXtplorer-*-compose.tar.gz.sha256
+            release-artifacts/compose-verification.json
+            build/release-compose-upgrade-results.json
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
   publish:
     name: Publish verified release and aliases
-    needs: [release-preflight, archive, container]
+    needs: [release-preflight, archive, container, compose]
     if: >-
       always() &&
       needs.release-preflight.result == 'success' &&
       needs.archive.result == 'success' &&
-      needs.container.result == 'success'
+      needs.container.result == 'success' &&
+      needs.compose.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -252,6 +345,11 @@ jobs:
         with:
           name: release-archive
           path: release-artifacts
+      - name: Download verified Compose bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-compose
+          path: verified-compose
       - name: Arrange archive files and prepare release notes
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -259,6 +357,7 @@ jobs:
         run: |
           # upload-artifact preserves the common root when routing evidence is included.
           find release-artifacts -mindepth 2 -maxdepth 2 -name 'eXtplorer-*' -exec mv {} release-artifacts/ \;
+          cp verified-compose/release-artifacts/* release-artifacts/
           node scripts/prepare-release-notes.cjs
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -274,7 +373,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
           RELEASE_SHA: ${{ needs.release-preflight.outputs.checked_sha }}
           MANIFEST_DIGEST: ${{ needs.container.outputs.manifest_digest }}
-          RELEASE_GATES: '{"archive":"${{ needs.archive.result }}","container":"${{ needs.container.result }}"}'
+          RELEASE_GATES: '{"archive":"${{ needs.archive.result }}","container":"${{ needs.container.result }}","compose":"${{ needs.compose.result }}"}'
         run: node scripts/release-publication.cjs publish
       - name: Retain publication evidence including rollback digests
         if: always()

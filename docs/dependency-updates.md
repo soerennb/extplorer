@@ -177,12 +177,19 @@ publication.
 
 ## Coordinated publication
 
-The tag workflow builds the native ZIP and the native AMD64/ARM64 images in
-parallel, then requires both jobs to succeed before publication. The ZIP is
+The tag workflow builds the native ZIP and the PHP and Nginx images on AMD64 and
+ARM64 in parallel. The ZIP is
 checked for packaged translations, all four native routing layouts and an
 upgrade from the checksum-pinned published v3.1.1 and v3.1.4 ZIPs. Each final image is
 smoke-tested and scanned by digest; the complete scan includes unfixed findings.
 Fixable HIGH/CRITICAL findings or CVE-2026-58055 block publication.
+
+The release Compose bundle pins the two public manifests by digest. CI pulls
+both without registry credentials and uses the bundled configuration to test
+upgrade and rollback from 3.2.1 with existing volumes. A newly created GHCR
+package must be made public before the anonymous pull succeeds. After enabling
+public visibility in GitHub Package settings, rerun the failed release jobs
+to reuse the verified architecture builds and manifests.
 
 `Publish container image` exposes `manifest_digest`. With `publish_latest: false`
 (the default), it creates only the immutable version tag: neither the major,
@@ -192,8 +199,8 @@ also updates the major/minor aliases, verifies all three digests and restores
 their previous values if promotion fails. Both publication and manual promotion
 share a serialized concurrency group. Prereleases do not move stable aliases.
 
-The final release job downloads and verifies the exact checked ZIP, uploads
-immutable ZIP/checksum assets to a draft, promotes the verified container
+The final release job downloads and verifies the exact checked ZIP and Compose
+bundle, uploads the immutable archives and checksums to a draft, promotes the verified PHP container
 aliases, and finally publishes the GitHub release. It records previous alias
 digests before changing them and rolls back aliases if publication fails.
 Publication is coordinated by a shared gate, not an atomic transaction across
@@ -201,8 +208,9 @@ GitHub and GHCR. A failed rollback remains an explicit failure requiring retry.
 
 If publication tooling itself requires a correction, merge the fix into `main`
 and dispatch **Resume verified release publication** with the original Release
-run ID. It checks the unchanged tag/commit and successful archive, AMD64, ARM64
-and manifest jobs, then downloads their original artifacts and release notes.
+run ID. It checks the unchanged tag/commit, the archive, both architectures for
+each image, both manifests and the public Compose deployment for releases from
+3.2.2 onward. It downloads the original artifacts and release notes.
 It uses the maintained publication script without rebuilding or moving the
 version tag. Authenticated draft lookup uses the releases listing because the
 release-by-tag endpoint does not return drafts.

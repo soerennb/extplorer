@@ -14,10 +14,10 @@ function remote() {
     const tags = { '3.1.1': manifest(newDigest), '3.1': manifest(oldDigest), '3': manifest(oldDigest), latest: manifest(oldDigest) };
     return { tags, inspect: (ref) => tags[ref], set(ref, [digest]) { tags[ref] = manifest(digest); } };
 }
-function fixture(t) {
+function fixture(t, version = '3.1.1') {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'release-test-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-    const archive = 'eXtplorer-3.1.1-release.zip';
+    const archive = `eXtplorer-${version}-release.zip`;
     const content = 'final checked archive';
     fs.writeFileSync(path.join(directory, archive), content);
     fs.writeFileSync(path.join(directory, `${archive}.sha256`), `${createHash('sha256').update(content).digest('hex')}  ${archive}\n`);
@@ -30,9 +30,43 @@ function fixture(t) {
         download(tag, name, destination) { fs.writeFileSync(path.join(destination, name), assets.get(name)); },
         publish() { release.draft = false; },
     };
-    const options = { directory, tag: 'v3.1.1', sha: release.target_commitish, digest: newDigest, gates: { archive: 'success', container: 'success' } };
+    const options = { directory, tag: `v${version}`, sha: release.target_commitish, digest: newDigest, gates: { archive: 'success', container: 'success' } };
     return { directory, archive, release, releases, options, assets };
 }
+test('Compose evidence and the Nginx manifest guard publication and alias changes', (t) => {
+    const { directory, options, releases, release, assets } = fixture(t, '3.2.2');
+    const registry = remote();
+    registry.tags['3.2.2'] = manifest(newDigest);
+    registry.tags['3.2'] = manifest(oldDigest);
+    const nginx = remote();
+    const nginxDigest = `sha256:${'d'.repeat(64)}`;
+    const bundle = 'eXtplorer-3.2.2-compose.tar.gz';
+    const content = 'verified Docker stack';
+    const checksum = createHash('sha256').update(content).digest('hex');
+    fs.writeFileSync(path.join(directory, bundle), content);
+    fs.writeFileSync(path.join(directory, `${bundle}.sha256`), `${checksum}  ${bundle}\n`);
+    fs.writeFileSync(path.join(directory, 'compose-verification.json'), JSON.stringify({
+        tag: options.tag, sha: options.sha, app: newDigest, nginx: nginxDigest, checksum,
+    }));
+
+    assert.throws(() => publishRelease(options, registry, releases, nginx), /Compose deployment gate/);
+    options.gates.compose = 'success';
+    nginx.tags['3.2.2'] = manifest(oldDigest);
+    assert.throws(() => publishRelease(options, registry, releases, nginx), /manifest digest/);
+    nginx.tags['3.2.2'] = manifest(nginxDigest);
+    fs.appendFileSync(path.join(directory, bundle), 'tampered');
+    assert.throws(() => publishRelease(options, registry, releases, nginx), /checksum/);
+    assert.equal(registry.tags.latest.digest, oldDigest);
+    assert.equal(release.assets.length, 0);
+
+    fs.writeFileSync(path.join(directory, bundle), content);
+    publishRelease(options, registry, releases, nginx);
+    assert.equal(release.draft, false);
+    assert.equal(registry.tags.latest.digest, newDigest);
+    assert.equal(nginx.tags.latest.digest, oldDigest);
+    assert.equal(assets.size, 4);
+    assert.ok(assets.has(`${bundle}.sha256`));
+});
 for (const gate of ['archive', 'container']) {
     for (const result of ['failure', 'cancelled', 'skipped']) test(`${gate} ${result} cannot publish or move aliases`, (t) => {
         const { options, releases, release } = fixture(t);
@@ -177,6 +211,12 @@ test('resuming publication requires original successful archive and both image g
         const failed = jobs.map((job, position) => position === index ? { ...job, conclusion: 'failure' } : job);
         assert.throws(() => verifySourceRun(run, failed, run.head_sha), /gate did not succeed/);
     }
+    const modern = { ...run, head_branch: 'v3.2.2' };
+    assert.throws(() => verifySourceRun(modern, jobs, run.head_sha), /Publish Nginx image/);
+    const modernJobs = jobs.concat(['Publish Nginx image / Build amd64 image', 'Publish Nginx image / Build arm64 image',
+        'Publish Nginx image / Create multi-architecture manifest', 'Verify the published Docker stack'].map((name) => ({ name, conclusion: 'success' })));
+    assert.deepEqual(verifySourceRun(modern, modernJobs, run.head_sha), { tag: modern.head_branch, sha: run.head_sha });
+    assert.throws(() => verifySourceRun(modern, modernJobs.slice(0, -1), run.head_sha), /Verify the published Docker stack/);
 });
 
 test('first minor alias is created only after publication and can resume', (t) => {

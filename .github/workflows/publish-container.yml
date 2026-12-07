@@ -21,6 +21,10 @@ on:
         required: false
         default: false
         type: boolean
+      sidecar:
+        description: Publish the Nginx sidecar instead of the PHP application
+        default: false
+        type: boolean
   workflow_dispatch:
     inputs:
       release_tag:
@@ -43,11 +47,12 @@ permissions:
   packages: write
 
 concurrency:
-  group: publish-container-${{ inputs.release_tag }}
+  group: publish-container-${{ inputs.release_tag }}-${{ inputs.sidecar && 'nginx' || 'app' }}
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: ghcr.io/soerennb/extplorer3
+  IMAGE_NAME: ${{ inputs.sidecar && 'ghcr.io/soerennb/extplorer3-nginx' || 'ghcr.io/soerennb/extplorer3' }}
+  ARTIFACT_PREFIX: ${{ inputs.sidecar && 'nginx' || 'container' }}
 
 jobs:
   build:
@@ -91,6 +96,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Ensure Ace assets
+        if: ${{ !inputs.sidecar }}
         run: |
           bash ./scripts/ensure-ace-assets.sh
           test -s public/assets/vendor/ace/ace.min.js
@@ -106,23 +112,27 @@ jobs:
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ inputs.sidecar && './docker/nginx' || '.' }}
           platforms: ${{ matrix.platform }}
-          build-args: APP_VERSION=${{ steps.version.outputs.version }}
-          labels: org.opencontainers.image.version=${{ steps.version.outputs.version }}
+          build-args: ${{ !inputs.sidecar && format('APP_VERSION={0}', steps.version.outputs.version) || '' }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=extplorer-image-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=extplorer-image-${{ matrix.arch }}
+          cache-from: type=gha,scope=extplorer-${{ inputs.sidecar && 'nginx' || 'image' }}-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=extplorer-${{ inputs.sidecar && 'nginx' || 'image' }}-${{ matrix.arch }}
           provenance: mode=max
           sbom: true
 
       - name: Setup Node.js
+        if: ${{ !inputs.sidecar }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
 
       - name: Verify runtime package and image smoke suite
+        if: ${{ !inputs.sidecar }}
         env:
           VERIFIED_IMAGE: ghcr.io/soerennb/extplorer3@${{ steps.build.outputs.digest }}
           COMPOSE_PROJECT_NAME: release-${{ github.run_id }}-${{ matrix.arch }}
@@ -143,10 +153,22 @@ jobs:
           npm run e2e:install
           bash tests/e2e/release-image-smoke.sh "$VERIFIED_IMAGE"
 
+      - name: Verify the Nginx image configuration
+        if: inputs.sidecar
+        env:
+          VERIFIED_IMAGE: ${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+        run: |
+          config="$(mktemp)"
+          sed -e 's/__EXTPLORER_UPLOAD_LIMIT__/100m/g' \
+              -e 's/fastcgi_pass extplorer-app:9000;/fastcgi_pass 127.0.0.1:9000;/' \
+              docker/nginx/default.conf > "$config"
+          docker run --rm --platform "${{ matrix.platform }}" \
+            -v "$config:/etc/nginx/conf.d/default.conf:ro" "$VERIFIED_IMAGE" nginx -t
+
       - name: Scan the actual release image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/soerennb/extplorer3@${{ steps.build.outputs.digest }}
+          image-ref: ${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
           format: json
           output: container-scan.json
           exit-code: '0'
@@ -161,7 +183,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: container-verification-${{ matrix.arch }}
+          name: ${{ env.ARTIFACT_PREFIX }}-verification-${{ matrix.arch }}
           path: |
             container-scan.json
             playwright-report/
@@ -181,7 +203,7 @@ jobs:
       - name: Upload image digest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: container-digest-${{ matrix.arch }}
+          name: ${{ env.ARTIFACT_PREFIX }}-digest-${{ matrix.arch }}
           path: digests/
           if-no-files-found: error
           retention-days: 30
@@ -206,13 +228,13 @@ jobs:
       - name: Download amd64 digest
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: container-digest-amd64
+          name: ${{ env.ARTIFACT_PREFIX }}-digest-amd64
           path: digests
 
       - name: Download arm64 digest
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: container-digest-arm64
+          name: ${{ env.ARTIFACT_PREFIX }}-digest-arm64
           path: digests
 
       - name: Log in to GHCR
@@ -234,7 +256,7 @@ jobs:
       - name: Retain manifest evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: container-manifest
+          name: ${{ env.ARTIFACT_PREFIX }}-manifest
           path: manifest.json
           retention-days: 30
           overwrite: true
@@ -242,7 +264,7 @@ jobs:
   promote:
     name: Promote already published stable release
     needs: manifest
-    if: inputs.publish_latest
+    if: inputs.publish_latest && !inputs.sidecar
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:

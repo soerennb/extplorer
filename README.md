@@ -52,7 +52,9 @@ Prebuilt images are published to GHCR and intended to run as a multi-container s
 
 ### Quick Start (Compose)
 
-Docker deployment requires the full repository, including `docker/`. Compose builds the patched Nginx sidecar from `docker/nginx` and mounts its configuration from that directory.
+For a versioned deployment, use the [Docker Compose release bundle](docs/deployment/release-compose.md) with both
+images pinned by digest. When deploying from a checkout, use the full repository, including `docker/`. Compose
+builds the Nginx sidecar from `docker/nginx` and mounts its configuration from that directory.
 
 **Command line:**
 ```bash

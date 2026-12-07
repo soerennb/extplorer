@@ -49,6 +49,14 @@ jobs:
           run-id: ${{ inputs.source_run }}
           name: container-manifest
           path: release-artifacts
+      - name: Download original verified Compose bundle
+        if: steps.source.outputs.requires_compose == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.source_run }}
+          name: release-compose
+          path: verified-compose
       - name: Download original release notes
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -57,7 +65,11 @@ jobs:
           name: release-publication
           path: original-publication
       - name: Reuse original release notes
-        run: cp original-publication/release-notes.md release-artifacts/release-notes.md
+        run: |
+          cp original-publication/release-notes.md release-artifacts/release-notes.md
+          if [ -d verified-compose/release-artifacts ]; then
+            cp verified-compose/release-artifacts/* release-artifacts/
+          fi
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -78,7 +90,7 @@ jobs:
           RELEASE_TAG: ${{ steps.source.outputs.release_tag }}
           RELEASE_SHA: ${{ steps.source.outputs.release_sha }}
           MANIFEST_DIGEST: ${{ steps.manifest.outputs.manifest_digest }}
-          RELEASE_GATES: '{"archive":"success","container":"success"}'
+          RELEASE_GATES: '{"archive":"success","container":"success","compose":"${{ steps.source.outputs.requires_compose == ''true'' && ''success'' || ''skipped'' }}"}'
         run: node scripts/release-publication.cjs publish
       - name: Retain resumed publication evidence
         if: always()
