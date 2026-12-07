@@ -3,7 +3,7 @@ const { composeFilename, requiresCompose } = require('./release-publication.cjs'
 const tag = process.env.RELEASE_TAG;
 if (!/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(tag)) throw new Error('Invalid release tag');
 const version = tag.slice(1);
-const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
+const changelog = fs.readFileSync(process.env.RELEASE_CHANGELOG || 'CHANGELOG.md', 'utf8');
 const start = changelog.indexOf(`## [${version}]`);
 if (start < 0) throw new Error('Release changelog entry missing');
 const end = changelog.indexOf('\n## [', start + 1);
@@ -26,9 +26,9 @@ For rollback, stop writes, restore the previous image/application and matching d
 
 ### Validation
 
-- Release source: \`${process.env.GITHUB_SHA}\`
+- Release source: \`${process.env.RELEASE_SHA || process.env.GITHUB_SHA}\`
 - AMD64/ARM64 PHP image manifest: \`${process.env.MANIFEST_DIGEST}\`
 ${compose ? `- AMD64/ARM64 Nginx image manifest: \`${compose.nginx}\`\n- Compose bundle SHA-256: \`${compose.checksum}\`\n` : ''}- Native archive SHA-256: \`${fs.readFileSync(`release-artifacts/eXtplorer-${version}-release.zip.sha256`, 'utf8').trim().split(/\s+/)[0]}\`
-- [Release checks and downloadable verification evidence](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID})
-- [Upgrade and release validation](https://github.com/${process.env.GITHUB_REPOSITORY}/blob/${tag}/docs/validation/release-${version}.md)
+- [Original release builds and verification evidence](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.RELEASE_SOURCE_RUN || process.env.GITHUB_RUN_ID})
+${process.env.RELEASE_SOURCE_RUN ? `- [Release recovery and deployment verification](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID})\n` : ''}- [Upgrade and release validation](https://github.com/${process.env.GITHUB_REPOSITORY}/blob/${tag}/docs/validation/release-${version}.md)
 `);

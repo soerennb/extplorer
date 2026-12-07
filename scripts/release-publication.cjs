@@ -138,7 +138,13 @@ function github(repository, execute = command) {
 
 function sha256(file) { return createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
 
-function verifySourceRun(run, jobs, tagSha) {
+function hasSuccessfulCompose(jobs) {
+    return jobs.some(({ name, conclusion }) => conclusion === 'success' && [
+        'Verify the published Docker stack', 'Verify the published Docker stack / Verify the published Docker stack',
+    ].includes(name));
+}
+
+function verifySourceRun(run, jobs, tagSha, allowComposeRecovery = false) {
     versionOf(run.head_branch);
     if (run.path !== '.github/workflows/release.yml' || run.event !== 'push' || run.status !== 'completed'
         || !['failure', 'success'].includes(run.conclusion) || run.head_sha !== tagSha) {
@@ -149,9 +155,12 @@ function verifySourceRun(run, jobs, tagSha) {
         'Publish container image / Create multi-architecture manifest'];
     const compose = requiresCompose(run.head_branch);
     if (compose) required.push('Publish Nginx image / Build amd64 image', 'Publish Nginx image / Build arm64 image',
-        'Publish Nginx image / Create multi-architecture manifest', 'Verify the published Docker stack');
+        'Publish Nginx image / Create multi-architecture manifest');
     for (const name of required) {
         if (!jobs.some((job) => job.name === name && job.conclusion === 'success')) throw new Error(`Source gate did not succeed: ${name}`);
+    }
+    if (compose && !allowComposeRecovery && !hasSuccessfulCompose(jobs)) {
+        throw new Error('Source gate did not succeed: Verify the published Docker stack');
     }
     return { tag: run.head_branch, sha: run.head_sha };
 }
@@ -237,12 +246,20 @@ if (require.main === module) {
                     jobs.push(...batch);
                     if (batch.length < 100) break;
                 }
-                const source = verifySourceRun(run, jobs, commit);
-                fs.appendFileSync(process.env.GITHUB_OUTPUT, `release_tag=${source.tag}\nrelease_sha=${source.sha}\nrequires_compose=${requiresCompose(source.tag)}\n`);
+                const source = verifySourceRun(run, jobs, commit, true);
+                const { artifacts } = api(`actions/runs/${id}/artifacts?name=release-publication`);
+                fs.appendFileSync(process.env.GITHUB_OUTPUT, [
+                    `release_tag=${source.tag}`,
+                    `release_sha=${source.sha}`,
+                    `requires_compose=${requiresCompose(source.tag)}`,
+                    `compose_verified=${hasSuccessfulCompose(jobs)}`,
+                    `has_publication_evidence=${artifacts.some(({ name, expired }) => name === 'release-publication' && !expired)}`,
+                    '',
+                ].join('\n'));
                 break;
             }
             case 'source-manifest': {
-                const manifest = JSON.parse(fs.readFileSync('release-artifacts/manifest.json'));
+                const manifest = JSON.parse(fs.readFileSync(path.join(process.env.RELEASE_DIRECTORY || 'release-artifacts', 'manifest.json')));
                 if (manifest.tag !== tag || manifest.sha !== process.env.RELEASE_SHA) throw new Error('Source manifest differs from verified tag/commit');
                 assertManifest(remote.inspect(versionOf(tag)), manifest.digest);
                 fs.appendFileSync(process.env.GITHUB_OUTPUT, `manifest_digest=${manifest.digest}\n`);

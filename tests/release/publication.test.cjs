@@ -217,6 +217,12 @@ test('resuming publication requires original successful archive and both image g
         'Publish Nginx image / Create multi-architecture manifest', 'Verify the published Docker stack'].map((name) => ({ name, conclusion: 'success' })));
     assert.deepEqual(verifySourceRun(modern, modernJobs, run.head_sha), { tag: modern.head_branch, sha: run.head_sha });
     assert.throws(() => verifySourceRun(modern, modernJobs.slice(0, -1), run.head_sha), /Verify the published Docker stack/);
+    assert.deepEqual(verifySourceRun(modern, modernJobs.slice(0, -1), run.head_sha, true), { tag: modern.head_branch, sha: run.head_sha });
+    assert.throws(() => verifySourceRun(modern, modernJobs.slice(0, -2), run.head_sha, true), /Publish Nginx image/);
+    const reusableJobs = modernJobs.slice(0, -1).concat({
+        name: 'Verify the published Docker stack / Verify the published Docker stack', conclusion: 'success',
+    });
+    assert.deepEqual(verifySourceRun(modern, reusableJobs, run.head_sha), { tag: modern.head_branch, sha: run.head_sha });
 });
 
 test('first minor alias is created only after publication and can resume', (t) => {
