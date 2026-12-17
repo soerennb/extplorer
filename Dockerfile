@@ -1,4 +1,4 @@
-FROM php:8.5.13-fpm-alpine3.24 AS builder
+FROM php:8.5.14-fpm-alpine3.24 AS builder
 
 ARG APP_VERSION=dev
 
@@ -6,7 +6,7 @@ ARG APP_VERSION=dev
 RUN apk add --no-cache \
         ca-certificates \
         'brotli-libs>=1.2.1-r0' \
-        'busybox>=1.37.0-r32' \
+        'busybox>=1.37.0-r33' \
         'curl>=8.23.0-r0' \
         icu-libs \
         'libcrypto3>=3.5.10-r0' \
@@ -17,7 +17,7 @@ RUN apk add --no-cache \
         'nghttp2-libs>=1.70.0-r0' \
         'openssl>=3.5.10-r0' \
         'sqlite-libs>=3.54.1-r0' \
-        'ssl_client>=1.37.0-r32' \
+        'ssl_client>=1.37.0-r33' \
     && apk add --no-cache --virtual .build-deps \
         icu-dev \
         libpng-dev \
@@ -53,7 +53,7 @@ RUN find /app -type f ! -path '/app/writable/*' -print0 \
     | sha256sum \
     | awk '{print $1}' > /image-content-sha256
 
-FROM php:8.5.13-fpm-alpine3.24
+FROM php:8.5.14-fpm-alpine3.24
 
 ARG APP_VERSION=dev
 ENV EXTPLORER_IMAGE_VERSION=${APP_VERSION}
@@ -62,7 +62,7 @@ ENV EXTPLORER_IMAGE_VERSION=${APP_VERSION}
 RUN apk add --no-cache \
         ca-certificates \
         'brotli-libs>=1.2.1-r0' \
-        'busybox>=1.37.0-r32' \
+        'busybox>=1.37.0-r33' \
         'curl>=8.23.0-r0' \
         icu-libs \
         'libcrypto3>=3.5.10-r0' \
@@ -73,7 +73,7 @@ RUN apk add --no-cache \
         'nghttp2-libs>=1.70.0-r0' \
         'openssl>=3.5.10-r0' \
         'sqlite-libs>=3.54.1-r0' \
-        'ssl_client>=1.37.0-r32' \
+        'ssl_client>=1.37.0-r33' \
         su-exec \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
