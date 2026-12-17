@@ -16,6 +16,7 @@ RUN apk add --no-cache \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
         'openssl>=3.5.10-r0' \
+        'sqlite-libs>=3.54.1-r0' \
         'ssl_client>=1.37.0-r32' \
     && apk add --no-cache --virtual .build-deps \
         icu-dev \
@@ -32,7 +33,7 @@ RUN apk add --no-cache \
 WORKDIR /app
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-COPY --from=composer:2.11.3 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.4 /usr/bin/composer /usr/local/bin/composer
 
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
@@ -71,7 +72,7 @@ RUN apk add --no-cache \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
         'openssl>=3.5.10-r0' \
-        sqlite-libs \
+        'sqlite-libs>=3.54.1-r0' \
         'ssl_client>=1.37.0-r32' \
         su-exec \
     && apk add --no-cache --virtual .build-deps \

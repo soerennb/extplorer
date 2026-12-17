@@ -4,6 +4,17 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- Update Symfony HTTP Client to 7.4.27, resolving eight advisories including CVE-2026-149652 and CVE-2026-151737.
+- Update Nginx to 1.31.11, including fixes for CVE-2026-137663 and CVE-2026-141133.
+- Require Alpine sqlite-libs 3.54.1-r0 or later in both PHP build stages for CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379.
+- Update the Composer build tool to 2.11.4 and the Node.js build toolchain to 24.24.0.
+
+### Changed
+
+- Update Playwright and vfsStream.
+
 ## [3.2.2] - 2026-12-07
 
 ### Security

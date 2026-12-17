@@ -43,7 +43,7 @@ jobs:
         with:
           php-version: "8.5"
           extensions: zip, json, gd, ftp, intl, mbstring, curl
-          tools: composer:2.11.3
+          tools: composer:2.11.4
       - name: Download verified archive
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

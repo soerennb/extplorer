@@ -14,7 +14,7 @@
     "test:release": "node --test tests/release/*.test.cjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@vue/compiler-dom": "^3.5.47",
     "vue": "^3.5.47"
   }
