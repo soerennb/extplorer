@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-18",
   "packages": [
     {
       "name": "vue",
-      "version": "3.5.47",
-      "source": "https://registry.npmjs.org/vue/-/vue-3.5.47.tgz",
-      "integrity": "sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==",
+      "version": "3.5.48",
+      "source": "https://registry.npmjs.org/vue/-/vue-3.5.48.tgz",
+      "integrity": "sha512-gKZNTRN5XnjUZsCxzP8FmJPh2CjeyQhigwnmCFugna0DrXhPFm6MQJvq2VBaE5sFcargITTOkpExdhUXzn6SOQ==",
       "files": {
-        "public/assets/js/vue.runtime.global.prod.js": "073ca6e06d839cab07c6bfe33951f01490219427534c6b259a4a1b6860d245c0"
+        "public/assets/js/vue.runtime.global.prod.js": "b93c5446c81308ef57e527a3195987ab739e401ea11ce41217c71665f9c74b7a"
       }
     },
     {
@@ -33,12 +33,12 @@
     },
     {
       "name": "sweetalert2",
-      "version": "11.26.26",
-      "source": "https://registry.npmjs.org/sweetalert2/-/sweetalert2-11.26.26.tgz",
-      "integrity": "sha512-ihhDJ/0wA+jpuakxnD5CTBzhos96NVSnt7iHoIS6IaqHFwkQNQ2Q4BJwXeHARfsCvhVH4o1GMm80LZRWN9ST6g==",
+      "version": "11.26.28",
+      "source": "https://registry.npmjs.org/sweetalert2/-/sweetalert2-11.26.28.tgz",
+      "integrity": "sha512-UCLlliU5dgAT9BKnCFYVd320uZukb219WyZQD+Tg441FSlR0YekSK25iPr0BaZqQ5Wjbj2ypku72dyEcPaK8lw==",
       "files": {
-        "public/assets/js/sweetalert2.min.js": "f4bfbd113bc52f347ce8b0d474f07733d726975f435a465c58a58d48b4ceccd3",
-        "public/assets/js/sweetalert2.all.min.js": "69b14d2b66bed32148742a10dad05301ea0b227798a85b596393dc7f66fc43c0",
+        "public/assets/js/sweetalert2.min.js": "2809b452b78fd09aa3de73a1a7089fd78a4baa3d05210f4e0267dc37e67302df",
+        "public/assets/js/sweetalert2.all.min.js": "666f7a5814f26ac4923ab4249c87a1b81540eea3b94928e32e64af7ba219d727",
         "public/assets/css/sweetalert2.min.css": "a1173e56fd474be04ddbefa81bd75cc465627ef2f5db261792e7d25fb7871743",
         "public/assets/licenses/sweetalert2.txt": "f4241641df235ea73c9390ff9354623cc0eaa54af5d242dd38872c196d7202bc"
       }
@@ -54,16 +54,16 @@
     },
     {
       "name": "diff2html",
-      "version": "3.8.1",
-      "source": "https://registry.npmjs.org/diff2html/-/diff2html-3.8.1.tgz",
-      "integrity": "sha512-bnT3sL4M/CTp8T/Oey43dooMLMZnsARjhP8YEyvvkwNzZbfA8y3+dRIlOGFuV9+7glC/oYLABMGjkz0+nsTfIA==",
+      "version": "3.8.17",
+      "source": "https://registry.npmjs.org/diff2html/-/diff2html-3.8.17.tgz",
+      "integrity": "sha512-rXokWotqN7fc8vOL/myy8NI3tDd9uOoyHPHUlC+CwUWaSVODB6WMG9yuk90X8tN1dkrNuOv2PnzvC3yaZWXlqQ==",
       "embeddedDependencies": [
         "diff@9.0.0",
         "@profoundlogic/hogan@3.0.4",
         "highlight.js@11.12.0"
       ],
       "files": {
-        "public/assets/js/diff2html-ui.min.js": "28321c1bb2b28ebd055bc95c9ecd686ede3a433e9741d8fb676739224c7a870e",
+        "public/assets/js/diff2html-ui.min.js": "5e06de4f036074fc160b702b66a3c6a6279c0405be8f3f7e6d16b3216fb2f096",
         "public/assets/css/diff2html.min.css": "1ef9da449d2372613223d55e863e79f90f8775be46b3772acee4eed6fb5b0d9e",
         "public/assets/licenses/diff2html.txt": "6de794566a8feb4233594420299cec2dbfba51ae57201763541a5e7d627cb245"
       }

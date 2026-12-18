@@ -78,7 +78,7 @@ still executed as `www-data` (UID 82). Keep the host secret file readable only b
 **Note for Portainer Users:** Do **not** simply paste the `docker-compose.yml` into the Web Editor. Use the "Repository" method to ensure Portainer clones the configuration files along with the compose file.
 
 - `ghcr.io/soerennb/extplorer3:latest` for the `extplorer-app` service (php-fpm); `latest` tracks the newest release that passed the release gates
-- `extplorer-web` built from `nginx:1.31.10-alpine3.24` with Alpine security updates
+- `extplorer-web` built from `nginx:1.31.11-alpine3.24` with Alpine security updates
 - An `extplorer-init` service that populates the shared code volume on first run and on image updates
 
 ### Volumes
@@ -185,8 +185,8 @@ installation (`DOKPLOY_NETWORK_NAME` defaults to `dokploy-network`). Do not publ
 If you are contributing to eXtplorer or building from source:
 
 1.  Clone the repository.
-2.  Use a supported PHP version (8.2 through 8.5) and Composer `2.11.3`.
-3.  Optional for frontend asset maintenance: use Node.js `24.23.0` LTS (`.nvmrc` / `.node-version`).
+2.  Use a supported PHP version (8.2 through 8.5) and Composer `2.11.4`.
+3.  Optional for frontend asset maintenance: use Node.js `24.24.0` LTS (`.nvmrc` / `.node-version`).
 4.  Install development dependencies: `./composer install`.
 5.  After changing translations, run `composer i18n:build` and `composer i18n:check`.
 6.  To create deployable archives, run `./build.sh`. It verifies the packaged login translations in every archive before reporting success.
