@@ -21,24 +21,78 @@
     --swal2-close-button-color: var(--bs-secondary-color);
     --swal2-timer-progress-bar-background: rgba(var(--bs-primary-rgb), 0.45);
 }
+.swal2-popup:not(.swal2-toast) {
+    padding: 0;
+    border: 1px solid var(--bs-border-color);
+    overflow: hidden;
+    text-align: left;
+}
 .swal2-popup .swal2-input,
 .swal2-popup .swal2-textarea,
 .swal2-popup .swal2-select {
     color: var(--bs-body-color);
 }
-.swal2-popup .swal2-styled {
-    border-radius: var(--bs-border-radius);
-    font-weight: 500;
-}
-.swal2-popup .swal2-title {
-    font-size: 1.35rem;
+.swal2-popup:not(.swal2-toast) .swal2-title {
+    width: 100%;
+    margin: 0;
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    font-size: 1.05rem;
     font-weight: 600;
+    text-align: left;
 }
-.swal2-popup .swal2-actions {
+.swal2-popup:not(.swal2-toast) .swal2-html-container {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-size: 0.95rem;
+}
+.swal2-popup:not(.swal2-toast) .swal2-actions {
+    width: 100%;
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--bs-border-color);
+    justify-content: flex-end;
     gap: 0.5rem;
 }
-.swal2-popup .swal2-input {
-    margin: 0.5rem 0;
+.swal2-popup:not(.swal2-toast) .swal2-styled {
+    margin: 0;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--bs-border-radius);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.swal2-popup:not(.swal2-toast) .swal2-input,
+.swal2-popup:not(.swal2-toast) .swal2-textarea,
+.swal2-popup:not(.swal2-toast) .swal2-select {
+    width: 100%;
+    margin: 0.25rem 0 0.5rem;
+    padding: 0.375rem 0.75rem;
+    height: auto;
+    box-sizing: border-box;
+    font-size: 0.875rem;
+    border-radius: var(--bs-border-radius);
+}
+.swal2-popup:not(.swal2-toast) .swal2-input-label {
+    width: 100%;
+    margin: 0.25rem 0;
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.swal2-popup:not(.swal2-toast) .swal2-validation-message {
+    margin: 0 1.25rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--bs-border-radius);
+    text-align: left;
+}
+.swal2-popup:not(.swal2-toast) .swal2-close {
+    top: 0.65rem;
+    right: 0.75rem;
+}
+.swal2-popup:not(.swal2-toast) .swal2-icon {
+    margin: 1rem auto 0;
 }
 
 /* The app shell is a fixed 100% height layout; SweetAlert2's height:auto

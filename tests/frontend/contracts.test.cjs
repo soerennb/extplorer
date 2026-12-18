@@ -103,6 +103,21 @@ test('settings writes omit operator-only paths and computed readiness fields', (
     assert.equal(Object.hasOwn(payload, 'email_delivery_verified_fingerprint'), false);
 });
 
+test('admin settings translations forward interpolation parameters', () => {
+    const seen = [];
+    const component = load('components/AdminSettings.js', 'AdminSettings', {
+        i18n: {
+            t: (key, params) => {
+                seen.push([key, params]);
+                return key === 'upload_php_limit_warning' ? `Server ${params.php} / ${params.configured}` : key;
+            }
+        }
+    });
+    const value = component.methods.t('upload_php_limit_warning', 'fallback', { php: '2M', configured: '100 MB' });
+    assert.equal(value, 'Server 2M / 100 MB');
+    assert.deepEqual(seen[0], ['upload_php_limit_warning', { php: '2M', configured: '100 MB' }]);
+});
+
 test('mail checks send only a recipient or an empty body', async () => {
     const requests = [];
     const component = load('components/AdminSettings.js', 'AdminSettings', {

@@ -46,6 +46,12 @@
             opacity: 0.75;
         }
 
+        .details-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1029;
+            background: rgba(15, 23, 42, 0.45);
+        }
         @media (max-width: 991.98px) {
             .sidebar { width: auto; border-right: none; }
             .details-pane {
@@ -228,7 +234,12 @@
             }
             .selection-dock-actions { margin-left: auto; gap: 0.3rem; }
             .selection-dock-label { display: none; }
-            .selection-dock-actions .btn { min-width: 2.25rem; min-height: 2.25rem; }
+            .selection-dock-actions .btn,
+            .selection-dock-clear { min-width: 44px; min-height: 44px; }
+            .list-sort-btn { min-height: 44px; padding: 0 0.25rem; }
+            .tree-toggle-btn { min-width: 44px; min-height: 44px; }
+            .tree-select-btn { min-height: 44px; }
+            .path-breadcrumb .breadcrumb-item a { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 0 0.2rem; margin: 0 -0.2rem; }
         }
 
         .navbar-logo { height: 48px; width: auto; margin-right: 10px; }
@@ -303,20 +314,29 @@
             .content-area .btn-sm,
             .details-pane .btn-sm,
             .selection-dock-actions .btn,
+            .selection-dock-clear,
             .details-pane .btn-close,
-            .bookmark-item-action {
+            .alert .btn-close,
+            .bookmark-item-action,
+            .mobile-search-panel .btn,
+            .email-setup-alert .btn-close,
+            .email-setup-alert .email-setup-action {
                 min-width: 44px;
                 min-height: 44px;
             }
+            .email-setup-alert { flex-wrap: wrap; padding: 0.75rem; gap: 0.5rem !important; }
+            .email-setup-alert .email-setup-text { flex: 1 1 calc(100% - 2.5rem); }
+            .email-setup-alert .email-setup-action { flex: 1 1 auto; justify-content: center; }
+            .email-setup-alert .btn-close { padding: 0.85rem; }
             .app-statusbar .form-select-sm { min-height: 44px; }
             .list-view .file-item { min-height: 44px; }
             .app-toolbar .btn-sm .d-none {
                 display: none !important;
             }
             .details-pane .btn-close { padding: 0.75rem; }
-            .selection-dock-actions .btn { min-width: 44px; min-height: 44px; }
             .sidebar .file-item,
             .sidebar .tree-item-interactive { min-height: 44px; }
+            .mobile-search-panel { position: sticky; top: 0; z-index: 4; }
             .app-statusbar-pagination {
                 width: 100%;
                 order: 3 !important;

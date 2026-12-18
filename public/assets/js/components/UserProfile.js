@@ -147,34 +147,45 @@ const UserProfile = {
                             {{ passwordMessage.text }}
                         </div>
 
+                        <form @submit.prevent="updatePassword">
                         <div class="mb-3 row">
                             <label class="col-sm-3 col-form-label" for="profile-current-password">{{ t('current_password') || 'Current Password' }}</label>
                             <div class="col-sm-9">
-                                <input
-                                    id="profile-current-password"
-                                    type="password"
-                                    class="form-control"
-                                    v-model="passwordForm.current"
-                                    :placeholder="t('password_placeholder') || '••••••••'"
-                                    autocomplete="current-password"
-                                >
+                                <div class="input-group">
+                                    <input
+                                        id="profile-current-password"
+                                        :type="showPassword.current ? 'text' : 'password'"
+                                        class="form-control"
+                                        v-model="passwordForm.current"
+                                        :placeholder="t('current_password_placeholder') || 'Enter current password'"
+                                        autocomplete="current-password"
+                                    >
+                                    <button type="button" class="btn btn-outline-secondary" @click="showPassword.current = !showPassword.current" :aria-label="showPassword.current ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="showPassword.current ? 'true' : 'false'">
+                                        <i :class="showPassword.current ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
                         <div class="mb-3 row">
                             <label class="col-sm-3 col-form-label" for="profile-new-password">{{ t('new_password') || 'New Password' }}</label>
                             <div class="col-sm-9">
-                                <input
-                                    id="profile-new-password"
-                                    type="password"
-                                    class="form-control"
-                                    :class="{ 'is-invalid': passwordTouched && passwordInvalid }"
-                                    v-model="passwordForm.new"
-                                    :placeholder="t('password_min_hint') || 'Min 12 chars'"
-                                    autocomplete="new-password"
-                                >
+                                <div class="input-group">
+                                    <input
+                                        id="profile-new-password"
+                                        :type="showPassword.new ? 'text' : 'password'"
+                                        class="form-control"
+                                        :class="{ 'is-invalid': passwordTouched && passwordInvalid }"
+                                        v-model="passwordForm.new"
+                                        :placeholder="t('password_min_hint') || 'Min 12 chars'"
+                                        autocomplete="new-password"
+                                    >
+                                    <button type="button" class="btn btn-outline-secondary" @click="showPassword.new = !showPassword.new" :aria-label="showPassword.new ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="showPassword.new ? 'true' : 'false'">
+                                        <i :class="showPassword.new ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                                    </button>
+                                </div>
 
-                                <div class="profile-strength mt-2" aria-live="polite">
+                                <div v-if="passwordForm.new.length > 0" class="profile-strength mt-2" aria-live="polite">
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="progress profile-strength-bar flex-grow-1" role="progressbar" :aria-valuenow="passwordStrength.score" aria-valuemin="0" aria-valuemax="4">
                                             <div class="progress-bar" :class="passwordStrength.widthClass + ' ' + passwordStrength.colorClass"></div>
@@ -187,7 +198,7 @@ const UserProfile = {
                                     {{ passwordInvalidMessage }}
                                 </div>
 
-                                <ul class="profile-password-hints mt-2 mb-0">
+                                <ul v-if="passwordForm.new.length > 0" class="profile-password-hints mt-2 mb-0">
                                     <li :class="passwordChecks.length ? 'text-success' : 'text-muted'">{{ t('password_rule_length') || 'At least 12 characters' }}</li>
                                     <li :class="passwordChecks.case ? 'text-success' : 'text-muted'">{{ t('password_rule_case') || 'Uppercase and lowercase letters' }}</li>
                                     <li :class="passwordChecks.number ? 'text-success' : 'text-muted'">{{ t('password_rule_number') || 'At least one number' }}</li>
@@ -199,15 +210,20 @@ const UserProfile = {
                         <div class="mb-3 row">
                             <label class="col-sm-3 col-form-label" for="profile-confirm-password">{{ t('confirm_new_password') || 'Confirm New Password' }}</label>
                             <div class="col-sm-9">
-                                <input
-                                    id="profile-confirm-password"
-                                    type="password"
-                                    class="form-control"
-                                    :class="{ 'is-invalid': passwordTouched && passwordMismatch }"
-                                    v-model="passwordForm.confirm"
-                                    :placeholder="t('password_confirm_hint') || 'Re-enter new password'"
-                                    autocomplete="new-password"
-                                >
+                                <div class="input-group">
+                                    <input
+                                        id="profile-confirm-password"
+                                        :type="showPassword.confirm ? 'text' : 'password'"
+                                        class="form-control"
+                                        :class="{ 'is-invalid': passwordTouched && passwordMismatch }"
+                                        v-model="passwordForm.confirm"
+                                        :placeholder="t('password_confirm_hint') || 'Re-enter new password'"
+                                        autocomplete="new-password"
+                                    >
+                                    <button type="button" class="btn btn-outline-secondary" @click="showPassword.confirm = !showPassword.confirm" :aria-label="showPassword.confirm ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="showPassword.confirm ? 'true' : 'false'">
+                                        <i :class="showPassword.confirm ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                                    </button>
+                                </div>
                                 <div v-if="passwordTouched && passwordMismatch" class="invalid-feedback d-block">
                                     {{ t('password_mismatch') || 'Passwords do not match' }}
                                 </div>
@@ -216,12 +232,13 @@ const UserProfile = {
 
                         <div class="mb-4 row">
                             <div class="col-sm-9 offset-sm-3">
-                                <button class="btn btn-primary btn-sm" @click="updatePassword" :disabled="passwordSaving || passwordInvalid">
+                                <button type="submit" class="btn btn-primary btn-sm" :disabled="passwordSaving || passwordInvalid">
                                     <span v-if="passwordSaving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                     {{ passwordSaving ? (t('updating') || 'Updating...') : (t('update') || 'Update') }}
                                 </button>
                             </div>
                         </div>
+                        </form>
 
                         <h6 class="border-bottom pb-2 mb-3 mt-4">{{ t('two_factor_auth') || 'Two-Factor Authentication' }}</h6>
 
@@ -393,6 +410,10 @@ const UserProfile = {
                     >
                         <h6 class="border-bottom pb-2 mb-3">{{ t('manage_mounts') || 'Manage Virtual Mounts' }}</h6>
                         <p class="small text-muted">{{ t('mounts_desc') || 'Mount external directories as folders in your root view.' }}</p>
+                        <div class="alert alert-light border small">
+                            <i class="ri-shield-keyhole-line me-1" aria-hidden="true"></i>
+                            {{ t('mounts_permission_hint', 'Creating mounts requires the mount_external permission and is limited by the administrator’s server allowlist.') }}
+                        </div>
 
                         <div v-if="mountMessage.text" class="alert" :class="mountMessage.type === 'success' ? 'alert-success' : 'alert-danger'" role="alert">
                             {{ mountMessage.text }}
@@ -604,6 +625,7 @@ const UserProfile = {
         const selectedLocale = ref(i18n.locale || (typeof i18n.preferredLocale === 'function' ? i18n.preferredLocale() : 'en'));
 
         const forcePasswordChange = ref(!!window.forcePasswordChange);
+        const showPassword = reactive({ current: false, new: false, confirm: false });
         const profileTabKey = 'extplorer_profile_tab';
         let modalInstance = null;
         let modalEl = null;
@@ -748,6 +770,7 @@ const UserProfile = {
             details,
             loading,
             passwordForm,
+            showPassword,
             passwordSaving,
             passwordMessage,
             passwordChecks,

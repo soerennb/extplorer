@@ -74,7 +74,7 @@
     "share_mode_upload_no_max_files": "Keine maximale Dateianzahl konfiguriert.",
     "share_created_at": "Erstellt",
     "share_link_active": "Öffentlicher Link aktiv",
-    "share_link_active_desc": "Jeder mit Zugriff auf diesen Link kann ihn gemäß den untenstehenden Einstellungen verwenden.",
+    "share_link_active_desc": "Dieser Link ist aktiv. Seine Einstellungen können nach dem Erstellen nicht bearbeitet werden. Teilen beenden, um sie zu ändern, oder einen neuen Link erstellen.",
     "share_public_link": "Öffentlicher Link",
     "share_open_link": "Link öffnen",
     "share_no_expiry": "Kein Ablauf",
@@ -93,5 +93,6 @@
     "share_expiry_in_days": "in {days} Tagen",
     "share_expiry_in_week": "in 1 Woche",
     "share_expiry_in_weeks": "in {weeks} Wochen",
-    "share_mode_not_allowed": "Dieser Freigabemodus ist laut Richtlinie nicht erlaubt."
+    "share_mode_not_allowed": "Dieser Freigabemodus ist laut Richtlinie nicht erlaubt.",
+    "share_recreate_hint": "Beenden Sie das Teilen, um Modus, Passwort oder Ablauf zu ändern, und erstellen Sie dann einen neuen Link."
 }

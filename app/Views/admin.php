@@ -69,6 +69,8 @@
             .admin-page { flex-direction: column; }
             .admin-sidebar { width: 280px !important; border-right: 1px solid var(--bs-border-color) !important; border-bottom: none !important; }
             .admin-main-header { position: static; flex-wrap: wrap; padding: 0.75rem 1rem; gap: 0.5rem; }
+            .admin-mobile-bar .btn,
+            .admin-sidebar .btn-close { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
             .admin-main-header .btn { white-space: nowrap; }
             .admin-main-body { padding: 1rem 0.75rem; }
         }

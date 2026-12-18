@@ -74,7 +74,7 @@
     "share_mode_upload_no_max_files": "Nie je nastavený max. počet súborov.",
     "share_created_at": "Vytvorené",
     "share_link_active": "Verejný odkaz je aktívny",
-    "share_link_active_desc": "Každý s prístupom k tomuto odkazu ho môže používať podľa nastavení nižšie.",
+    "share_link_active_desc": "Tento odkaz je aktívny. Jeho nastavenia sa po vytvorení nedajú upraviť. Zdieľanie zastavte, ak ich chcete zmeniť, alebo vytvorte nový odkaz.",
     "share_public_link": "Verejný odkaz",
     "share_open_link": "Otvoriť odkaz",
     "share_no_expiry": "Bez vypršania",
@@ -93,5 +93,6 @@
     "share_expiry_in_days": "za {days} dní",
     "share_expiry_in_week": "za 1 týždeň",
     "share_expiry_in_weeks": "za {weeks} týždňov",
-    "share_mode_not_allowed": "Tento režim zdieľania nie je povolený pravidlami."
+    "share_mode_not_allowed": "Tento režim zdieľania nie je povolený pravidlami.",
+    "share_recreate_hint": "Zastavte zdieľanie, aby ste zmenili režim, heslo alebo platnosť, a potom vytvorte nový odkaz."
 }

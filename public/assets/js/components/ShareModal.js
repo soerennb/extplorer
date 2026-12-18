@@ -1,10 +1,10 @@
 const ShareModal = {
     template: `
-    <div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalTitle">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="ri-share-line me-2"></i> {{ t('share_title') || 'Share' }}</h5>
+                    <h5 class="modal-title" id="shareModalTitle"><i class="ri-share-line me-2"></i> {{ t('share_title') || 'Share' }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="modal-body">
@@ -43,6 +43,7 @@ const ShareModal = {
                             <button class="btn btn-outline-secondary" @click="openLink"><i class="ri-external-link-line me-1" aria-hidden="true"></i>{{ t('share_open_link', 'Open link') }}</button>
                             <button class="btn btn-danger" :disabled="loading" @click="deleteShare">{{ t('stop_sharing') || 'Stop Sharing' }}</button>
                         </div>
+                        <div class="form-text mt-2">{{ t('share_recreate_hint', 'Stop sharing to change the mode, password or expiry, then create a new link.') }}</div>
                     </div>
 
                     <div v-else>
@@ -54,6 +55,7 @@ const ShareModal = {
                             </button>
                         </div>
 
+                        <form @submit.prevent="createShare">
                         <div v-if="policyLoaded" class="alert alert-light border small">
                             <div v-if="policy.require_password">
                                 <strong>{{ t('share_policy_password_required', 'Password is required by policy.') }}</strong>
@@ -137,7 +139,8 @@ const ShareModal = {
                             <div v-else class="form-text">{{ t('share_no_expiry_hint', 'This link will not expire unless it is revoked.') }}</div>
                         </div>
 
-                        <button class="btn btn-primary w-100" :disabled="loading" @click="createShare">{{ t('create_link') || 'Create Link' }}</button>
+                        <button type="submit" class="btn btn-primary w-100" :disabled="loading">{{ t('create_link') || 'Create Link' }}</button>
+                        </form>
                     </div>
                 </div>
             </div>

@@ -74,7 +74,7 @@
     "share_mode_upload_no_max_files": "No max file count configured.",
     "share_created_at": "Created",
     "share_link_active": "Public link active",
-    "share_link_active_desc": "Anyone with access to this link can use it according to the settings below.",
+    "share_link_active_desc": "This link is active. Its settings cannot be edited after creation. Stop sharing to change them or create a new link.",
     "share_public_link": "Public link",
     "share_open_link": "Open link",
     "share_no_expiry": "No expiry",
@@ -93,5 +93,6 @@
     "share_expiry_in_days": "in {days} days",
     "share_expiry_in_week": "in 1 week",
     "share_expiry_in_weeks": "in {weeks} weeks",
-    "share_mode_not_allowed": "Share mode is not allowed by policy."
+    "share_mode_not_allowed": "Share mode is not allowed by policy.",
+    "share_recreate_hint": "Stop sharing to change the mode, password or expiry, then create a new link."
 }

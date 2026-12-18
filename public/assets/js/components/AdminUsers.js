@@ -60,6 +60,7 @@ const AdminUsers = {
                     <h6 class="mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h6>
                     <div class="small text-muted">{{ t('admin_users_changes_apply', 'Changes apply immediately on save.') }}</div>
                 </div>
+                <div v-if="formError" class="alert alert-danger small py-2" role="alert">{{ formError }}</div>
                 <div class="row g-2">
                     <div class="col-md-6" v-if="isNew">
                         <label class="form-label small" for="adminUserUsername">{{ t('admin_users_field_username', 'Username') }}</label>
@@ -154,6 +155,7 @@ const AdminUsers = {
             editingUser: null,
             isNew: false,
             isSavingUser: false,
+            formError: null,
             effectivePermissions: { username: null, perms: [], loading: false },
             currentUsername: window.username
         };
@@ -224,6 +226,7 @@ const AdminUsers = {
         },
         showAddForm() {
             this.isNew = true;
+            this.formError = null;
             this.editingUser = {
                 username: '',
                 password: '',
@@ -237,6 +240,7 @@ const AdminUsers = {
         },
         editUser(user) {
             this.isNew = false;
+            this.formError = null;
             this.editingUser = {
                 ...user,
                 password: '',
@@ -248,10 +252,29 @@ const AdminUsers = {
         },
         cancelEdit() {
             this.editingUser = null;
+            this.formError = null;
             this.effectivePermissions = { username: null, perms: [], loading: false };
         },
         async saveUser() {
             if (!this.editingUser) return;
+            this.formError = null;
+            const username = String(this.editingUser.username || '').trim();
+            if (this.isNew && !username) {
+                this.formError = this.t('admin_users_username_required', 'Username is required.');
+                return;
+            }
+            if (this.isNew && !String(this.editingUser.password || '').trim()) {
+                this.formError = this.t('admin_users_password_required', 'Password is required for a new user.');
+                return;
+            }
+            if (this.isNew && !String(this.editingUser.home_dir || '').trim()) {
+                this.formError = this.t('admin_users_home_required', 'Home directory is required.');
+                return;
+            }
+            if (this.isNew) this.editingUser.username = username;
+            if (this.editingUser.home_dir !== undefined) {
+                this.editingUser.home_dir = String(this.editingUser.home_dir).trim();
+            }
             this.isSavingUser = true;
             try {
                 if (this.isNew) {
@@ -269,6 +292,7 @@ const AdminUsers = {
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_saved', 'User saved.'));
                 this.editingUser = null;
+                this.formError = null;
             } catch (e) {
                 this.error = e.message;
                 this.toastError(this.t('admin_users_save_failed', 'Failed to save user.'));

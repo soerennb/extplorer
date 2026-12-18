@@ -6,12 +6,16 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 const _hoisted_1 = {
   class: "modal fade",
   id: "fileHistoryModal",
-  tabindex: "-1"
+  tabindex: "-1",
+  "aria-labelledby": "fileHistoryModalTitle"
 }
 const _hoisted_2 = { class: "modal-dialog modal-dialog-centered" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
-const _hoisted_5 = { class: "modal-title" }
+const _hoisted_5 = {
+  class: "modal-title",
+  id: "fileHistoryModalTitle"
+}
 const _hoisted_6 = ["aria-label"]
 const _hoisted_7 = { class: "modal-body" }
 const _hoisted_8 = {

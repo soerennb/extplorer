@@ -49,6 +49,10 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
         .login-logo { width: 160px; height: auto; }
         .login-subtitle { color: var(--bs-secondary-color); }
         .form-hint { color: var(--bs-secondary-color); }
+        .login-shell .form-check { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; min-height: 44px; }
+        .login-shell .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0.05rem; flex: 0 0 auto; }
+        .login-shell .form-check-label { flex: 1; }
+        .login-shell .form-check .form-text { flex: 1 0 100%; }
         .remote-card { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); }
         .remote-test-status { margin-top: 0.75rem; }
         .btn-check:checked + .btn-outline-primary {
@@ -64,7 +68,8 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
     </style>
 </head>
 <body>
-    <div class="login-shell">
+    <main class="login-shell">
+        <h1 class="visually-hidden"><?= esc($lt('login_sign_in', 'Sign in')) ?> – eXtplorer 3</h1>
         <div class="row g-0">
             <div class="col-lg-5 login-side p-4 p-lg-5 d-flex flex-column justify-content-between">
                 <div>
@@ -84,7 +89,7 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
             <div class="col-lg-7 login-panel p-4 p-lg-5">
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
-                        <h3 class="fw-semibold mb-1"><?= esc($lt('login_sign_in', 'Sign in')) ?></h3>
+                        <h2 class="h3 fw-semibold mb-1"><?= esc($lt('login_sign_in', 'Sign in')) ?></h2>
                         <div class="login-subtitle"><?= esc(!empty($remote_login_enabled)
                             ? $lt('login_subtitle', 'Choose a connection mode and continue.')
                             : $lt('login_subtitle_local', 'Sign in to continue.')) ?></div>
@@ -222,11 +227,11 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
                         <div class="form-text" id="remember_me_hint"><?= esc($lt('remember_me_hint', 'Keeps local sign-in active for 30 days. Do not use this on shared devices.')) ?></div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100" data-testid="login-submit"><?= esc($lt('login_submit', 'Login')) ?></button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100" data-testid="login-submit"><?= esc($lt('login_submit', 'Sign in')) ?></button>
                 </form>
             </div>
         </div>
-    </div>
+    </main>
 
     <script <?= csp_script_nonce() ?>>
         const loginMessages = <?= json_encode($login_t ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;

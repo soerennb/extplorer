@@ -343,7 +343,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await confirmDialog(page);
 
   await fileItem(page, originalName).click();
-  await page.getByTestId("selection-more").click();
+  await page.getByTestId("toolbar-more-actions").click();
   await page.getByRole("link", { name: "Version History" }).click();
   await expect(page.locator("#fileHistoryModal")).toBeVisible();
   await expect(page.locator("#fileHistoryModal tbody tr")).toHaveCount(1);
@@ -362,8 +362,8 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   );
   await fileItem(page, originalName).click();
   await fileItem(page, comparisonName).click({ modifiers: ["Control"] });
-  await page.getByTestId("selection-more").click();
-  await page.getByRole("link", { name: "Diff" }).click();
+  await page.getByTestId("toolbar-more-actions").click();
+  await page.getByRole("link", { name: "Compare" }).click();
   await expect(page.locator("#diffModal")).toBeVisible();
   await expect(page.locator("#diffViewer .d2h-file-wrapper")).toBeVisible();
   await expect(page.locator("#diffViewer")).toContainText(
@@ -388,8 +388,8 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   expect(downloadedPath).not.toBeNull();
   expect(await fs.readFile(downloadedPath, "utf8")).toBe(updatedContent);
 
-  await page.getByTestId("selection-more").click();
-  await page.getByTestId("selection-rename").click();
+  await page.getByTestId("toolbar-more-actions").click();
+  await page.getByTestId("toolbar-rename").click();
   await page.locator(".swal2-input").fill(renamedName);
   await confirmDialog(page);
   await expect(fileItem(page, renamedName)).toBeVisible();

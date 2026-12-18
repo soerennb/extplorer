@@ -24,12 +24,13 @@
             return $fallback !== '' ? $fallback : $key;
         };
 
-        $shareTitle = $share['subject'] ?? (
-            $is_file
+        $shareTitle = $share['subject'] ?? '';
+        if (!is_string($shareTitle) || trim($shareTitle) === '') {
+            $shareTitle = $is_file
                 ? ($filename ?? ($share['display_name'] ?? $st('shared_item', 'Shared Item')))
-                : ($share['display_name'] ?? $st('shared_content', 'Shared Content'))
-        );
-        if (($share['source'] ?? '') === 'transfer' && empty($share['subject'])) {
+                : ($share['display_name'] ?? $st('shared_content', 'Shared Content'));
+        }
+        if (($share['source'] ?? '') === 'transfer' && trim((string)($share['subject'] ?? '')) === '') {
             $shareTitle = $st('shared_file_transfer', 'File Transfer');
         }
         $shareMode = $share['mode'] ?? 'read';

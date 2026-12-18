@@ -88,7 +88,7 @@ function buildRootRender(viewName, marker, outputName, globalName) {
 
 buildComponents();
 buildRootRender('app_template.php', '<div id="app" v-cloak data-testid="app-shell">', 'app-render.js', 'appTemplateRender');
-buildRootRender('shared_template.php', '<div id="app" class="shared-container">', 'shared-render.js', 'sharedAppTemplateRender');
+buildRootRender('shared_template.php', '<div id="app" class="shared-container"', 'shared-render.js', 'sharedAppTemplateRender');
 
 const runtimeSource = require.resolve('vue/dist/vue.runtime.global.prod.js');
 write(

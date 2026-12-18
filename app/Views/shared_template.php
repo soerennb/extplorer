@@ -1,10 +1,10 @@
-    <div id="app" class="shared-container">
+    <div id="app" class="shared-container" role="main">
         <div class="shared-header">
             <div>
                 <div class="shared-brand">
-                    <img :src="baseUrl + 'logo-dark.svg'" height="32" alt="eXtplorer logo">
+                    <img :src="baseUrl + 'logo-dark.svg'" width="120" height="32" alt="eXtplorer logo">
                     <div>
-                        <h5 class="shared-title">{{ shareTitle }}</h5>
+                        <h1 class="h5 shared-title">{{ shareTitle }}</h1>
                         <p class="shared-subtitle text-muted small">{{ t('shared_via', 'Shared via eXtplorer') }}</p>
                     </div>
                 </div>
@@ -43,7 +43,7 @@
         <div class="file-list">
             <div v-if="isFile" class="preview-box">
                     <i class="ri-file-text-line preview-icon"></i>
-                    <h4 class="mt-3">{{ filename }}</h4>
+                    <h2 class="h4 mt-3">{{ filename }}</h2>
                     <p class="text-muted">{{ formatSize(size) }}</p>
                     <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">{{ t('shared_download_file', 'Download File') }}</a>
                 </div>
@@ -217,12 +217,12 @@
         </div>
 
         <!-- Preview Modal -->
-        <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="sharedPreviewModalTitle">
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content bg-dark border-0 shadow-lg">
                     <div class="modal-header border-0 py-2">
-                        <h6 class="modal-title text-white">{{ previewState.filename }}</h6>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <h6 class="modal-title text-white" id="sharedPreviewModalTitle">{{ previewState.filename }}</h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
                         <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh">

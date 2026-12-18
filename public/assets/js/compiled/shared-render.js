@@ -5,7 +5,7 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 const _hoisted_1 = { class: "shared-header" }
 const _hoisted_2 = { class: "shared-brand" }
 const _hoisted_3 = ["src"]
-const _hoisted_4 = { class: "shared-title" }
+const _hoisted_4 = { class: "h5 shared-title" }
 const _hoisted_5 = { class: "shared-subtitle text-muted small" }
 const _hoisted_6 = { class: "shared-meta" }
 const _hoisted_7 = { class: "badge shared-meta-pill" }
@@ -41,7 +41,7 @@ const _hoisted_18 = {
   key: 0,
   class: "preview-box"
 }
-const _hoisted_19 = { class: "mt-3" }
+const _hoisted_19 = { class: "h4 mt-3" }
 const _hoisted_20 = { class: "text-muted" }
 const _hoisted_21 = ["href"]
 const _hoisted_22 = {
@@ -159,21 +159,26 @@ const _hoisted_84 = {
 const _hoisted_85 = {
   class: "modal fade",
   id: "previewModal",
-  tabindex: "-1"
+  tabindex: "-1",
+  "aria-labelledby": "sharedPreviewModalTitle"
 }
 const _hoisted_86 = { class: "modal-dialog modal-xl modal-dialog-centered" }
 const _hoisted_87 = { class: "modal-content bg-dark border-0 shadow-lg" }
 const _hoisted_88 = { class: "modal-header border-0 py-2" }
-const _hoisted_89 = { class: "modal-title text-white" }
-const _hoisted_90 = { class: "modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" }
-const _hoisted_91 = ["src"]
+const _hoisted_89 = {
+  class: "modal-title text-white",
+  id: "sharedPreviewModalTitle"
+}
+const _hoisted_90 = ["aria-label"]
+const _hoisted_91 = { class: "modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" }
 const _hoisted_92 = ["src"]
-const _hoisted_93 = {
+const _hoisted_93 = ["src"]
+const _hoisted_94 = {
   key: 2,
   class: "p-5 w-100"
 }
-const _hoisted_94 = ["src"]
 const _hoisted_95 = ["src"]
+const _hoisted_96 = ["src"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -185,11 +190,12 @@ return function render(_ctx, _cache) {
           _createElementVNode("div", _hoisted_2, [
             _createElementVNode("img", {
               src: baseUrl + 'logo-dark.svg',
+              width: "120",
               height: "32",
               alt: "eXtplorer logo"
             }, null, 8 /* PROPS */, _hoisted_3),
             _createElementVNode("div", null, [
-              _createElementVNode("h5", _hoisted_4, _toDisplayString(shareTitle), 1 /* TEXT */),
+              _createElementVNode("h1", _hoisted_4, _toDisplayString(shareTitle), 1 /* TEXT */),
               _createElementVNode("p", _hoisted_5, _toDisplayString(t('shared_via', 'Shared via eXtplorer')), 1 /* TEXT */)
             ])
           ]),
@@ -252,7 +258,7 @@ return function render(_ctx, _cache) {
         isFile
           ? (_openBlock(), _createElementBlock("div", _hoisted_18, [
               _cache[8] || (_cache[8] = _createElementVNode("i", { class: "ri-file-text-line preview-icon" }, null, -1 /* CACHED */)),
-              _createElementVNode("h4", _hoisted_19, _toDisplayString(filename), 1 /* TEXT */),
+              _createElementVNode("h2", _hoisted_19, _toDisplayString(filename), 1 /* TEXT */),
               _createElementVNode("p", _hoisted_20, _toDisplayString(formatSize(size)), 1 /* TEXT */),
               _createElementVNode("a", {
                 href: baseUrl + 's/' + hash + '/download',
@@ -511,19 +517,20 @@ return function render(_ctx, _cache) {
           _createElementVNode("div", _hoisted_87, [
             _createElementVNode("div", _hoisted_88, [
               _createElementVNode("h6", _hoisted_89, _toDisplayString(previewState.filename), 1 /* TEXT */),
-              _cache[16] || (_cache[16] = _createElementVNode("button", {
+              _createElementVNode("button", {
                 type: "button",
                 class: "btn-close btn-close-white",
-                "data-bs-dismiss": "modal"
-              }, null, -1 /* CACHED */))
+                "data-bs-dismiss": "modal",
+                "aria-label": t('close', 'Close')
+              }, null, 8 /* PROPS */, _hoisted_90)
             ]),
-            _createElementVNode("div", _hoisted_90, [
+            _createElementVNode("div", _hoisted_91, [
               (previewState.type === 'image')
                 ? (_openBlock(), _createElementBlock("img", {
                     key: 0,
                     src: previewState.src,
                     class: "img-fluid rounded max-h-80vh"
-                  }, null, 8 /* PROPS */, _hoisted_91))
+                  }, null, 8 /* PROPS */, _hoisted_92))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'video')
                 ? (_openBlock(), _createElementBlock("video", {
@@ -532,17 +539,17 @@ return function render(_ctx, _cache) {
                     controls: "",
                     autoplay: "",
                     class: "w-100 max-h-80vh"
-                  }, null, 8 /* PROPS */, _hoisted_92))
+                  }, null, 8 /* PROPS */, _hoisted_93))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'audio')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_93, [
-                    _cache[17] || (_cache[17] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
+                ? (_openBlock(), _createElementBlock("div", _hoisted_94, [
+                    _cache[16] || (_cache[16] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
                     _createElementVNode("audio", {
                       src: previewState.src,
                       controls: "",
                       autoplay: "",
                       class: "w-100"
-                    }, null, 8 /* PROPS */, _hoisted_94)
+                    }, null, 8 /* PROPS */, _hoisted_95)
                   ]))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'pdf')
@@ -550,7 +557,7 @@ return function render(_ctx, _cache) {
                     key: 3,
                     src: previewState.src,
                     class: "w-100 preview-pdf-frame"
-                  }, null, 8 /* PROPS */, _hoisted_95))
+                  }, null, 8 /* PROPS */, _hoisted_96))
                 : _createCommentVNode("v-if", true)
             ])
           ])

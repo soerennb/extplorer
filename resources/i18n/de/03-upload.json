@@ -46,5 +46,6 @@
     "upload_max_size": "Maximale Dateigröße: {size}",
     "upload_max_size_unlimited": "Kein Größenlimit konfiguriert",
     "upload_php_limit_warning": "Das Server-Upload-Limit ({php}) liegt unter dem konfigurierten Limit ({configured}). Größere Dateien schlagen fehl.",
-    "upload_exceeds_limit": "Die Datei überschreitet die maximale Upload-Größe von {size}."
+    "upload_exceeds_limit": "Die Datei überschreitet die maximale Upload-Größe von {size}.",
+    "upload_limit_contact_admin": "Wenden Sie sich an den Administrator, wenn Sie größere Dateien hochladen müssen."
 }

@@ -7,12 +7,16 @@ const _hoisted_1 = {
   class: "modal fade",
   id: "uploadModal",
   tabindex: "-1",
-  "data-bs-backdrop": "static"
+  "data-bs-backdrop": "static",
+  "aria-labelledby": "uploadModalTitle"
 }
-const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered" }
+const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
-const _hoisted_5 = { class: "modal-title" }
+const _hoisted_5 = {
+  class: "modal-title",
+  id: "uploadModalTitle"
+}
 const _hoisted_6 = ["aria-label"]
 const _hoisted_7 = { class: "modal-body" }
 const _hoisted_8 = ["onDragover", "onDragleave", "onDrop"]
@@ -31,7 +35,7 @@ const _hoisted_17 = { class: "d-flex flex-wrap gap-2 small text-muted mb-3" }
 const _hoisted_18 = { class: "ms-md-auto" }
 const _hoisted_19 = {
   key: 1,
-  class: "alert alert-warning small py-2"
+  class: "form-text small mb-3"
 }
 const _hoisted_20 = { class: "row g-3 mb-3" }
 const _hoisted_21 = { class: "col-md-7" }
@@ -199,13 +203,13 @@ return function render(_ctx, _cache) {
                 _createTextVNode(_toDisplayString(maxSizeLabel), 1 /* TEXT */)
               ])
             ]),
-            phpLimitWarning
+            serverLimitConstrains
               ? (_openBlock(), _createElementBlock("div", _hoisted_19, [
                   _cache[7] || (_cache[7] = _createElementVNode("i", {
-                    class: "ri-alert-line me-1",
+                    class: "ri-information-line me-1",
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)),
-                  _createTextVNode(_toDisplayString(phpLimitWarning), 1 /* TEXT */)
+                  _createTextVNode(_toDisplayString(t('upload_limit_contact_admin', 'Contact your administrator if you need to upload larger files.')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
             _createElementVNode("div", _hoisted_20, [
@@ -511,14 +515,8 @@ return function render(_ctx, _cache) {
             if (!effectiveMaxBytes.value) return t('upload_max_size_unlimited', 'No size limit configured');
             return t('upload_max_size', 'Max file size: {size}', { size: formatSize(effectiveMaxBytes.value) });
         });
-        const phpLimitWarning = computed(() => {
-            if (configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value) {
-                return t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
-                    php: config.phpUploadMax,
-                    configured: config.uploadMaxFileMb + ' MB'
-                });
-            }
-            return '';
+        const serverLimitConstrains = computed(() => {
+            return configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value;
         });
 
         const askConflict = async (name, path) => {
@@ -650,7 +648,7 @@ return function render(_ctx, _cache) {
             completedCount, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
             triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
-            maxSizeLabel, phpLimitWarning
+            maxSizeLabel, serverLimitConstrains
         };
     }
 };

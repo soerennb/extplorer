@@ -40,7 +40,7 @@ const AdminSettings = {
 
             <form @submit.prevent="saveSettings">
                 <div v-if="settingsTab === 'email'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_email_heading', 'Email Configuration') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_email_heading', 'Email Configuration') }}</h2>
                     <div v-if="settings.email_delivery_ready" class="alert alert-success small">
                         {{ t('admin_settings_email_ready', 'Email delivery is ready for file transfers.') }}
                     </div>
@@ -52,15 +52,15 @@ const AdminSettings = {
                     </div>
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_protocol', 'Protocol') }}</label>
-                            <select class="form-select form-select-sm" v-model="settings.email_protocol" :aria-label="t('admin_settings_email_protocol', 'Protocol')">
+                            <label class="form-label small fw-bold" for="adminEmailProtocol">{{ t('admin_settings_email_protocol', 'Protocol') }}</label>
+                            <select id="adminEmailProtocol" name="email_protocol" class="form-select form-select-sm" v-model="settings.email_protocol" :aria-label="t('admin_settings_email_protocol', 'Protocol')">
                                 <option value="smtp">{{ t('admin_settings_email_protocol_smtp', 'SMTP') }}</option>
                                 <option value="sendmail">{{ t('admin_settings_email_protocol_sendmail', 'Sendmail') }}</option>
                                 <option value="mail">{{ t('admin_settings_email_protocol_mail', 'PHP mail()') }}</option>
                             </select>
                         </div>
                         <div class="col-md-8" v-if="settings.email_protocol === 'sendmail'">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_sendmail_path', 'Sendmail Path') }}</label>
+                            <div class="form-label small fw-bold">{{ t('admin_settings_email_sendmail_path', 'Sendmail Path') }}</div>
                             <div class="form-control-plaintext small text-break">{{ settings.sendmail_path }}</div>
                             <div class="form-text">{{ t('admin_settings_sendmail_managed', 'The server operator configures this program. It cannot be changed here.') }}</div>
                             <div v-if="settings.email_delivery_reason === 'sendmail_migration_required' || settings.email_delivery_reason === 'sendmail_unavailable'" class="alert alert-warning small mt-2">
@@ -71,63 +71,63 @@ const AdminSettings = {
 
                     <div v-if="settings.email_protocol === 'smtp'" class="row g-3 mt-1">
                         <div class="col-md-8">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_smtp_host', 'SMTP Host') }}</label>
-                            <input type="text" class="form-control form-control-sm" v-model="settings.smtp_host" :aria-label="t('admin_settings_email_smtp_host', 'SMTP Host')" :placeholder="t('admin_settings_email_smtp_host_placeholder', 'smtp.example.com')">
+                            <label class="form-label small fw-bold" for="adminSmtpHost">{{ t('admin_settings_email_smtp_host', 'SMTP Host') }}</label>
+                            <input id="adminSmtpHost" name="smtp_host" type="text" class="form-control form-control-sm" v-model="settings.smtp_host" :aria-label="t('admin_settings_email_smtp_host', 'SMTP Host')" :placeholder="t('admin_settings_email_smtp_host_placeholder', 'smtp.example.com')">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_port', 'Port') }}</label>
-                            <input type="number" class="form-control form-control-sm" v-model.number="settings.smtp_port" :aria-label="t('admin_settings_email_port', 'Port')" :placeholder="t('admin_settings_email_port_placeholder', '587')">
+                            <label class="form-label small fw-bold" for="adminSmtpPort">{{ t('admin_settings_email_port', 'Port') }}</label>
+                            <input id="adminSmtpPort" name="smtp_port" type="number" class="form-control form-control-sm" v-model.number="settings.smtp_port" :aria-label="t('admin_settings_email_port', 'Port')" :placeholder="t('admin_settings_email_port_placeholder', '587')">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_username', 'Username') }}</label>
-                            <input type="text" class="form-control form-control-sm" v-model="settings.smtp_user" :aria-label="t('admin_settings_email_username', 'Username')" autocomplete="username">
+                            <label class="form-label small fw-bold" for="adminSmtpUser">{{ t('admin_settings_email_username', 'Username') }}</label>
+                            <input id="adminSmtpUser" name="smtp_user" type="text" class="form-control form-control-sm" v-model="settings.smtp_user" :aria-label="t('admin_settings_email_username', 'Username')" autocomplete="username">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_password', 'Password') }}</label>
-                            <input type="password" class="form-control form-control-sm" v-model="settings.smtp_pass" :aria-label="t('admin_settings_email_password', 'Password')" :placeholder="t('admin_settings_email_password_placeholder', '********')" autocomplete="new-password">
+                            <label class="form-label small fw-bold" for="adminSmtpPass">{{ t('admin_settings_email_password', 'Password') }}</label>
+                            <input id="adminSmtpPass" name="smtp_pass" type="password" class="form-control form-control-sm" v-model="settings.smtp_pass" :aria-label="t('admin_settings_email_password', 'Password')" :placeholder="t('admin_settings_email_password_placeholder', '********')" autocomplete="new-password">
                             <div class="form-text">{{ t('admin_settings_email_password_hint', 'Leave masked to keep the existing password.') }}</div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_encryption', 'Encryption') }}</label>
-                            <select class="form-select form-select-sm" v-model="settings.smtp_crypto" :aria-label="t('admin_settings_email_encryption', 'Encryption')">
+                            <label class="form-label small fw-bold" for="adminSmtpCrypto">{{ t('admin_settings_email_encryption', 'Encryption') }}</label>
+                            <select id="adminSmtpCrypto" name="smtp_crypto" class="form-select form-select-sm" v-model="settings.smtp_crypto" :aria-label="t('admin_settings_email_encryption', 'Encryption')">
                                 <option value="tls">{{ t('admin_settings_email_encryption_tls', 'TLS') }}</option>
                                 <option value="ssl">{{ t('admin_settings_email_encryption_ssl', 'SSL') }}</option>
                                 <option value="">{{ t('admin_settings_email_encryption_none', 'None') }}</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_from_email', 'From Email') }}</label>
-                            <input type="email" class="form-control form-control-sm" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
+                            <label class="form-label small fw-bold" for="adminEmailFromSmtp">{{ t('admin_settings_email_from_email', 'From Email') }}</label>
+                            <input id="adminEmailFromSmtp" name="email_from" type="email" class="form-control form-control-sm" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_from_name', 'From Name') }}</label>
-                            <input type="text" class="form-control form-control-sm" v-model="settings.email_from_name" :aria-label="t('admin_settings_email_from_name', 'From Name')">
+                            <label class="form-label small fw-bold" for="adminEmailFromNameSmtp">{{ t('admin_settings_email_from_name', 'From Name') }}</label>
+                            <input id="adminEmailFromNameSmtp" name="email_from_name" type="text" class="form-control form-control-sm" v-model="settings.email_from_name" :aria-label="t('admin_settings_email_from_name', 'From Name')">
                         </div>
                     </div>
 
                     <div v-if="settings.email_protocol !== 'smtp'" class="row g-3 mt-1">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_from_email', 'From Email') }}</label>
-                            <input type="email" class="form-control form-control-sm" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
+                            <label class="form-label small fw-bold" for="adminEmailFromOther">{{ t('admin_settings_email_from_email', 'From Email') }}</label>
+                            <input id="adminEmailFromOther" name="email_from" type="email" class="form-control form-control-sm" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_email_from_name', 'From Name') }}</label>
-                            <input type="text" class="form-control form-control-sm" v-model="settings.email_from_name" :aria-label="t('admin_settings_email_from_name', 'From Name')">
+                            <label class="form-label small fw-bold" for="adminEmailFromNameOther">{{ t('admin_settings_email_from_name', 'From Name') }}</label>
+                            <input id="adminEmailFromNameOther" name="email_from_name" type="text" class="form-control form-control-sm" v-model="settings.email_from_name" :aria-label="t('admin_settings_email_from_name', 'From Name')">
                         </div>
                     </div>
                 </div>
 
                 <div v-if="settingsTab === 'transfers'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_transfers_heading', 'Transfers') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_transfers_heading', 'Transfers') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)') }}</label>
-                            <input type="number" min="1" class="form-control form-control-sm" v-model.number="settings.default_transfer_expiry" :aria-label="t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')">
+                            <label class="form-label small fw-bold" for="adminTransferDefaultExpiry">{{ t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)') }}</label>
+                            <input id="adminTransferDefaultExpiry" name="default_transfer_expiry" type="number" min="1" class="form-control form-control-sm" v-model.number="settings.default_transfer_expiry" :aria-label="t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')">
                             <div class="form-text">{{ t('admin_settings_transfers_default_expiry_hint', 'Used when no expiry is provided.') }}</div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)') }}</label>
-                            <input type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.transfer_max_expiry_days" :aria-label="t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')">
+                            <label class="form-label small fw-bold" for="adminTransferMaxExpiry">{{ t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)') }}</label>
+                            <input id="adminTransferMaxExpiry" name="transfer_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.transfer_max_expiry_days" :aria-label="t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')">
                             <div class="form-text">{{ t('admin_settings_transfers_max_expiry_hint', 'Upper bound for all transfers.') }}</div>
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
@@ -140,16 +140,16 @@ const AdminSettings = {
                 </div>
 
                 <div v-if="settingsTab === 'sharing'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_sharing_heading', 'Share Links') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_sharing_heading', 'Share Links') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)') }}</label>
-                            <input type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_default_expiry_days" :aria-label="t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')">
+                            <label class="form-label small fw-bold" for="adminShareDefaultExpiry">{{ t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)') }}</label>
+                            <input id="adminShareDefaultExpiry" name="share_default_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_default_expiry_days" :aria-label="t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')">
                             <div class="form-text">{{ t('admin_settings_sharing_default_expiry_hint', 'Used when expiry is required but not provided.') }}</div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)') }}</label>
-                            <input type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_max_expiry_days" :aria-label="t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')">
+                            <label class="form-label small fw-bold" for="adminShareMaxExpiry">{{ t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)') }}</label>
+                            <input id="adminShareMaxExpiry" name="share_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_max_expiry_days" :aria-label="t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')">
                             <div class="form-text">{{ t('admin_settings_sharing_max_expiry_hint', 'Upper bound for all share links.') }}</div>
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
@@ -166,7 +166,7 @@ const AdminSettings = {
                         </div>
                     </div>
 
-                    <h6 class="border-bottom pb-2 mb-3 mt-4">{{ t('admin_settings_sharing_upload_heading', 'Upload-Mode Policy') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('admin_settings_sharing_upload_heading', 'Upload-Mode Policy') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check form-switch mb-1">
@@ -180,8 +180,10 @@ const AdminSettings = {
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_sharing_allowed_types', 'Allowed File Extensions') }}</label>
+                            <label class="form-label small fw-bold" for="adminShareAllowedExtensions">{{ t('admin_settings_sharing_allowed_types', 'Allowed File Extensions') }}</label>
                             <textarea
+                                id="adminShareAllowedExtensions"
+                                name="share_upload_allowed_extensions_text"
                                 class="form-control form-control-sm"
                                 :aria-label="t('admin_settings_sharing_allowed_types', 'Allowed File Extensions')"
                                 rows="3"
@@ -191,29 +193,29 @@ const AdminSettings = {
                             <div class="form-text">{{ t('admin_settings_sharing_allowed_types_hint', 'Leave empty to allow all types. One extension per line, without dots.') }}</div>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_sharing_quota_mb', 'Total Quota (MB)') }}</label>
-                            <input type="number" min="0" max="1024000" class="form-control form-control-sm" v-model.number="settings.share_upload_quota_mb" :aria-label="t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')">
+                            <label class="form-label small fw-bold" for="adminShareQuotaMb">{{ t('admin_settings_sharing_quota_mb', 'Total Quota (MB)') }}</label>
+                            <input id="adminShareQuotaMb" name="share_upload_quota_mb" type="number" min="0" max="1024000" class="form-control form-control-sm" v-model.number="settings.share_upload_quota_mb" :aria-label="t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')">
                             <div class="form-text">{{ t('admin_settings_sharing_quota_mb_hint', '0 disables the quota.') }}</div>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_sharing_max_files', 'Max Files') }}</label>
-                            <input type="number" min="0" max="100000" class="form-control form-control-sm" v-model.number="settings.share_upload_max_files" :aria-label="t('admin_settings_sharing_max_files', 'Max Files')">
+                            <label class="form-label small fw-bold" for="adminShareMaxFiles">{{ t('admin_settings_sharing_max_files', 'Max Files') }}</label>
+                            <input id="adminShareMaxFiles" name="share_upload_max_files" type="number" min="0" max="100000" class="form-control form-control-sm" v-model.number="settings.share_upload_max_files" :aria-label="t('admin_settings_sharing_max_files', 'Max Files')">
                             <div class="form-text">{{ t('admin_settings_sharing_max_files_hint', '0 disables the file-count limit.') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div v-if="settingsTab === 'governance'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_governance_heading', 'Uploads & Quotas') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_governance_heading', 'Uploads & Quotas') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_governance_max_upload', 'Max Upload Size (MB)') }}</label>
-                            <input type="number" min="0" max="10240" class="form-control form-control-sm" v-model.number="settings.upload_max_file_mb" :aria-label="t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')">
+                            <label class="form-label small fw-bold" for="adminUploadMaxFileMb">{{ t('admin_settings_governance_max_upload', 'Max Upload Size (MB)') }}</label>
+                            <input id="adminUploadMaxFileMb" name="upload_max_file_mb" type="number" min="0" max="10240" class="form-control form-control-sm" v-model.number="settings.upload_max_file_mb" :aria-label="t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')">
                             <div class="form-text">{{ t('admin_settings_governance_max_upload_hint', '0 disables the limit. Applies to single and chunked uploads.') }}</div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_governance_quota', 'Per-User Quota (MB)') }}</label>
-                            <input type="number" min="0" max="102400" class="form-control form-control-sm" v-model.number="settings.quota_per_user_mb" :aria-label="t('admin_settings_governance_quota', 'Per-User Quota (MB)')">
+                            <label class="form-label small fw-bold" for="adminQuotaPerUserMb">{{ t('admin_settings_governance_quota', 'Per-User Quota (MB)') }}</label>
+                            <input id="adminQuotaPerUserMb" name="quota_per_user_mb" type="number" min="0" max="102400" class="form-control form-control-sm" v-model.number="settings.quota_per_user_mb" :aria-label="t('admin_settings_governance_quota', 'Per-User Quota (MB)')">
                             <div class="form-text">{{ t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.') }}</div>
                         </div>
                         <div v-if="phpUploadLimitWarning" class="alert alert-warning small mt-2 mb-0">
@@ -223,11 +225,11 @@ const AdminSettings = {
                 </div>
 
                 <div v-if="settingsTab === 'mounts'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_mounts_heading', 'External Mounts') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_mounts_heading', 'External Mounts') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)') }}</label>
-                            <textarea class="form-control form-control-sm" rows="4" v-model="settings.mount_root_allowlist_text" :aria-label="t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')" :placeholder="t('admin_settings_mounts_allowlist_placeholder', '/srv/data\\n/mnt/storage')"></textarea>
+                            <label class="form-label small fw-bold" for="adminMountAllowlist">{{ t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)') }}</label>
+                            <textarea id="adminMountAllowlist" name="mount_root_allowlist_text" class="form-control form-control-sm" rows="4" v-model="settings.mount_root_allowlist_text" :aria-label="t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')" :placeholder="t('admin_settings_mounts_allowlist_placeholder', '/srv/data\\n/mnt/storage')"></textarea>
                             <div class="form-text">{{ t('admin_settings_mounts_allowlist_hint', 'Only paths under these roots can be mounted. Leave empty to disable external mounts.') }}</div>
                         </div>
                         <div class="col-md-6">
@@ -235,35 +237,35 @@ const AdminSettings = {
                                 <input class="form-check-input" type="checkbox" id="remoteLoginEnabled" v-model="settings.remote_login_enabled">
                                 <label class="form-check-label small fw-bold" for="remoteLoginEnabled">{{ t('admin_settings_remote_login_enabled', 'Enable direct remote login') }}</label>
                             </div>
-                            <label class="form-label small fw-bold">{{ t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)') }}</label>
-                            <textarea class="form-control form-control-sm" rows="4" v-model="settings.remote_endpoint_allowlist_text" :aria-label="t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')" :placeholder="t('admin_settings_remote_endpoint_allowlist_placeholder', 'sftp://files.example.com:22\\nftps://ftp.example.com:990')"></textarea>
+                            <label class="form-label small fw-bold" for="adminRemoteEndpointAllowlist">{{ t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)') }}</label>
+                            <textarea id="adminRemoteEndpointAllowlist" name="remote_endpoint_allowlist_text" class="form-control form-control-sm" rows="4" v-model="settings.remote_endpoint_allowlist_text" :aria-label="t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')" :placeholder="t('admin_settings_remote_endpoint_allowlist_placeholder', 'sftp://files.example.com:22\\nftps://ftp.example.com:990')"></textarea>
                             <div class="form-text">{{ t('admin_settings_remote_endpoint_allowlist_hint', 'Use protocol://hostname:port. Empty means deny all remote connections; wildcards and open networks are not accepted.') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div v-if="settingsTab === 'logging'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_logging_heading', 'Audit Logging') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_logging_heading', 'Audit Logging') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_logging_retention', 'Retention Count') }}</label>
-                            <input type="number" min="100" max="20000" step="100" class="form-control form-control-sm" v-model.number="settings.log_retention_count" :aria-label="t('admin_settings_logging_retention', 'Retention Count')">
+                            <label class="form-label small fw-bold" for="adminLogRetention">{{ t('admin_settings_logging_retention', 'Retention Count') }}</label>
+                            <input id="adminLogRetention" name="log_retention_count" type="number" min="100" max="20000" step="100" class="form-control form-control-sm" v-model.number="settings.log_retention_count" :aria-label="t('admin_settings_logging_retention', 'Retention Count')">
                             <div class="form-text">{{ t('admin_settings_logging_retention_hint', 'How many recent audit log entries to keep (100-20000).') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div v-if="settingsTab === 'security'">
-                    <h6 class="border-bottom pb-2 mb-3">{{ t('admin_settings_security_heading', 'Session Security') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_security_heading', 'Session Security') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label small fw-bold">{{ t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)') }}</label>
-                            <input type="number" min="0" max="1440" class="form-control form-control-sm" v-model.number="settings.session_idle_timeout_minutes" :aria-label="t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')">
+                            <label class="form-label small fw-bold" for="adminSessionIdleTimeout">{{ t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)') }}</label>
+                            <input id="adminSessionIdleTimeout" name="session_idle_timeout_minutes" type="number" min="0" max="1440" class="form-control form-control-sm" v-model.number="settings.session_idle_timeout_minutes" :aria-label="t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')">
                             <div class="form-text">{{ t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.') }}</div>
                         </div>
                     </div>
 
-                    <h6 class="border-bottom pb-2 mb-3 mt-4">{{ t('admin_settings_dav_heading', 'WebDAV') }}</h6>
+                    <h2 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('admin_settings_dav_heading', 'WebDAV') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-12">
                             <div class="form-check form-switch mb-0">
@@ -344,8 +346,8 @@ const AdminSettings = {
         this.loadSettings();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
+        t(key, fallback = '', params = {}) {
+            const value = i18n.t(key, params);
             if (value === key) {
                 return fallback || key;
             }

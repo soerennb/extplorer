@@ -74,7 +74,7 @@
     "share_mode_upload_no_max_files": "Aucune limite de nombre de fichiers configurée.",
     "share_created_at": "Créé",
     "share_link_active": "Lien public actif",
-    "share_link_active_desc": "Toute personne ayant accès à ce lien peut l’utiliser selon les paramètres ci-dessous.",
+    "share_link_active_desc": "Ce lien est actif. Ses paramètres ne peuvent pas être modifiés après sa création. Arrêtez le partage pour les modifier ou créez un nouveau lien.",
     "share_public_link": "Lien public",
     "share_open_link": "Ouvrir le lien",
     "share_no_expiry": "Pas d’expiration",
@@ -93,5 +93,6 @@
     "share_expiry_in_days": "dans {days} jours",
     "share_expiry_in_week": "dans 1 semaine",
     "share_expiry_in_weeks": "dans {weeks} semaines",
-    "share_mode_not_allowed": "Ce mode de partage n’est pas autorisé par la règle."
+    "share_mode_not_allowed": "Ce mode de partage n’est pas autorisé par la règle.",
+    "share_recreate_hint": "Arrêtez le partage pour modifier le mode, le mot de passe ou l’expiration, puis créez un nouveau lien."
 }

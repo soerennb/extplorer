@@ -1,10 +1,7 @@
 const AdminGroups = {
     template: `
     <div>
-        <div class="d-flex align-items-end justify-content-between gap-2 mb-3">
-            <div>
-                <div class="small text-muted">{{ t('admin_groups_desc', 'Groups bundle roles for easier assignment.') }}</div>
-            </div>
+        <div class="d-flex align-items-end justify-content-end gap-2 mb-3">
             <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddGroupForm">
                 <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_groups_add', 'Add Group') }}</span>
             </button>
@@ -12,7 +9,15 @@ const AdminGroups = {
 
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
-        <div class="table-responsive admin-table-scroll">
+        <div v-if="Object.keys(groupsList).length === 0" class="text-center text-muted py-5 border rounded bg-body-tertiary">
+            <i class="ri-group-line fs-1 d-block mb-2" aria-hidden="true"></i>
+            <p class="mb-1">{{ t('admin_groups_empty', 'No groups defined yet.') }}</p>
+            <p class="small text-muted mb-3">{{ t('admin_groups_empty_desc', 'Create a group to bundle roles for several users.') }}</p>
+            <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddGroupForm">
+                <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_groups_add', 'Add Group') }}</span>
+            </button>
+        </div>
+        <div v-else class="table-responsive admin-table-scroll">
             <table class="table table-striped table-hover small align-middle">
                 <thead class="sticky-top bg-body">
                     <tr>
@@ -55,9 +60,6 @@ const AdminGroups = {
                                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
                             </button>
                         </td>
-                    </tr>
-                    <tr v-if="Object.keys(groupsList).length === 0">
-                        <td colspan="4" class="text-center text-muted py-4">{{ t('admin_groups_empty', 'No groups defined.') }}</td>
                     </tr>
                 </tbody>
             </table>

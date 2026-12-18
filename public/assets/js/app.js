@@ -26,11 +26,13 @@ const app = createApp({
         const commandPaletteQuery = ref('');
         const commandPaletteInput = ref(null);
         const commandPaletteSelectedIndex = ref(0);
-        const detailsPaneOpen = ref(localStorage.getItem('extplorer_details_pane') === 'true');
+        const detailsPaneOpen = ref(localStorage.getItem('extplorer_details_pane') === 'true' && window.innerWidth >= 992);
         const contextMenu = Vue.reactive({ visible: false, x: 0, y: 0, file: null });
         const theme = ref(localStorage.getItem('extplorer_theme') || 'auto');
         const editorLoading = ref(false);
         const editorDirty = ref(false);
+        const editorSaveStatus = ref('');
+        const mobileSearchOpen = ref(false);
         const emailSetupDismissed = ref(localStorage.getItem('extplorer_email_setup_dismissed') === '1');
 
         let aceEditor = null;
@@ -46,7 +48,11 @@ const app = createApp({
         const shortcutModifier = isMac ? '⌘' : 'Ctrl';
 
         // --- Watchers ---
-        watch(() => store.cwd, (newCwd) => {
+        watch(() => [store.cwd, store.isTrashMode], ([newCwd, isTrash]) => {
+            if (isTrash) {
+                document.title = 'eXtplorer - ' + (i18n.t('trash') === 'trash' ? 'Recycle Bin' : i18n.t('trash'));
+                return;
+            }
             document.title = 'eXtplorer' + (newCwd ? ' - /' + newCwd : '');
         }, { immediate: true });
 
@@ -162,6 +168,10 @@ const app = createApp({
 
         const containerClass = computed(() => store.viewMode === 'grid' ? 'grid-view' : 'list-view');
         const breadcrumbs = computed(() => {
+            if (store.isTrashMode) {
+                const label = i18n.t('trash');
+                return [{ name: label === 'trash' ? 'Recycle Bin' : label, path: '' }];
+            }
             if (!store.cwd) return [];
             const parts = store.cwd.split('/').filter(Boolean);
             const crumbs = [];
@@ -295,6 +305,7 @@ const app = createApp({
                 title,
                 text,
                 showCancelButton: true,
+                showCloseButton: true,
                 confirmButtonText,
                 cancelButtonText: i18n.t('cancel'),
                 focusCancel: true,
@@ -370,12 +381,27 @@ const app = createApp({
             store.toggleBookmark(file);
         };
         const focusSearch = () => {
+            if (window.matchMedia && window.matchMedia('(max-width: 575.98px)').matches) {
+                openMobileSearch();
+                return;
+            }
             const input = document.getElementById('navbarSearchInput');
             if (input) {
                 input.focus();
                 input.select();
             }
         };
+        const openMobileSearch = () => {
+            mobileSearchOpen.value = true;
+            nextTick(() => {
+                const input = document.getElementById('mobileSearchInput');
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            });
+        };
+        const closeMobileSearch = () => { mobileSearchOpen.value = false; };
         const runSearch = () => {
             if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
             store.performSearch(store.searchQuery.trim());
@@ -416,6 +442,7 @@ const app = createApp({
             const table = rows.map(([label, key]) => `<tr><td class="text-start">${escapeHtml(label)}</td><td class="text-end"><kbd>${escapeHtml(key)}</kbd></td></tr>`).join('');
             await Swal.fire({
                 title: i18n.t('keyboard_shortcuts'),
+                showCloseButton: true,
                 html: `<p class="small text-muted text-start mb-2">${escapeHtml(i18n.t('help_shortcuts_desc'))}</p>` +
                     `<table class="table table-sm small mb-3">${table}</table>` +
                     `<p class="small mb-0"><a href="https://github.com/soerennb/extplorer/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n.t('open_documentation'))}</a></p>`,
@@ -508,6 +535,7 @@ const app = createApp({
                         editorLoading.value = true;
                         editorDirty.value = false;
                         editorAllowClose = false;
+                        editorSaveStatus.value = '';
                         const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
                         store.addToRecent(file);
                         editorFile.value = file;
@@ -522,6 +550,7 @@ const app = createApp({
                             editorSuppressChange = false;
                             editorDirty.value = false;
                             editorLoading.value = false;
+                            applyEditorAccessibility(res.name || file.name);
                             if (editorModal && editorModal._element) aceEditor.resize();
                         };
                         if (aceEditor) setContent();
@@ -534,6 +563,14 @@ const app = createApp({
             }
         };
 
+        const applyEditorAccessibility = (fileName) => {
+            if (!aceEditor || !aceEditor.textInput || typeof aceEditor.textInput.getElement !== 'function') return;
+            const element = aceEditor.textInput.getElement();
+            if (!element) return;
+            element.setAttribute('aria-label', i18n.t('editor_content_label', { name: fileName || editorFile.value?.name || '' }));
+            if (!element.id) element.id = 'aceEditorTextInput';
+            if (!element.getAttribute('name')) element.setAttribute('name', 'file_content');
+        };
         const saveFile = async () => {
             if (!supports(editorFile.value, 'edit')) return;
             if (!editorFile.value || !aceEditor) return;
@@ -542,10 +579,11 @@ const app = createApp({
                 editorLoadedValue = aceEditor.getValue();
                 editorDirty.value = false;
                 editorAllowClose = true;
+                editorSaveStatus.value = i18n.t('saved');
                 editorModal.hide();
                 Swal.fire(i18n.t('saved'), '', 'success');
                 reload();
-            } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
+            } catch(e) { editorSaveStatus.value = e.message || i18n.t('error'); Swal.fire(i18n.t('error'), e.message, 'error'); }
         };
 
         // --- File Operations ---
@@ -557,25 +595,34 @@ const app = createApp({
             return null;
         };
 
-        const promptName = async ({ title, label, inputValue = '', confirmText = i18n.t('create') }) => {
-            const result = await Swal.fire({
+        const promptName = async ({ title, label, inputValue = '', confirmText = i18n.t('create'), context = '' }) => {
+            const options = {
                 title,
                 input: 'text',
                 inputLabel: label,
                 inputValue,
                 inputAttributes: { 'aria-label': label, autocomplete: 'off' },
                 showCancelButton: true,
+                showCloseButton: true,
                 confirmButtonText: confirmText,
                 cancelButtonText: i18n.t('cancel'),
                 inputValidator: (value) => validateEntryName(value)
-            });
+            };
+            if (context) {
+                options.html = `<div class="small text-muted mb-2">${escapeHtml(context)}</div>`;
+            }
+            const result = await Swal.fire(options);
             return result.isConfirmed ? String(result.value ?? '').trim() : null;
         };
 
         const createFolder = async () => {
             if (store.isLoading) return;
             const target = store.cwd;
-            const name = await promptName({ title: i18n.t('new_folder'), label: i18n.t('input_folder_name') });
+            const name = await promptName({
+                title: i18n.t('new_folder'),
+                label: i18n.t('input_folder_name'),
+                context: i18n.t('destination_folder', { path: '/' + (target || '') })
+            });
             if (name) {
                 try { await Api.post('mkdir', { path: target ? target + '/' + name : name }); reload(); store.refreshTree(); }
                 catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
@@ -606,7 +653,8 @@ const app = createApp({
                 title: i18n.t('rename'),
                 label: i18n.t('input_rename'),
                 inputValue: file.name,
-                confirmText: i18n.t('rename')
+                confirmText: i18n.t('rename'),
+                context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') })
             });
             if (newName && newName !== file.name) {
                 const targetPath = (store.cwd ? store.cwd + '/' : '') + newName;
@@ -708,7 +756,12 @@ const app = createApp({
 
         const createArchive = async () => {
             if (!store.selectedItems.length) return;
-            const name = await promptName({ title: i18n.t('archive'), label: i18n.t('input_archive_name'), inputValue: 'archive.zip' });
+            const name = await promptName({
+                title: i18n.t('archive'),
+                label: i18n.t('input_archive_name'),
+                inputValue: 'archive.zip',
+                context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') })
+            });
             if (name) {
                 const archivePath = (store.cwd ? store.cwd + '/' : '') + name;
                 try {
@@ -736,20 +789,112 @@ const app = createApp({
             const previousModes = store.selectedItems.map((item) => ({ path: item.path, mode: String(item.perms || '') }));
             const rawCurrent = String(store.selectedItems[0].perms || '755');
             const currentMode = /^[0-7]{3,4}$/.test(rawCurrent) ? rawCurrent : '755';
-            const label = escapeHtml(i18n.t('octal_mode'));
+            const tOr = (key, fallback, params = {}) => {
+                const value = i18n.t(key, params);
+                return value === key ? fallback : value;
+            };
+            const e = (value) => escapeHtml(value);
+            const label = e(tOr('octal_mode', 'Permissions (octal)'));
+            const roleLabels = {
+                owner: tOr('perm_owner', 'Owner'),
+                group: tOr('perm_group', 'Group'),
+                others: tOr('perm_others', 'Others')
+            };
+            const actionLabels = {
+                read: tOr('perm_read', 'Read'),
+                write: tOr('perm_write', 'Write'),
+                execute: tOr('perm_execute', 'Execute')
+            };
+            const gridRows = Object.keys(roleLabels).map((role) => {
+                const cells = Object.keys(actionLabels).map((action) => {
+                    const aria = e(`${roleLabels[role]} ${actionLabels[action]}`);
+                    return `<td><input class="form-check-input" type="checkbox" id="swal-perm-${role}-${action}" data-perm-role="${role}" data-perm-action="${action}" aria-label="${aria}"></td>`;
+                }).join('');
+                return `<tr><th class="text-start small fw-semibold">${e(roleLabels[role])}</th>${cells}</tr>`;
+            }).join('');
             const html = `<div class="text-start">` +
+                `<div class="row g-2 align-items-end mb-3">` +
+                `<div class="col-7">` +
                 `<label for="swal-perms-mode" class="form-label small fw-semibold">${label}</label>` +
-                `<input id="swal-perms-mode" class="swal2-input" inputmode="numeric" autocomplete="off" aria-label="${label}">` +
-                `<div class="form-text text-start">${escapeHtml(i18n.t('current_mode', { mode: currentMode }))}</div>` +
-                `<div class="form-text text-start">${escapeHtml(i18n.t('permissions_help'))}</div>` +
-                `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${escapeHtml(i18n.t('apply_recursively'))}</label></div>` +
+                `<input id="swal-perms-mode" class="form-control form-control-sm" inputmode="numeric" autocomplete="off" aria-label="${label}">` +
+                `</div>` +
+                `<div class="col-5">` +
+                `<div class="form-label small fw-semibold">${e(tOr('perm_presets', 'Presets'))}</div>` +
+                `<div class="btn-group btn-group-sm w-100" role="group" aria-label="${e(tOr('perm_presets', 'Presets'))}">` +
+                `<button type="button" class="btn btn-outline-secondary" data-perm-preset="644">644</button>` +
+                `<button type="button" class="btn btn-outline-secondary" data-perm-preset="755">755</button>` +
+                `<button type="button" class="btn btn-outline-secondary" data-perm-preset="700">700</button>` +
+                `</div></div></div>` +
+                `<table class="table table-sm small mb-2"><thead><tr><th></th><th>${e(actionLabels.read)}</th><th>${e(actionLabels.write)}</th><th>${e(actionLabels.execute)}</th></tr></thead><tbody>${gridRows}</tbody></table>` +
+                `<div class="form-text text-start" id="swal-perms-preview" aria-live="polite"></div>` +
+                `<div class="form-text text-start">${e(tOr('current_mode', 'Current mode: {mode}', { mode: currentMode }))}</div>` +
+                `<div class="form-text text-start">${e(tOr('permissions_help', 'Three octal digits such as 755 (owner, group, others).'))}</div>` +
+                `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${e(tOr('apply_recursively', 'Apply recursively'))}</label></div>` +
                 `</div>`;
             const result = await Swal.fire({
-                title: i18n.t('perms'),
+                title: tOr('perms', 'Permissions'),
                 html,
+                showCloseButton: true,
                 didOpen: () => {
                     const input = document.getElementById('swal-perms-mode');
-                    if (input) { input.value = currentMode; input.focus(); input.select(); }
+                    const preview = document.getElementById('swal-perms-preview');
+                    const checkboxes = [...document.querySelectorAll('[data-perm-role]')];
+                    const roleKeys = ['owner', 'group', 'others'];
+                    const permLabel = (key) => roleLabels[key];
+                    const syncPreview = () => {
+                        if (!preview) return;
+                        const value = String(input.value || '').trim();
+                        if (!/^[0-7]{3,4}$/.test(value)) { preview.textContent = ''; return; }
+                        const bits = value.slice(-3).split('').map(Number);
+                        preview.textContent = bits.map((digit, index) => {
+                            const letters = `${digit & 4 ? 'r' : '-'}${digit & 2 ? 'w' : '-'}${digit & 1 ? 'x' : '-'}`;
+                            return `${permLabel(roleKeys[index])}: ${letters}`;
+                        }).join(' · ');
+                    };
+                    const syncFromInput = () => {
+                        if (!input) return;
+                        const value = String(input.value || '').trim();
+                        if (!/^[0-7]{3,4}$/.test(value)) {
+                            checkboxes.forEach((cb) => { cb.checked = false; });
+                            syncPreview();
+                            return;
+                        }
+                        const bits = value.slice(-3).split('').map(Number);
+                        checkboxes.forEach((cb) => {
+                            const idx = roleKeys.indexOf(cb.dataset.permRole);
+                            const digit = bits[idx] || 0;
+                            const bit = cb.dataset.permAction === 'read' ? 4 : cb.dataset.permAction === 'write' ? 2 : 1;
+                            cb.checked = Boolean(digit & bit);
+                        });
+                        syncPreview();
+                    };
+                    const syncFromCheckboxes = () => {
+                        if (!input) return;
+                        const leading = input.value.trim().length === 4 && /^[0-7]$/.test(input.value.trim()[0]) ? input.value.trim()[0] : '';
+                        const digits = roleKeys.map((role) => {
+                            let digit = 0;
+                            checkboxes.filter((cb) => cb.dataset.permRole === role).forEach((cb) => {
+                                if (!cb.checked) return;
+                                digit += cb.dataset.permAction === 'read' ? 4 : cb.dataset.permAction === 'write' ? 2 : 1;
+                            });
+                            return digit;
+                        }).join('');
+                        input.value = leading + digits;
+                        syncPreview();
+                    };
+                    if (input) {
+                        input.addEventListener('input', syncFromInput);
+                        input.value = currentMode;
+                        input.focus();
+                        input.select();
+                    }
+                    checkboxes.forEach((cb) => cb.addEventListener('change', syncFromCheckboxes));
+                    document.querySelectorAll('[data-perm-preset]').forEach((btn) => btn.addEventListener('click', () => {
+                        if (!input) return;
+                        input.value = btn.dataset.permPreset;
+                        syncFromInput();
+                    }));
+                    syncFromInput();
                 },
                 focusConfirm: false,
                 showCancelButton: true,
@@ -804,7 +949,13 @@ const app = createApp({
 
         const saveChown = async () => {
             if (!propFile.value) return;
-            const data = { user: propFile.value.owner, group: propFile.value.group, recursive: propFile.value.recursive };
+            const owner = String(propFile.value.owner || '').trim();
+            const group = String(propFile.value.group || '').trim();
+            if ((!owner && !group) || /\s/.test(owner) || /\s/.test(group)) {
+                Swal.fire(i18n.t('error'), i18n.t('invalid_owner_group'), 'error');
+                return;
+            }
+            const data = { user: owner, group: group, recursive: propFile.value.recursive };
             if (propFile.value.isBulk) data.paths = propFile.value.paths; else data.path = propFile.value.path;
             const confirmed = await confirmDialog(
                 i18n.t('confirm_chown_title'),
@@ -1091,6 +1242,7 @@ const app = createApp({
                     aceEditor = ace.edit("aceEditor");
                     aceEditor.setTheme(document.documentElement.getAttribute('data-bs-theme') === 'dark' ? "ace/theme/monokai" : "ace/theme/chrome");
                     aceEditor.session.on('change', () => { if (!editorSuppressChange) editorDirty.value = aceEditor.getValue() !== editorLoadedValue; });
+                    applyEditorAccessibility(editorFile.value?.name);
                 }
                 aceEditor.resize();
             });
@@ -1102,6 +1254,7 @@ const app = createApp({
                     title: i18n.t('editor_unsaved_title'),
                     text: i18n.t('editor_unsaved_text'),
                     showCancelButton: true,
+                    showCloseButton: true,
                     confirmButtonText: i18n.t('editor_discard'),
                     cancelButtonText: i18n.t('editor_keep_editing'),
                     focusCancel: true
@@ -1117,6 +1270,7 @@ const app = createApp({
                 editorDirty.value = false;
                 editorLoading.value = false;
                 editorFile.value = null;
+                editorSaveStatus.value = '';
             });
         });
 
@@ -1130,7 +1284,8 @@ const app = createApp({
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, openAdmin, changePassword, theme, setTheme, toggleTheme, userAdmin, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
             transferCapability, transferCapabilityLoading, transferAvailable, transferSettingsUrl, emailSetupDismissed, dismissEmailSetup,
-            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, commandPaletteTooltip,
+            mobileSearchOpen, openMobileSearch, closeMobileSearch,
+            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorSaveStatus, commandPaletteTooltip,
             contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, cmAction,
             previewState, nextPreview, prevPreview, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,

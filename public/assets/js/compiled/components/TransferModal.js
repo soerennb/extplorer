@@ -6,12 +6,16 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 const _hoisted_1 = {
   class: "modal fade",
   id: "transferModal",
-  tabindex: "-1"
+  tabindex: "-1",
+  "aria-labelledby": "transferModalTitle"
 }
 const _hoisted_2 = { class: "modal-dialog modal-lg" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
-const _hoisted_5 = { class: "modal-title" }
+const _hoisted_5 = {
+  class: "modal-title",
+  id: "transferModalTitle"
+}
 const _hoisted_6 = ["aria-label"]
 const _hoisted_7 = { class: "modal-body" }
 const _hoisted_8 = { class: "nav nav-tabs mb-3" }
@@ -482,7 +486,10 @@ return function render(_ctx, _cache) {
                                 ])
                               ]),
                               _createElementVNode("div", _hoisted_77, [
-                                _cache[11] || (_cache[11] = _createElementVNode("label", { class: "form-label small fw-bold" }, " ", -1 /* CACHED */)),
+                                _cache[11] || (_cache[11] = _createElementVNode("div", {
+                                  class: "form-label small fw-bold",
+                                  "aria-hidden": "true"
+                                }, " ", -1 /* CACHED */)),
                                 _createElementVNode("div", _hoisted_78, [
                                   _withDirectives(_createElementVNode("input", {
                                     class: "form-check-input",

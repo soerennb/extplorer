@@ -1,8 +1,7 @@
 const AdminRoles = {
     template: `
     <div>
-        <div class="d-flex align-items-end justify-content-between gap-2 mb-3">
-            <div class="small text-muted">{{ t('admin_roles_desc', 'Roles define permission sets that can be assigned directly or via groups.') }}</div>
+        <div class="d-flex align-items-end justify-content-end gap-2 mb-3">
             <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddRoleForm">
                 <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_roles_add', 'Add Role') }}</span>
             </button>
@@ -54,7 +53,10 @@ const AdminRoles = {
                             </div>
                         </td>
                         <td>
-                            <code class="small">{{ perms.join(', ') }}</code>
+                            <div v-if="perms.length" class="d-flex flex-wrap gap-1">
+                                <span v-for="perm in perms" :key="perm" class="badge bg-primary-subtle text-primary border border-primary-subtle admin-badge" :title="perm">{{ permissionLabel(perm) }}</span>
+                            </div>
+                            <span v-else class="text-muted small">—</span>
                         </td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editRole(name, perms)" :title="t('admin_roles_role_label', 'Role: ') + name" :aria-label="t('admin_roles_role_label', 'Role: ') + name">
@@ -90,11 +92,27 @@ const AdminRoles = {
                     :placeholder="t('admin_roles_col_name', 'Role Name')"
                     v-model="editingRole.name"
                 >
-                <label class="small d-block mb-1" for="adminRolePermissions">{{ t('admin_roles_permissions_label', 'Permissions (comma separated or *)') }}</label>
-                <input id="adminRolePermissions" type="text" class="form-control form-control-sm" v-model="editingRole.permsString">
-                <div v-if="permissionCatalog.length" class="mt-2">
-                    <span class="small text-muted d-block admin-note">{{ t('admin_roles_known_perms', 'Known permissions:') }}</span>
-                    <span v-for="perm in permissionCatalog" :key="perm" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle me-1 admin-badge">{{ perm }}</span>
+                <label class="form-label small fw-bold d-block mb-2">{{ t('admin_roles_permissions_label', 'Permissions') }}</label>
+                <div class="row g-2">
+                    <div v-if="editingRole.name === 'admin'" class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="adminRolePermAll" value="*" v-model="editingRole.perms">
+                            <label class="form-check-label small" for="adminRolePermAll">
+                                <span class="fw-semibold">{{ permissionLabel('*') }}</span>
+                                <span class="d-block text-muted">{{ permissionDescription('*') }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div v-for="perm in permissionCatalog" :key="perm" class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" :id="'adminRolePerm_' + perm" :value="perm" v-model="editingRole.perms">
+                            <label class="form-check-label small" :for="'adminRolePerm_' + perm">
+                                <span class="fw-semibold">{{ permissionLabel(perm) }}</span>
+                                <code class="ms-1 text-muted">{{ perm }}</code>
+                                <span class="d-block text-muted">{{ permissionDescription(perm) }}</span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="mt-3 text-end">
                     <button class="btn btn-secondary btn-sm me-2" @click="editingRole = null" :disabled="isSavingRole">{{ t('cancel', 'Cancel') }}</button>
@@ -192,20 +210,34 @@ const AdminRoles = {
                 // Non-blocking
             }
         },
+        permissionLabel(permission) {
+            if (permission === '*') return this.t('admin_perm_all', 'All permissions (administrator)');
+            return this.t('admin_perm_' + permission, permission);
+        },
+        permissionDescription(permission) {
+            const key = permission === '*' ? 'admin_perm_all_desc' : 'admin_perm_' + permission + '_desc';
+            return this.t(key, '');
+        },
         showAddRoleForm() {
-            this.editingRole = { name: '', permsString: '', isEdit: false };
+            this.editingRole = { name: '', perms: [], isEdit: false };
         },
         editRole(name, perms) {
-            this.editingRole = { name, permsString: perms.join(','), isEdit: true };
+            this.editingRole = { name, perms: [...perms], isEdit: true };
         },
         async saveRole() {
             if (!this.editingRole) return;
+            const name = String(this.editingRole.name || '').trim();
+            if (!name) {
+                this.error = this.t('admin_roles_name_required', 'Role name is required.');
+                return;
+            }
             this.isSavingRole = true;
             try {
-                const perms = this.editingRole.permsString.split(',').map(p => p.trim()).filter(p => p);
-                await Api.post('roles', { name: this.editingRole.name, permissions: perms });
+                const perms = [...this.editingRole.perms];
+                await Api.post('roles', { name, permissions: perms });
                 await this.loadRoles();
                 this.editingRole = null;
+                this.error = null;
                 this.toastSuccess(this.t('admin_roles_saved', 'Role saved.'));
             } catch (e) {
                 this.error = e.message;

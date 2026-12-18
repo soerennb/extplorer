@@ -1,10 +1,10 @@
 const UploadModal = {
     template: `
-    <div class="modal fade" id="uploadModal" tabindex="-1" data-bs-backdrop="static">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal fade" id="uploadModal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="uploadModalTitle">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="ri-upload-cloud-2-line me-2"></i> {{ t('upload_files', 'Upload Files') }}</h5>
+                    <h5 class="modal-title" id="uploadModalTitle"><i class="ri-upload-cloud-2-line me-2"></i> {{ t('upload_files', 'Upload Files') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
                 <div class="modal-body">
@@ -38,8 +38,8 @@ const UploadModal = {
                         <span><i class="ri-folder-line me-1" aria-hidden="true"></i>{{ t('upload_target_folder', 'Uploading to: {path}', { path: '/' + (store.cwd || '') }) }}</span>
                         <span class="ms-md-auto"><i class="ri-database-2-line me-1" aria-hidden="true"></i>{{ maxSizeLabel }}</span>
                     </div>
-                    <div v-if="phpLimitWarning" class="alert alert-warning small py-2">
-                        <i class="ri-alert-line me-1" aria-hidden="true"></i>{{ phpLimitWarning }}
+                    <div v-if="serverLimitConstrains" class="form-text small mb-3">
+                        <i class="ri-information-line me-1" aria-hidden="true"></i>{{ t('upload_limit_contact_admin', 'Contact your administrator if you need to upload larger files.') }}
                     </div>
 
                     <div class="row g-3 mb-3">
@@ -251,14 +251,8 @@ const UploadModal = {
             if (!effectiveMaxBytes.value) return t('upload_max_size_unlimited', 'No size limit configured');
             return t('upload_max_size', 'Max file size: {size}', { size: formatSize(effectiveMaxBytes.value) });
         });
-        const phpLimitWarning = computed(() => {
-            if (configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value) {
-                return t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
-                    php: config.phpUploadMax,
-                    configured: config.uploadMaxFileMb + ' MB'
-                });
-            }
-            return '';
+        const serverLimitConstrains = computed(() => {
+            return configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value;
         });
 
         const askConflict = async (name, path) => {
@@ -390,7 +384,7 @@ const UploadModal = {
             completedCount, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
             triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
-            maxSizeLabel, phpLimitWarning
+            maxSizeLabel, serverLimitConstrains
         };
     }
 };

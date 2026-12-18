@@ -68,5 +68,10 @@
     "external_logout_notice": "Odhlásite sa z eXtplorer aj od poskytovateľa identity. Môže to ovplyvniť ďalšie aplikácie. Heslá WebDAV a verejné zdieľania zostanú aktívne.",
     "external_logout_continue": "Pokračovať v odhlásení",
     "external_webdav_lifetime": "Heslá vypršia najneskôr po 30 dňoch bez automatického obnovenia. Odhlásenie v prehliadači ich nezruší.",
-    "external_webdav_expires": "Platí do"
+    "external_webdav_expires": "Platí do",
+    "current_password_placeholder": "Zadajte aktuálne heslo",
+    "show_password": "Zobraziť heslo",
+    "hide_password": "Skryť heslo",
+    "step_up_code_placeholder": "Kód autentifikátora (ak je zapnutý)",
+    "step_up_cancelled": "Overenie bolo zrušené. Žiadne zmeny neboli uložené."
 }

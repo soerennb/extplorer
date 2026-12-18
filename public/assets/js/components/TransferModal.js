@@ -1,10 +1,10 @@
 const TransferModal = {
     template: `
-    <div class="modal fade" id="transferModal" tabindex="-1">
+    <div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalTitle">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="ri-send-plane-fill me-2"></i>{{ t('transfer_title', 'Send Files') }}</h5>
+                    <h5 class="modal-title" id="transferModalTitle"><i class="ri-send-plane-fill me-2"></i>{{ t('transfer_title', 'Send Files') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
                 <div class="modal-body">
@@ -160,7 +160,7 @@ const TransferModal = {
                                             </select>
                                         </div>
                                         <div class="col-6">
-                                            <label class="form-label small fw-bold">&nbsp;</label>
+                                            <div class="form-label small fw-bold" aria-hidden="true">&nbsp;</div>
                                             <div class="form-check form-check-sm">
                                                 <input class="form-check-input" type="checkbox" id="notifyDown" v-model="form.notifyDownload">
                                                 <label class="form-check-label" for="notifyDown">{{ t('transfer_notify_download', 'Notify on Download') }}</label>
