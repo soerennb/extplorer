@@ -9,13 +9,14 @@ All notable changes to eXtplorer 3 are documented here.
 - Update Symfony HTTP Client to 7.4.27, resolving eight advisories including CVE-2026-149652 and CVE-2026-151737.
 - Update PHP-FPM to 8.5.14, including fixes for CVE-2024-8928, CVE-2026-150690 and CVE-2026-151083. Native installations should also update the PHP interpreter on the host.
 - Update Nginx to 1.31.11, including fixes for CVE-2026-137663 and CVE-2026-141133.
-- Require Alpine sqlite-libs 3.54.1-r0 or later in both PHP build stages for CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379.
-- Require Alpine BusyBox 1.37.0-r33 or later in the PHP and Nginx images for CVE-2026-38754.
+- Require Alpine sqlite-libs 3.54.1-r1 or later in both PHP build stages for CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379.
+- Require Alpine BusyBox 1.37.0-r35 or later in the PHP and Nginx images for CVE-2026-38754.
 - Update the Composer build tool to 2.11.4 and the Node.js build toolchain to 24.24.0.
 
 ### Changed
 
 - Update Playwright and vfsStream.
+- Update Vue to 3.5.48 and the bundled SweetAlert2 and diff2html browser assets.
 
 ## [3.2.2] - 2026-12-07
 

@@ -943,7 +943,7 @@ return function render(_ctx, _cache) {
                   class: "ri-layout-right-line",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
-                _cache[29] || (_cache[29] = _createTextVNode()),
+                _cache[29] || (_cache[29] = _createTextVNode(" ", -1 /* CACHED */)),
                 _createElementVNode("span", _hoisted_64, _toDisplayString(t('details')), 1 /* TEXT */)
               ], 10 /* CLASS, PROPS */, _hoisted_63),
               _createCommentVNode(" Overflow Menu "),

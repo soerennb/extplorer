@@ -6,7 +6,7 @@ ARG APP_VERSION=dev
 RUN apk add --no-cache \
         ca-certificates \
         'brotli-libs>=1.2.1-r0' \
-        'busybox>=1.37.0-r33' \
+        'busybox>=1.37.0-r35' \
         'curl>=8.23.0-r0' \
         icu-libs \
         'libcrypto3>=3.5.10-r0' \
@@ -16,8 +16,8 @@ RUN apk add --no-cache \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
         'openssl>=3.5.10-r0' \
-        'sqlite-libs>=3.54.1-r0' \
-        'ssl_client>=1.37.0-r33' \
+        'sqlite-libs>=3.54.1-r1' \
+        'ssl_client>=1.37.0-r35' \
     && apk add --no-cache --virtual .build-deps \
         icu-dev \
         libpng-dev \
@@ -62,7 +62,7 @@ ENV EXTPLORER_IMAGE_VERSION=${APP_VERSION}
 RUN apk add --no-cache \
         ca-certificates \
         'brotli-libs>=1.2.1-r0' \
-        'busybox>=1.37.0-r33' \
+        'busybox>=1.37.0-r35' \
         'curl>=8.23.0-r0' \
         icu-libs \
         'libcrypto3>=3.5.10-r0' \
@@ -72,8 +72,8 @@ RUN apk add --no-cache \
         libzip \
         'nghttp2-libs>=1.70.0-r0' \
         'openssl>=3.5.10-r0' \
-        'sqlite-libs>=3.54.1-r0' \
-        'ssl_client>=1.37.0-r33' \
+        'sqlite-libs>=3.54.1-r1' \
+        'ssl_client>=1.37.0-r35' \
         su-exec \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
