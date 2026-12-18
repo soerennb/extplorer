@@ -13,45 +13,87 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
     <style <?= csp_style_nonce() ?>>
         body, html { height: 100%; }
         body {
             margin: 0;
-            background: radial-gradient(circle at top left, #f3f7ff 0%, #f7f7f7 45%, #eef1f6 100%);
+            background:
+                radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.15), transparent 34%),
+                radial-gradient(circle at 88% 92%, rgba(249, 115, 22, 0.12), transparent 30%),
+                var(--ext-canvas);
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 1.25rem;
+        }
+        [data-bs-theme="dark"] body {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(59, 130, 246, 0.2), transparent 36%),
+                radial-gradient(circle at 88% 92%, rgba(249, 115, 22, 0.12), transparent 32%),
+                var(--ext-canvas);
         }
         .login-shell {
-            width: min(960px, 94vw);
-            border-radius: 18px;
+            width: min(1020px, 96vw);
+            border-radius: 22px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(23, 30, 43, 0.18);
+            border: 1px solid var(--bs-border-color);
+            box-shadow: var(--app-shadow-md);
             background: var(--bs-body-bg);
             color: var(--bs-body-color);
         }
-        [data-bs-theme="dark"] body { background: radial-gradient(circle at top left, #0f172a 0%, #111827 45%, #0b1120 100%); }
-        [data-bs-theme="dark"] .login-shell { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
         .login-side {
-            background: linear-gradient(135deg, #1b2a4e 0%, #233a6b 50%, #2a4a83 100%);
-            color: #e7ecf7;
+            position: relative;
+            overflow: hidden;
+            background: var(--app-brand-gradient);
+            color: #e8effa;
             min-height: 100%;
         }
+        .login-side::before {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            right: -110px;
+            top: -120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.38), transparent 68%);
+            pointer-events: none;
+        }
+        .login-side::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 72%);
+            pointer-events: none;
+        }
+        .login-side > * { position: relative; z-index: 1; }
         .login-side .badge {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #e7ecf7;
+            color: #f2f6fd;
+            font-weight: 500;
         }
         .login-panel {
             background: var(--bs-body-bg);
             color: var(--bs-body-color);
         }
-        .login-logo { width: 160px; height: auto; }
+        .login-logo { width: 210px; max-width: 78%; height: auto; }
         .login-subtitle { color: var(--bs-secondary-color); }
         .form-hint { color: var(--bs-secondary-color); }
+        .login-security-note { color: #dbe7fb; font-weight: 500; }
+        .login-mobile-brand { display: none; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; }
+        .login-mobile-logo { width: 170px; max-width: 70%; height: auto; }
         .login-shell .form-control,
         .login-shell .form-select,
-        .login-shell .btn { min-height: 44px; }
+        .login-shell .btn { min-height: 44px; border-radius: var(--app-radius-sm); }
+        .login-shell .input-group-text { border-radius: var(--app-radius-sm) 0 0 var(--app-radius-sm); }
+        .login-shell .form-control:focus { border-color: rgba(var(--bs-primary-rgb), 0.65); box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.16); }
+        .login-shell .btn-primary { box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24); }
         .login-shell .form-check { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; min-height: 44px; }
         .login-shell .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0.05rem; flex: 0 0 auto; }
         .login-shell .form-check-label { flex: 1; display: inline-flex; align-items: center; min-height: 44px; }
@@ -59,14 +101,15 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
         .remote-card { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); }
         .remote-test-status { margin-top: 0.75rem; }
         .btn-check:checked + .btn-outline-primary {
-            background-color: #1f4f9a;
-            border-color: #1f4f9a;
+            background-color: var(--ext-blue-600);
+            border-color: var(--ext-blue-600);
             color: #fff;
         }
         @media (max-width: 991.98px) {
-            body { min-height: 100%; height: auto; padding: 1rem 0; }
+            body { min-height: 100%; height: auto; padding: 1rem; }
             .login-side { display: none !important; }
-            .login-shell { border-radius: 14px; }
+            .login-shell { border-radius: 16px; }
+            .login-mobile-brand { display: flex; }
         }
     </style>
 </head>
@@ -76,7 +119,7 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
         <div class="row g-0">
             <div class="col-lg-5 login-side p-4 p-lg-5 d-flex flex-column justify-content-between">
                 <div>
-                    <img src="<?= base_url('logo-dark.svg') ?>" alt="eXtplorer 3" class="login-logo mb-4" width="300" height="80">
+                    <img src="<?= base_url('logo-compact-dark.svg') ?>" alt="eXtplorer 3" class="login-logo mb-4" width="210" height="53">
                     <h2 class="fw-semibold mb-2"><?= esc($lt('login_welcome_back', 'Welcome back')) ?></h2>
                     <p class="mb-4"><?= esc($lt('login_intro', 'Secure, fast file access across local and remote mounts.')) ?></p>
                     <div class="d-flex flex-wrap gap-2">
@@ -85,11 +128,15 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
                         <span class="badge rounded-pill px-3 py-2"><?= esc($lt('login_tag_mounts_webdav', 'Mounts & WebDAV')) ?></span>
                     </div>
                 </div>
-                <div class="small text-white-50">
-                    <i class="ri-shield-check-line me-1"></i> <?= esc($lt('login_security_note', 'Enforced CSP, 2FA, and access controls')) ?>
+                <div class="small login-security-note">
+                    <i class="ri-shield-check-line me-1" aria-hidden="true"></i> <?= esc($lt('login_security_note', 'Enforced CSP, 2FA, and access controls')) ?>
                 </div>
             </div>
             <div class="col-lg-7 login-panel p-4 p-lg-5">
+                <div class="login-mobile-brand">
+                    <img src="<?= base_url('logo-compact.svg') ?>" alt="eXtplorer 3" class="login-mobile-logo brand-logo-light" width="170" height="43">
+                    <img src="<?= base_url('logo-compact-dark.svg') ?>" alt="eXtplorer 3" class="login-mobile-logo brand-logo-dark" width="170" height="43">
+                </div>
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
                         <h2 class="h3 fw-semibold mb-1"><?= esc($lt('login_sign_in', 'Sign in')) ?></h2>
@@ -101,10 +148,10 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
                 </div>
 
                 <?php if (session()->getFlashdata('error')): ?>
-                    <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
+                    <div class="alert alert-danger" role="alert"><?= esc(session()->getFlashdata('error')) ?></div>
                 <?php endif; ?>
                 <?php if (!empty($expired)): ?>
-                    <div class="alert alert-warning"><?= esc($lt('login_session_expired_hint', 'Your session has expired. Sign in again to continue where you left off.')) ?></div>
+                    <div class="alert alert-warning" role="status"><?= esc($lt('login_session_expired_hint', 'Your session has expired. Sign in again to continue where you left off.')) ?></div>
                 <?php endif; ?>
 
                 <?php if (!empty($external_providers)): ?>

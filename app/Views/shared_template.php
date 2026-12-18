@@ -2,8 +2,8 @@
         <div class="shared-header">
             <div>
                 <div class="shared-brand">
-                    <img :src="baseUrl + 'logo.svg'" width="120" height="32" alt="eXtplorer logo" class="shared-logo shared-logo-light">
-                    <img :src="baseUrl + 'logo-dark.svg'" width="120" height="32" alt="eXtplorer logo" class="shared-logo shared-logo-dark">
+                    <img :src="baseUrl + 'logo-compact.svg'" width="140" height="35" alt="eXtplorer 3" class="shared-logo shared-logo-light">
+                    <img :src="baseUrl + 'logo-compact-dark.svg'" width="140" height="35" alt="eXtplorer 3" class="shared-logo shared-logo-dark">
                     <div>
                         <h1 class="h5 shared-title">{{ shareTitle }}</h1>
                         <p class="shared-subtitle text-muted small">{{ t('shared_via', 'Shared via eXtplorer') }}</p>
@@ -39,11 +39,35 @@
         </div>
 
         <div class="file-list">
-            <div v-if="isFile" class="preview-box">
-                    <i class="ri-file-text-line preview-icon"></i>
-                    <h2 class="h4 mt-3">{{ filename }}</h2>
-                    <p class="text-muted">{{ formatSize(size) }}</p>
-                    <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">{{ t('shared_download_file', 'Download File') }}</a>
+            <div v-if="isFile" class="preview-box file-preview-box">
+                    <template v-if="filePreviewKind === 'image'">
+                        <img :src="filePreviewUrl" :alt="filename" class="file-preview-media">
+                    </template>
+                    <template v-else-if="filePreviewKind === 'video'">
+                        <video :src="filePreviewUrl" controls class="file-preview-media"></video>
+                    </template>
+                    <template v-else-if="filePreviewKind === 'audio'">
+                        <div class="file-preview-audio p-4 w-100">
+                            <i class="ri-music-2-line fs-1 text-primary d-block mb-3" aria-hidden="true"></i>
+                            <audio :src="filePreviewUrl" controls class="w-100"></audio>
+                        </div>
+                    </template>
+                    <template v-else-if="filePreviewKind === 'pdf'">
+                        <iframe :src="filePreviewUrl" class="file-preview-pdf" :title="filename"></iframe>
+                    </template>
+                    <template v-else-if="filePreviewKind === 'text'">
+                        <div v-if="textPreviewLoading" class="text-center py-4 w-100">
+                            <div class="spinner-border text-primary" role="status" :aria-label="t('loading', 'Loading')"></div>
+                        </div>
+                        <pre v-else-if="textPreviewLoaded" class="file-preview-text">{{ textPreview }}</pre>
+                        <i v-else class="ri-file-text-line preview-icon" aria-hidden="true"></i>
+                    </template>
+                    <i v-else class="ri-file-text-line preview-icon" aria-hidden="true"></i>
+                    <p class="fw-semibold fs-5 mt-3 mb-1 text-break">{{ filename }}</p>
+                    <p class="text-muted mb-0">{{ formatSize(size) }} · {{ fileExtLabel(filename) }}</p>
+                    <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">
+                        <i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ t('shared_download_file', 'Download File') }}
+                    </a>
                 </div>
             <template v-else>
                 <div v-if="loading" class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
@@ -167,7 +191,7 @@
                                 <option value="size_desc">{{ t('shared_sort_largest', 'Largest') }}</option>
                                 <option value="size_asc">{{ t('shared_sort_smallest', 'Smallest') }}</option>
                             </select>
-                            <span class="small text-muted">{{ t('shared_items_count', '{count} items', { count: filteredFiles.length }) }}</span>
+                            <span class="small text-muted">{{ filteredFiles.length === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count: filteredFiles.length }) }}</span>
                         </div>
                     </div>
 

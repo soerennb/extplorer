@@ -9,11 +9,11 @@ const _hoisted_1 = {
   tabindex: "-1",
   "aria-labelledby": "shareModalTitle"
 }
-const _hoisted_2 = { class: "modal-dialog modal-dialog-centered" }
+const _hoisted_2 = { class: "modal-dialog modal-dialog-centered modal-dialog-scrollable" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
 const _hoisted_5 = {
-  class: "modal-title",
+  class: "h5 modal-title",
   id: "shareModalTitle"
 }
 const _hoisted_6 = ["aria-label"]
@@ -29,108 +29,201 @@ const _hoisted_11 = { class: "fw-semibold text-break" }
 const _hoisted_12 = { class: "text-muted text-break" }
 const _hoisted_13 = {
   key: 1,
-  class: "text-center"
+  class: "text-center py-3"
 }
-const _hoisted_14 = { key: 2 }
-const _hoisted_15 = {
+const _hoisted_14 = ["aria-label"]
+const _hoisted_15 = { key: 2 }
+const _hoisted_16 = {
   class: "alert alert-success border small mb-3",
   role: "status"
 }
-const _hoisted_16 = {
+const _hoisted_17 = {
   class: "form-label small fw-bold",
   for: "shareUrlInput"
 }
-const _hoisted_17 = { class: "input-group mb-3" }
-const _hoisted_18 = ["value", "aria-label"]
-const _hoisted_19 = ["onClick", "title", "aria-label"]
+const _hoisted_18 = { class: "input-group mb-3" }
+const _hoisted_19 = ["value", "aria-label"]
 const _hoisted_20 = ["onClick", "title", "aria-label"]
-const _hoisted_21 = { class: "alert alert-light border small mb-3" }
-const _hoisted_22 = { key: 0 }
-const _hoisted_23 = { class: "text-muted" }
-const _hoisted_24 = { key: 1 }
-const _hoisted_25 = { class: "d-grid gap-2" }
-const _hoisted_26 = ["disabled", "onClick"]
-const _hoisted_27 = { class: "form-text mt-2" }
-const _hoisted_28 = { key: 3 }
-const _hoisted_29 = { class: "small text-muted" }
-const _hoisted_30 = {
+const _hoisted_21 = ["onClick", "title", "aria-label"]
+const _hoisted_22 = { class: "alert alert-light border small mb-3" }
+const _hoisted_23 = { key: 0 }
+const _hoisted_24 = { class: "text-muted" }
+const _hoisted_25 = { key: 1 }
+const _hoisted_26 = {
+  key: 0,
+  class: "alert alert-warning small",
+  role: "status"
+}
+const _hoisted_27 = { class: "fw-semibold" }
+const _hoisted_28 = { class: "d-flex align-items-center flex-wrap gap-2 mt-1" }
+const _hoisted_29 = { class: "user-select-all text-break" }
+const _hoisted_30 = ["onClick"]
+const _hoisted_31 = { class: "small mt-1" }
+const _hoisted_32 = ["onSubmit"]
+const _hoisted_33 = { class: "h6 mb-2" }
+const _hoisted_34 = ["value"]
+const _hoisted_35 = { class: "mb-3" }
+const _hoisted_36 = {
+  class: "form-label",
+  for: "shareEditModeSelect"
+}
+const _hoisted_37 = ["onUpdate:modelValue", "disabled"]
+const _hoisted_38 = ["value"]
+const _hoisted_39 = { class: "form-text" }
+const _hoisted_40 = { class: "mb-3" }
+const _hoisted_41 = {
+  class: "form-label",
+  for: "shareEditExpirySelect"
+}
+const _hoisted_42 = ["onUpdate:modelValue"]
+const _hoisted_43 = ["value"]
+const _hoisted_44 = { class: "form-text" }
+const _hoisted_45 = { class: "mb-3" }
+const _hoisted_46 = {
+  class: "form-label",
+  for: "shareEditPassword"
+}
+const _hoisted_47 = { class: "input-group" }
+const _hoisted_48 = ["type", "onUpdate:modelValue", "placeholder", "onInput"]
+const _hoisted_49 = ["onClick", "aria-label", "aria-pressed"]
+const _hoisted_50 = {
+  key: 0,
+  class: "invalid-feedback d-block",
+  role: "alert"
+}
+const _hoisted_51 = {
+  key: 0,
+  class: "mb-3"
+}
+const _hoisted_52 = {
+  class: "form-label",
+  for: "shareEditPasswordConfirm"
+}
+const _hoisted_53 = ["onUpdate:modelValue"]
+const _hoisted_54 = {
+  key: 0,
+  class: "invalid-feedback d-block",
+  role: "alert"
+}
+const _hoisted_55 = {
+  key: 1,
+  class: "form-check mb-2"
+}
+const _hoisted_56 = ["onUpdate:modelValue", "disabled", "onChange"]
+const _hoisted_57 = {
+  class: "form-check-label small",
+  for: "shareEditRemovePassword"
+}
+const _hoisted_58 = {
+  key: 2,
+  class: "form-text mb-2"
+}
+const _hoisted_59 = ["disabled"]
+const _hoisted_60 = { class: "form-text mt-2" }
+const _hoisted_61 = { class: "d-flex align-items-center justify-content-between gap-2 border-top mt-3 pt-3" }
+const _hoisted_62 = { class: "small text-muted" }
+const _hoisted_63 = ["disabled", "onClick"]
+const _hoisted_64 = { key: 3 }
+const _hoisted_65 = { class: "small text-muted" }
+const _hoisted_66 = {
   key: 0,
   class: "d-grid mb-3"
 }
-const _hoisted_31 = ["onClick"]
-const _hoisted_32 = ["onSubmit"]
-const _hoisted_33 = ["value"]
-const _hoisted_34 = {
+const _hoisted_67 = ["onClick"]
+const _hoisted_68 = ["onSubmit"]
+const _hoisted_69 = ["value"]
+const _hoisted_70 = {
   key: 0,
   class: "alert alert-light border small"
 }
-const _hoisted_35 = { key: 0 }
-const _hoisted_36 = { key: 1 }
-const _hoisted_37 = { key: 2 }
-const _hoisted_38 = { class: "mb-3" }
-const _hoisted_39 = {
+const _hoisted_71 = { key: 0 }
+const _hoisted_72 = { key: 1 }
+const _hoisted_73 = { key: 2 }
+const _hoisted_74 = { class: "mb-3" }
+const _hoisted_75 = {
   class: "form-label",
   for: "shareModeSelect"
 }
-const _hoisted_40 = ["onUpdate:modelValue"]
-const _hoisted_41 = ["value"]
-const _hoisted_42 = {
-  key: 0,
-  class: "form-text"
-}
-const _hoisted_43 = {
+const _hoisted_76 = ["onUpdate:modelValue"]
+const _hoisted_77 = ["value"]
+const _hoisted_78 = { class: "form-text" }
+const _hoisted_79 = {
   key: 1,
   class: "alert alert-warning small"
 }
-const _hoisted_44 = { class: "fw-bold mb-1" }
-const _hoisted_45 = { class: "mt-1" }
-const _hoisted_46 = { key: 0 }
-const _hoisted_47 = { key: 1 }
-const _hoisted_48 = {
+const _hoisted_80 = { class: "fw-bold mb-1" }
+const _hoisted_81 = { class: "mt-1" }
+const _hoisted_82 = { key: 0 }
+const _hoisted_83 = { key: 1 }
+const _hoisted_84 = {
   key: 0,
   class: "mt-1"
 }
-const _hoisted_49 = { class: "mt-1" }
-const _hoisted_50 = { key: 0 }
-const _hoisted_51 = { key: 1 }
-const _hoisted_52 = { class: "mt-1" }
-const _hoisted_53 = { key: 0 }
-const _hoisted_54 = { key: 1 }
-const _hoisted_55 = { class: "mb-3" }
-const _hoisted_56 = {
+const _hoisted_85 = { class: "mt-1" }
+const _hoisted_86 = { key: 0 }
+const _hoisted_87 = { key: 1 }
+const _hoisted_88 = { class: "mt-1" }
+const _hoisted_89 = { key: 0 }
+const _hoisted_90 = { key: 1 }
+const _hoisted_91 = { class: "mb-3" }
+const _hoisted_92 = {
   class: "form-label",
   for: "sharePasswordInput"
 }
-const _hoisted_57 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_58 = { class: "form-text" }
-const _hoisted_59 = { class: "mb-3" }
-const _hoisted_60 = {
+const _hoisted_93 = { class: "input-group" }
+const _hoisted_94 = ["type", "onUpdate:modelValue", "placeholder", "onInput"]
+const _hoisted_95 = ["onClick", "aria-label", "aria-pressed"]
+const _hoisted_96 = {
+  key: 0,
+  class: "invalid-feedback d-block",
+  role: "alert"
+}
+const _hoisted_97 = { class: "form-text" }
+const _hoisted_98 = {
+  key: 2,
+  class: "mb-3"
+}
+const _hoisted_99 = {
+  class: "form-label",
+  for: "sharePasswordConfirmInput"
+}
+const _hoisted_100 = ["onUpdate:modelValue", "onInput"]
+const _hoisted_101 = {
+  key: 0,
+  class: "invalid-feedback d-block",
+  role: "alert"
+}
+const _hoisted_102 = { class: "mb-3" }
+const _hoisted_103 = {
   class: "form-label",
   for: "shareExpirySelect"
 }
-const _hoisted_61 = ["onUpdate:modelValue"]
-const _hoisted_62 = ["value"]
-const _hoisted_63 = ["value"]
-const _hoisted_64 = {
+const _hoisted_104 = ["onUpdate:modelValue"]
+const _hoisted_105 = ["value"]
+const _hoisted_106 = ["value"]
+const _hoisted_107 = {
   key: 0,
   class: "form-text"
 }
-const _hoisted_65 = {
+const _hoisted_108 = {
   key: 1,
   class: "form-text"
 }
-const _hoisted_66 = ["disabled"]
+const _hoisted_109 = ["disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, createTextVNode: _createTextVNode, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, withModifiers: _withModifiers } = _Vue
+    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, createTextVNode: _createTextVNode, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelDynamic: _vModelDynamic, normalizeClass: _normalizeClass, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, withModifiers: _withModifiers } = _Vue
 
     return (_openBlock(), _createElementBlock("div", _hoisted_1, [
       _createElementVNode("div", _hoisted_2, [
         _createElementVNode("div", _hoisted_3, [
           _createElementVNode("div", _hoisted_4, [
-            _createElementVNode("h5", _hoisted_5, [
-              _cache[0] || (_cache[0] = _createElementVNode("i", { class: "ri-share-line me-2" }, null, -1 /* CACHED */)),
+            _createElementVNode("h2", _hoisted_5, [
+              _cache[0] || (_cache[0] = _createElementVNode("i", {
+                class: "ri-share-line me-2",
+                "aria-hidden": "true"
+              }, null, -1 /* CACHED */)),
               _createTextVNode(" " + _toDisplayString(t('share_title') || 'Share'), 1 /* TEXT */)
             ]),
             _createElementVNode("button", {
@@ -155,17 +248,21 @@ return function render(_ctx, _cache) {
                 ]))
               : _createCommentVNode("v-if", true),
             loading
-              ? (_openBlock(), _createElementBlock("div", _hoisted_13, [...(_cache[2] || (_cache[2] = [
-                  _createElementVNode("div", { class: "spinner-border" }, null, -1 /* CACHED */)
-                ]))]))
+              ? (_openBlock(), _createElementBlock("div", _hoisted_13, [
+                  _createElementVNode("div", {
+                    class: "spinner-border",
+                    role: "status",
+                    "aria-label": t('loading') || 'Loading'
+                  }, null, 8 /* PROPS */, _hoisted_14)
+                ]))
               : currentShare
-                ? (_openBlock(), _createElementBlock("div", _hoisted_14, [
-                    _createElementVNode("div", _hoisted_15, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_15, [
+                    _createElementVNode("div", _hoisted_16, [
                       _createElementVNode("strong", null, _toDisplayString(t('share_link_active', 'Public link active')), 1 /* TEXT */),
                       _createElementVNode("div", null, _toDisplayString(t('share_link_active_desc', 'Anyone with access to this link can use it according to the settings below.')), 1 /* TEXT */)
                     ]),
-                    _createElementVNode("label", _hoisted_16, _toDisplayString(t('share_public_link', 'Public link')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_17, [
+                    _createElementVNode("label", _hoisted_17, _toDisplayString(t('share_public_link', 'Public link')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_18, [
                       _createElementVNode("input", {
                         type: "text",
                         class: "form-control",
@@ -173,31 +270,33 @@ return function render(_ctx, _cache) {
                         readonly: "",
                         id: "shareUrlInput",
                         "aria-label": t('share_public_link', 'Public link')
-                      }, null, 8 /* PROPS */, _hoisted_18),
+                      }, null, 8 /* PROPS */, _hoisted_19),
                       _createElementVNode("button", {
+                        type: "button",
                         class: "btn btn-outline-primary",
                         onClick: copyLink,
                         title: t('copy') || 'Copy link',
                         "aria-label": t('copy') || 'Copy link'
-                      }, [...(_cache[3] || (_cache[3] = [
+                      }, [...(_cache[2] || (_cache[2] = [
                         _createElementVNode("i", {
                           class: "ri-file-copy-line",
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)
-                      ]))], 8 /* PROPS */, _hoisted_19),
+                      ]))], 8 /* PROPS */, _hoisted_20),
                       _createElementVNode("button", {
+                        type: "button",
                         class: "btn btn-outline-secondary",
                         onClick: openLink,
                         title: t('share_open_link', 'Open link'),
                         "aria-label": t('share_open_link', 'Open link')
-                      }, [...(_cache[4] || (_cache[4] = [
+                      }, [...(_cache[3] || (_cache[3] = [
                         _createElementVNode("i", {
                           class: "ri-external-link-line",
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)
-                      ]))], 8 /* PROPS */, _hoisted_20)
+                      ]))], 8 /* PROPS */, _hoisted_21)
                     ]),
-                    _createElementVNode("div", _hoisted_21, [
+                    _createElementVNode("div", _hoisted_22, [
                       _createElementVNode("div", null, [
                         _createElementVNode("strong", null, _toDisplayString(t('share_created_at', 'Created')) + ":", 1 /* TEXT */),
                         _createTextVNode(" " + _toDisplayString(formatDate(currentShare.created_at)), 1 /* TEXT */)
@@ -208,17 +307,17 @@ return function render(_ctx, _cache) {
                       ]),
                       _createElementVNode("div", null, [
                         _createElementVNode("strong", null, _toDisplayString(t('expires')) + ":", 1 /* TEXT */),
-                        _cache[5] || (_cache[5] = _createTextVNode("  ", -1 /* CACHED */)),
+                        _cache[4] || (_cache[4] = _createTextVNode("  ", -1 /* CACHED */)),
                         (currentShare.expires_at)
-                          ? (_openBlock(), _createElementBlock("span", _hoisted_22, [
+                          ? (_openBlock(), _createElementBlock("span", _hoisted_23, [
                               _createTextVNode(_toDisplayString(formatDate(currentShare.expires_at)) + " ", 1 /* TEXT */),
-                              _createElementVNode("span", _hoisted_23, "(" + _toDisplayString(expiryHuman(currentShare.expires_at)) + ")", 1 /* TEXT */)
+                              _createElementVNode("span", _hoisted_24, "(" + _toDisplayString(expiryHuman(currentShare.expires_at)) + ")", 1 /* TEXT */)
                             ]))
-                          : (_openBlock(), _createElementBlock("span", _hoisted_24, _toDisplayString(t('share_no_expiry', 'No expiry')), 1 /* TEXT */))
+                          : (_openBlock(), _createElementBlock("span", _hoisted_25, _toDisplayString(t('share_no_expiry', 'No expiry')), 1 /* TEXT */))
                       ]),
                       _createElementVNode("div", null, [
                         _createElementVNode("strong", null, _toDisplayString(t('password') || 'Password') + ":", 1 /* TEXT */),
-                        _cache[6] || (_cache[6] = _createTextVNode("  ", -1 /* CACHED */)),
+                        _cache[5] || (_cache[5] = _createTextVNode("  ", -1 /* CACHED */)),
                         _createElementVNode("span", null, _toDisplayString(currentShare.password_protected ? t('password_protected') : t('share_no_password', 'No password')), 1 /* TEXT */)
                       ]),
                       _createElementVNode("div", null, [
@@ -226,26 +325,166 @@ return function render(_ctx, _cache) {
                         _createTextVNode(" " + _toDisplayString(currentShare.downloads), 1 /* TEXT */)
                       ])
                     ]),
-                    _createElementVNode("div", _hoisted_25, [
+                    knownPassword
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_26, [
+                          _createElementVNode("div", _hoisted_27, _toDisplayString(t('share_password_for_link', 'Password for this link')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_28, [
+                            _createElementVNode("code", _hoisted_29, _toDisplayString(knownPassword), 1 /* TEXT */),
+                            _createElementVNode("button", {
+                              type: "button",
+                              class: "btn btn-outline-secondary btn-sm",
+                              onClick: copyPassword
+                            }, _toDisplayString(t('copy') || 'Copy'), 9 /* TEXT, PROPS */, _hoisted_30)
+                          ]),
+                          _createElementVNode("div", _hoisted_31, _toDisplayString(t('share_password_session_hint', 'Shown only during this session. Copy it before closing the share.')), 1 /* TEXT */)
+                        ]))
+                      : _createCommentVNode("v-if", true),
+                    _createElementVNode("form", {
+                      class: "border-top pt-3",
+                      onSubmit: _withModifiers(updateShare, ["prevent"])
+                    }, [
+                      _createElementVNode("h3", _hoisted_33, _toDisplayString(t('share_edit_settings', 'Change link settings')), 1 /* TEXT */),
+                      _createElementVNode("input", {
+                        type: "hidden",
+                        name: "share_edit_username",
+                        autocomplete: "username",
+                        value: targetPath || ''
+                      }, null, 8 /* PROPS */, _hoisted_34),
+                      _createElementVNode("div", _hoisted_35, [
+                        _createElementVNode("label", _hoisted_36, _toDisplayString(t('share_mode_label') || 'Share Mode'), 1 /* TEXT */),
+                        _withDirectives(_createElementVNode("select", {
+                          id: "shareEditModeSelect",
+                          class: "form-select",
+                          "onUpdate:modelValue": $event => ((editForm.mode) = $event),
+                          disabled: modeOptions.length <= 1
+                        }, [
+                          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(editModeOptions, (opt) => {
+                            return (_openBlock(), _createElementBlock("option", {
+                              key: opt.value,
+                              value: opt.value
+                            }, _toDisplayString(opt.label), 9 /* TEXT, PROPS */, _hoisted_38))
+                          }), 128 /* KEYED_FRAGMENT */))
+                        ], 8 /* PROPS */, _hoisted_37), [
+                          [_vModelSelect, editForm.mode]
+                        ]),
+                        _createElementVNode("div", _hoisted_39, _toDisplayString(t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.')), 1 /* TEXT */)
+                      ]),
+                      _createElementVNode("div", _hoisted_40, [
+                        _createElementVNode("label", _hoisted_41, _toDisplayString(t('expiration') || 'Expiration'), 1 /* TEXT */),
+                        _withDirectives(_createElementVNode("select", {
+                          id: "shareEditExpirySelect",
+                          class: "form-select",
+                          "onUpdate:modelValue": $event => ((editForm.expiryDays) = $event)
+                        }, [
+                          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(editExpiryOptions, (days) => {
+                            return (_openBlock(), _createElementBlock("option", {
+                              key: days,
+                              value: days
+                            }, _toDisplayString(days === 0 ? (t('share_no_expiry', 'No expiry')) : (days + ' ' + (days === 1 ? (t('day') || 'Day') : (t('days') || 'Days')))), 9 /* TEXT, PROPS */, _hoisted_43))
+                          }), 128 /* KEYED_FRAGMENT */))
+                        ], 8 /* PROPS */, _hoisted_42), [
+                          [_vModelSelect, editForm.expiryDays]
+                        ]),
+                        _createElementVNode("div", _hoisted_44, _toDisplayString(t('share_edit_expiry_hint', 'The link stays the same when you change its expiry.')), 1 /* TEXT */)
+                      ]),
+                      _createElementVNode("div", _hoisted_45, [
+                        _createElementVNode("label", _hoisted_46, _toDisplayString(t('share_new_password', 'New password (optional)')), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_47, [
+                          _withDirectives(_createElementVNode("input", {
+                            id: "shareEditPassword",
+                            type: editForm.passwordVisible ? 'text' : 'password',
+                            class: _normalizeClass(["form-control", { 'is-invalid': editForm.error && editForm.error.password }]),
+                            "onUpdate:modelValue": $event => ((editForm.newPassword) = $event),
+                            autocomplete: "new-password",
+                            placeholder: t('share_password_keep_placeholder', 'Leave blank to keep the current password'),
+                            onInput: $event => (editForm.removePassword = false)
+                          }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_48), [
+                            [_vModelDynamic, editForm.newPassword]
+                          ]),
+                          _createElementVNode("button", {
+                            type: "button",
+                            class: "btn btn-outline-secondary",
+                            onClick: $event => (editForm.passwordVisible = !editForm.passwordVisible),
+                            "aria-label": editForm.passwordVisible ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password'),
+                            "aria-pressed": editForm.passwordVisible ? 'true' : 'false'
+                          }, [
+                            _createElementVNode("i", {
+                              class: _normalizeClass(editForm.passwordVisible ? 'ri-eye-off-line' : 'ri-eye-line'),
+                              "aria-hidden": "true"
+                            }, null, 2 /* CLASS */)
+                          ], 8 /* PROPS */, _hoisted_49)
+                        ]),
+                        (editForm.error && editForm.error.password)
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_50, _toDisplayString(editForm.error.password), 1 /* TEXT */))
+                          : _createCommentVNode("v-if", true)
+                      ]),
+                      (editForm.newPassword)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_51, [
+                            _createElementVNode("label", _hoisted_52, _toDisplayString(t('confirm_new_password', 'Confirm new password')), 1 /* TEXT */),
+                            _withDirectives(_createElementVNode("input", {
+                              id: "shareEditPasswordConfirm",
+                              type: "password",
+                              class: _normalizeClass(["form-control", { 'is-invalid': editForm.error && editForm.error.confirm }]),
+                              "onUpdate:modelValue": $event => ((editForm.newPasswordConfirm) = $event),
+                              autocomplete: "new-password"
+                            }, null, 10 /* CLASS, PROPS */, _hoisted_53), [
+                              [_vModelText, editForm.newPasswordConfirm]
+                            ]),
+                            (editForm.error && editForm.error.confirm)
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_54, _toDisplayString(editForm.error.confirm), 1 /* TEXT */))
+                              : _createCommentVNode("v-if", true)
+                          ]))
+                        : _createCommentVNode("v-if", true),
+                      (currentShare.password_protected)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_55, [
+                            _withDirectives(_createElementVNode("input", {
+                              class: "form-check-input",
+                              type: "checkbox",
+                              id: "shareEditRemovePassword",
+                              "onUpdate:modelValue": $event => ((editForm.removePassword) = $event),
+                              disabled: policy.require_password || Boolean(editForm.newPassword),
+                              onChange: onRemovePasswordChange
+                            }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_56), [
+                              [_vModelCheckbox, editForm.removePassword]
+                            ]),
+                            _createElementVNode("label", _hoisted_57, _toDisplayString(t('share_remove_password', 'Remove password protection')), 1 /* TEXT */)
+                          ]))
+                        : _createCommentVNode("v-if", true),
+                      (policy.require_password)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_58, _toDisplayString(t('share_policy_password_required', 'Password is required by policy.')), 1 /* TEXT */))
+                        : _createCommentVNode("v-if", true),
                       _createElementVNode("button", {
-                        class: "btn btn-danger",
+                        type: "submit",
+                        class: "btn btn-primary w-100",
+                        disabled: loading
+                      }, _toDisplayString(loading ? t('saving', 'Saving…') : t('share_save_changes', 'Save changes')), 9 /* TEXT, PROPS */, _hoisted_59),
+                      _createElementVNode("div", _hoisted_60, _toDisplayString(t('share_edit_hint', 'Changes apply immediately to this same link.')), 1 /* TEXT */)
+                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_32),
+                    _createElementVNode("div", _hoisted_61, [
+                      _createElementVNode("span", _hoisted_62, _toDisplayString(t('share_stop_secondary_hint', 'Revoke access for everyone with this link.')), 1 /* TEXT */),
+                      _createElementVNode("button", {
+                        type: "button",
+                        class: "btn btn-outline-danger btn-sm",
                         disabled: loading,
                         onClick: deleteShare
-                      }, _toDisplayString(t('stop_sharing') || 'Stop Sharing'), 9 /* TEXT, PROPS */, _hoisted_26)
-                    ]),
-                    _createElementVNode("div", _hoisted_27, _toDisplayString(t('share_recreate_hint', 'Stop sharing to change the mode, password or expiry, then create a new link.')), 1 /* TEXT */)
+                      }, _toDisplayString(t('stop_sharing') || 'Stop Sharing'), 9 /* TEXT, PROPS */, _hoisted_63)
+                    ])
                   ]))
-                : (_openBlock(), _createElementBlock("div", _hoisted_28, [
-                    _createElementVNode("p", _hoisted_29, _toDisplayString(t('share_desc') || 'Create a public link for this item.'), 1 /* TEXT */),
+                : (_openBlock(), _createElementBlock("div", _hoisted_64, [
+                    _createElementVNode("p", _hoisted_65, _toDisplayString(t('share_desc') || 'Create a public link for this item.'), 1 /* TEXT */),
                     (!isDirectory && transferAvailable)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_30, [
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_66, [
                           _createElementVNode("button", {
+                            type: "button",
                             class: "btn btn-outline-primary btn-sm",
                             onClick: sendCopy
                           }, [
-                            _cache[7] || (_cache[7] = _createElementVNode("i", { class: "ri-send-plane-fill me-2" }, null, -1 /* CACHED */)),
+                            _cache[6] || (_cache[6] = _createElementVNode("i", {
+                              class: "ri-send-plane-fill me-2",
+                              "aria-hidden": "true"
+                            }, null, -1 /* CACHED */)),
                             _createTextVNode(" " + _toDisplayString(t('send_files') || 'Send a Copy'), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_31)
+                          ], 8 /* PROPS */, _hoisted_67)
                         ]))
                       : _createCommentVNode("v-if", true),
                     _createElementVNode("form", {
@@ -256,25 +495,25 @@ return function render(_ctx, _cache) {
                         name: "share_username",
                         autocomplete: "username",
                         value: targetPath || ''
-                      }, null, 8 /* PROPS */, _hoisted_33),
+                      }, null, 8 /* PROPS */, _hoisted_69),
                       policyLoaded
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_34, [
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_70, [
                             (policy.require_password)
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_35, [
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_71, [
                                   _createElementVNode("strong", null, _toDisplayString(t('share_policy_password_required', 'Password is required by policy.')), 1 /* TEXT */)
                                 ]))
                               : _createCommentVNode("v-if", true),
                             (policy.require_expiry)
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_36, _toDisplayString(t('share_policy_expiry_required', 'Expiry is required. Default: {days} days.', { days: policy.default_expiry_days })), 1 /* TEXT */))
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_72, _toDisplayString(t('share_policy_expiry_required', 'Expiry is required. Default: {days} days.', { days: policy.default_expiry_days })), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true),
-                            _createElementVNode("div", null, _toDisplayString(t('share_policy_max_expiry', 'Maximum expiry when set: {days} days.', { days: policy.max_expiry_days })), 1 /* TEXT */),
+                            _createElementVNode("div", null, _toDisplayString(t('share_policy_max_expiry', 'Links can expire after at most {days} days.', { days: policy.max_expiry_days })), 1 /* TEXT */),
                             (policy.allow_upload_mode)
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_37, _toDisplayString(t('share_policy_upload_allowed', 'Upload-mode shares are allowed for folders.')), 1 /* TEXT */))
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_73, _toDisplayString(t('share_policy_upload_allowed', 'Upload-mode links are available for folders.')), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true)
                           ]))
                         : _createCommentVNode("v-if", true),
-                      _createElementVNode("div", _hoisted_38, [
-                        _createElementVNode("label", _hoisted_39, _toDisplayString(t('share_mode_label') || 'Share Mode'), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_74, [
+                        _createElementVNode("label", _hoisted_75, _toDisplayString(t('share_mode_label') || 'Share Mode'), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("select", {
                           id: "shareModeSelect",
                           class: "form-select",
@@ -284,55 +523,89 @@ return function render(_ctx, _cache) {
                             return (_openBlock(), _createElementBlock("option", {
                               key: opt.value,
                               value: opt.value
-                            }, _toDisplayString(opt.label), 9 /* TEXT, PROPS */, _hoisted_41))
+                            }, _toDisplayString(opt.label), 9 /* TEXT, PROPS */, _hoisted_77))
                           }), 128 /* KEYED_FRAGMENT */))
-                        ], 8 /* PROPS */, _hoisted_40), [
+                        ], 8 /* PROPS */, _hoisted_76), [
                           [_vModelSelect, form.mode]
                         ]),
-                        (policy.allow_upload_mode && !isDirectory)
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_42, _toDisplayString(t('share_mode_upload_folders_only', 'Upload mode is only available for folders.')), 1 /* TEXT */))
-                          : _createCommentVNode("v-if", true)
+                        _createElementVNode("div", _hoisted_78, _toDisplayString(t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.')), 1 /* TEXT */)
                       ]),
                       (form.mode === 'upload')
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_43, [
-                            _createElementVNode("div", _hoisted_44, _toDisplayString(t('share_mode_upload_title', 'Upload-only share')), 1 /* TEXT */),
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_79, [
+                            _createElementVNode("div", _hoisted_80, _toDisplayString(t('share_mode_upload_title', 'Upload-only share')), 1 /* TEXT */),
                             _createElementVNode("div", null, _toDisplayString(t('share_mode_upload_desc', 'Recipients can upload files but cannot download existing content.')), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_45, [
+                            _createElementVNode("div", _hoisted_81, [
                               (uploadPolicy.max_file_mb > 0)
-                                ? (_openBlock(), _createElementBlock("span", _hoisted_46, _toDisplayString(t('share_mode_upload_max_file', 'Max file size: {max} MB', { max: uploadPolicy.max_file_mb })), 1 /* TEXT */))
-                                : (_openBlock(), _createElementBlock("span", _hoisted_47, _toDisplayString(t('share_mode_upload_no_max_file', 'No max file size configured.')), 1 /* TEXT */))
+                                ? (_openBlock(), _createElementBlock("span", _hoisted_82, _toDisplayString(t('share_mode_upload_max_file', 'Max file size: {max} MB', { max: uploadPolicy.max_file_mb })), 1 /* TEXT */))
+                                : (_openBlock(), _createElementBlock("span", _hoisted_83, _toDisplayString(t('share_mode_upload_no_max_file', 'No max file size configured.')), 1 /* TEXT */))
                             ]),
                             (uploadPolicy.allowed_extensions_label)
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_48, _toDisplayString(t('share_mode_upload_allowed_types', 'Allowed types: {types}', { types: uploadPolicy.allowed_extensions_label })), 1 /* TEXT */))
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_84, _toDisplayString(t('share_mode_upload_allowed_types', 'Allowed types: {types}', { types: uploadPolicy.allowed_extensions_label })), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true),
-                            _createElementVNode("div", _hoisted_49, [
+                            _createElementVNode("div", _hoisted_85, [
                               (uploadPolicy.quota_mb > 0)
-                                ? (_openBlock(), _createElementBlock("span", _hoisted_50, _toDisplayString(t('share_mode_upload_quota', 'Total quota: {quota} MB', { quota: uploadPolicy.quota_mb })), 1 /* TEXT */))
-                                : (_openBlock(), _createElementBlock("span", _hoisted_51, _toDisplayString(t('share_mode_upload_no_quota', 'No total quota configured.')), 1 /* TEXT */))
+                                ? (_openBlock(), _createElementBlock("span", _hoisted_86, _toDisplayString(t('share_mode_upload_quota', 'Total quota: {quota} MB', { quota: uploadPolicy.quota_mb })), 1 /* TEXT */))
+                                : (_openBlock(), _createElementBlock("span", _hoisted_87, _toDisplayString(t('share_mode_upload_no_quota', 'No total quota configured.')), 1 /* TEXT */))
                             ]),
-                            _createElementVNode("div", _hoisted_52, [
+                            _createElementVNode("div", _hoisted_88, [
                               (uploadPolicy.max_files > 0)
-                                ? (_openBlock(), _createElementBlock("span", _hoisted_53, _toDisplayString(t('share_mode_upload_max_files', 'Max files: {count}', { count: uploadPolicy.max_files })), 1 /* TEXT */))
-                                : (_openBlock(), _createElementBlock("span", _hoisted_54, _toDisplayString(t('share_mode_upload_no_max_files', 'No max file count configured.')), 1 /* TEXT */))
+                                ? (_openBlock(), _createElementBlock("span", _hoisted_89, _toDisplayString(t('share_mode_upload_max_files', 'Max files: {count}', { count: uploadPolicy.max_files })), 1 /* TEXT */))
+                                : (_openBlock(), _createElementBlock("span", _hoisted_90, _toDisplayString(t('share_mode_upload_no_max_files', 'No max file count configured.')), 1 /* TEXT */))
                             ])
                           ]))
                         : _createCommentVNode("v-if", true),
-                      _createElementVNode("div", _hoisted_55, [
-                        _createElementVNode("label", _hoisted_56, _toDisplayString(policy.require_password ? (t('password') || 'Password') : (t('password_optional') || 'Password (Optional)')), 1 /* TEXT */),
-                        _withDirectives(_createElementVNode("input", {
-                          id: "sharePasswordInput",
-                          type: "password",
-                          class: "form-control",
-                          "onUpdate:modelValue": $event => ((form.password) = $event),
-                          placeholder: policy.require_password ? t('share_password_required_placeholder', 'Enter a password') : t('share_password_optional_placeholder', 'Leave blank for no password'),
-                          autocomplete: "new-password"
-                        }, null, 8 /* PROPS */, _hoisted_57), [
-                          [_vModelText, form.password]
+                      _createElementVNode("div", _hoisted_91, [
+                        _createElementVNode("label", _hoisted_92, _toDisplayString(policy.require_password ? (t('password') || 'Password') : (t('password_optional') || 'Password (Optional)')), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_93, [
+                          _withDirectives(_createElementVNode("input", {
+                            id: "sharePasswordInput",
+                            type: createPasswordVisible ? 'text' : 'password',
+                            class: _normalizeClass(["form-control", { 'is-invalid': createError.password }]),
+                            "onUpdate:modelValue": $event => ((form.password) = $event),
+                            placeholder: policy.require_password ? t('share_password_required_placeholder', 'Enter a password') : t('share_password_optional_placeholder', 'Leave blank for no password'),
+                            autocomplete: "new-password",
+                            onInput: $event => (createError.password = '')
+                          }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_94), [
+                            [_vModelDynamic, form.password]
+                          ]),
+                          _createElementVNode("button", {
+                            type: "button",
+                            class: "btn btn-outline-secondary",
+                            onClick: $event => (createPasswordVisible = !createPasswordVisible),
+                            "aria-label": createPasswordVisible ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password'),
+                            "aria-pressed": createPasswordVisible ? 'true' : 'false'
+                          }, [
+                            _createElementVNode("i", {
+                              class: _normalizeClass(createPasswordVisible ? 'ri-eye-off-line' : 'ri-eye-line'),
+                              "aria-hidden": "true"
+                            }, null, 2 /* CLASS */)
+                          ], 8 /* PROPS */, _hoisted_95)
                         ]),
-                        _createElementVNode("div", _hoisted_58, _toDisplayString(policy.require_password ? t('share_password_required_hint', 'A password must be set before the link can be created.') : t('share_password_optional_hint', 'Leave this empty to create a link without password protection.')), 1 /* TEXT */)
+                        (createError.password)
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_96, _toDisplayString(createError.password), 1 /* TEXT */))
+                          : _createCommentVNode("v-if", true),
+                        _createElementVNode("div", _hoisted_97, _toDisplayString(policy.require_password ? t('share_password_required_hint', 'A password must be set before the link can be created.') : t('share_password_optional_hint', 'Leave this empty to create a link without password protection.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_59, [
-                        _createElementVNode("label", _hoisted_60, _toDisplayString(policy.require_expiry ? (t('expiration') || 'Expiration') : (t('expiration_optional') || 'Expiration (Optional)')), 1 /* TEXT */),
+                      (form.password)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_98, [
+                            _createElementVNode("label", _hoisted_99, _toDisplayString(t('confirm_new_password', 'Confirm password')), 1 /* TEXT */),
+                            _withDirectives(_createElementVNode("input", {
+                              id: "sharePasswordConfirmInput",
+                              type: "password",
+                              class: _normalizeClass(["form-control", { 'is-invalid': createError.confirm }]),
+                              "onUpdate:modelValue": $event => ((form.passwordConfirm) = $event),
+                              autocomplete: "new-password",
+                              onInput: $event => (createError.confirm = '')
+                            }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_100), [
+                              [_vModelText, form.passwordConfirm]
+                            ]),
+                            (createError.confirm)
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_101, _toDisplayString(createError.confirm), 1 /* TEXT */))
+                              : _createCommentVNode("v-if", true)
+                          ]))
+                        : _createCommentVNode("v-if", true),
+                      _createElementVNode("div", _hoisted_102, [
+                        _createElementVNode("label", _hoisted_103, _toDisplayString(policy.require_expiry ? (t('expiration') || 'Expiration') : (t('expiration_optional') || 'Expiration (Optional)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("select", {
                           id: "shareExpirySelect",
                           class: "form-select",
@@ -342,27 +615,27 @@ return function render(_ctx, _cache) {
                             ? (_openBlock(), _createElementBlock("option", {
                                 key: 0,
                                 value: 0
-                              }, _toDisplayString(t('share_no_expiry', 'No expiry')), 9 /* TEXT, PROPS */, _hoisted_62))
+                              }, _toDisplayString(t('share_no_expiry', 'No expiry')), 9 /* TEXT, PROPS */, _hoisted_105))
                             : _createCommentVNode("v-if", true),
                           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(expiryOptions, (days) => {
                             return (_openBlock(), _createElementBlock("option", {
                               key: days,
                               value: days
-                            }, _toDisplayString(days) + " " + _toDisplayString(days === 1 ? (t('day') || 'Day') : (t('days') || 'Days')), 9 /* TEXT, PROPS */, _hoisted_63))
+                            }, _toDisplayString(days) + " " + _toDisplayString(days === 1 ? (t('day') || 'Day') : (t('days') || 'Days')), 9 /* TEXT, PROPS */, _hoisted_106))
                           }), 128 /* KEYED_FRAGMENT */))
-                        ], 8 /* PROPS */, _hoisted_61), [
+                        ], 8 /* PROPS */, _hoisted_104), [
                           [_vModelSelect, form.expiryDays]
                         ]),
                         expiryPreview
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_64, _toDisplayString(t('share_expires_preview', 'Expires {date}', { date: expiryPreview })), 1 /* TEXT */))
-                          : (_openBlock(), _createElementBlock("div", _hoisted_65, _toDisplayString(t('share_no_expiry_hint', 'This link will not expire unless it is revoked.')), 1 /* TEXT */))
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_107, _toDisplayString(t('share_expires_preview', 'Expires {date}', { date: expiryPreview })), 1 /* TEXT */))
+                          : (_openBlock(), _createElementBlock("div", _hoisted_108, _toDisplayString(t('share_no_expiry_hint', 'This link will not expire unless it is revoked.')), 1 /* TEXT */))
                       ]),
                       _createElementVNode("button", {
                         type: "submit",
                         class: "btn btn-primary w-100",
                         disabled: loading
-                      }, _toDisplayString(t('create_link') || 'Create Link'), 9 /* TEXT, PROPS */, _hoisted_66)
-                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_32)
+                      }, _toDisplayString(t('create_link') || 'Create Link'), 9 /* TEXT, PROPS */, _hoisted_109)
+                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_68)
                   ]))
           ])
         ])
@@ -378,7 +651,7 @@ return function render(_ctx, _cache) {
         }
     },
     setup(props, context) {
-        const { ref, reactive, computed } = Vue;
+        const { ref, reactive, computed, onMounted, nextTick } = Vue;
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             if (value === key) {
@@ -391,7 +664,11 @@ return function render(_ctx, _cache) {
         const currentShare = ref(null);
         const targetPath = ref('');
         const isDirectory = ref(false);
-        const form = reactive({ password: '', expiryDays: 0, mode: 'read' });
+        const form = reactive({ password: '', passwordConfirm: '', expiryDays: 0, mode: 'read' });
+        const editForm = reactive({ mode: 'read', expiryDays: 0, initialExpiryDays: 0, newPassword: '', newPasswordConfirm: '', removePassword: false, passwordVisible: false, error: {} });
+        const createPasswordVisible = ref(false);
+        const createError = reactive({ password: '', confirm: '' });
+        const knownPassword = ref('');
         const policyLoaded = ref(false);
         const policy = reactive({
             require_password: false,
@@ -409,7 +686,8 @@ return function render(_ctx, _cache) {
             }
         });
         let modalInstance = null;
-        let lastKnownPassword = '';
+        let modalEl = null;
+        let lastFocus = null;
 
         const shareUrl = computed(() => {
             if (!currentShare.value) return '';
@@ -418,10 +696,25 @@ return function render(_ctx, _cache) {
         const uploadPolicy = computed(() => policy.upload_policy || {});
         const modeOptions = computed(() => {
             const options = [
-                { value: 'read', label: t('share_mode_read') || 'Read-only (download)' }
+                { value: 'read', label: t('share_mode_read', 'Read-only (view and download)') }
             ];
             if (policy.allow_upload_mode && isDirectory.value) {
-                options.push({ value: 'upload', label: t('share_mode_upload') || 'Upload-only (no download)' });
+                options.push({ value: 'upload', label: t('share_mode_upload', 'Upload-only (receive files)') });
+            }
+            return options;
+        });
+        const editModeOptions = computed(() => {
+            const options = [
+                { value: 'read', label: t('share_mode_read', 'Read-only (view and download)') }
+            ];
+            if (policy.allow_upload_mode && isDirectory.value) {
+                options.push({ value: 'upload', label: t('share_mode_upload', 'Upload-only (receive files)') });
+            }
+            if (editForm.mode && !options.some((opt) => opt.value === editForm.mode)) {
+                const currentLabel = editForm.mode === 'upload'
+                    ? t('share_mode_upload', 'Upload-only (receive files)')
+                    : t('share_mode_write', 'Write');
+                options.push({ value: editForm.mode, label: currentLabel });
             }
             return options;
         });
@@ -439,6 +732,13 @@ return function render(_ctx, _cache) {
                 .filter((d) => d > 0)
                 .sort((a, b) => a - b);
         });
+        const editExpiryOptions = computed(() => {
+            const options = new Set([...expiryOptions.value, Number(editForm.expiryDays || 0)]);
+            if (!policy.require_expiry) {
+                options.add(0);
+            }
+            return Array.from(options).filter((d) => d >= 0).sort((a, b) => a - b);
+        });
         const expiryPreview = computed(() => {
             const days = Number(form.expiryDays || 0);
             if (days <= 0) return '';
@@ -450,7 +750,7 @@ return function render(_ctx, _cache) {
         const expiryHuman = (ts) => {
             if (!ts) return t('share_no_expiry', 'No expiry');
             const now = Math.floor(Date.now() / 1000);
-            const diff = ts - now;
+            const diff = Number(ts) - now;
             if (diff <= 0) return t('expired', 'Expired');
             const days = Math.ceil(diff / 86400);
             if (days === 1) return t('share_expiry_in_day', 'in 1 day');
@@ -460,26 +760,48 @@ return function render(_ctx, _cache) {
             return t('share_expiry_in_weeks', 'in {weeks} weeks', { weeks });
         };
         const modeLabel = (mode) => {
-            if (mode === 'upload') return t('share_mode_upload') || 'Upload-only';
-            if (mode === 'write') return t('share_mode_write') || 'Write';
-            return t('share_mode_read') || 'Read';
+            if (mode === 'upload') return t('share_mode_upload', 'Upload-only (receive files)');
+            if (mode === 'write') return t('share_mode_write', 'Write');
+            return t('share_mode_read', 'Read-only (view and download)');
+        };
+
+        const resetEditForm = (share) => {
+            const maxDays = Number(policy.max_expiry_days || 30);
+            let days = 0;
+            if (share && share.expires_at) {
+                const remaining = Math.ceil((Number(share.expires_at) - Math.floor(Date.now() / 1000)) / 86400);
+                days = Math.min(maxDays, Math.max(1, remaining));
+            }
+            editForm.mode = share?.mode || 'read';
+            editForm.expiryDays = days;
+            editForm.initialExpiryDays = days;
+            editForm.newPassword = '';
+            editForm.newPasswordConfirm = '';
+            editForm.removePassword = false;
+            editForm.passwordVisible = false;
+            editForm.error = {};
         };
 
         const open = async (file) => {
             currentFile.value = file;
             targetPath.value = file.path;
             isDirectory.value = file.type === 'dir';
-            lastKnownPassword = '';
+            knownPassword.value = '';
             form.password = '';
+            form.passwordConfirm = '';
             form.expiryDays = 0;
             form.mode = 'read';
+            createPasswordVisible.value = false;
+            createError.password = '';
+            createError.confirm = '';
             currentShare.value = null;
             policyLoaded.value = false;
 
-            if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('shareModal'));
-            modalInstance.show();
+            if (!modalEl) modalEl = document.getElementById('shareModal');
+            if (!modalInstance && modalEl) modalInstance = new bootstrap.Modal(modalEl);
+            lastFocus = document.activeElement;
+            if (modalInstance) modalInstance.show();
 
-            // Check if already shared
             loading.value = true;
             try {
                 const policyRes = await Api.get('share/policy');
@@ -497,16 +819,22 @@ return function render(_ctx, _cache) {
                 }
 
                 const res = await Api.get('share/list');
-                const existing = res.items.find(s => s.path === file.path);
+                const existing = res.items.find((s) => s.path === file.path);
                 if (existing) {
                     currentShare.value = existing;
                     form.mode = existing.mode || 'read';
+                    resetEditForm(existing);
                 }
-            } catch(e) { console.error(e); }
-            finally { loading.value = false; }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                loading.value = false;
+            }
         };
 
         const createShare = async () => {
+            createError.password = '';
+            createError.confirm = '';
             loading.value = true;
             try {
                 if (form.mode === 'upload' && !isDirectory.value) {
@@ -514,7 +842,12 @@ return function render(_ctx, _cache) {
                 }
 
                 if (policy.require_password && !form.password) {
-                    throw new Error(t('share_policy_password_required', 'Password is required by policy.'));
+                    createError.password = t('share_policy_password_required', 'Password is required by policy.');
+                    throw new Error(createError.password);
+                }
+                if (form.password && form.password !== form.passwordConfirm) {
+                    createError.confirm = t('password_mismatch', 'Passwords do not match');
+                    throw new Error(createError.confirm);
                 }
 
                 const allowedModes = Array.isArray(policy.available_modes) ? policy.available_modes : ['read'];
@@ -541,27 +874,101 @@ return function render(_ctx, _cache) {
                 const res = await Api.post('share/create', {
                     path: targetPath.value,
                     password: form.password,
-                    expires: expires,
+                    expires,
                     mode: form.mode
                 });
-                lastKnownPassword = form.password || '';
+                knownPassword.value = form.password || '';
                 currentShare.value = res.share;
-            } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
-            finally { loading.value = false; }
+                resetEditForm(res.share);
+            } catch (e) {
+                if (!createError.password && !createError.confirm) {
+                    Swal.fire(i18n.t('error'), e.message, 'error');
+                }
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        const onRemovePasswordChange = () => {
+            if (editForm.removePassword) {
+                editForm.newPassword = '';
+                editForm.newPasswordConfirm = '';
+            }
+        };
+
+        const updateShare = async () => {
+            if (!currentShare.value) return;
+            editForm.error = {};
+            const newPassword = String(editForm.newPassword || '');
+            if (newPassword) {
+                if (newPassword.length < 8) {
+                    editForm.error = { password: t('share_password_too_short', 'Password must be at least 8 characters.') };
+                    return;
+                }
+                if (newPassword !== editForm.newPasswordConfirm) {
+                    editForm.error = { confirm: t('password_mismatch', 'Passwords do not match') };
+                    return;
+                }
+            }
+            if (editForm.removePassword && policy.require_password) {
+                editForm.error = { password: t('share_policy_password_required', 'Password is required by policy.') };
+                return;
+            }
+            loading.value = true;
+            try {
+                const payload = {
+                    hash: currentShare.value.hash,
+                    mode: editForm.mode
+                };
+                if (Number(editForm.expiryDays) !== Number(editForm.initialExpiryDays)) {
+                    const days = Number(editForm.expiryDays || 0);
+                    payload.expires = days > 0 ? Math.floor(Date.now() / 1000) + (days * 86400) : null;
+                } else {
+                    payload.expires = currentShare.value.expires_at || null;
+                }
+                if (newPassword) {
+                    payload.password = newPassword;
+                } else if (editForm.removePassword) {
+                    payload.remove_password = true;
+                }
+                const res = await Api.post('share/update', payload);
+                currentShare.value = res.share;
+                if (newPassword) {
+                    knownPassword.value = newPassword;
+                } else if (editForm.removePassword) {
+                    knownPassword.value = '';
+                }
+                resetEditForm(res.share);
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: t('share_updated', 'Share updated.'),
+                    timer: 2600,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
+            } catch (e) {
+                editForm.error = { password: e.message };
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            } finally {
+                loading.value = false;
+            }
         };
 
         const recreateShare = async (share, password) => {
             loading.value = true;
             try {
                 const res = await Api.post('share/create', {
-                    path: targetPath.value,
+                    path: share.path || targetPath.value,
                     password: password || '',
                     expires: share.expires_at || null,
                     mode: share.mode || 'read'
                 });
                 currentShare.value = res.share;
-                lastKnownPassword = password || '';
-            } catch(e) {
+                knownPassword.value = password || '';
+                resetEditForm(res.share);
+            } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
                 loading.value = false;
@@ -571,6 +978,7 @@ return function render(_ctx, _cache) {
         const deleteShare = async () => {
             if (!currentShare.value) return;
             const share = { ...currentShare.value };
+            const passwordAtStop = knownPassword.value;
             const target = '/' + (targetPath.value || share.path || '');
             const confirmed = await Swal.fire({
                 icon: 'warning',
@@ -588,14 +996,15 @@ return function render(_ctx, _cache) {
             try {
                 await Api.post('share/delete', { hash: share.hash });
                 currentShare.value = null;
-            } catch(e) {
+                knownPassword.value = '';
+            } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
                 loading.value = false;
                 return;
             }
             loading.value = false;
-            const canUndo = !share.password_protected || lastKnownPassword !== '';
-            if (share.password_protected && lastKnownPassword === '') {
+            const canUndo = !share.password_protected || passwordAtStop !== '';
+            if (share.password_protected && passwordAtStop === '') {
                 await Swal.fire({
                     toast: true,
                     position: 'top-end',
@@ -618,7 +1027,7 @@ return function render(_ctx, _cache) {
                 timerProgressBar: true
             });
             if (result.isConfirmed && canUndo) {
-                await recreateShare(share, lastKnownPassword);
+                await recreateShare(share, passwordAtStop);
             }
         };
 
@@ -635,6 +1044,27 @@ return function render(_ctx, _cache) {
             Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
         };
 
+        const copyPassword = async () => {
+            if (!knownPassword.value) return;
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(knownPassword.value);
+                } else {
+                    const area = document.createElement('textarea');
+                    area.value = knownPassword.value;
+                    area.setAttribute('readonly', 'readonly');
+                    area.className = 'position-fixed opacity-0';
+                    document.body.appendChild(area);
+                    area.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(area);
+                }
+                Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+            } catch (e) {
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            }
+        };
+
         const openLink = () => {
             if (!shareUrl.value) return;
             window.open(shareUrl.value, '_blank', 'noopener');
@@ -646,10 +1076,24 @@ return function render(_ctx, _cache) {
             context.emit('transfer', currentFile.value);
         };
 
+        onMounted(() => {
+            modalEl = document.getElementById('shareModal');
+            if (!modalEl) return;
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                const fallback = document.querySelector('[data-testid="toolbar-more-actions"], [data-testid="open-shared-links"], [data-testid="user-menu"], [data-testid="shared-links-toggle"]');
+                if (lastFocus && document.contains(lastFocus) && lastFocus.getClientRects().length > 0) {
+                    lastFocus.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
+                }
+            });
+        });
+
         return {
-            open, loading, currentShare, currentFile, targetPath, form, createShare, deleteShare, shareUrl, copyLink, openLink, formatDate, expiryHuman, expiryPreview, expiryOptions, policy, policyLoaded,
-            uploadPolicy, modeOptions, isDirectory, modeLabel, sendCopy,
-            t
+            open, loading, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
+            createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
+            expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,
+            modeLabel, sendCopy, t
         };
     }
 };

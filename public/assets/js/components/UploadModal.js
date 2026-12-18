@@ -4,7 +4,7 @@ const UploadModal = {
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="uploadModalTitle"><i class="ri-upload-cloud-2-line me-2"></i> {{ t('upload_files', 'Upload Files') }}</h5>
+                    <h2 class="h5 modal-title" id="uploadModalTitle"><i class="ri-upload-cloud-2-line me-2"></i> {{ t('upload_files', 'Upload Files') }}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
                 <div class="modal-body">
@@ -122,7 +122,7 @@ const UploadModal = {
     </div>
     `,
     setup() {
-        const { ref, reactive, computed } = Vue;
+        const { ref, reactive, computed, onMounted } = Vue;
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
@@ -136,6 +136,8 @@ const UploadModal = {
         const conflictMode = ref('ask');
         const config = reactive({ allowed: [], blocked: [], system: [], uploadMaxFileMb: 0, phpUploadMax: '' });
         let modalInstance = null;
+        let modalEl = null;
+        let lastFocus = null;
         let nextId = 1;
 
         const loadConfig = async () => {
@@ -326,7 +328,15 @@ const UploadModal = {
                 store.refreshTree();
             }
             if (files.value.length > 0 && files.value.every(f => ['done', 'skipped', 'pending_scan', 'blocked'].includes(f.status))) {
-                Swal.fire(i18n.t('uploaded'), '', 'success');
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: i18n.t('uploaded') || 'Uploaded!',
+                    timer: 2600,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
             }
         };
 
@@ -334,8 +344,10 @@ const UploadModal = {
             files.value = [];
             conflictMode.value = 'ask';
             loadConfig();
-            if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('uploadModal'));
-            modalInstance.show();
+            if (!modalEl) modalEl = document.getElementById('uploadModal');
+            if (!modalInstance && modalEl) modalInstance = new bootstrap.Modal(modalEl);
+            lastFocus = document.activeElement;
+            if (modalInstance) modalInstance.show();
         };
 
         const getFileIcon = (name) => {
@@ -377,6 +389,19 @@ const UploadModal = {
             if (item.status === 'canceled') return 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
             return 'bg-success-subtle text-success border border-success-subtle';
         };
+
+        onMounted(() => {
+            modalEl = document.getElementById('uploadModal');
+            if (!modalEl) return;
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                const fallback = document.querySelector('[data-testid="upload"], [data-testid="toolbar-more-actions"], [data-testid="user-menu"]');
+                if (lastFocus && document.contains(lastFocus) && lastFocus.getClientRects().length > 0) {
+                    lastFocus.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
+                }
+            });
+        });
 
         return {
             store,

@@ -14,34 +14,46 @@ const AdminSettings = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
         <div v-if="!settings" class="text-center text-muted py-5">{{ t('admin_settings_loading', 'Loading settings…') }}</div>
         <div v-else>
-            <ul class="nav nav-pills mb-3 flex-wrap gap-1">
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'email'}" href="#" @click.prevent="settingsTab = 'email'">{{ t('admin_settings_tab_email', 'Email') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'transfers'}" href="#" @click.prevent="settingsTab = 'transfers'">{{ t('admin_settings_tab_transfers', 'Transfers') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'sharing'}" href="#" @click.prevent="settingsTab = 'sharing'">{{ t('admin_settings_tab_sharing', 'Sharing') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'governance'}" href="#" @click.prevent="settingsTab = 'governance'">{{ t('admin_settings_tab_governance', 'Governance') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'mounts'}" href="#" @click.prevent="settingsTab = 'mounts'">{{ t('admin_settings_tab_mounts', 'Mounts') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'logging'}" href="#" @click.prevent="settingsTab = 'logging'">{{ t('admin_settings_tab_logging', 'Logging') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" :class="{active: settingsTab === 'security'}" href="#" @click.prevent="settingsTab = 'security'">{{ t('admin_settings_tab_security', 'Security') }}</a>
-                </li>
-            </ul>
+            <div class="admin-settings-tabs" role="tablist" :aria-label="t('admin_settings_tabs_label', 'Settings sections')">
+                <div v-for="group in settingsGroups" :key="group.key" class="admin-settings-group">
+                    <div class="admin-settings-group-label">{{ t(group.labelKey, group.labelFallback) }}</div>
+                    <div class="admin-settings-tablist" role="presentation">
+                        <button
+                            v-for="tab in group.tabs"
+                            :key="tab.id"
+                            type="button"
+                            class="nav-link"
+                            role="tab"
+                            :id="'adminSettingsTab-' + tab.id"
+                            :class="{ active: settingsTab === tab.id }"
+                            :aria-selected="settingsTab === tab.id ? 'true' : 'false'"
+                            :aria-controls="'adminSettingsPanel-' + tab.id"
+                            :tabindex="settingsTab === tab.id ? 0 : -1"
+                            @click="selectTab(tab.id)"
+                            @keydown.right.prevent="focusTab(tab.id, 1)"
+                            @keydown.left.prevent="focusTab(tab.id, -1)"
+                            @keydown.home.prevent="focusTab(tab.id, -999)"
+                            @keydown.end.prevent="focusTab(tab.id, 999)"
+                        >{{ t(tab.labelKey, tab.labelFallback) }}</button>
+                    </div>
+                </div>
+            </div>
 
             <form @submit.prevent="saveSettings">
-                <div v-if="settingsTab === 'email'">
+                <div v-if="settingsTab === 'email'" role="tabpanel" :id="'adminSettingsPanel-email'" :aria-labelledby="'adminSettingsTab-email'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_email_heading', 'Email Configuration') }}</h2>
-                    <div v-if="settings.email_delivery_ready" class="alert alert-success small">
+                    <div v-if="emailProtocolUnavailable" class="alert alert-warning small">
+                        <div class="d-flex flex-wrap align-items-start gap-2">
+                            <i class="ri-alert-line mt-1" aria-hidden="true"></i>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ t('admin_settings_sendmail_unavailable_title', 'Sendmail is not available on this server.') }}</div>
+                                <div>{{ t(settings.email_delivery_reason) }}</div>
+                                <div class="mt-1">{{ t('admin_settings_sendmail_unavailable_hint', 'Switch to SMTP to configure outbound mail, or contact the server operator.') }}</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" @click="useSmtpInstead">{{ t('admin_settings_use_smtp', 'Switch to SMTP') }}</button>
+                        </div>
+                    </div>
+                    <div v-else-if="settings.email_delivery_ready" class="alert alert-success small">
                         {{ t('admin_settings_email_ready', 'Email delivery is ready for file transfers.') }}
                     </div>
                     <div v-else class="alert alert-warning small">
@@ -63,9 +75,7 @@ const AdminSettings = {
                             <div class="form-label small fw-bold">{{ t('admin_settings_email_sendmail_path', 'Sendmail Path') }}</div>
                             <div class="form-control-plaintext small text-break">{{ settings.sendmail_path }}</div>
                             <div class="form-text">{{ t('admin_settings_sendmail_managed', 'The server operator configures this program. It cannot be changed here.') }}</div>
-                            <div v-if="settings.email_delivery_reason === 'sendmail_migration_required' || settings.email_delivery_reason === 'sendmail_unavailable'" class="alert alert-warning small mt-2">
-                                {{ t(settings.email_delivery_reason) }}
-                            </div>
+                            <div class="form-text">{{ t('admin_settings_sendmail_switch_hint', 'Use SMTP if you control a mail server; otherwise ask the server operator to enable a trusted Sendmail binary.') }}</div>
                         </div>
                     </div>
 
@@ -117,7 +127,7 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div v-if="settingsTab === 'transfers'">
+                <div v-if="settingsTab === 'transfers'" role="tabpanel" :id="'adminSettingsPanel-transfers'" :aria-labelledby="'adminSettingsTab-transfers'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_transfers_heading', 'Transfers') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -139,7 +149,7 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div v-if="settingsTab === 'sharing'">
+                <div v-if="settingsTab === 'sharing'" role="tabpanel" :id="'adminSettingsPanel-sharing'" :aria-labelledby="'adminSettingsTab-sharing'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_sharing_heading', 'Share Links') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -205,7 +215,7 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div v-if="settingsTab === 'governance'">
+                <div v-if="settingsTab === 'governance'" role="tabpanel" :id="'adminSettingsPanel-governance'" :aria-labelledby="'adminSettingsTab-governance'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_governance_heading', 'Uploads & Quotas') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -224,7 +234,7 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div v-if="settingsTab === 'mounts'">
+                <div v-if="settingsTab === 'mounts'" role="tabpanel" :id="'adminSettingsPanel-mounts'" :aria-labelledby="'adminSettingsTab-mounts'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_mounts_heading', 'External Mounts') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -244,7 +254,7 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div v-if="settingsTab === 'logging'">
+                <div v-if="settingsTab === 'logging'" role="tabpanel" :id="'adminSettingsPanel-logging'" :aria-labelledby="'adminSettingsTab-logging'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_logging_heading', 'Audit Logging') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -255,7 +265,7 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div v-if="settingsTab === 'security'">
+                <div v-if="settingsTab === 'security'" role="tabpanel" :id="'adminSettingsPanel-security'" :aria-labelledby="'adminSettingsTab-security'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_security_heading', 'Session Security') }}</h2>
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -277,19 +287,21 @@ const AdminSettings = {
                     </div>
                 </div>
 
-                <div class="mt-4 pt-3 border-top text-end">
-                    <div v-if="settingsDirty" class="text-warning small mb-2 text-start">
-                        {{ t('admin_settings_unsaved', 'You have unsaved settings changes.') }}
+                <div class="mt-4 pt-3 border-top admin-settings-savebar">
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+                        <div v-if="settingsDirty" class="text-warning small me-auto" role="status">
+                            {{ t('admin_settings_unsaved', 'You have unsaved settings changes.') }}
+                        </div>
+                        <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm" @click="validateEmailSettings" :disabled="!settings || settingsDirty || emailProtocolUnavailable || isValidatingEmail">
+                            {{ isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate') }}
+                        </button>
+                        <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm" @click="testEmail" :disabled="!settings || settingsDirty || emailProtocolUnavailable || isTestingEmail">
+                            {{ isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email') }}
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-sm" :disabled="!settingsDirty || isSavingSettings">
+                            {{ isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings') }}
+                        </button>
                     </div>
-                    <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm me-2" @click="validateEmailSettings" :disabled="!settings || settingsDirty || isValidatingEmail">
-                        {{ isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate') }}
-                    </button>
-                    <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm me-2" @click="testEmail" :disabled="!settings || settingsDirty || isTestingEmail">
-                        {{ isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email') }}
-                    </button>
-                    <button type="submit" class="btn btn-primary btn-sm" :disabled="!settingsDirty || isSavingSettings">
-                        {{ isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings') }}
-                    </button>
                 </div>
             </form>
         </div>
@@ -309,6 +321,42 @@ const AdminSettings = {
         };
     },
     computed: {
+        settingsGroups() {
+            return [
+                {
+                    key: 'delivery',
+                    labelKey: 'admin_settings_group_delivery',
+                    labelFallback: 'Mail & Delivery',
+                    tabs: [
+                        { id: 'email', labelKey: 'admin_settings_tab_email', labelFallback: 'Email' },
+                        { id: 'transfers', labelKey: 'admin_settings_tab_transfers', labelFallback: 'Transfers' }
+                    ]
+                },
+                {
+                    key: 'sharing',
+                    labelKey: 'admin_settings_group_sharing',
+                    labelFallback: 'Sharing & Access',
+                    tabs: [
+                        { id: 'sharing', labelKey: 'admin_settings_tab_sharing', labelFallback: 'Sharing' },
+                        { id: 'governance', labelKey: 'admin_settings_tab_governance', labelFallback: 'Governance' },
+                        { id: 'mounts', labelKey: 'admin_settings_tab_mounts', labelFallback: 'Mounts' }
+                    ]
+                },
+                {
+                    key: 'security',
+                    labelKey: 'admin_settings_group_security',
+                    labelFallback: 'Security & Audit',
+                    tabs: [
+                        { id: 'security', labelKey: 'admin_settings_tab_security', labelFallback: 'Security' },
+                        { id: 'logging', labelKey: 'admin_settings_tab_logging', labelFallback: 'Logging' }
+                    ]
+                }
+            ];
+        },
+        emailProtocolUnavailable() {
+            return Boolean(this.settings && this.settings.email_protocol === 'sendmail' &&
+                ['sendmail_migration_required', 'sendmail_unavailable'].includes(this.settings.email_delivery_reason));
+        },
         settingsDirty() {
             if (!this.settings || !this.settingsOriginal) return false;
             try {
@@ -343,9 +391,49 @@ const AdminSettings = {
         }
     },
     mounted() {
+        this._beforeUnloadHandler = (event) => {
+            if (!this.settingsDirty) return;
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', this._beforeUnloadHandler);
         this.loadSettings();
     },
+    beforeUnmount() {
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+        }
+        this.clearEmailValidation();
+    },
     methods: {
+        selectTab(tabId) {
+            if (!tabId || tabId === this.settingsTab) return;
+            this.settingsTab = tabId;
+        },
+        focusTab(currentId, delta) {
+            const tabs = this.settingsGroups.flatMap((group) => group.tabs);
+            if (!tabs.length) return;
+            let index = tabs.findIndex((tab) => tab.id === currentId);
+            if (index < 0) index = 0;
+            let next = index + delta;
+            if (delta <= -999) next = 0;
+            else if (delta >= 999) next = tabs.length - 1;
+            else next = (next + tabs.length) % tabs.length;
+            const target = tabs[next];
+            this.selectTab(target.id);
+            this.$nextTick(() => {
+                const el = document.getElementById('adminSettingsTab-' + target.id);
+                if (el && typeof el.focus === 'function') el.focus();
+            });
+        },
+        useSmtpInstead() {
+            if (!this.settings) return;
+            this.settings.email_protocol = 'smtp';
+            this.$nextTick(() => {
+                const host = document.getElementById('adminSmtpHost');
+                if (host && typeof host.focus === 'function') host.focus();
+            });
+        },
         t(key, fallback = '', params = {}) {
             const value = i18n.t(key, params);
             if (value === key) {

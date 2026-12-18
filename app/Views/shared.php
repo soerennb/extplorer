@@ -14,6 +14,7 @@
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
     <?php
         $translations = is_array($translations ?? null) ? $translations : [];
         $locale = $pageLocale;
@@ -154,6 +155,89 @@
                 justify-content: center;
             }
             .shared-toolbar .input-group .btn { min-width: 44px; }
+        }
+
+        /* eXtplorer 3 shared page identity */
+        body, html { background: var(--ext-canvas); }
+        .shared-container {
+            max-width: 1120px;
+            height: calc(100% - 2rem);
+            margin: 1rem auto;
+            border: 1px solid var(--bs-border-color);
+            border-radius: var(--app-radius-lg);
+            box-shadow: var(--app-shadow-md);
+            overflow: hidden;
+        }
+        .shared-header {
+            background: linear-gradient(180deg, var(--bs-body-bg) 0%, var(--bs-tertiary-bg) 100%);
+            box-shadow: inset 0 3px 0 var(--ext-orange-500);
+        }
+        .shared-logo { height: 35px; width: auto; }
+        .shared-title { font-weight: 700; letter-spacing: -0.01em; }
+        .shared-subtitle { color: var(--bs-secondary-color) !important; }
+        .shared-meta-pill {
+            background: var(--bs-body-bg);
+            border-color: var(--bs-border-color);
+            font-weight: 500;
+        }
+        .shared-actions .btn { border-radius: var(--app-radius-sm); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18); }
+        .file-item { background: var(--bs-body-bg); }
+        .file-item:hover { background: var(--bs-tertiary-bg); }
+        .shared-file-open { padding: 0.65rem 0.85rem; border-radius: var(--app-radius-sm); }
+        .shared-file-open:focus-visible { outline-color: var(--ext-blue-500); }
+        .file-icon { color: var(--bs-primary); }
+        .file-submeta { color: var(--bs-secondary-color); }
+        .shared-empty { color: var(--bs-secondary-color); }
+        .file-preview-box { padding: 1.5rem 1rem; }
+        .file-preview-media {
+            max-width: 100%;
+            max-height: 68vh;
+            border-radius: var(--app-radius);
+            box-shadow: var(--app-shadow-sm);
+            background: var(--bs-tertiary-bg);
+        }
+        .file-preview-pdf {
+            width: 100%;
+            height: 68vh;
+            border: 0;
+            border-radius: var(--app-radius);
+            box-shadow: var(--app-shadow-sm);
+            background: var(--bs-body-bg);
+        }
+        .file-preview-text {
+            width: 100%;
+            max-height: 64vh;
+            overflow: auto;
+            margin: 0;
+            padding: 1rem;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: var(--app-radius);
+            color: var(--bs-body-color);
+        }
+        .file-preview-audio { max-width: 540px; }
+        .shared-upload-panel {
+            background: var(--bs-warning-bg-subtle);
+            border-color: var(--bs-warning-border-subtle);
+        }
+        @media (max-width: 767.98px) {
+            body, html { height: auto; }
+            .shared-container {
+                max-width: 100%;
+                min-height: 100vh;
+                height: auto;
+                margin: 0;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .shared-header { box-shadow: inset 0 3px 0 var(--ext-orange-500); }
+            .file-preview-text { font-size: 0.8rem; }
         }
     </style>
 </head>

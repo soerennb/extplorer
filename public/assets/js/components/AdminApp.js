@@ -7,24 +7,27 @@ const AdminApp = {
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebarOffcanvas" :aria-label="t('close', 'Close')"></button>
             </div>
             <div class="admin-sidebar-header d-none d-lg-block">
-                <div class="fw-semibold">{{ t('admin_console', 'Admin Console') }}</div>
-                <div class="small text-muted">{{ t('app_name', 'eXtplorer 3') }}</div>
+                <a class="admin-sidebar-brand" :href="baseUrl" :aria-label="t('admin_back_to_file_manager', 'Back to File Manager')">
+                    <img :src="baseUrl + 'logo-compact-dark.svg'" class="admin-sidebar-brand-logo" width="136" height="34" alt="eXtplorer 3">
+                </a>
+                <div class="admin-sidebar-kicker mt-1">{{ t('admin_console', 'Admin Console') }}</div>
             </div>
             <div class="offcanvas-body admin-sidebar-body">
-                <nav class="nav flex-column admin-sidebar-nav">
+                <nav class="nav flex-column admin-sidebar-nav" :aria-label="t('admin_navigation', 'Admin sections')">
                     <a v-for="item in navItems"
                        :key="item.section"
-                       href="#"
+                       :href="'#' + item.section"
                        class="nav-link d-flex align-items-center gap-2"
                        :class="{ active: activeSection === item.section }"
+                       :aria-current="activeSection === item.section ? 'page' : null"
                        @click.prevent="navigate(item.section, item.section === 'settings' ? activeSettingsTab : null)">
                         <i :class="item.icon" aria-hidden="true"></i>
                         <span>{{ t(item.labelKey, item.labelFallback) }}</span>
                     </a>
                 </nav>
-                <div class="admin-sidebar-footer small text-muted">
+                <div class="admin-sidebar-footer small">
                     <div>{{ t('admin_signed_in_as', 'Signed in as') }}</div>
-                    <div class="fw-semibold text-body">{{ currentUsername }}</div>
+                    <div class="fw-semibold">{{ currentUsername }}</div>
                 </div>
             </div>
         </aside>
@@ -34,7 +37,9 @@ const AdminApp = {
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#adminSidebarOffcanvas" :aria-label="t('menu', 'Menu')">
                     <i class="ri-menu-line" aria-hidden="true"></i>
                 </button>
-                <span class="fw-semibold text-truncate">{{ t('admin_console', 'Admin Console') }}</span>
+                <img :src="baseUrl + 'logo-compact.svg'" class="admin-mobile-logo brand-logo-light" width="112" height="28" alt="eXtplorer 3">
+                <img :src="baseUrl + 'logo-compact-dark.svg'" class="admin-mobile-logo brand-logo-dark" width="112" height="28" alt="eXtplorer 3">
+                <span class="fw-semibold text-truncate ms-1 d-none d-sm-inline">{{ t('admin_console', 'Admin Console') }}</span>
             </div>
             <div class="admin-main-header border-bottom">
                 <div class="min-w-0">
@@ -53,11 +58,11 @@ const AdminApp = {
                             <li><a class="dropdown-item" :href="baseUrl + '?open=profile'"><i class="ri-user-settings-line me-2" aria-hidden="true"></i>{{ t('profile_settings', 'Profile & Settings') }}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><div class="dropdown-header">{{ t('appearance', 'Appearance') }}</div></li>
-                            <li><a class="dropdown-item" :class="{active: theme === 'light'}" href="#" @click.prevent="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}</a></li>
-                            <li><a class="dropdown-item" :class="{active: theme === 'dark'}" href="#" @click.prevent="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}</a></li>
-                            <li><a class="dropdown-item" :class="{active: theme === 'auto'}" href="#" @click.prevent="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}</a></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'light'}" @click="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}</button></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'dark'}" @click="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}</button></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'auto'}" @click="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}</button></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" @click.prevent="logout" data-testid="admin-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout', 'Logout') }}</a></li>
+                            <li><button type="button" class="dropdown-item text-danger" @click="logout" data-testid="admin-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout', 'Logout') }}</button></li>
                         </ul>
                     </div>
                 </div>
@@ -163,7 +168,7 @@ const AdminApp = {
             }
             return value;
         },
-        applyHash() {
+        async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
                 this.navigate(this.navItems[0].section);
@@ -177,11 +182,37 @@ const AdminApp = {
             const validSections = this.navItems.map((i) => i.section);
             const nextSection = validSections.includes(section) ? section : this.navItems[0].section;
 
+            if (this.activeSection === 'settings' && nextSection !== 'settings' && this.hasUnsavedSettings()) {
+                const confirmed = await this.confirmDiscardSettings();
+                if (!confirmed) {
+                    this.updateHash();
+                    return;
+                }
+            }
+
             if (nextSection === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
 
             this.activeSection = nextSection;
+        },
+        hasUnsavedSettings() {
+            return Boolean(this.$refs.settings && this.$refs.settings.settingsDirty);
+        },
+        async confirmDiscardSettings() {
+            if (typeof window === 'undefined' || !window.Swal) return true;
+            const result = await window.Swal.fire({
+                icon: 'warning',
+                title: this.t('admin_settings_discard_title', 'Discard unsaved changes?'),
+                text: this.t('admin_settings_discard_text', 'Your settings changes have not been saved yet.'),
+                showCancelButton: true,
+                showCloseButton: true,
+                focusCancel: true,
+                confirmButtonText: this.t('admin_settings_discard_confirm', 'Discard changes'),
+                cancelButtonText: this.t('cancel', 'Cancel'),
+                confirmButtonColor: '#b4232f'
+            });
+            return Boolean(result.isConfirmed);
         },
         closeMobileNav() {
             if (typeof window === 'undefined' || window.innerWidth >= 992) return;
@@ -189,8 +220,12 @@ const AdminApp = {
             const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
             if (instance) instance.hide();
         },
-        navigate(section, tab = null) {
+        async navigate(section, tab = null) {
             if (!this.navItems.some((item) => item.section === section)) return;
+            if (this.activeSection === 'settings' && section !== 'settings' && this.hasUnsavedSettings()) {
+                const confirmed = await this.confirmDiscardSettings();
+                if (!confirmed) return;
+            }
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;

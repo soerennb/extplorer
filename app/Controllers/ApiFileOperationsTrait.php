@@ -198,10 +198,10 @@ trait ApiFileOperationsTrait
             $fullPath = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path);
             if ($fullPath === null) return $this->fail('Recycle bin is unavailable for this storage.', 422, 'unsupported_operation');
 
-            (new \App\Services\TrashService($username))->moveToTrash($fullPath, $path);
+            $trashId = (new \App\Services\TrashService($username))->moveToTrash($fullPath, $path);
 
             LogService::log('Move to Trash', $path);
-            return $this->respond(['status' => 'success']);
+            return $this->respond(['status' => 'success', 'trash_id' => $trashId]);
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());
         }

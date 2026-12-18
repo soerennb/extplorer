@@ -13,7 +13,7 @@ const _hoisted_2 = { class: "modal-dialog modal-lg" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
 const _hoisted_5 = {
-  class: "modal-title",
+  class: "h5 modal-title",
   id: "userAdminModalTitle"
 }
 const _hoisted_6 = ["aria-label"]
@@ -75,7 +75,7 @@ return function render(_ctx, _cache) {
       _createElementVNode("div", _hoisted_2, [
         _createElementVNode("div", _hoisted_3, [
           _createElementVNode("div", _hoisted_4, [
-            _createElementVNode("h5", _hoisted_5, _toDisplayString(t('admin_panel', 'Admin Panel')), 1 /* TEXT */),
+            _createElementVNode("h2", _hoisted_5, _toDisplayString(t('admin_panel', 'Admin Panel')), 1 /* TEXT */),
             _createElementVNode("button", {
               type: "button",
               class: "btn-close",

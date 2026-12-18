@@ -106,5 +106,16 @@
     "email_delivery_failed": "Email delivery failed. Check the saved configuration and try again.",
     "email_validation_failed": "Email validation failed. Check the saved configuration and try again.",
     "email_probe_rate_limited": "Too many email checks. Try again in a minute.",
-    "admin_settings_sendmail_managed": "The server operator configures this program. It cannot be changed here."
+    "admin_settings_sendmail_managed": "The server operator configures this program. It cannot be changed here.",
+    "admin_settings_tabs_label": "Settings sections",
+    "admin_settings_group_delivery": "Mail & Delivery",
+    "admin_settings_group_sharing": "Sharing & Access",
+    "admin_settings_group_security": "Security & Audit",
+    "admin_settings_discard_title": "Discard unsaved changes?",
+    "admin_settings_discard_text": "Your settings changes have not been saved yet.",
+    "admin_settings_discard_confirm": "Discard changes",
+    "admin_settings_sendmail_unavailable_title": "Sendmail is not available on this server.",
+    "admin_settings_sendmail_unavailable_hint": "Switch to SMTP to configure outbound mail, or contact the server operator.",
+    "admin_settings_use_smtp": "Switch to SMTP",
+    "admin_settings_sendmail_switch_hint": "Use SMTP if you control a mail server; otherwise ask the server operator to enable a trusted Sendmail binary."
 }

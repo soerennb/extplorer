@@ -14,7 +14,7 @@ const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered modal-d
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
 const _hoisted_5 = {
-  class: "modal-title",
+  class: "h5 modal-title",
   id: "uploadModalTitle"
 }
 const _hoisted_6 = ["aria-label"]
@@ -112,7 +112,7 @@ return function render(_ctx, _cache) {
       _createElementVNode("div", _hoisted_2, [
         _createElementVNode("div", _hoisted_3, [
           _createElementVNode("div", _hoisted_4, [
-            _createElementVNode("h5", _hoisted_5, [
+            _createElementVNode("h2", _hoisted_5, [
               _cache[0] || (_cache[0] = _createElementVNode("i", { class: "ri-upload-cloud-2-line me-2" }, null, -1 /* CACHED */)),
               _createTextVNode(" " + _toDisplayString(t('upload_files', 'Upload Files')), 1 /* TEXT */)
             ]),
@@ -393,7 +393,7 @@ return function render(_ctx, _cache) {
 }
 })(Vue),
     setup() {
-        const { ref, reactive, computed } = Vue;
+        const { ref, reactive, computed, onMounted } = Vue;
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
@@ -407,6 +407,8 @@ return function render(_ctx, _cache) {
         const conflictMode = ref('ask');
         const config = reactive({ allowed: [], blocked: [], system: [], uploadMaxFileMb: 0, phpUploadMax: '' });
         let modalInstance = null;
+        let modalEl = null;
+        let lastFocus = null;
         let nextId = 1;
 
         const loadConfig = async () => {
@@ -597,7 +599,15 @@ return function render(_ctx, _cache) {
                 store.refreshTree();
             }
             if (files.value.length > 0 && files.value.every(f => ['done', 'skipped', 'pending_scan', 'blocked'].includes(f.status))) {
-                Swal.fire(i18n.t('uploaded'), '', 'success');
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: i18n.t('uploaded') || 'Uploaded!',
+                    timer: 2600,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
             }
         };
 
@@ -605,8 +615,10 @@ return function render(_ctx, _cache) {
             files.value = [];
             conflictMode.value = 'ask';
             loadConfig();
-            if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('uploadModal'));
-            modalInstance.show();
+            if (!modalEl) modalEl = document.getElementById('uploadModal');
+            if (!modalInstance && modalEl) modalInstance = new bootstrap.Modal(modalEl);
+            lastFocus = document.activeElement;
+            if (modalInstance) modalInstance.show();
         };
 
         const getFileIcon = (name) => {
@@ -648,6 +660,19 @@ return function render(_ctx, _cache) {
             if (item.status === 'canceled') return 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
             return 'bg-success-subtle text-success border border-success-subtle';
         };
+
+        onMounted(() => {
+            modalEl = document.getElementById('uploadModal');
+            if (!modalEl) return;
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                const fallback = document.querySelector('[data-testid="upload"], [data-testid="toolbar-more-actions"], [data-testid="user-menu"]');
+                if (lastFocus && document.contains(lastFocus) && lastFocus.getClientRects().length > 0) {
+                    lastFocus.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
+                }
+            });
+        });
 
         return {
             store,

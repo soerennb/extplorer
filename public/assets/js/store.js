@@ -3,6 +3,7 @@ const store = Vue.reactive({
     files: [],
     capabilities: {},
     selectedItems: [],
+    selectionMode: false,
     searchQuery: '',
     sortBy: 'name',
     sortDesc: false,
@@ -71,6 +72,7 @@ const store = Vue.reactive({
         this.error = null;
         this.isTrashMode = true;
         this.selectedItems = [];
+        this.selectionMode = false;
         this.searchQuery = '';
         try {
             const res = await Api.get('trash/list');
@@ -147,6 +149,7 @@ const store = Vue.reactive({
         this.isTrashMode = false; // Always exit trash mode when navigating
         this.error = null;
         this.selectedItems = []; // Clear selection on navigate
+        this.selectionMode = false;
         this.searchQuery = ''; // Clear search query when navigating
         
         try {
@@ -189,6 +192,7 @@ const store = Vue.reactive({
         this.isLoading = true;
         this.error = null;
         this.selectedItems = [];
+        this.selectionMode = false;
         try {
             const res = await Api.get('search', { q: query });
             if (generation !== this.navigationGeneration) return;
@@ -206,6 +210,10 @@ const store = Vue.reactive({
         return String(file?.path ?? file?.originalPath ?? file?.name ?? '');
     },
 
+    toggleSelectionMode() {
+        this.selectionMode = !this.selectionMode;
+    },
+
     toggleSelection(file) {
         const key = this.itemKey(file);
         const index = this.selectedItems.findIndex(f => this.itemKey(f) === key);
@@ -214,6 +222,24 @@ const store = Vue.reactive({
         } else {
             this.selectedItems.splice(index, 1);
         }
+    },
+
+    selectRange(anchor, target, items = []) {
+        if (!Array.isArray(items) || items.length === 0) {
+            this.selectedItems = target ? [target] : [];
+            return;
+        }
+        const anchorKey = this.itemKey(anchor);
+        const targetKey = this.itemKey(target);
+        const anchorIndex = items.findIndex((item) => this.itemKey(item) === anchorKey);
+        const targetIndex = items.findIndex((item) => this.itemKey(item) === targetKey);
+        if (anchorIndex < 0 || targetIndex < 0) {
+            this.selectedItems = target ? [target] : [];
+            return;
+        }
+        const start = Math.min(anchorIndex, targetIndex);
+        const end = Math.max(anchorIndex, targetIndex);
+        this.selectedItems = items.slice(start, end + 1);
     },
 
     isSelected(file) {

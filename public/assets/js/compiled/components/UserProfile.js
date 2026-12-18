@@ -4,11 +4,11 @@ const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = _Vue
 
 const _hoisted_1 = ["data-bs-keyboard"]
-const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered" }
+const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
 const _hoisted_5 = {
-  class: "modal-title",
+  class: "h5 modal-title",
   id: "userProfileModalTitle"
 }
 const _hoisted_6 = ["aria-label"]
@@ -20,7 +20,7 @@ const _hoisted_8 = {
 }
 const _hoisted_9 = { class: "small" }
 const _hoisted_10 = {
-  class: "nav nav-tabs mb-3",
+  class: "nav nav-tabs profile-tabs mb-3",
   role: "tablist"
 }
 const _hoisted_11 = {
@@ -524,7 +524,7 @@ return function render(_ctx, _cache) {
       _createElementVNode("div", _hoisted_2, [
         _createElementVNode("div", _hoisted_3, [
           _createElementVNode("div", _hoisted_4, [
-            _createElementVNode("h5", _hoisted_5, [
+            _createElementVNode("h2", _hoisted_5, [
               _cache[0] || (_cache[0] = _createElementVNode("i", { class: "ri-user-settings-line me-2" }, null, -1 /* CACHED */)),
               _createTextVNode(" " + _toDisplayString(t('profile_settings') || 'Profile & Settings'), 1 /* TEXT */)
             ]),
@@ -601,7 +601,7 @@ return function render(_ctx, _cache) {
                         id: "profile-username",
                         type: "text",
                         readonly: "",
-                        class: "form-control-plaintext",
+                        class: "form-control-plaintext profile-readonly",
                         value: details.display_name || details.username
                       }, null, 8 /* PROPS */, _hoisted_23)
                     ]),
@@ -611,7 +611,7 @@ return function render(_ctx, _cache) {
                         id: "profile-role",
                         type: "text",
                         readonly: "",
-                        class: "form-control-plaintext",
+                        class: "form-control-plaintext profile-readonly",
                         value: details.role
                       }, null, 8 /* PROPS */, _hoisted_26)
                     ]),
@@ -621,13 +621,13 @@ return function render(_ctx, _cache) {
                         id: "profile-home-dir",
                         type: "text",
                         readonly: "",
-                        class: "form-control-plaintext",
+                        class: "form-control-plaintext profile-readonly",
                         value: details.home_dir
                       }, null, 8 /* PROPS */, _hoisted_29)
                     ])
                   ])),
               _createElementVNode("div", _hoisted_30, [
-                _createElementVNode("h6", _hoisted_31, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
+                _createElementVNode("h3", _hoisted_31, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
                 _createElementVNode("div", _hoisted_32, _toDisplayString(t('language_desc') || 'Choose the interface language for this browser.'), 1 /* TEXT */),
                 _createElementVNode("div", _hoisted_33, [
                   _createElementVNode("label", _hoisted_34, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
@@ -651,14 +651,14 @@ return function render(_ctx, _cache) {
                 ])
               ]),
               _createElementVNode("div", _hoisted_38, [
-                _createElementVNode("h6", _hoisted_39, _toDisplayString(t('file_extensions') || 'File Extensions'), 1 /* TEXT */),
+                _createElementVNode("h3", _hoisted_39, _toDisplayString(t('file_extensions') || 'File Extensions'), 1 /* TEXT */),
                 (details.allowed_extensions)
                   ? (_openBlock(), _createElementBlock("div", _hoisted_40, [
                       _createElementVNode("span", _hoisted_41, _toDisplayString(t('allowed') || 'Allowed') + ":", 1 /* TEXT */),
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(details.allowed_extensions.split(','), (ext) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: ext,
-                          class: "badge bg-success-subtle text-success border border-success-subtle me-1"
+                          class: "badge bg-success-subtle text-success-emphasis border border-success-subtle me-1"
                         }, _toDisplayString(ext.trim()), 1 /* TEXT */))
                       }), 128 /* KEYED_FRAGMENT */))
                     ]))
@@ -669,7 +669,7 @@ return function render(_ctx, _cache) {
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(details.blocked_extensions.split(','), (ext) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: ext,
-                          class: "badge bg-danger-subtle text-danger border border-danger-subtle me-1"
+                          class: "badge bg-danger-subtle text-danger-emphasis border border-danger-subtle me-1"
                         }, _toDisplayString(ext.trim()), 1 /* TEXT */))
                       }), 128 /* KEYED_FRAGMENT */))
                     ]))
@@ -680,7 +680,7 @@ return function render(_ctx, _cache) {
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(details.system_blocklist, (ext) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: ext,
-                          class: "badge bg-secondary-subtle text-secondary border border-secondary-subtle me-1"
+                          class: "badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1"
                         }, _toDisplayString(ext), 1 /* TEXT */))
                       }), 128 /* KEYED_FRAGMENT */))
                     ]))
@@ -693,7 +693,7 @@ return function render(_ctx, _cache) {
               (details.auth_source === 'external')
                 ? (_openBlock(), _createElementBlock("p", _hoisted_47, _toDisplayString(t('external_auth_managed')), 1 /* TEXT */))
                 : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                    _createElementVNode("h6", _hoisted_48, _toDisplayString(t('change_password') || 'Change Password'), 1 /* TEXT */),
+                    _createElementVNode("h3", _hoisted_48, _toDisplayString(t('change_password') || 'Change Password'), 1 /* TEXT */),
                     (passwordMessage.text)
                       ? (_openBlock(), _createElementBlock("div", {
                           key: 0,
@@ -854,7 +854,7 @@ return function render(_ctx, _cache) {
                         ])
                       ])
                     ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_49),
-                    _createElementVNode("h6", _hoisted_79, _toDisplayString(t('two_factor_auth') || 'Two-Factor Authentication'), 1 /* TEXT */),
+                    _createElementVNode("h3", _hoisted_79, _toDisplayString(t('two_factor_auth') || 'Two-Factor Authentication'), 1 /* TEXT */),
                     twoFaStepperVisible
                       ? (_openBlock(), _createElementBlock("div", _hoisted_80, [
                           _createElementVNode("div", {
@@ -910,7 +910,7 @@ return function render(_ctx, _cache) {
                           (disable2faState.open)
                             ? (_openBlock(), _createElementBlock("div", _hoisted_89, [
                                 _createElementVNode("div", _hoisted_90, [
-                                  _createElementVNode("h6", _hoisted_91, _toDisplayString(t('disable_2fa_title') || 'Disable two-factor authentication'), 1 /* TEXT */),
+                                  _createElementVNode("h3", _hoisted_91, _toDisplayString(t('disable_2fa_title') || 'Disable two-factor authentication'), 1 /* TEXT */),
                                   _createElementVNode("p", _hoisted_92, _toDisplayString(t('disable_2fa_desc') || 'Re-authenticate with your password or a current authenticator code to continue.'), 1 /* TEXT */),
                                   _createElementVNode("div", _hoisted_93, [
                                     _createElementVNode("div", _hoisted_94, [
@@ -981,7 +981,7 @@ return function render(_ctx, _cache) {
                           (setup.step === 1)
                             ? (_openBlock(), _createElementBlock("div", _hoisted_108, [
                                 _createElementVNode("div", _hoisted_109, [
-                                  _createElementVNode("h6", _hoisted_110, _toDisplayString(t('scan_qr') || 'Scan QR Code'), 1 /* TEXT */),
+                                  _createElementVNode("h3", _hoisted_110, _toDisplayString(t('scan_qr') || 'Scan QR Code'), 1 /* TEXT */),
                                   _createElementVNode("p", _hoisted_111, _toDisplayString(t('scan_qr_hint') || 'Use your authenticator app to scan the QR code, then enter the 6-digit code.'), 1 /* TEXT */),
                                   _createElementVNode("div", _hoisted_112, [
                                     _createElementVNode("img", {
@@ -1034,7 +1034,7 @@ return function render(_ctx, _cache) {
                     (setup.recoveryCodes.length)
                       ? (_openBlock(), _createElementBlock("div", _hoisted_123, [
                           _createElementVNode("div", _hoisted_124, [
-                            _createElementVNode("h6", null, _toDisplayString(t('recovery_codes') || 'Recovery Codes'), 1 /* TEXT */),
+                            _createElementVNode("h3", null, _toDisplayString(t('recovery_codes') || 'Recovery Codes'), 1 /* TEXT */),
                             _createElementVNode("p", _hoisted_125, _toDisplayString(t('recovery_codes_desc') || 'Save these codes in a safe place. You can use them if you lose access to your device.'), 1 /* TEXT */),
                             _createElementVNode("p", _hoisted_126, _toDisplayString(t('recovery_codes_once') || 'These codes will only be shown once.'), 1 /* TEXT */),
                             _createElementVNode("div", _hoisted_127, [
@@ -1065,7 +1065,7 @@ return function render(_ctx, _cache) {
                   ], 64 /* STABLE_FRAGMENT */)),
               (details.webdav_enabled !== false)
                 ? (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
-                    _createElementVNode("h6", _hoisted_132, _toDisplayString(t('webdav_credentials') || 'WebDAV App Passwords'), 1 /* TEXT */),
+                    _createElementVNode("h3", _hoisted_132, _toDisplayString(t('webdav_credentials') || 'WebDAV App Passwords'), 1 /* TEXT */),
                     (details.auth_source === 'external')
                       ? (_openBlock(), _createElementBlock("p", _hoisted_133, _toDisplayString(t('external_webdav_lifetime')), 1 /* TEXT */))
                       : _createCommentVNode("v-if", true),
@@ -1152,7 +1152,7 @@ return function render(_ctx, _cache) {
               [_vShow, activeTab === 'security']
             ]),
             _withDirectives(_createElementVNode("div", _hoisted_150, [
-              _createElementVNode("h6", _hoisted_151, _toDisplayString(t('manage_mounts') || 'Manage Virtual Mounts'), 1 /* TEXT */),
+              _createElementVNode("h3", _hoisted_151, _toDisplayString(t('manage_mounts') || 'Manage Virtual Mounts'), 1 /* TEXT */),
               _createElementVNode("p", _hoisted_152, _toDisplayString(t('mounts_desc') || 'Mount external directories as folders in your root view.'), 1 /* TEXT */),
               _createElementVNode("div", _hoisted_153, [
                 _cache[7] || (_cache[7] = _createElementVNode("i", {
@@ -1216,7 +1216,7 @@ return function render(_ctx, _cache) {
                     _createElementVNode("div", _hoisted_168, [
                       _createElementVNode("div", _hoisted_169, [
                         _createElementVNode("div", _hoisted_170, [
-                          _createElementVNode("h6", _hoisted_171, _toDisplayString(mountMode === 'edit' ? (t('edit_mount') || 'Edit Mount') : (t('add_mount') || 'Add New Mount')), 1 /* TEXT */),
+                          _createElementVNode("h3", _hoisted_171, _toDisplayString(mountMode === 'edit' ? (t('edit_mount') || 'Edit Mount') : (t('add_mount') || 'Add New Mount')), 1 /* TEXT */),
                           (mountMode === 'edit')
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 0,
@@ -1645,8 +1645,13 @@ return function render(_ctx, _cache) {
             });
 
             modalEl.addEventListener('hidden.bs.modal', () => {
-                if (lastActiveElement && typeof lastActiveElement.focus === 'function') {
+                const fallback = document.querySelector('[data-testid="user-menu"]')
+                    || document.querySelector('[data-testid="admin-user-menu"]')
+                    || document.querySelector('.navbar-brand');
+                if (lastActiveElement && document.contains(lastActiveElement) && lastActiveElement.getClientRects().length > 0 && typeof lastActiveElement.focus === 'function') {
                     lastActiveElement.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
                 }
             });
         });

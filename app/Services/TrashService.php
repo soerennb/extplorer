@@ -49,7 +49,7 @@ class TrashService
      * @param string $fullPath The absolute path to the file/dir to delete.
      * @param string $relativePath The relative path (for display/restore).
      */
-    public function moveToTrash(string $fullPath, string $relativePath): void
+    public function moveToTrash(string $fullPath, string $relativePath): string
     {
         if (!file_exists($fullPath) || is_link($fullPath)) {
             throw new Exception("File not found: $fullPath");
@@ -92,6 +92,8 @@ class TrashService
             rename($trashPath, $fullPath);
             throw $exception;
         }
+
+        return $id;
     }
 
     /**

@@ -4,7 +4,7 @@ const UserAdmin = {
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="userAdminModalTitle">{{ t('admin_panel', 'Admin Panel') }}</h5>
+                    <h2 class="h5 modal-title" id="userAdminModalTitle">{{ t('admin_panel', 'Admin Panel') }}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
                 <div class="modal-body">

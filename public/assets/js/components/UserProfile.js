@@ -10,13 +10,13 @@ const UserProfile = {
         aria-modal="true"
         role="dialog"
     >
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="userProfileModalTitle">
+                    <h2 class="h5 modal-title" id="userProfileModalTitle">
                         <i class="ri-user-settings-line me-2"></i>
                         {{ t('profile_settings') || 'Profile & Settings' }}
-                    </h5>
+                    </h2>
                     <button v-if="!forcePasswordChange" type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="modal-body">
@@ -28,7 +28,7 @@ const UserProfile = {
                         </div>
                     </div>
 
-                    <ul class="nav nav-tabs mb-3" role="tablist">
+                    <ul class="nav nav-tabs profile-tabs mb-3" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button
                                 class="nav-link"
@@ -83,17 +83,17 @@ const UserProfile = {
                         <div v-if="loading" class="text-center py-4"><div class="spinner-border" role="status" :aria-label="t('loading') || 'Loading'"></div></div>
                         <div v-else class="row">
                             <label class="col-sm-3 col-form-label fw-bold" for="profile-username">{{ t('username') || 'Username' }}</label>
-                            <div class="col-sm-9"><input id="profile-username" type="text" readonly class="form-control-plaintext" :value="details.display_name || details.username"></div>
+                            <div class="col-sm-9"><input id="profile-username" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.display_name || details.username"></div>
 
                             <label class="col-sm-3 col-form-label fw-bold" for="profile-role">{{ t('role') || 'Role' }}</label>
-                            <div class="col-sm-9"><input id="profile-role" type="text" readonly class="form-control-plaintext" :value="details.role"></div>
+                            <div class="col-sm-9"><input id="profile-role" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.role"></div>
 
                             <label class="col-sm-3 col-form-label fw-bold" for="profile-home-dir">{{ t('home_dir') || 'Home Directory' }}</label>
-                            <div class="col-sm-9"><input id="profile-home-dir" type="text" readonly class="form-control-plaintext" :value="details.home_dir"></div>
+                            <div class="col-sm-9"><input id="profile-home-dir" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.home_dir"></div>
                         </div>
 
                         <div class="mt-4 pt-3 border-top">
-                            <h6 class="mb-2">{{ t('language') || 'Language' }}</h6>
+                            <h3 class="mb-2">{{ t('language') || 'Language' }}</h3>
                             <div class="small text-muted mb-2">{{ t('language_desc') || 'Choose the interface language for this browser.' }}</div>
                             <div class="row g-2 align-items-center">
                                 <label class="col-sm-3 col-form-label fw-bold" for="profile-language-select">{{ t('language') || 'Language' }}</label>
@@ -113,21 +113,21 @@ const UserProfile = {
                         </div>
 
                         <div class="mt-4 pt-3 border-top">
-                            <h6 class="mb-3">{{ t('file_extensions') || 'File Extensions' }}</h6>
+                            <h3 class="mb-3">{{ t('file_extensions') || 'File Extensions' }}</h3>
 
                             <div v-if="details.allowed_extensions" class="mb-2">
                                 <span class="small fw-bold d-block text-success">{{ t('allowed') || 'Allowed' }}:</span>
-                                <span v-for="ext in details.allowed_extensions.split(',')" :key="ext" class="badge bg-success-subtle text-success border border-success-subtle me-1">{{ ext.trim() }}</span>
+                                <span v-for="ext in details.allowed_extensions.split(',')" :key="ext" class="badge bg-success-subtle text-success-emphasis border border-success-subtle me-1">{{ ext.trim() }}</span>
                             </div>
 
                             <div v-if="details.blocked_extensions" class="mb-2">
                                 <span class="small fw-bold d-block text-danger">{{ t('blocked_user') || 'Blocked (User)' }}:</span>
-                                <span v-for="ext in details.blocked_extensions.split(',')" :key="ext" class="badge bg-danger-subtle text-danger border border-danger-subtle me-1">{{ ext.trim() }}</span>
+                                <span v-for="ext in details.blocked_extensions.split(',')" :key="ext" class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle me-1">{{ ext.trim() }}</span>
                             </div>
 
                             <div v-if="details.system_blocklist && details.system_blocklist.length">
                                 <span class="small fw-bold d-block text-secondary">{{ t('blocked_system') || 'Blocked (System)' }}:</span>
-                                <span v-for="ext in details.system_blocklist" :key="ext" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle me-1">{{ ext }}</span>
+                                <span v-for="ext in details.system_blocklist" :key="ext" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1">{{ ext }}</span>
                             </div>
                         </div>
                     </div>
@@ -141,7 +141,7 @@ const UserProfile = {
                     >
                         <p v-if="details.auth_source === 'external'" class="text-muted" role="status">{{ t('external_auth_managed') }}</p>
                         <template v-else>
-                        <h6 class="border-bottom pb-2 mb-3">{{ t('change_password') || 'Change Password' }}</h6>
+                        <h3 class="border-bottom pb-2 mb-3">{{ t('change_password') || 'Change Password' }}</h3>
 
                         <div v-if="passwordMessage.text" class="alert" :class="passwordMessage.type === 'success' ? 'alert-success' : 'alert-danger'" role="alert">
                             {{ passwordMessage.text }}
@@ -241,7 +241,7 @@ const UserProfile = {
                         </div>
                         </form>
 
-                        <h6 class="border-bottom pb-2 mb-3 mt-4">{{ t('two_factor_auth') || 'Two-Factor Authentication' }}</h6>
+                        <h3 class="border-bottom pb-2 mb-3 mt-4">{{ t('two_factor_auth') || 'Two-Factor Authentication' }}</h3>
 
                         <div v-if="twoFaStepperVisible" class="profile-stepper mb-3" role="list">
                             <div class="profile-step" role="listitem" :class="twoFaStepClass(1)">
@@ -277,7 +277,7 @@ const UserProfile = {
 
                             <div v-if="disable2faState.open" class="card bg-body-tertiary">
                                 <div class="card-body">
-                                    <h6 class="mb-2">{{ t('disable_2fa_title') || 'Disable two-factor authentication' }}</h6>
+                                    <h3 class="mb-2">{{ t('disable_2fa_title') || 'Disable two-factor authentication' }}</h3>
                                     <p class="small text-muted mb-3">{{ t('disable_2fa_desc') || 'Re-authenticate with your password or a current authenticator code to continue.' }}</p>
 
                                     <div class="row g-2">
@@ -325,7 +325,7 @@ const UserProfile = {
 
                             <div v-if="setup.step === 1" class="card bg-body-tertiary mt-3">
                                 <div class="card-body text-center">
-                                    <h6 class="card-title">{{ t('scan_qr') || 'Scan QR Code' }}</h6>
+                                    <h3 class="card-title">{{ t('scan_qr') || 'Scan QR Code' }}</h3>
                                     <p class="small text-muted mb-3">{{ t('scan_qr_hint') || 'Use your authenticator app to scan the QR code, then enter the 6-digit code.' }}</p>
                                     <div class="profile-qr-wrap mb-3">
                                         <img :src="setup.qr" class="qr-image" :alt="t('scan_qr_alt') || 'Two-factor authentication QR code'">
@@ -358,7 +358,7 @@ const UserProfile = {
 
                         <div v-if="setup.recoveryCodes.length" class="mt-3">
                             <div class="alert alert-warning" role="alert">
-                                <h6>{{ t('recovery_codes') || 'Recovery Codes' }}</h6>
+                                <h3>{{ t('recovery_codes') || 'Recovery Codes' }}</h3>
                                 <p class="small mb-2">{{ t('recovery_codes_desc') || 'Save these codes in a safe place. You can use them if you lose access to your device.' }}</p>
                                 <p class="small text-muted mb-2">{{ t('recovery_codes_once') || 'These codes will only be shown once.' }}</p>
                                 <div class="profile-recovery-list font-monospace small user-select-all mb-3" aria-live="polite">
@@ -374,7 +374,7 @@ const UserProfile = {
 
                         </template>
                         <template v-if="details.webdav_enabled !== false">
-                        <h6 class="border-bottom pb-2 mb-3 mt-4">{{ t('webdav_credentials') || 'WebDAV App Passwords' }}</h6>
+                        <h3 class="border-bottom pb-2 mb-3 mt-4">{{ t('webdav_credentials') || 'WebDAV App Passwords' }}</h3>
                         <p v-if="details.auth_source === 'external'" class="small text-muted">{{ t('external_webdav_lifetime') }}</p>
                         <p class="small text-muted">{{ t('webdav_credentials_desc') || 'Use a separate, revocable password for WebDAV clients. The secret is shown only once.' }}</p>
                         <p v-if="details.webdav_username" class="small">{{ t('username') }}: <code>{{ details.webdav_username }}</code></p>
@@ -409,7 +409,7 @@ const UserProfile = {
                         aria-labelledby="profile-tab-mounts"
                         tabindex="0"
                     >
-                        <h6 class="border-bottom pb-2 mb-3">{{ t('manage_mounts') || 'Manage Virtual Mounts' }}</h6>
+                        <h3 class="border-bottom pb-2 mb-3">{{ t('manage_mounts') || 'Manage Virtual Mounts' }}</h3>
                         <p class="small text-muted">{{ t('mounts_desc') || 'Mount external directories as folders in your root view.' }}</p>
                         <div class="alert alert-light border small">
                             <i class="ri-shield-keyhole-line me-1" aria-hidden="true"></i>
@@ -449,7 +449,7 @@ const UserProfile = {
                             <div class="card bg-body-tertiary">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="mb-0">{{ mountMode === 'edit' ? (t('edit_mount') || 'Edit Mount') : (t('add_mount') || 'Add New Mount') }}</h6>
+                                        <h3 class="mb-0">{{ mountMode === 'edit' ? (t('edit_mount') || 'Edit Mount') : (t('add_mount') || 'Add New Mount') }}</h3>
                                         <button v-if="mountMode === 'edit'" type="button" class="btn btn-link btn-sm text-muted" @click="cancelEditMount" :disabled="mountSaving">{{ t('cancel_edit') || 'Cancel edit' }}</button>
                                     </div>
 
@@ -757,8 +757,13 @@ const UserProfile = {
             });
 
             modalEl.addEventListener('hidden.bs.modal', () => {
-                if (lastActiveElement && typeof lastActiveElement.focus === 'function') {
+                const fallback = document.querySelector('[data-testid="user-menu"]')
+                    || document.querySelector('[data-testid="admin-user-menu"]')
+                    || document.querySelector('.navbar-brand');
+                if (lastActiveElement && document.contains(lastActiveElement) && lastActiveElement.getClientRects().length > 0 && typeof lastActiveElement.focus === 'function') {
                     lastActiveElement.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
                 }
             });
         });

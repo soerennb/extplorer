@@ -3,21 +3,24 @@ const AdminGroups = {
 const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
 
-const _hoisted_1 = { class: "d-flex align-items-end justify-content-end gap-2 mb-3" }
+const _hoisted_1 = {
+  key: 0,
+  class: "d-flex align-items-end justify-content-end gap-2 mb-3"
+}
 const _hoisted_2 = ["onClick"]
 const _hoisted_3 = {
-  key: 0,
+  key: 1,
   class: "alert alert-danger small"
 }
 const _hoisted_4 = {
-  key: 1,
+  key: 2,
   class: "text-center text-muted py-5 border rounded bg-body-tertiary"
 }
 const _hoisted_5 = { class: "mb-1" }
 const _hoisted_6 = { class: "small text-muted mb-3" }
 const _hoisted_7 = ["onClick"]
 const _hoisted_8 = {
-  key: 2,
+  key: 3,
   class: "table-responsive admin-table-scroll"
 }
 const _hoisted_9 = { class: "table table-striped table-hover small align-middle admin-stack-table" }
@@ -37,7 +40,7 @@ const _hoisted_19 = ["data-label"]
 const _hoisted_20 = ["onClick", "title", "aria-label"]
 const _hoisted_21 = ["onClick", "disabled", "title", "aria-label"]
 const _hoisted_22 = {
-  key: 3,
+  key: 4,
   class: "card mt-3 bg-body-tertiary border"
 }
 const _hoisted_23 = { class: "card-body" }
@@ -70,18 +73,20 @@ return function render(_ctx, _cache) {
     const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelText: _vModelText, normalizeClass: _normalizeClass, withDirectives: _withDirectives, vModelCheckbox: _vModelCheckbox } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
-      _createElementVNode("div", _hoisted_1, [
-        _createElementVNode("button", {
-          class: "btn btn-primary btn-sm btn-icon-label",
-          onClick: showAddGroupForm
-        }, [
-          _cache[0] || (_cache[0] = _createElementVNode("i", {
-            class: "ri-add-line",
-            "aria-hidden": "true"
-          }, null, -1 /* CACHED */)),
-          _createElementVNode("span", null, _toDisplayString(t('admin_groups_add', 'Add Group')), 1 /* TEXT */)
-        ], 8 /* PROPS */, _hoisted_2)
-      ]),
+      (Object.keys(groupsList).length > 0)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_1, [
+            _createElementVNode("button", {
+              class: "btn btn-primary btn-sm btn-icon-label",
+              onClick: showAddGroupForm
+            }, [
+              _cache[0] || (_cache[0] = _createElementVNode("i", {
+                class: "ri-add-line",
+                "aria-hidden": "true"
+              }, null, -1 /* CACHED */)),
+              _createElementVNode("span", null, _toDisplayString(t('admin_groups_add', 'Add Group')), 1 /* TEXT */)
+            ], 8 /* PROPS */, _hoisted_2)
+          ]))
+        : _createCommentVNode("v-if", true),
       error
         ? (_openBlock(), _createElementBlock("div", _hoisted_3, _toDisplayString(error), 1 /* TEXT */))
         : _createCommentVNode("v-if", true),

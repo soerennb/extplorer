@@ -27,6 +27,9 @@ function createSharedApp(config) {
             const searchQuery = ref('');
             const sortKey = ref('type_name');
             const previewState = reactive({ src: '', type: '', filename: '' });
+            const textPreview = ref('');
+            const textPreviewLoading = ref(false);
+            const textPreviewLoaded = ref(false);
             const fileInput = ref(null);
             const dropzoneActive = ref(false);
             const dragDepth = ref(0);
@@ -514,9 +517,57 @@ function createSharedApp(config) {
             });
 
             const fileExtLabel = (name) => {
-                const ext = (name.split('.').pop() || '').toUpperCase();
-                if (!ext) return t('shared_file', 'File');
-                return t('shared_file_ext', '{ext} file', { ext });
+                const rawExt = (String(name || '').split('.').pop() || '').toLowerCase();
+                if (!rawExt || rawExt === String(name || '').toLowerCase()) return t('shared_file', 'File');
+                const kinds = [
+                    [['txt', 'log'], 'file_kind_text', 'Text document'],
+                    [['md', 'markdown'], 'file_kind_markdown', 'Markdown document'],
+                    [['pdf'], 'file_kind_pdf', 'PDF document'],
+                    [['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'], 'file_kind_image', 'Image'],
+                    [['mp4', 'webm', 'mov', 'ogv', 'mkv'], 'file_kind_video', 'Video'],
+                    [['mp3', 'wav', 'ogg', 'flac', 'm4a'], 'file_kind_audio', 'Audio'],
+                    [['zip', 'tar', 'gz', 'rar', '7z'], 'file_kind_archive', 'Archive'],
+                    [['csv', 'xls', 'xlsx', 'ods'], 'file_kind_spreadsheet', 'Spreadsheet'],
+                    [['doc', 'docx', 'odt', 'rtf'], 'file_kind_document', 'Document'],
+                    [['php', 'js', 'css', 'html', 'json', 'xml', 'sql', 'py', 'rb', 'sh', 'ts'], 'file_kind_code', 'Source code']
+                ];
+                for (const [exts, key, fallback] of kinds) {
+                    if (exts.includes(rawExt)) {
+                        return t(key, fallback) + ` (.${rawExt})`;
+                    }
+                }
+                return t('shared_file_ext', '{ext} file', { ext: rawExt.toUpperCase() });
+            };
+
+            const filePreviewKind = computed(() => {
+                if (!isFile) return '';
+                const ext = getExt(filename || '');
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return 'image';
+                if (['mp4', 'webm', 'mov', 'ogv'].includes(ext)) return 'video';
+                if (['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(ext)) return 'audio';
+                if (ext === 'pdf') return 'pdf';
+                if (['txt', 'md', 'markdown', 'csv', 'json', 'xml', 'log', 'html', 'css', 'js', 'php', 'sql', 'yml', 'yaml', 'ini', 'conf'].includes(ext)) return 'text';
+                return '';
+            });
+            const filePreviewUrl = computed(() => {
+                if (!isFile) return '';
+                return Api.route('s/' + hash) + '/download?inline=1';
+            });
+            const loadFilePreview = async () => {
+                if (filePreviewKind.value !== 'text') return;
+                textPreviewLoading.value = true;
+                textPreviewLoaded.value = false;
+                try {
+                    const res = await fetch(filePreviewUrl.value, { credentials: 'same-origin' });
+                    if (!res.ok) throw new Error('Preview unavailable');
+                    const text = await res.text();
+                    textPreview.value = text.length > 200000 ? text.slice(0, 200000) + '\n…' : text;
+                    textPreviewLoaded.value = true;
+                } catch (e) {
+                    textPreviewLoaded.value = false;
+                } finally {
+                    textPreviewLoading.value = false;
+                }
             };
 
             const formatRelativeDate = (tsValue) => {
@@ -568,6 +619,7 @@ function createSharedApp(config) {
                 if (!isFile) {
                     loadPath();
                 }
+                loadFilePreview();
                 const previewEl = document.getElementById('previewModal');
                 if (previewEl) {
                     previewModal = new bootstrap.Modal(previewEl);
@@ -636,7 +688,12 @@ function createSharedApp(config) {
                 formatDate,
                 formatRelativeDate,
                 fileExtLabel,
-                previewState
+                previewState,
+                filePreviewKind,
+                filePreviewUrl,
+                textPreview,
+                textPreviewLoading,
+                textPreviewLoaded
             };
         }
     }).mount('#app');

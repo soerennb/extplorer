@@ -57,6 +57,7 @@ $routes->group('api', function($routes) {
 
     // Share Management
     $routes->post('share/create', 'ApiShareController::shareCreate');
+    $routes->post('share/update', 'ApiShareController::shareUpdate');
     $routes->post('share/delete', 'ApiShareController::shareDelete');
     $routes->get('share/list', 'ApiShareController::shareList');
     $routes->get('share/policy', 'ApiShareController::sharePolicy');

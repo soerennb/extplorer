@@ -9,34 +9,37 @@ const _hoisted_3 = { class: "offcanvas-header d-lg-none" }
 const _hoisted_4 = { class: "fw-semibold" }
 const _hoisted_5 = ["aria-label"]
 const _hoisted_6 = { class: "admin-sidebar-header d-none d-lg-block" }
-const _hoisted_7 = { class: "fw-semibold" }
-const _hoisted_8 = { class: "small text-muted" }
-const _hoisted_9 = { class: "offcanvas-body admin-sidebar-body" }
-const _hoisted_10 = { class: "nav flex-column admin-sidebar-nav" }
-const _hoisted_11 = ["onClick"]
-const _hoisted_12 = { class: "admin-sidebar-footer small text-muted" }
-const _hoisted_13 = { class: "fw-semibold text-body" }
-const _hoisted_14 = { class: "admin-main" }
-const _hoisted_15 = { class: "admin-mobile-bar d-flex d-lg-none align-items-center gap-2 px-3 py-2 border-bottom bg-body" }
-const _hoisted_16 = ["aria-label"]
-const _hoisted_17 = { class: "fw-semibold text-truncate" }
-const _hoisted_18 = { class: "admin-main-header border-bottom" }
-const _hoisted_19 = { class: "min-w-0" }
-const _hoisted_20 = { class: "h5 mb-1" }
-const _hoisted_21 = { class: "small text-muted" }
-const _hoisted_22 = { class: "d-flex gap-2 align-items-center" }
-const _hoisted_23 = ["href"]
-const _hoisted_24 = { class: "dropdown" }
-const _hoisted_25 = ["aria-label"]
-const _hoisted_26 = { class: "d-none d-sm-inline ms-1" }
-const _hoisted_27 = { class: "dropdown-menu dropdown-menu-end shadow" }
-const _hoisted_28 = ["href"]
-const _hoisted_29 = { class: "dropdown-header" }
-const _hoisted_30 = ["onClick"]
-const _hoisted_31 = ["onClick"]
-const _hoisted_32 = ["onClick"]
+const _hoisted_7 = ["href", "aria-label"]
+const _hoisted_8 = ["src"]
+const _hoisted_9 = { class: "admin-sidebar-kicker mt-1" }
+const _hoisted_10 = { class: "offcanvas-body admin-sidebar-body" }
+const _hoisted_11 = ["aria-label"]
+const _hoisted_12 = ["href", "aria-current", "onClick"]
+const _hoisted_13 = { class: "admin-sidebar-footer small" }
+const _hoisted_14 = { class: "fw-semibold" }
+const _hoisted_15 = { class: "admin-main" }
+const _hoisted_16 = { class: "admin-mobile-bar d-flex d-lg-none align-items-center gap-2 px-3 py-2 border-bottom bg-body" }
+const _hoisted_17 = ["aria-label"]
+const _hoisted_18 = ["src"]
+const _hoisted_19 = ["src"]
+const _hoisted_20 = { class: "fw-semibold text-truncate ms-1 d-none d-sm-inline" }
+const _hoisted_21 = { class: "admin-main-header border-bottom" }
+const _hoisted_22 = { class: "min-w-0" }
+const _hoisted_23 = { class: "h5 mb-1" }
+const _hoisted_24 = { class: "small text-muted" }
+const _hoisted_25 = { class: "d-flex gap-2 align-items-center" }
+const _hoisted_26 = ["href"]
+const _hoisted_27 = { class: "dropdown" }
+const _hoisted_28 = ["aria-label"]
+const _hoisted_29 = { class: "d-none d-sm-inline ms-1" }
+const _hoisted_30 = { class: "dropdown-menu dropdown-menu-end shadow" }
+const _hoisted_31 = ["href"]
+const _hoisted_32 = { class: "dropdown-header" }
 const _hoisted_33 = ["onClick"]
-const _hoisted_34 = { class: "admin-main-body" }
+const _hoisted_34 = ["onClick"]
+const _hoisted_35 = ["onClick"]
+const _hoisted_36 = ["onClick"]
+const _hoisted_37 = { class: "admin-main-body" }
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -67,16 +70,32 @@ return function render(_ctx, _cache) {
           }, null, 8 /* PROPS */, _hoisted_5)
         ]),
         _createElementVNode("div", _hoisted_6, [
-          _createElementVNode("div", _hoisted_7, _toDisplayString(t('admin_console', 'Admin Console')), 1 /* TEXT */),
-          _createElementVNode("div", _hoisted_8, _toDisplayString(t('app_name', 'eXtplorer 3')), 1 /* TEXT */)
+          _createElementVNode("a", {
+            class: "admin-sidebar-brand",
+            href: baseUrl,
+            "aria-label": t('admin_back_to_file_manager', 'Back to File Manager')
+          }, [
+            _createElementVNode("img", {
+              src: baseUrl + 'logo-compact-dark.svg',
+              class: "admin-sidebar-brand-logo",
+              width: "136",
+              height: "34",
+              alt: "eXtplorer 3"
+            }, null, 8 /* PROPS */, _hoisted_8)
+          ], 8 /* PROPS */, _hoisted_7),
+          _createElementVNode("div", _hoisted_9, _toDisplayString(t('admin_console', 'Admin Console')), 1 /* TEXT */)
         ]),
-        _createElementVNode("div", _hoisted_9, [
-          _createElementVNode("nav", _hoisted_10, [
+        _createElementVNode("div", _hoisted_10, [
+          _createElementVNode("nav", {
+            class: "nav flex-column admin-sidebar-nav",
+            "aria-label": t('admin_navigation', 'Admin sections')
+          }, [
             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(navItems, (item) => {
               return (_openBlock(), _createElementBlock("a", {
                 key: item.section,
-                href: "#",
+                href: '#' + item.section,
                 class: _normalizeClass(["nav-link d-flex align-items-center gap-2", { active: activeSection === item.section }]),
+                "aria-current": activeSection === item.section ? 'page' : null,
                 onClick: _withModifiers($event => (navigate(item.section, item.section === 'settings' ? activeSettingsTab : null)), ["prevent"])
               }, [
                 _createElementVNode("i", {
@@ -84,17 +103,17 @@ return function render(_ctx, _cache) {
                   "aria-hidden": "true"
                 }, null, 2 /* CLASS */),
                 _createElementVNode("span", null, _toDisplayString(t(item.labelKey, item.labelFallback)), 1 /* TEXT */)
-              ], 10 /* CLASS, PROPS */, _hoisted_11))
+              ], 10 /* CLASS, PROPS */, _hoisted_12))
             }), 128 /* KEYED_FRAGMENT */))
-          ]),
-          _createElementVNode("div", _hoisted_12, [
+          ], 8 /* PROPS */, _hoisted_11),
+          _createElementVNode("div", _hoisted_13, [
             _createElementVNode("div", null, _toDisplayString(t('admin_signed_in_as', 'Signed in as')), 1 /* TEXT */),
-            _createElementVNode("div", _hoisted_13, _toDisplayString(currentUsername), 1 /* TEXT */)
+            _createElementVNode("div", _hoisted_14, _toDisplayString(currentUsername), 1 /* TEXT */)
           ])
         ])
       ], 8 /* PROPS */, _hoisted_2),
-      _createElementVNode("main", _hoisted_14, [
-        _createElementVNode("div", _hoisted_15, [
+      _createElementVNode("main", _hoisted_15, [
+        _createElementVNode("div", _hoisted_16, [
           _createElementVNode("button", {
             type: "button",
             class: "btn btn-outline-secondary btn-sm",
@@ -106,15 +125,29 @@ return function render(_ctx, _cache) {
               class: "ri-menu-line",
               "aria-hidden": "true"
             }, null, -1 /* CACHED */)
-          ]))], 8 /* PROPS */, _hoisted_16),
-          _createElementVNode("span", _hoisted_17, _toDisplayString(t('admin_console', 'Admin Console')), 1 /* TEXT */)
+          ]))], 8 /* PROPS */, _hoisted_17),
+          _createElementVNode("img", {
+            src: baseUrl + 'logo-compact.svg',
+            class: "admin-mobile-logo brand-logo-light",
+            width: "112",
+            height: "28",
+            alt: "eXtplorer 3"
+          }, null, 8 /* PROPS */, _hoisted_18),
+          _createElementVNode("img", {
+            src: baseUrl + 'logo-compact-dark.svg',
+            class: "admin-mobile-logo brand-logo-dark",
+            width: "112",
+            height: "28",
+            alt: "eXtplorer 3"
+          }, null, 8 /* PROPS */, _hoisted_19),
+          _createElementVNode("span", _hoisted_20, _toDisplayString(t('admin_console', 'Admin Console')), 1 /* TEXT */)
         ]),
-        _createElementVNode("div", _hoisted_18, [
-          _createElementVNode("div", _hoisted_19, [
-            _createElementVNode("h1", _hoisted_20, _toDisplayString(activeLabel), 1 /* TEXT */),
-            _createElementVNode("div", _hoisted_21, _toDisplayString(activeDescription), 1 /* TEXT */)
-          ]),
+        _createElementVNode("div", _hoisted_21, [
           _createElementVNode("div", _hoisted_22, [
+            _createElementVNode("h1", _hoisted_23, _toDisplayString(activeLabel), 1 /* TEXT */),
+            _createElementVNode("div", _hoisted_24, _toDisplayString(activeDescription), 1 /* TEXT */)
+          ]),
+          _createElementVNode("div", _hoisted_25, [
             _createElementVNode("a", {
               class: "btn btn-outline-secondary btn-sm btn-icon-label text-nowrap",
               href: baseUrl
@@ -124,8 +157,8 @@ return function render(_ctx, _cache) {
                 "aria-hidden": "true"
               }, null, -1 /* CACHED */)),
               _createElementVNode("span", null, _toDisplayString(t('admin_back_to_file_manager', 'Back to File Manager')), 1 /* TEXT */)
-            ], 8 /* PROPS */, _hoisted_23),
-            _createElementVNode("div", _hoisted_24, [
+            ], 8 /* PROPS */, _hoisted_26),
+            _createElementVNode("div", _hoisted_27, [
               _createElementVNode("button", {
                 class: "btn btn-outline-secondary btn-sm dropdown-toggle",
                 type: "button",
@@ -137,9 +170,9 @@ return function render(_ctx, _cache) {
                   class: "ri-user-line",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
-                _createElementVNode("span", _hoisted_26, _toDisplayString(currentUsername), 1 /* TEXT */)
-              ], 8 /* PROPS */, _hoisted_25),
-              _createElementVNode("ul", _hoisted_27, [
+                _createElementVNode("span", _hoisted_29, _toDisplayString(currentUsername), 1 /* TEXT */)
+              ], 8 /* PROPS */, _hoisted_28),
+              _createElementVNode("ul", _hoisted_30, [
                 _createElementVNode("li", null, [
                   _createElementVNode("a", {
                     class: "dropdown-item",
@@ -150,61 +183,61 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('profile_settings', 'Profile & Settings')), 1 /* TEXT */)
-                  ], 8 /* PROPS */, _hoisted_28)
+                  ], 8 /* PROPS */, _hoisted_31)
                 ]),
                 _cache[8] || (_cache[8] = _createElementVNode("li", null, [
                   _createElementVNode("hr", { class: "dropdown-divider" })
                 ], -1 /* CACHED */)),
                 _createElementVNode("li", null, [
-                  _createElementVNode("div", _hoisted_29, _toDisplayString(t('appearance', 'Appearance')), 1 /* TEXT */)
+                  _createElementVNode("div", _hoisted_32, _toDisplayString(t('appearance', 'Appearance')), 1 /* TEXT */)
                 ]),
                 _createElementVNode("li", null, [
-                  _createElementVNode("a", {
+                  _createElementVNode("button", {
+                    type: "button",
                     class: _normalizeClass(["dropdown-item", {active: theme === 'light'}]),
-                    href: "#",
-                    onClick: _withModifiers($event => (setTheme('light')), ["prevent"])
+                    onClick: $event => (setTheme('light'))
                   }, [
                     _cache[4] || (_cache[4] = _createElementVNode("i", {
                       class: "ri-sun-line me-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('theme_light', 'Light')), 1 /* TEXT */)
-                  ], 10 /* CLASS, PROPS */, _hoisted_30)
+                  ], 10 /* CLASS, PROPS */, _hoisted_33)
                 ]),
                 _createElementVNode("li", null, [
-                  _createElementVNode("a", {
+                  _createElementVNode("button", {
+                    type: "button",
                     class: _normalizeClass(["dropdown-item", {active: theme === 'dark'}]),
-                    href: "#",
-                    onClick: _withModifiers($event => (setTheme('dark')), ["prevent"])
+                    onClick: $event => (setTheme('dark'))
                   }, [
                     _cache[5] || (_cache[5] = _createElementVNode("i", {
                       class: "ri-moon-line me-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('theme_dark', 'Dark')), 1 /* TEXT */)
-                  ], 10 /* CLASS, PROPS */, _hoisted_31)
+                  ], 10 /* CLASS, PROPS */, _hoisted_34)
                 ]),
                 _createElementVNode("li", null, [
-                  _createElementVNode("a", {
+                  _createElementVNode("button", {
+                    type: "button",
                     class: _normalizeClass(["dropdown-item", {active: theme === 'auto'}]),
-                    href: "#",
-                    onClick: _withModifiers($event => (setTheme('auto')), ["prevent"])
+                    onClick: $event => (setTheme('auto'))
                   }, [
                     _cache[6] || (_cache[6] = _createElementVNode("i", {
                       class: "ri-computer-line me-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('theme_auto', 'System Default')), 1 /* TEXT */)
-                  ], 10 /* CLASS, PROPS */, _hoisted_32)
+                  ], 10 /* CLASS, PROPS */, _hoisted_35)
                 ]),
                 _cache[9] || (_cache[9] = _createElementVNode("li", null, [
                   _createElementVNode("hr", { class: "dropdown-divider" })
                 ], -1 /* CACHED */)),
                 _createElementVNode("li", null, [
-                  _createElementVNode("a", {
+                  _createElementVNode("button", {
+                    type: "button",
                     class: "dropdown-item text-danger",
-                    href: "#",
-                    onClick: _withModifiers(logout, ["prevent"]),
+                    onClick: logout,
                     "data-testid": "admin-logout"
                   }, [
                     _cache[7] || (_cache[7] = _createElementVNode("i", {
@@ -212,13 +245,13 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('logout', 'Logout')), 1 /* TEXT */)
-                  ], 8 /* PROPS */, _hoisted_33)
+                  ], 8 /* PROPS */, _hoisted_36)
                 ])
               ])
             ])
           ])
         ]),
-        _createElementVNode("div", _hoisted_34, [
+        _createElementVNode("div", _hoisted_37, [
           (activeSection === 'users')
             ? (_openBlock(), _createBlock(_component_admin_users, {
                 key: 0,
@@ -343,7 +376,7 @@ return function render(_ctx, _cache) {
             }
             return value;
         },
-        applyHash() {
+        async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
                 this.navigate(this.navItems[0].section);
@@ -357,11 +390,37 @@ return function render(_ctx, _cache) {
             const validSections = this.navItems.map((i) => i.section);
             const nextSection = validSections.includes(section) ? section : this.navItems[0].section;
 
+            if (this.activeSection === 'settings' && nextSection !== 'settings' && this.hasUnsavedSettings()) {
+                const confirmed = await this.confirmDiscardSettings();
+                if (!confirmed) {
+                    this.updateHash();
+                    return;
+                }
+            }
+
             if (nextSection === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
 
             this.activeSection = nextSection;
+        },
+        hasUnsavedSettings() {
+            return Boolean(this.$refs.settings && this.$refs.settings.settingsDirty);
+        },
+        async confirmDiscardSettings() {
+            if (typeof window === 'undefined' || !window.Swal) return true;
+            const result = await window.Swal.fire({
+                icon: 'warning',
+                title: this.t('admin_settings_discard_title', 'Discard unsaved changes?'),
+                text: this.t('admin_settings_discard_text', 'Your settings changes have not been saved yet.'),
+                showCancelButton: true,
+                showCloseButton: true,
+                focusCancel: true,
+                confirmButtonText: this.t('admin_settings_discard_confirm', 'Discard changes'),
+                cancelButtonText: this.t('cancel', 'Cancel'),
+                confirmButtonColor: '#b4232f'
+            });
+            return Boolean(result.isConfirmed);
         },
         closeMobileNav() {
             if (typeof window === 'undefined' || window.innerWidth >= 992) return;
@@ -369,8 +428,12 @@ return function render(_ctx, _cache) {
             const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
             if (instance) instance.hide();
         },
-        navigate(section, tab = null) {
+        async navigate(section, tab = null) {
             if (!this.navItems.some((item) => item.section === section)) return;
+            if (this.activeSection === 'settings' && section !== 'settings' && this.hasUnsavedSettings()) {
+                const confirmed = await this.confirmDiscardSettings();
+                if (!confirmed) return;
+            }
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;

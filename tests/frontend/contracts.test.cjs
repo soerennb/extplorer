@@ -160,3 +160,89 @@ for (const [permissions, expected] of [
         assert.equal(data.activeSection, expected[0]);
     });
 }
+
+test('range selection covers the anchor-to-target span and selection mode toggles', () => {
+    const store = load('store.js', 'store');
+    const items = [
+        { name: 'a.txt', path: 'Home/a.txt' },
+        { name: 'b.txt', path: 'Home/b.txt' },
+        { name: 'c.txt', path: 'Home/c.txt' }
+    ];
+    store.selectionMode = false;
+    store.toggleSelectionMode();
+    assert.equal(store.selectionMode, true);
+    store.selectRange(items[0], items[2], items);
+    assert.deepEqual(store.selectedItems, items);
+    store.selectRange(items[2], items[1], items);
+    assert.deepEqual(store.selectedItems, [items[1], items[2]]);
+    store.toggleSelectionMode();
+    assert.equal(store.selectionMode, false);
+});
+
+test('admin add user requires an explicit home directory and validates inline', async () => {
+    const sent = [];
+    let focused = null;
+    const component = load('components/AdminUsers.js', 'AdminUsers', {
+        Api: { post: async (route, payload) => { sent.push([route, payload]); return { status: 'success' }; } },
+        document: { getElementById: (id) => ({ focus: () => { focused = id; } }) }
+    });
+    const context = {
+        ...component.methods,
+        isNew: true,
+        isSavingUser: false,
+        formError: null,
+        fieldErrors: { username: '', password: '', home_dir: '' },
+        editingUser: null,
+        $nextTick: (fn) => fn(),
+        loadUsers: async () => {},
+        toastSuccess() {},
+        toastError() {}
+    };
+    context.showAddForm();
+    assert.equal(context.editingUser.home_dir, '');
+    context.editingUser = { username: 'alice', password: 'short', home_dir: '', groups: [], role: 'user' };
+    await context.saveUser();
+    assert.equal(sent.length, 0);
+    assert.match(context.fieldErrors.password, /at least 12/);
+    assert.match(context.fieldErrors.home_dir, /required/i);
+    assert.equal(focused, 'adminUserPassword');
+    context.editingUser.password = 'Long-Enough-Pass-2026';
+    context.editingUser.home_dir = 'Home/alice';
+    await context.saveUser();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0][1].home_dir, 'Home/alice');
+});
+
+test('audit log export fetches every matching page before downloading', async () => {
+    const pages = [];
+    const all = Array.from({ length: 250 }, (_, index) => ({
+        timestamp: 1700000000 + index, user: 'admin', action: 'Test', path: `item-${index}`, ip: '127.0.0.1'
+    }));
+    const component = load('components/AdminLogs.js', 'AdminLogs', {
+        Api: {
+            get: async (route, params) => {
+                pages.push(params.page);
+                const start = (params.page - 1) * params.pageSize;
+                const items = all.slice(start, start + params.pageSize);
+                return { items, total: all.length, totalPages: Math.ceil(all.length / params.pageSize) };
+            }
+        }
+    });
+    let downloaded = null;
+    const context = {
+        ...component.methods,
+        logFilters: { user: '', action: '', path_contains: '', date_from: '', date_to: '' },
+        logsMeta: { total: 250 },
+        exportingLogs: false,
+        error: null,
+        downloadBlob: (content, filename) => { downloaded = { content, filename }; },
+        toastSuccess() {}
+    };
+    const fetched = await context.fetchAllFilteredLogs();
+    assert.equal(fetched.length, 250);
+    assert.deepEqual(pages, [1, 2]);
+    downloaded = null;
+    await context.exportLogs('json');
+    assert.ok(downloaded.filename.endsWith('.json'));
+    assert.equal(JSON.parse(downloaded.content).length, 250);
+});

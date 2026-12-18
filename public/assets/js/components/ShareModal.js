@@ -1,10 +1,10 @@
 const ShareModal = {
     template: `
     <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalTitle">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="shareModalTitle"><i class="ri-share-line me-2"></i> {{ t('share_title') || 'Share' }}</h5>
+                    <h2 class="h5 modal-title" id="shareModalTitle"><i class="ri-share-line me-2" aria-hidden="true"></i> {{ t('share_title') || 'Share' }}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="modal-body">
@@ -16,7 +16,7 @@ const ShareModal = {
                             <div class="text-muted text-break">/{{ targetPath }}</div>
                         </div>
                     </div>
-                    <div v-if="loading" class="text-center"><div class="spinner-border"></div></div>
+                    <div v-if="loading" class="text-center py-3"><div class="spinner-border" role="status" :aria-label="t('loading') || 'Loading'"></div></div>
 
                     <div v-else-if="currentShare">
                         <div class="alert alert-success border small mb-3" role="status">
@@ -27,8 +27,8 @@ const ShareModal = {
                         <label class="form-label small fw-bold" for="shareUrlInput">{{ t('share_public_link', 'Public link') }}</label>
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" :value="shareUrl" readonly id="shareUrlInput" :aria-label="t('share_public_link', 'Public link')">
-                            <button class="btn btn-outline-primary" @click="copyLink" :title="t('copy') || 'Copy link'" :aria-label="t('copy') || 'Copy link'"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
-                            <button class="btn btn-outline-secondary" @click="openLink" :title="t('share_open_link', 'Open link')" :aria-label="t('share_open_link', 'Open link')"><i class="ri-external-link-line" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-outline-primary" @click="copyLink" :title="t('copy') || 'Copy link'" :aria-label="t('copy') || 'Copy link'"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-outline-secondary" @click="openLink" :title="t('share_open_link', 'Open link')" :aria-label="t('share_open_link', 'Open link')"><i class="ri-external-link-line" aria-hidden="true"></i></button>
                         </div>
 
                         <div class="alert alert-light border small mb-3">
@@ -46,18 +46,78 @@ const ShareModal = {
                             <div><strong>{{ t('downloads') || 'Downloads' }}:</strong> {{ currentShare.downloads }}</div>
                         </div>
 
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-danger" :disabled="loading" @click="deleteShare">{{ t('stop_sharing') || 'Stop Sharing' }}</button>
+                        <div v-if="knownPassword" class="alert alert-warning small" role="status">
+                            <div class="fw-semibold">{{ t('share_password_for_link', 'Password for this link') }}</div>
+                            <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                                <code class="user-select-all text-break">{{ knownPassword }}</code>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" @click="copyPassword">{{ t('copy') || 'Copy' }}</button>
+                            </div>
+                            <div class="small mt-1">{{ t('share_password_session_hint', 'Shown only during this session. Copy it before closing the share.') }}</div>
                         </div>
-                        <div class="form-text mt-2">{{ t('share_recreate_hint', 'Stop sharing to change the mode, password or expiry, then create a new link.') }}</div>
+
+                        <form class="border-top pt-3" @submit.prevent="updateShare">
+                            <h3 class="h6 mb-2">{{ t('share_edit_settings', 'Change link settings') }}</h3>
+                            <input type="hidden" name="share_edit_username" autocomplete="username" :value="targetPath || ''">
+
+                            <div class="mb-3">
+                                <label class="form-label" for="shareEditModeSelect">{{ t('share_mode_label') || 'Share Mode' }}</label>
+                                <select id="shareEditModeSelect" class="form-select" v-model="editForm.mode" :disabled="modeOptions.length <= 1">
+                                    <option v-for="opt in editModeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                                </select>
+                                <div class="form-text">{{ t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') }}</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="shareEditExpirySelect">{{ t('expiration') || 'Expiration' }}</label>
+                                <select id="shareEditExpirySelect" class="form-select" v-model="editForm.expiryDays">
+                                    <option v-for="days in editExpiryOptions" :key="days" :value="days">
+                                        {{ days === 0 ? (t('share_no_expiry', 'No expiry')) : (days + ' ' + (days === 1 ? (t('day') || 'Day') : (t('days') || 'Days'))) }}
+                                    </option>
+                                </select>
+                                <div class="form-text">{{ t('share_edit_expiry_hint', 'The link stays the same when you change its expiry.') }}</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="shareEditPassword">{{ t('share_new_password', 'New password (optional)') }}</label>
+                                <div class="input-group">
+                                    <input id="shareEditPassword" :type="editForm.passwordVisible ? 'text' : 'password'" class="form-control" v-model="editForm.newPassword" autocomplete="new-password" :placeholder="t('share_password_keep_placeholder', 'Leave blank to keep the current password')" :class="{ 'is-invalid': editForm.error && editForm.error.password }" @input="editForm.removePassword = false">
+                                    <button type="button" class="btn btn-outline-secondary" @click="editForm.passwordVisible = !editForm.passwordVisible" :aria-label="editForm.passwordVisible ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="editForm.passwordVisible ? 'true' : 'false'">
+                                        <i :class="editForm.passwordVisible ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <div v-if="editForm.error && editForm.error.password" class="invalid-feedback d-block" role="alert">{{ editForm.error.password }}</div>
+                            </div>
+
+                            <div v-if="editForm.newPassword" class="mb-3">
+                                <label class="form-label" for="shareEditPasswordConfirm">{{ t('confirm_new_password', 'Confirm new password') }}</label>
+                                <input id="shareEditPasswordConfirm" type="password" class="form-control" :class="{ 'is-invalid': editForm.error && editForm.error.confirm }" v-model="editForm.newPasswordConfirm" autocomplete="new-password">
+                                <div v-if="editForm.error && editForm.error.confirm" class="invalid-feedback d-block" role="alert">{{ editForm.error.confirm }}</div>
+                            </div>
+
+                            <div v-if="currentShare.password_protected" class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="shareEditRemovePassword" v-model="editForm.removePassword" :disabled="policy.require_password || Boolean(editForm.newPassword)" @change="onRemovePasswordChange">
+                                <label class="form-check-label small" for="shareEditRemovePassword">{{ t('share_remove_password', 'Remove password protection') }}</label>
+                            </div>
+                            <div v-if="policy.require_password" class="form-text mb-2">{{ t('share_policy_password_required', 'Password is required by policy.') }}</div>
+
+                            <button type="submit" class="btn btn-primary w-100" :disabled="loading">
+                                {{ loading ? t('saving', 'Saving…') : t('share_save_changes', 'Save changes') }}
+                            </button>
+                            <div class="form-text mt-2">{{ t('share_edit_hint', 'Changes apply immediately to this same link.') }}</div>
+                        </form>
+
+                        <div class="d-flex align-items-center justify-content-between gap-2 border-top mt-3 pt-3">
+                            <span class="small text-muted">{{ t('share_stop_secondary_hint', 'Revoke access for everyone with this link.') }}</span>
+                            <button type="button" class="btn btn-outline-danger btn-sm" :disabled="loading" @click="deleteShare">{{ t('stop_sharing') || 'Stop Sharing' }}</button>
+                        </div>
                     </div>
 
                     <div v-else>
                         <p class="small text-muted">{{ t('share_desc') || 'Create a public link for this item.' }}</p>
 
                         <div v-if="!isDirectory && transferAvailable" class="d-grid mb-3">
-                            <button class="btn btn-outline-primary btn-sm" @click="sendCopy">
-                                <i class="ri-send-plane-fill me-2"></i> {{ t('send_files') || 'Send a Copy' }}
+                            <button type="button" class="btn btn-outline-primary btn-sm" @click="sendCopy">
+                                <i class="ri-send-plane-fill me-2" aria-hidden="true"></i> {{ t('send_files') || 'Send a Copy' }}
                             </button>
                         </div>
 
@@ -71,10 +131,10 @@ const ShareModal = {
                                 {{ t('share_policy_expiry_required', 'Expiry is required. Default: {days} days.', { days: policy.default_expiry_days }) }}
                             </div>
                             <div>
-                                {{ t('share_policy_max_expiry', 'Maximum expiry when set: {days} days.', { days: policy.max_expiry_days }) }}
+                                {{ t('share_policy_max_expiry', 'Links can expire after at most {days} days.', { days: policy.max_expiry_days }) }}
                             </div>
                             <div v-if="policy.allow_upload_mode">
-                                {{ t('share_policy_upload_allowed', 'Upload-mode shares are allowed for folders.') }}
+                                {{ t('share_policy_upload_allowed', 'Upload-mode links are available for folders.') }}
                             </div>
                         </div>
 
@@ -85,9 +145,7 @@ const ShareModal = {
                                     {{ opt.label }}
                                 </option>
                             </select>
-                            <div v-if="policy.allow_upload_mode && !isDirectory" class="form-text">
-                                {{ t('share_mode_upload_folders_only', 'Upload mode is only available for folders.') }}
-                            </div>
+                            <div class="form-text">{{ t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') }}</div>
                         </div>
 
                         <div v-if="form.mode === 'upload'" class="alert alert-warning small">
@@ -126,10 +184,22 @@ const ShareModal = {
                             <label class="form-label" for="sharePasswordInput">
                                 {{ policy.require_password ? (t('password') || 'Password') : (t('password_optional') || 'Password (Optional)') }}
                             </label>
-                            <input id="sharePasswordInput" type="password" class="form-control" v-model="form.password" :placeholder="policy.require_password ? t('share_password_required_placeholder', 'Enter a password') : t('share_password_optional_placeholder', 'Leave blank for no password')" autocomplete="new-password">
+                            <div class="input-group">
+                                <input id="sharePasswordInput" :type="createPasswordVisible ? 'text' : 'password'" class="form-control" :class="{ 'is-invalid': createError.password }" v-model="form.password" :placeholder="policy.require_password ? t('share_password_required_placeholder', 'Enter a password') : t('share_password_optional_placeholder', 'Leave blank for no password')" autocomplete="new-password" @input="createError.password = ''">
+                                <button type="button" class="btn btn-outline-secondary" @click="createPasswordVisible = !createPasswordVisible" :aria-label="createPasswordVisible ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="createPasswordVisible ? 'true' : 'false'">
+                                    <i :class="createPasswordVisible ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div v-if="createError.password" class="invalid-feedback d-block" role="alert">{{ createError.password }}</div>
                             <div class="form-text">
                                 {{ policy.require_password ? t('share_password_required_hint', 'A password must be set before the link can be created.') : t('share_password_optional_hint', 'Leave this empty to create a link without password protection.') }}
                             </div>
+                        </div>
+
+                        <div v-if="form.password" class="mb-3">
+                            <label class="form-label" for="sharePasswordConfirmInput">{{ t('confirm_new_password', 'Confirm password') }}</label>
+                            <input id="sharePasswordConfirmInput" type="password" class="form-control" :class="{ 'is-invalid': createError.confirm }" v-model="form.passwordConfirm" autocomplete="new-password" @input="createError.confirm = ''">
+                            <div v-if="createError.confirm" class="invalid-feedback d-block" role="alert">{{ createError.confirm }}</div>
                         </div>
 
                         <div class="mb-3">
@@ -161,7 +231,7 @@ const ShareModal = {
         }
     },
     setup(props, context) {
-        const { ref, reactive, computed } = Vue;
+        const { ref, reactive, computed, onMounted, nextTick } = Vue;
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             if (value === key) {
@@ -174,7 +244,11 @@ const ShareModal = {
         const currentShare = ref(null);
         const targetPath = ref('');
         const isDirectory = ref(false);
-        const form = reactive({ password: '', expiryDays: 0, mode: 'read' });
+        const form = reactive({ password: '', passwordConfirm: '', expiryDays: 0, mode: 'read' });
+        const editForm = reactive({ mode: 'read', expiryDays: 0, initialExpiryDays: 0, newPassword: '', newPasswordConfirm: '', removePassword: false, passwordVisible: false, error: {} });
+        const createPasswordVisible = ref(false);
+        const createError = reactive({ password: '', confirm: '' });
+        const knownPassword = ref('');
         const policyLoaded = ref(false);
         const policy = reactive({
             require_password: false,
@@ -192,7 +266,8 @@ const ShareModal = {
             }
         });
         let modalInstance = null;
-        let lastKnownPassword = '';
+        let modalEl = null;
+        let lastFocus = null;
 
         const shareUrl = computed(() => {
             if (!currentShare.value) return '';
@@ -201,10 +276,25 @@ const ShareModal = {
         const uploadPolicy = computed(() => policy.upload_policy || {});
         const modeOptions = computed(() => {
             const options = [
-                { value: 'read', label: t('share_mode_read') || 'Read-only (download)' }
+                { value: 'read', label: t('share_mode_read', 'Read-only (view and download)') }
             ];
             if (policy.allow_upload_mode && isDirectory.value) {
-                options.push({ value: 'upload', label: t('share_mode_upload') || 'Upload-only (no download)' });
+                options.push({ value: 'upload', label: t('share_mode_upload', 'Upload-only (receive files)') });
+            }
+            return options;
+        });
+        const editModeOptions = computed(() => {
+            const options = [
+                { value: 'read', label: t('share_mode_read', 'Read-only (view and download)') }
+            ];
+            if (policy.allow_upload_mode && isDirectory.value) {
+                options.push({ value: 'upload', label: t('share_mode_upload', 'Upload-only (receive files)') });
+            }
+            if (editForm.mode && !options.some((opt) => opt.value === editForm.mode)) {
+                const currentLabel = editForm.mode === 'upload'
+                    ? t('share_mode_upload', 'Upload-only (receive files)')
+                    : t('share_mode_write', 'Write');
+                options.push({ value: editForm.mode, label: currentLabel });
             }
             return options;
         });
@@ -222,6 +312,13 @@ const ShareModal = {
                 .filter((d) => d > 0)
                 .sort((a, b) => a - b);
         });
+        const editExpiryOptions = computed(() => {
+            const options = new Set([...expiryOptions.value, Number(editForm.expiryDays || 0)]);
+            if (!policy.require_expiry) {
+                options.add(0);
+            }
+            return Array.from(options).filter((d) => d >= 0).sort((a, b) => a - b);
+        });
         const expiryPreview = computed(() => {
             const days = Number(form.expiryDays || 0);
             if (days <= 0) return '';
@@ -233,7 +330,7 @@ const ShareModal = {
         const expiryHuman = (ts) => {
             if (!ts) return t('share_no_expiry', 'No expiry');
             const now = Math.floor(Date.now() / 1000);
-            const diff = ts - now;
+            const diff = Number(ts) - now;
             if (diff <= 0) return t('expired', 'Expired');
             const days = Math.ceil(diff / 86400);
             if (days === 1) return t('share_expiry_in_day', 'in 1 day');
@@ -243,26 +340,48 @@ const ShareModal = {
             return t('share_expiry_in_weeks', 'in {weeks} weeks', { weeks });
         };
         const modeLabel = (mode) => {
-            if (mode === 'upload') return t('share_mode_upload') || 'Upload-only';
-            if (mode === 'write') return t('share_mode_write') || 'Write';
-            return t('share_mode_read') || 'Read';
+            if (mode === 'upload') return t('share_mode_upload', 'Upload-only (receive files)');
+            if (mode === 'write') return t('share_mode_write', 'Write');
+            return t('share_mode_read', 'Read-only (view and download)');
+        };
+
+        const resetEditForm = (share) => {
+            const maxDays = Number(policy.max_expiry_days || 30);
+            let days = 0;
+            if (share && share.expires_at) {
+                const remaining = Math.ceil((Number(share.expires_at) - Math.floor(Date.now() / 1000)) / 86400);
+                days = Math.min(maxDays, Math.max(1, remaining));
+            }
+            editForm.mode = share?.mode || 'read';
+            editForm.expiryDays = days;
+            editForm.initialExpiryDays = days;
+            editForm.newPassword = '';
+            editForm.newPasswordConfirm = '';
+            editForm.removePassword = false;
+            editForm.passwordVisible = false;
+            editForm.error = {};
         };
 
         const open = async (file) => {
             currentFile.value = file;
             targetPath.value = file.path;
             isDirectory.value = file.type === 'dir';
-            lastKnownPassword = '';
+            knownPassword.value = '';
             form.password = '';
+            form.passwordConfirm = '';
             form.expiryDays = 0;
             form.mode = 'read';
+            createPasswordVisible.value = false;
+            createError.password = '';
+            createError.confirm = '';
             currentShare.value = null;
             policyLoaded.value = false;
 
-            if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('shareModal'));
-            modalInstance.show();
+            if (!modalEl) modalEl = document.getElementById('shareModal');
+            if (!modalInstance && modalEl) modalInstance = new bootstrap.Modal(modalEl);
+            lastFocus = document.activeElement;
+            if (modalInstance) modalInstance.show();
 
-            // Check if already shared
             loading.value = true;
             try {
                 const policyRes = await Api.get('share/policy');
@@ -280,16 +399,22 @@ const ShareModal = {
                 }
 
                 const res = await Api.get('share/list');
-                const existing = res.items.find(s => s.path === file.path);
+                const existing = res.items.find((s) => s.path === file.path);
                 if (existing) {
                     currentShare.value = existing;
                     form.mode = existing.mode || 'read';
+                    resetEditForm(existing);
                 }
-            } catch(e) { console.error(e); }
-            finally { loading.value = false; }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                loading.value = false;
+            }
         };
 
         const createShare = async () => {
+            createError.password = '';
+            createError.confirm = '';
             loading.value = true;
             try {
                 if (form.mode === 'upload' && !isDirectory.value) {
@@ -297,7 +422,12 @@ const ShareModal = {
                 }
 
                 if (policy.require_password && !form.password) {
-                    throw new Error(t('share_policy_password_required', 'Password is required by policy.'));
+                    createError.password = t('share_policy_password_required', 'Password is required by policy.');
+                    throw new Error(createError.password);
+                }
+                if (form.password && form.password !== form.passwordConfirm) {
+                    createError.confirm = t('password_mismatch', 'Passwords do not match');
+                    throw new Error(createError.confirm);
                 }
 
                 const allowedModes = Array.isArray(policy.available_modes) ? policy.available_modes : ['read'];
@@ -324,27 +454,101 @@ const ShareModal = {
                 const res = await Api.post('share/create', {
                     path: targetPath.value,
                     password: form.password,
-                    expires: expires,
+                    expires,
                     mode: form.mode
                 });
-                lastKnownPassword = form.password || '';
+                knownPassword.value = form.password || '';
                 currentShare.value = res.share;
-            } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
-            finally { loading.value = false; }
+                resetEditForm(res.share);
+            } catch (e) {
+                if (!createError.password && !createError.confirm) {
+                    Swal.fire(i18n.t('error'), e.message, 'error');
+                }
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        const onRemovePasswordChange = () => {
+            if (editForm.removePassword) {
+                editForm.newPassword = '';
+                editForm.newPasswordConfirm = '';
+            }
+        };
+
+        const updateShare = async () => {
+            if (!currentShare.value) return;
+            editForm.error = {};
+            const newPassword = String(editForm.newPassword || '');
+            if (newPassword) {
+                if (newPassword.length < 8) {
+                    editForm.error = { password: t('share_password_too_short', 'Password must be at least 8 characters.') };
+                    return;
+                }
+                if (newPassword !== editForm.newPasswordConfirm) {
+                    editForm.error = { confirm: t('password_mismatch', 'Passwords do not match') };
+                    return;
+                }
+            }
+            if (editForm.removePassword && policy.require_password) {
+                editForm.error = { password: t('share_policy_password_required', 'Password is required by policy.') };
+                return;
+            }
+            loading.value = true;
+            try {
+                const payload = {
+                    hash: currentShare.value.hash,
+                    mode: editForm.mode
+                };
+                if (Number(editForm.expiryDays) !== Number(editForm.initialExpiryDays)) {
+                    const days = Number(editForm.expiryDays || 0);
+                    payload.expires = days > 0 ? Math.floor(Date.now() / 1000) + (days * 86400) : null;
+                } else {
+                    payload.expires = currentShare.value.expires_at || null;
+                }
+                if (newPassword) {
+                    payload.password = newPassword;
+                } else if (editForm.removePassword) {
+                    payload.remove_password = true;
+                }
+                const res = await Api.post('share/update', payload);
+                currentShare.value = res.share;
+                if (newPassword) {
+                    knownPassword.value = newPassword;
+                } else if (editForm.removePassword) {
+                    knownPassword.value = '';
+                }
+                resetEditForm(res.share);
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: t('share_updated', 'Share updated.'),
+                    timer: 2600,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
+            } catch (e) {
+                editForm.error = { password: e.message };
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            } finally {
+                loading.value = false;
+            }
         };
 
         const recreateShare = async (share, password) => {
             loading.value = true;
             try {
                 const res = await Api.post('share/create', {
-                    path: targetPath.value,
+                    path: share.path || targetPath.value,
                     password: password || '',
                     expires: share.expires_at || null,
                     mode: share.mode || 'read'
                 });
                 currentShare.value = res.share;
-                lastKnownPassword = password || '';
-            } catch(e) {
+                knownPassword.value = password || '';
+                resetEditForm(res.share);
+            } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
                 loading.value = false;
@@ -354,6 +558,7 @@ const ShareModal = {
         const deleteShare = async () => {
             if (!currentShare.value) return;
             const share = { ...currentShare.value };
+            const passwordAtStop = knownPassword.value;
             const target = '/' + (targetPath.value || share.path || '');
             const confirmed = await Swal.fire({
                 icon: 'warning',
@@ -371,14 +576,15 @@ const ShareModal = {
             try {
                 await Api.post('share/delete', { hash: share.hash });
                 currentShare.value = null;
-            } catch(e) {
+                knownPassword.value = '';
+            } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
                 loading.value = false;
                 return;
             }
             loading.value = false;
-            const canUndo = !share.password_protected || lastKnownPassword !== '';
-            if (share.password_protected && lastKnownPassword === '') {
+            const canUndo = !share.password_protected || passwordAtStop !== '';
+            if (share.password_protected && passwordAtStop === '') {
                 await Swal.fire({
                     toast: true,
                     position: 'top-end',
@@ -401,7 +607,7 @@ const ShareModal = {
                 timerProgressBar: true
             });
             if (result.isConfirmed && canUndo) {
-                await recreateShare(share, lastKnownPassword);
+                await recreateShare(share, passwordAtStop);
             }
         };
 
@@ -418,6 +624,27 @@ const ShareModal = {
             Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
         };
 
+        const copyPassword = async () => {
+            if (!knownPassword.value) return;
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(knownPassword.value);
+                } else {
+                    const area = document.createElement('textarea');
+                    area.value = knownPassword.value;
+                    area.setAttribute('readonly', 'readonly');
+                    area.className = 'position-fixed opacity-0';
+                    document.body.appendChild(area);
+                    area.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(area);
+                }
+                Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+            } catch (e) {
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            }
+        };
+
         const openLink = () => {
             if (!shareUrl.value) return;
             window.open(shareUrl.value, '_blank', 'noopener');
@@ -429,10 +656,24 @@ const ShareModal = {
             context.emit('transfer', currentFile.value);
         };
 
+        onMounted(() => {
+            modalEl = document.getElementById('shareModal');
+            if (!modalEl) return;
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                const fallback = document.querySelector('[data-testid="toolbar-more-actions"], [data-testid="open-shared-links"], [data-testid="user-menu"], [data-testid="shared-links-toggle"]');
+                if (lastFocus && document.contains(lastFocus) && lastFocus.getClientRects().length > 0) {
+                    lastFocus.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
+                }
+            });
+        });
+
         return {
-            open, loading, currentShare, currentFile, targetPath, form, createShare, deleteShare, shareUrl, copyLink, openLink, formatDate, expiryHuman, expiryPreview, expiryOptions, policy, policyLoaded,
-            uploadPolicy, modeOptions, isDirectory, modeLabel, sendCopy,
-            t
+            open, loading, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
+            createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
+            expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,
+            modeLabel, sendCopy, t
         };
     }
 };

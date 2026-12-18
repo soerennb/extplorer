@@ -6,6 +6,7 @@ const app = createApp({
         FileTree,
         UserProfile,
         ShareModal,
+        SharedLinksModal,
         UploadModal,
         FileHistoryModal,
         TransferModal
@@ -32,7 +33,9 @@ const app = createApp({
         const editorDirty = ref(false);
         const editorSaveStatus = ref('');
         const mobileSearchOpen = ref(false);
+        const mobileActionsOpen = ref(false);
         const emailSetupDismissed = ref(localStorage.getItem('extplorer_email_setup_dismissed') === '1');
+        const sharedLinksModal = ref(null);
 
         let commandPaletteReturnFocus = null;
         let aceEditor = null;
@@ -139,10 +142,15 @@ const app = createApp({
         });
         const filteredCommandActions = computed(() => {
             const q = commandPaletteQuery.value.trim().toLowerCase();
-            const commands = q
-                ? commandActions.value.filter((command) => command.label.toLowerCase().includes(q))
-                : commandActions.value;
-            return commands;
+            if (q) {
+                const matches = commandActions.value.filter((command) => command.label.toLowerCase().includes(q));
+                return [...matches].sort((a, b) => Number(b.enabled) - Number(a.enabled));
+            }
+            return commandActions.value.filter((command) => command.enabled);
+        });
+        const commandPaletteHiddenUnavailable = computed(() => {
+            if (commandPaletteQuery.value.trim()) return 0;
+            return commandActions.value.filter((command) => !command.enabled).length;
         });
         const commandPaletteActiveId = computed(() => {
             const command = filteredCommandActions.value[commandPaletteSelectedIndex.value];
@@ -217,9 +225,11 @@ const app = createApp({
         });
         const detailsTypeLabel = computed(() => {
             if (!detailsItem.value) return '';
-            if (detailsItem.value.isBulk || detailsItem.value.type === 'multiple') return i18n.t('multiple_items');
-            if (detailsItem.value.type === 'dir') return i18n.t('folder_type');
-            return detailsItem.value.mime || i18n.t('file_type');
+            return friendlyTypeLabel(detailsItem.value);
+        });
+        const detailsPermissionsLabel = computed(() => {
+            if (!detailsItem.value) return '-';
+            return friendlyPermissions(detailsItem.value.perms);
         });
         const itemsCountLabel = computed(() => {
             const count = store.pagination.total;
@@ -246,6 +256,77 @@ const app = createApp({
             if (store.searchQuery) return getT('no_results_desc', 'Try adjusting your search terms to find what you are looking for.');
             return getT('empty_dir_desc', 'This folder is empty. Start by adding new content.');
         });
+
+        const i18nText = (key, fallback, params = {}) => {
+            const value = i18n.t(key, params);
+            return value === key ? fallback : value;
+        };
+        const showToast = (title, icon = 'success', timer = 2600) => {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon,
+                title,
+                showConfirmButton: false,
+                timer,
+                timerProgressBar: true
+            });
+        };
+        const friendlyTypeLabel = (file) => {
+            if (!file) return '';
+            if (file.isBulk || file.type === 'multiple') return i18n.t('multiple_items');
+            if (file.type === 'dir') return i18n.t('folder_type');
+            const ext = String(file.extension || (file.name && file.name.includes('.') ? file.name.split('.').pop() : '') || '').toLowerCase();
+            const kinds = [
+                [['txt', 'log'], 'file_kind_text', 'Text document'],
+                [['md', 'markdown'], 'file_kind_markdown', 'Markdown document'],
+                [['pdf'], 'file_kind_pdf', 'PDF document'],
+                [['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'], 'file_kind_image', 'Image'],
+                [['mp4', 'webm', 'mov', 'ogv', 'mkv'], 'file_kind_video', 'Video'],
+                [['mp3', 'wav', 'ogg', 'flac', 'm4a'], 'file_kind_audio', 'Audio'],
+                [['zip', 'tar', 'gz', 'rar', '7z'], 'file_kind_archive', 'Archive'],
+                [['csv', 'xls', 'xlsx', 'ods'], 'file_kind_spreadsheet', 'Spreadsheet'],
+                [['doc', 'docx', 'odt', 'rtf'], 'file_kind_document', 'Document'],
+                [['php', 'js', 'css', 'html', 'json', 'xml', 'sql', 'py', 'rb', 'sh', 'ts'], 'file_kind_code', 'Source code']
+            ];
+            for (const [exts, key, fallback] of kinds) {
+                if (exts.includes(ext)) {
+                    const label = i18nText(key, fallback);
+                    return ext ? `${label} (.${ext})` : label;
+                }
+            }
+            if (file.mime && !/^application\/octet-stream$/i.test(file.mime)) {
+                return ext ? `${file.mime} (.${ext})` : file.mime;
+            }
+            return ext ? `${i18nText('file_kind_file', 'File')} (.${ext})` : i18nText('file_kind_file', 'File');
+        };
+        const friendlyPermissions = (mode) => {
+            const raw = String(mode || '').trim();
+            if (!/^[0-7]{3,4}$/.test(raw)) return raw || '—';
+            const digits = raw.slice(-3).split('').map(Number);
+            const roles = [
+                [i18nText('perm_owner', 'Owner'), digits[0]],
+                [i18nText('perm_group', 'Group'), digits[1]],
+                [i18nText('perm_others', 'Others'), digits[2]]
+            ];
+            const labels = {
+                4: i18nText('perm_read', 'Read'),
+                2: i18nText('perm_write', 'Write'),
+                1: i18nText('perm_execute', 'Execute')
+            };
+            return roles.map(([role, digit]) => {
+                const actions = [4, 2, 1].filter((bit) => (digit & bit) !== 0).map((bit) => labels[bit]);
+                return `${role}: ${actions.length ? actions.join(', ') : i18nText('perm_none', 'None')}`;
+            }).join(' · ');
+        };
+        const trashExpiryLabel = (file) => {
+            const deletedAt = Number(file && (file.deletedAt || file.mtime)) || 0;
+            if (!deletedAt) return '';
+            const remaining = Math.ceil((deletedAt + 30 * 86400 - Math.floor(Date.now() / 1000)) / 86400);
+            if (remaining <= 0) return i18nText('trash_expired', 'Retention expired');
+            if (remaining === 1) return i18nText('trash_expires_in_one', 'Expires in 1 day');
+            return i18nText('trash_expires_in', 'Expires in {days} days', { days: remaining });
+        };
 
         // --- Helpers ---
         const isImage = (f) => supports(f, 'thumbnail') && f.type !== 'dir' && ['jpg','jpeg','png','gif','webp','svg'].includes(f.extension?.toLowerCase());
@@ -306,6 +387,20 @@ const app = createApp({
                 Swal.fire(i18n.t('restored') || 'Restored', '', 'success');
             } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
             finally { store.isLoading = false; }
+        };
+
+        const restoreTrashItem = async (item) => {
+            if (!item || !item.id) return;
+            try {
+                store.isLoading = true;
+                await Api.post('trash/restore', { id: item.id });
+                await store.loadTrash();
+                showToast(i18n.t('restored') || 'Restored');
+            } catch (e) {
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            } finally {
+                store.isLoading = false;
+            }
         };
 
         const confirmDialog = async (title, text, confirmButtonText, danger = false) => {
@@ -456,12 +551,31 @@ const app = createApp({
                 [i18n.t('shortcut_help'), '?']
             ];
             const table = rows.map(([label, key]) => `<tr><td class="text-start">${escapeHtml(label)}</td><td class="text-end"><kbd>${escapeHtml(key)}</kbd></td></tr>`).join('');
+            const quickStart = [
+                [i18n.t('help_quick_upload_title'), i18n.t('help_quick_upload_desc')],
+                [i18n.t('help_quick_share_title'), i18n.t('help_quick_share_desc')],
+                [i18n.t('help_quick_trash_title'), i18n.t('help_quick_trash_desc')],
+                [i18n.t('help_quick_shortcuts_title'), i18n.t('help_quick_shortcuts_desc')]
+            ].map(([title, desc]) => `<li class="mb-2"><strong>${escapeHtml(title)}</strong><br><span class="text-muted">${escapeHtml(desc)}</span></li>`).join('');
+            const concepts = [
+                i18n.t('help_concept_permissions'),
+                i18n.t('help_concept_share'),
+                i18n.t('help_concept_webdav'),
+                i18n.t('help_concept_trash')
+            ].map((line) => `<li>${escapeHtml(line)}</li>`).join('');
             await Swal.fire({
-                title: i18n.t('keyboard_shortcuts'),
+                title: i18n.t('help_title') || i18n.t('keyboard_shortcuts'),
                 showCloseButton: true,
-                html: `<p class="small text-muted text-start mb-2">${escapeHtml(i18n.t('help_shortcuts_desc'))}</p>` +
+                html: `<div class="text-start small">` +
+                    `<h3 class="h6 mb-2">${escapeHtml(i18n.t('help_quick_start', 'Quick start'))}</h3>` +
+                    `<ol class="ps-3 mb-3">${quickStart}</ol>` +
+                    `<h3 class="h6 mb-2">${escapeHtml(i18n.t('help_concepts_title', 'Good to know'))}</h3>` +
+                    `<ul class="ps-3 mb-3">${concepts}</ul>` +
+                    `<h3 class="h6 mb-2">${escapeHtml(i18n.t('keyboard_shortcuts'))}</h3>` +
+                    `<p class="small text-muted mb-2">${escapeHtml(i18n.t('help_shortcuts_desc'))}</p>` +
                     `<table class="table table-sm small mb-3">${table}</table>` +
-                    `<p class="small mb-0"><a href="https://github.com/soerennb/extplorer/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n.t('open_documentation'))}</a></p>`,
+                    `<p class="small mb-0"><a href="https://github.com/soerennb/extplorer/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n.t('open_documentation'))}</a></p>` +
+                    `</div>`,
                 confirmButtonText: i18n.t('close')
             });
         };
@@ -504,6 +618,16 @@ const app = createApp({
             const command = preferred && preferred.enabled ? preferred : commands.find((item) => item.enabled);
             runCommand(command);
         };
+        const openMobileActions = () => { mobileActionsOpen.value = true; };
+        const closeMobileActions = () => { mobileActionsOpen.value = false; };
+        const openSharedLinks = () => { closeMobileActions(); if (sharedLinksModal.value) sharedLinksModal.value.open(); };
+        const openShareFromRecord = (share) => {
+            if (!share || !share.path) return;
+            if (sharedLinksModal.value && typeof sharedLinksModal.value.close === 'function') sharedLinksModal.value.close();
+            const parts = String(share.path).split('/');
+            const file = { name: parts[parts.length - 1] || share.path, path: share.path, type: share.type || 'file' };
+            nextTick(() => { if (shareModal.value) shareModal.value.open(file); });
+        };
         const toggleMobileBreadcrumb = () => {
             if (store.isTrashMode) return;
             mobileBreadcrumbOpen.value = !mobileBreadcrumbOpen.value;
@@ -519,7 +643,9 @@ const app = createApp({
         };
 
         const handleItemClick = (e, file) => {
-            if (e.ctrlKey || e.metaKey) {
+            if (e.shiftKey && store.selectedItems.length > 0) {
+                store.selectRange(store.selectedItems[store.selectedItems.length - 1], file, filteredFiles.value);
+            } else if (store.selectionMode || e.ctrlKey || e.metaKey) {
                 store.toggleSelection(file);
             } else {
                 store.selectedItems = [file];
@@ -673,10 +799,22 @@ const app = createApp({
             );
             if (!confirmed) return;
             try {
-                for (const f of store.selectedItems) await Api.post('rm', { path: f.path });
+                const trashIds = [];
+                for (const f of store.selectedItems) {
+                    const res = await Api.post('rm', { path: f.path });
+                    if (res && res.trash_id) trashIds.push(res.trash_id);
+                }
                 reload();
                 store.refreshTree();
                 store.selectedItems = [];
+                store.selectionMode = false;
+                if (trashIds.length) {
+                    showUndoToast(i18nText('moved_to_trash', 'Moved to Recycle Bin.'), async () => {
+                        for (const id of trashIds) await Api.post('trash/restore', { id });
+                        await reload();
+                        store.refreshTree();
+                    });
+                }
             } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
         };
 
@@ -730,7 +868,7 @@ const app = createApp({
                 if (!silent) {
                     reload();
                     store.refreshTree();
-                    Swal.fire(i18n.t('uploaded'), '', 'success');
+                    showToast(i18n.t('uploaded') || 'Uploaded!');
                 }
             } catch (e) {
                 if (!silent) Swal.fire(i18n.t('error'), e.message, 'error');
@@ -1228,6 +1366,27 @@ const app = createApp({
             propModal = new bootstrap.Modal(document.getElementById('propModal'));
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));
 
+            const restoreModalFocus = (target, fallbackSelector) => {
+                const fallback = document.querySelector(fallbackSelector || '[data-testid="user-menu"], [data-testid="toolbar-more-actions"], [data-testid="create-folder"]');
+                const usable = target && document.contains(target) && target.getClientRects().length > 0;
+                if (usable) {
+                    target.focus();
+                } else if (fallback && typeof fallback.focus === 'function') {
+                    fallback.focus();
+                }
+            };
+            ['editorModal', 'diffModal', 'propModal', 'webdavModal'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                let opener = null;
+                el.addEventListener('show.bs.modal', (event) => {
+                    opener = event.relatedTarget || document.activeElement;
+                });
+                el.addEventListener('hidden.bs.modal', () => {
+                    nextTick(() => restoreModalFocus(opener));
+                });
+            });
+
             const contentArea = document.getElementById('contentArea');
             if (contentArea) {
                 const updateHeaderShadow = () => {
@@ -1289,6 +1448,11 @@ const app = createApp({
                     closeCommandPalette();
                     return;
                 }
+                if (mobileActionsOpen.value && e.key === 'Escape') {
+                    e.preventDefault();
+                    closeMobileActions();
+                    return;
+                }
                 if (editorFile.value && !isI) { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveFile(); } return; }
                 if (isI) return;
                 if (e.key === 'Delete') { e.preventDefault(); deleteSelected(); }
@@ -1343,9 +1507,11 @@ const app = createApp({
 
         return {
             store, i18n, t: (k, p) => i18n.t(k, p),
-            commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions, commandPaletteActiveId,
-            detailsPaneOpen, detailsItem, detailsShareLabel, detailsTypeLabel, currentFolderBookmark,
+            commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions, commandPaletteHiddenUnavailable, commandPaletteActiveId,
+            detailsPaneOpen, detailsItem, detailsShareLabel, detailsTypeLabel, detailsPermissionsLabel, currentFolderBookmark,
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
+            mobileActionsOpen, openMobileActions, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
+            friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem, showToast,
             goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchEnd, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,

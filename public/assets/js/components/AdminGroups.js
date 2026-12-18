@@ -1,7 +1,7 @@
 const AdminGroups = {
     template: `
     <div>
-        <div class="d-flex align-items-end justify-content-end gap-2 mb-3">
+        <div v-if="Object.keys(groupsList).length > 0" class="d-flex align-items-end justify-content-end gap-2 mb-3">
             <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddGroupForm">
                 <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_groups_add', 'Add Group') }}</span>
             </button>

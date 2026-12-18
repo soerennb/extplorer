@@ -115,8 +115,7 @@ async function uploadTextFile(page, name, content) {
     buffer: Buffer.from(content),
   });
   await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
   await page.getByTestId("upload-close").click();
   await expect(fileItem(page, name)).toBeVisible();
 }
@@ -315,8 +314,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
   await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
   await page.getByTestId("upload-close").click();
   await expect(fileItem(page, originalName)).toBeVisible();
 
@@ -446,8 +444,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
   await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
   await page.getByTestId("upload-close").click();
   await expect(fileItem(page, nestedFileName)).toBeVisible();
 
