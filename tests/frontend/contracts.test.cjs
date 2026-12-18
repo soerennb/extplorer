@@ -29,6 +29,20 @@ test('latest navigation owns files and loading even when an older response arriv
     assert.equal(store.isLoading, false);
 });
 
+test('selection is keyed by path when basenames collide', () => {
+    const store = load('store.js', 'store');
+    const first = { name: 'report.txt', path: 'Home/alpha/report.txt' };
+    const second = { name: 'report.txt', path: 'Home/beta/report.txt' };
+    store.selectedItems = [];
+    store.toggleSelection(first);
+    assert.equal(store.isSelected(first), true);
+    assert.equal(store.isSelected(second), false);
+    store.toggleSelection(second);
+    assert.equal(store.selectedItems.length, 2);
+    store.toggleSelection(first);
+    assert.deepEqual(store.selectedItems, [second]);
+});
+
 test('navigation after search discards the stale search result', async () => {
     const pending = [];
     const store = load('store.js', 'store', { Api: { get: () => new Promise((resolve) => pending.push(resolve)) } });

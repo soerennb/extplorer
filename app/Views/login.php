@@ -49,9 +49,12 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
         .login-logo { width: 160px; height: auto; }
         .login-subtitle { color: var(--bs-secondary-color); }
         .form-hint { color: var(--bs-secondary-color); }
+        .login-shell .form-control,
+        .login-shell .form-select,
+        .login-shell .btn { min-height: 44px; }
         .login-shell .form-check { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; min-height: 44px; }
         .login-shell .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0.05rem; flex: 0 0 auto; }
-        .login-shell .form-check-label { flex: 1; }
+        .login-shell .form-check-label { flex: 1; display: inline-flex; align-items: center; min-height: 44px; }
         .login-shell .form-check .form-text { flex: 1 0 100%; }
         .remote-card { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); }
         .remote-test-status { margin-top: 0.75rem; }
@@ -73,7 +76,7 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
         <div class="row g-0">
             <div class="col-lg-5 login-side p-4 p-lg-5 d-flex flex-column justify-content-between">
                 <div>
-                    <img src="<?= base_url('logo-dark.svg') ?>" alt="eXtplorer 3" class="login-logo mb-4">
+                    <img src="<?= base_url('logo-dark.svg') ?>" alt="eXtplorer 3" class="login-logo mb-4" width="300" height="80">
                     <h2 class="fw-semibold mb-2"><?= esc($lt('login_welcome_back', 'Welcome back')) ?></h2>
                     <p class="mb-4"><?= esc($lt('login_intro', 'Secure, fast file access across local and remote mounts.')) ?></p>
                     <div class="d-flex flex-wrap gap-2">

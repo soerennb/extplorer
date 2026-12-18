@@ -18,7 +18,7 @@ const AdminGroups = {
             </button>
         </div>
         <div v-else class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle">
+            <table class="table table-striped table-hover small align-middle admin-stack-table">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_groups_col_name', 'Group Name') }}</th>
@@ -29,8 +29,8 @@ const AdminGroups = {
                 </thead>
                 <tbody>
                     <tr v-for="(roles, name) in groupsList" :key="name">
-                        <td class="fw-semibold">{{ name }}</td>
-                        <td>
+                        <td class="fw-semibold" :data-label="t('admin_groups_col_name', 'Group Name')">{{ name }}</td>
+                        <td :data-label="t('admin_groups_col_usage', 'Usage')">
                             <div class="d-flex flex-wrap gap-1 align-items-center">
                                 <span class="badge text-bg-secondary" :title="t('admin_groups_assigned_users_title', 'Assigned users: ') + groupUsage(name).assigned_users_count">
                                     {{ t('admin_groups_users_badge', 'Users') }} {{ groupUsage(name).assigned_users_count }}
@@ -43,10 +43,10 @@ const AdminGroups = {
                                 {{ t('admin_groups_unassign_hint', 'Unassign users before deleting.') }}
                             </div>
                         </td>
-                        <td>
+                        <td :data-label="t('admin_groups_col_roles', 'Assigned Roles')">
                             <span v-for="r in roles" :key="r" class="badge bg-info me-1">{{ r }}</span>
                         </td>
-                        <td class="text-end">
+                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editGroup(name, roles)" :title="t('admin_groups_group_label', 'Group: ') + name" :aria-label="t('admin_groups_group_label', 'Group: ') + name">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
@@ -67,16 +67,22 @@ const AdminGroups = {
 
         <div v-if="editingGroup" class="card mt-3 bg-body-tertiary border">
             <div class="card-body">
-                <h6>{{ t('admin_groups_group_label', 'Group: ') }}{{ editingGroup.name || t('admin_new', 'New') }}</h6>
-                <input
-                    v-if="!editingGroup.isEdit"
-                    type="text"
-                    id="adminGroupName"
-                    class="form-control form-control-sm mb-2"
-                    :aria-label="t('admin_groups_col_name', 'Group Name')"
-                    :placeholder="t('admin_groups_col_name', 'Group Name')"
-                    v-model="editingGroup.name"
-                >
+                <h2 class="h6">{{ t('admin_groups_group_label', 'Group: ') }}{{ editingGroup.name || t('admin_new', 'New') }}</h2>
+                <div v-if="!editingGroup.isEdit" class="mb-2">
+                    <label class="form-label small fw-bold" for="adminGroupName">{{ t('admin_groups_col_name', 'Group Name') }}</label>
+                    <input
+                        type="text"
+                        id="adminGroupName"
+                        class="form-control form-control-sm"
+                        :class="{ 'is-invalid': formError }"
+                        :aria-invalid="formError ? 'true' : 'false'"
+                        :aria-describedby="formError ? 'adminGroupNameError' : null"
+                        :placeholder="t('admin_groups_col_name', 'Group Name')"
+                        v-model="editingGroup.name"
+                        @input="formError = null"
+                    >
+                    <div v-if="formError" id="adminGroupNameError" class="invalid-feedback d-block" role="alert">{{ formError }}</div>
+                </div>
                 <label class="small d-block mb-1">{{ t('admin_groups_roles_label', 'Roles') }}</label>
                 <div class="d-flex flex-wrap gap-2">
                     <div v-for="(perms, rname) in rolesList" :key="rname" class="form-check small">
@@ -101,7 +107,8 @@ const AdminGroups = {
             usageByGroup: {},
             editingGroup: null,
             isSavingGroup: false,
-            error: null
+            error: null,
+            formError: null
         };
     },
     mounted() {
@@ -173,15 +180,24 @@ const AdminGroups = {
         },
         showAddGroupForm() {
             this.editingGroup = { name: '', roles: [], isEdit: false };
+            this.formError = null;
         },
         editGroup(name, roles) {
             this.editingGroup = { name, roles: [...roles], isEdit: true };
+            this.formError = null;
         },
         async saveGroup() {
             if (!this.editingGroup) return;
+            const name = String(this.editingGroup.name || '').trim();
+            if (!name) {
+                this.formError = this.t('admin_groups_name_required', 'Group name is required.');
+                this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
+                return;
+            }
+            this.formError = null;
             this.isSavingGroup = true;
             try {
-                await Api.post('groups', { name: this.editingGroup.name, roles: this.editingGroup.roles });
+                await Api.post('groups', { name, roles: this.editingGroup.roles });
                 await this.loadGroups();
                 this.editingGroup = null;
                 this.toastSuccess(this.t('admin_groups_saved', 'Group saved.'));

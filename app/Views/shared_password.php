@@ -1,5 +1,6 @@
+<?php $pageLocale = is_string($locale ?? null) && $locale !== '' ? $locale : 'en'; ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= esc($pageLocale) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,30 +26,35 @@
         body { margin: 0; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
         .shared-password-card { width: 100%; max-width: 420px; border: none; border-radius: 1rem; }
         .shared-password-icon { font-size: 2.5rem; color: var(--bs-primary); }
+        .shared-password-card .form-control,
+        .shared-password-card .btn { min-height: 44px; }
     </style>
 </head>
 <body>
-    <div class="card shadow-sm shared-password-card">
+    <main class="card shadow-sm shared-password-card">
         <div class="card-body p-4 text-center">
             <div class="shared-password-icon mb-2">
-                <i class="ri-lock-2-line"></i>
+                <i class="ri-lock-2-line" aria-hidden="true"></i>
             </div>
-            <h5 class="mb-2"><?= esc($st('shared_password_required', 'Password Required')) ?></h5>
+            <h1 class="h5 mb-2"><?= esc($st('shared_password_required', 'Password Required')) ?></h1>
             <p class="text-muted small mb-4"><?= esc($st('shared_password_protected', 'This share is protected.')) ?></p>
 
             <?php if (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger small"><?= esc(session()->getFlashdata('error')) ?></div>
+                <div class="alert alert-danger small" role="alert"><?= esc(session()->getFlashdata('error')) ?></div>
             <?php endif; ?>
 
             <form action="<?= site_url('s/' . $hash . '/auth') ?>" method="post">
                 <?= csrf_field() ?>
-                <div class="mb-3">
+                <input type="hidden" name="username" autocomplete="username" value="<?= esc($hash ?? '') ?>">
+                <div class="mb-3 text-start">
+                    <label class="form-label" for="sharedPasswordInput"><?= esc($st('shared_enter_password', 'Enter Password')) ?></label>
                     <input
+                        id="sharedPasswordInput"
                         type="password"
                         name="password"
                         class="form-control"
                         placeholder="<?= esc($st('shared_enter_password', 'Enter Password')) ?>"
-                        aria-label="<?= esc($st('shared_enter_password', 'Enter Password')) ?>"
+                        autocomplete="current-password"
                         required
                         autofocus
                     >
@@ -56,6 +62,6 @@
                 <button type="submit" class="btn btn-primary w-100"><?= esc($st('shared_unlock', 'Unlock')) ?></button>
             </form>
         </div>
-    </div>
+    </main>
 </body>
 </html>

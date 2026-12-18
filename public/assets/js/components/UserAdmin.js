@@ -76,7 +76,7 @@ const UserAdmin = {
                                             <th>{{ t('admin_logs_col_date', 'Date') }}</th>
                                             <th>{{ t('admin_logs_col_user', 'User') }}</th>
                                             <th>{{ t('admin_logs_col_action', 'Action') }}</th>
-                                            <th>{{ t('admin_logs_col_path', 'Path') }}</th>
+                                            <th>{{ t('admin_logs_col_path', 'Details') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>

@@ -37,7 +37,10 @@ const _hoisted_19 = {
   key: 1,
   class: "form-text small mb-3"
 }
-const _hoisted_20 = { class: "row g-3 mb-3" }
+const _hoisted_20 = {
+  key: 2,
+  class: "row g-3 mb-3"
+}
 const _hoisted_21 = { class: "col-md-7" }
 const _hoisted_22 = {
   class: "form-label small fw-bold",
@@ -53,19 +56,19 @@ const _hoisted_29 = { class: "small fw-bold mb-2" }
 const _hoisted_30 = ["aria-label"]
 const _hoisted_31 = { class: "small text-muted mt-1" }
 const _hoisted_32 = {
-  key: 2,
+  key: 3,
   class: "text-center small text-muted my-2"
 }
 const _hoisted_33 = {
-  key: 3,
+  key: 4,
   class: "alert alert-warning small d-flex align-items-center"
 }
 const _hoisted_34 = {
-  key: 4,
+  key: 5,
   class: "text-center text-muted py-4 border rounded bg-light-subtle"
 }
 const _hoisted_35 = {
-  key: 5,
+  key: 6,
   class: "list-group list-group-flush mb-3 upload-list"
 }
 const _hoisted_36 = { class: "d-flex align-items-start justify-content-between gap-3" }
@@ -212,43 +215,45 @@ return function render(_ctx, _cache) {
                   _createTextVNode(_toDisplayString(t('upload_limit_contact_admin', 'Contact your administrator if you need to upload larger files.')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
-            _createElementVNode("div", _hoisted_20, [
-              _createElementVNode("div", _hoisted_21, [
-                _createElementVNode("label", _hoisted_22, _toDisplayString(t('upload_conflict_label', 'If a file already exists')), 1 /* TEXT */),
-                _withDirectives(_createElementVNode("select", {
-                  id: "uploadConflictSelect",
-                  class: "form-select form-select-sm",
-                  "onUpdate:modelValue": $event => ((conflictMode) = $event),
-                  disabled: uploading
-                }, [
-                  _createElementVNode("option", _hoisted_24, _toDisplayString(t('upload_conflict_ask', 'Ask each time')), 1 /* TEXT */),
-                  _createElementVNode("option", _hoisted_25, _toDisplayString(t('upload_conflict_replace', 'Replace existing file')), 1 /* TEXT */),
-                  _createElementVNode("option", _hoisted_26, _toDisplayString(t('upload_conflict_skip', 'Skip the new file')), 1 /* TEXT */),
-                  _createElementVNode("option", _hoisted_27, _toDisplayString(t('upload_conflict_keep_both', 'Keep both files')), 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_23), [
-                  [_vModelSelect, conflictMode]
-                ])
-              ]),
-              _createElementVNode("div", _hoisted_28, [
-                _createElementVNode("div", _hoisted_29, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
-                _createElementVNode("div", {
-                  class: "progress progress-compact",
-                  "aria-label": t('upload_total_progress', 'Total progress')
-                }, [
-                  _createElementVNode("div", {
-                    class: _normalizeClass(["progress-bar", progressClass(totalProgress)])
-                  }, null, 2 /* CLASS */)
-                ], 8 /* PROPS */, _hoisted_30),
-                _createElementVNode("div", _hoisted_31, _toDisplayString(completedCount) + " / " + _toDisplayString(files.length) + " " + _toDisplayString(t('upload_files_queued', 'files')) + " · " + _toDisplayString(totalProgress) + "%", 1 /* TEXT */)
-              ])
-            ]),
+            canUploadHere
+              ? (_openBlock(), _createElementBlock("div", _hoisted_20, [
+                  _createElementVNode("div", _hoisted_21, [
+                    _createElementVNode("label", _hoisted_22, _toDisplayString(t('upload_conflict_label', 'If a file already exists')), 1 /* TEXT */),
+                    _withDirectives(_createElementVNode("select", {
+                      id: "uploadConflictSelect",
+                      class: "form-select form-select-sm",
+                      "onUpdate:modelValue": $event => ((conflictMode) = $event),
+                      disabled: uploading
+                    }, [
+                      _createElementVNode("option", _hoisted_24, _toDisplayString(t('upload_conflict_ask', 'Ask each time')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_25, _toDisplayString(t('upload_conflict_replace', 'Replace existing file')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_26, _toDisplayString(t('upload_conflict_skip', 'Skip the new file')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_27, _toDisplayString(t('upload_conflict_keep_both', 'Keep both files')), 1 /* TEXT */)
+                    ], 8 /* PROPS */, _hoisted_23), [
+                      [_vModelSelect, conflictMode]
+                    ])
+                  ]),
+                  _createElementVNode("div", _hoisted_28, [
+                    _createElementVNode("div", _hoisted_29, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
+                    _createElementVNode("div", {
+                      class: "progress progress-compact",
+                      "aria-label": t('upload_total_progress', 'Total progress')
+                    }, [
+                      _createElementVNode("div", {
+                        class: _normalizeClass(["progress-bar", progressClass(totalProgress)])
+                      }, null, 2 /* CLASS */)
+                    ], 8 /* PROPS */, _hoisted_30),
+                    _createElementVNode("div", _hoisted_31, _toDisplayString(completedCount) + " / " + _toDisplayString(files.length) + " " + _toDisplayString(t('upload_files_queued', 'files')) + " · " + _toDisplayString(totalProgress) + "%", 1 /* TEXT */)
+                  ])
+                ]))
+              : _createCommentVNode("v-if", true),
             configLoading
               ? (_openBlock(), _createElementBlock("div", _hoisted_32, [
                   _cache[8] || (_cache[8] = _createElementVNode("div", { class: "spinner-border spinner-border-sm me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(" " + _toDisplayString(t('upload_checking_permissions', 'Checking permissions...')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
-            hasBlockedFiles
+            (canUploadHere && hasBlockedFiles)
               ? (_openBlock(), _createElementBlock("div", _hoisted_33, [
                   _cache[9] || (_cache[9] = _createElementVNode("i", {
                     class: "ri-alert-line fs-5 me-2",
@@ -257,7 +262,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("div", null, _toDisplayString(t('blocked_files_msg', 'Some files have blocked extensions and will be skipped.')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
-            (files.length === 0)
+            (canUploadHere && files.length === 0)
               ? (_openBlock(), _createElementBlock("div", _hoisted_34, [
                   _cache[10] || (_cache[10] = _createElementVNode("i", {
                     class: "ri-inbox-line fs-2 d-block mb-2",
@@ -265,98 +270,100 @@ return function render(_ctx, _cache) {
                   }, null, -1 /* CACHED */)),
                   _createTextVNode(" " + _toDisplayString(t('upload_empty_queue', 'No files queued yet.')), 1 /* TEXT */)
                 ]))
-              : (_openBlock(), _createElementBlock("div", _hoisted_35, [
-                  (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(files, (item) => {
-                    return (_openBlock(), _createElementBlock("div", {
-                      key: item.id,
-                      class: "list-group-item px-0 py-3"
-                    }, [
-                      _createElementVNode("div", _hoisted_36, [
-                        _createElementVNode("div", _hoisted_37, [
-                          _createElementVNode("i", {
-                            class: _normalizeClass([getFileIcon(item.file.name), "me-2 text-secondary fs-5"]),
-                            "aria-hidden": "true"
-                          }, null, 2 /* CLASS */),
-                          _createElementVNode("div", _hoisted_38, [
-                            _createElementVNode("div", {
-                              class: "text-truncate fw-semibold",
-                              title: item.displayPath
-                            }, _toDisplayString(item.file.name), 9 /* TEXT, PROPS */, _hoisted_39),
-                            (item.relativePath)
-                              ? (_openBlock(), _createElementBlock("div", {
+              : canUploadHere
+                ? (_openBlock(), _createElementBlock("div", _hoisted_35, [
+                    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(files, (item) => {
+                      return (_openBlock(), _createElementBlock("div", {
+                        key: item.id,
+                        class: "list-group-item px-0 py-3"
+                      }, [
+                        _createElementVNode("div", _hoisted_36, [
+                          _createElementVNode("div", _hoisted_37, [
+                            _createElementVNode("i", {
+                              class: _normalizeClass([getFileIcon(item.file.name), "me-2 text-secondary fs-5"]),
+                              "aria-hidden": "true"
+                            }, null, 2 /* CLASS */),
+                            _createElementVNode("div", _hoisted_38, [
+                              _createElementVNode("div", {
+                                class: "text-truncate fw-semibold",
+                                title: item.displayPath
+                              }, _toDisplayString(item.file.name), 9 /* TEXT, PROPS */, _hoisted_39),
+                              (item.relativePath)
+                                ? (_openBlock(), _createElementBlock("div", {
+                                    key: 0,
+                                    class: "small text-muted text-truncate",
+                                    title: item.relativePath
+                                  }, _toDisplayString(item.relativePath), 9 /* TEXT, PROPS */, _hoisted_40))
+                                : _createCommentVNode("v-if", true),
+                              _createElementVNode("div", _hoisted_41, _toDisplayString(formatSize(item.file.size)), 1 /* TEXT */)
+                            ])
+                          ]),
+                          _createElementVNode("div", _hoisted_42, [
+                            _createElementVNode("span", {
+                              class: _normalizeClass(["badge", statusBadgeClass(item)])
+                            }, _toDisplayString(statusLabel(item)), 3 /* TEXT, CLASS */),
+                            (item.status === 'uploading')
+                              ? (_openBlock(), _createElementBlock("button", {
                                   key: 0,
-                                  class: "small text-muted text-truncate",
-                                  title: item.relativePath
-                                }, _toDisplayString(item.relativePath), 9 /* TEXT, PROPS */, _hoisted_40))
+                                  type: "button",
+                                  class: "btn btn-sm btn-outline-danger",
+                                  onClick: $event => (cancelFile(item))
+                                }, [
+                                  _cache[11] || (_cache[11] = _createElementVNode("i", {
+                                    class: "ri-stop-circle-line me-1",
+                                    "aria-hidden": "true"
+                                  }, null, -1 /* CACHED */)),
+                                  _createTextVNode(_toDisplayString(t('cancel', 'Cancel')), 1 /* TEXT */)
+                                ], 8 /* PROPS */, _hoisted_43))
                               : _createCommentVNode("v-if", true),
-                            _createElementVNode("div", _hoisted_41, _toDisplayString(formatSize(item.file.size)), 1 /* TEXT */)
+                            (item.status === 'error' || item.status === 'canceled')
+                              ? (_openBlock(), _createElementBlock("button", {
+                                  key: 1,
+                                  type: "button",
+                                  class: "btn btn-sm btn-outline-primary",
+                                  onClick: $event => (retryFile(item)),
+                                  disabled: uploading
+                                }, [
+                                  _cache[12] || (_cache[12] = _createElementVNode("i", {
+                                    class: "ri-restart-line me-1",
+                                    "aria-hidden": "true"
+                                  }, null, -1 /* CACHED */)),
+                                  _createTextVNode(_toDisplayString(t('upload_retry', 'Retry')), 1 /* TEXT */)
+                                ], 8 /* PROPS */, _hoisted_44))
+                              : _createCommentVNode("v-if", true),
+                            (item.status !== 'uploading')
+                              ? (_openBlock(), _createElementBlock("button", {
+                                  key: 2,
+                                  type: "button",
+                                  class: "btn btn-link btn-sm text-secondary",
+                                  onClick: $event => (removeFile(item)),
+                                  "aria-label": t('upload_remove_file', 'Remove file') + ': ' + item.file.name
+                                }, [...(_cache[13] || (_cache[13] = [
+                                  _createElementVNode("i", {
+                                    class: "ri-close-line",
+                                    "aria-hidden": "true"
+                                  }, null, -1 /* CACHED */)
+                                ]))], 8 /* PROPS */, _hoisted_45))
+                              : _createCommentVNode("v-if", true)
                           ])
                         ]),
-                        _createElementVNode("div", _hoisted_42, [
-                          _createElementVNode("span", {
-                            class: _normalizeClass(["badge", statusBadgeClass(item)])
-                          }, _toDisplayString(statusLabel(item)), 3 /* TEXT, CLASS */),
-                          (item.status === 'uploading')
-                            ? (_openBlock(), _createElementBlock("button", {
-                                key: 0,
-                                type: "button",
-                                class: "btn btn-sm btn-outline-danger",
-                                onClick: $event => (cancelFile(item))
-                              }, [
-                                _cache[11] || (_cache[11] = _createElementVNode("i", {
-                                  class: "ri-stop-circle-line me-1",
-                                  "aria-hidden": "true"
-                                }, null, -1 /* CACHED */)),
-                                _createTextVNode(_toDisplayString(t('cancel', 'Cancel')), 1 /* TEXT */)
-                              ], 8 /* PROPS */, _hoisted_43))
-                            : _createCommentVNode("v-if", true),
-                          (item.status === 'error' || item.status === 'canceled')
-                            ? (_openBlock(), _createElementBlock("button", {
-                                key: 1,
-                                type: "button",
-                                class: "btn btn-sm btn-outline-primary",
-                                onClick: $event => (retryFile(item)),
-                                disabled: uploading
-                              }, [
-                                _cache[12] || (_cache[12] = _createElementVNode("i", {
-                                  class: "ri-restart-line me-1",
-                                  "aria-hidden": "true"
-                                }, null, -1 /* CACHED */)),
-                                _createTextVNode(_toDisplayString(t('upload_retry', 'Retry')), 1 /* TEXT */)
-                              ], 8 /* PROPS */, _hoisted_44))
-                            : _createCommentVNode("v-if", true),
-                          (item.status !== 'uploading')
-                            ? (_openBlock(), _createElementBlock("button", {
-                                key: 2,
-                                type: "button",
-                                class: "btn btn-link btn-sm text-secondary",
-                                onClick: $event => (removeFile(item)),
-                                "aria-label": t('upload_remove_file', 'Remove file') + ': ' + item.file.name
-                              }, [...(_cache[13] || (_cache[13] = [
-                                _createElementVNode("i", {
-                                  class: "ri-close-line",
-                                  "aria-hidden": "true"
-                                }, null, -1 /* CACHED */)
-                              ]))], 8 /* PROPS */, _hoisted_45))
-                            : _createCommentVNode("v-if", true)
-                        ])
-                      ]),
-                      _createElementVNode("div", {
-                        class: "progress progress-compact mt-2",
-                        "aria-label": t('upload_file_progress', 'File progress') + ': ' + item.file.name
-                      }, [
                         _createElementVNode("div", {
-                          class: _normalizeClass(["progress-bar", progressClass(item.progress)])
-                        }, null, 2 /* CLASS */)
-                      ], 8 /* PROPS */, _hoisted_46),
-                      (item.errorMessage)
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_47, _toDisplayString(item.errorMessage), 1 /* TEXT */))
-                        : (item.resultPath && item.resultPath !== item.relativePath)
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_48, _toDisplayString(t('upload_saved_as', 'Saved as {path}', { path: item.resultPath })), 1 /* TEXT */))
-                          : _createCommentVNode("v-if", true)
-                    ]))
-                  }), 128 /* KEYED_FRAGMENT */))
-                ]))
+                          class: "progress progress-compact mt-2",
+                          "aria-label": t('upload_file_progress', 'File progress') + ': ' + item.file.name
+                        }, [
+                          _createElementVNode("div", {
+                            class: _normalizeClass(["progress-bar", progressClass(item.progress)])
+                          }, null, 2 /* CLASS */)
+                        ], 8 /* PROPS */, _hoisted_46),
+                        (item.errorMessage)
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_47, _toDisplayString(item.errorMessage), 1 /* TEXT */))
+                          : (item.resultPath && item.resultPath !== item.relativePath)
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_48, _toDisplayString(t('upload_saved_as', 'Saved as {path}', { path: item.resultPath })), 1 /* TEXT */))
+                            : _createCommentVNode("v-if", true)
+                      ]))
+                    }), 128 /* KEYED_FRAGMENT */))
+                  ]))
+                : _createCommentVNode("v-if", true)
           ]),
           _createElementVNode("div", _hoisted_49, [
             _createElementVNode("button", {

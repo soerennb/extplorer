@@ -163,5 +163,7 @@
     "perm_read": "Lesen",
     "perm_write": "Schreiben",
     "perm_execute": "Ausführen",
-    "perm_presets": "Vorlagen"
+    "perm_presets": "Vorlagen",
+    "preview_not_supported": "Die Vorschau für diesen Dateityp wird nicht unterstützt.",
+    "compare_files_title": "Dateien vergleichen"
 }

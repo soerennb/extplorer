@@ -148,6 +148,7 @@ const UserProfile = {
                         </div>
 
                         <form @submit.prevent="updatePassword">
+                        <input type="hidden" name="username" autocomplete="username" :value="details.username || ''">
                         <div class="mb-3 row">
                             <label class="col-sm-3 col-form-label" for="profile-current-password">{{ t('current_password') || 'Current Password' }}</label>
                             <div class="col-sm-9">

@@ -108,8 +108,8 @@
     "admin_logs_filter_user_placeholder": "benutzername",
     "admin_logs_filter_action": "Aktion",
     "admin_logs_filter_action_placeholder": "aktion",
-    "admin_logs_filter_path": "Pfad enthält",
-    "admin_logs_filter_path_placeholder": "/pfad",
+    "admin_logs_filter_path": "Details enthält",
+    "admin_logs_filter_path_placeholder": "Pfad oder Ereignisdetail",
     "admin_logs_filter_from": "Von",
     "admin_logs_filter_to": "Bis",
     "admin_logs_apply": "Anwenden",
@@ -120,7 +120,7 @@
     "admin_logs_col_date": "Datum",
     "admin_logs_col_user": "Benutzer",
     "admin_logs_col_action": "Aktion",
-    "admin_logs_col_path": "Pfad",
+    "admin_logs_col_path": "Details",
     "admin_logs_col_ip": "IP",
     "admin_logs_empty": "Keine Logeinträge entsprechen Ihren Filtern.",
     "admin_logs_empty_filtered_hint": "Passen Sie die Filter an oder setzen Sie sie zurück, um die Audit-Suche zu erweitern.",
@@ -177,5 +177,6 @@
     "admin_perm_admin_users": "Benutzer verwalten",
     "admin_perm_admin_users_desc": "Benutzer, Gruppen und Rollen erstellen, bearbeiten und löschen.",
     "admin_perm_admin_settings": "Einstellungen verwalten",
-    "admin_perm_admin_settings_desc": "Systemeinstellungen ändern."
+    "admin_perm_admin_settings_desc": "Systemeinstellungen ändern.",
+    "admin_groups_name_required": "Gruppenname ist erforderlich."
 }

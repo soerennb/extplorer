@@ -5,34 +5,37 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 const _hoisted_1 = { class: "shared-header" }
 const _hoisted_2 = { class: "shared-brand" }
 const _hoisted_3 = ["src"]
-const _hoisted_4 = { class: "h5 shared-title" }
-const _hoisted_5 = { class: "shared-subtitle text-muted small" }
-const _hoisted_6 = { class: "shared-meta" }
-const _hoisted_7 = { class: "badge shared-meta-pill" }
-const _hoisted_8 = {
+const _hoisted_4 = ["src"]
+const _hoisted_5 = { class: "h5 shared-title" }
+const _hoisted_6 = { class: "shared-subtitle text-muted small" }
+const _hoisted_7 = { class: "shared-meta" }
+const _hoisted_8 = { class: "badge shared-meta-pill" }
+const _hoisted_9 = {
   key: 0,
   class: "badge shared-meta-pill"
 }
-const _hoisted_9 = {
-  key: 1,
-  class: "badge shared-meta-pill"
-}
 const _hoisted_10 = {
-  key: 2,
+  key: 1,
   class: "badge shared-meta-pill"
 }
 const _hoisted_11 = {
-  key: 3,
+  key: 2,
   class: "badge shared-meta-pill"
 }
 const _hoisted_12 = {
+  key: 3,
+  class: "badge shared-meta-pill"
+}
+const _hoisted_13 = {
   key: 4,
   class: "badge shared-meta-pill"
 }
-const _hoisted_13 = { class: "shared-actions" }
-const _hoisted_14 = ["href"]
+const _hoisted_14 = {
+  key: 0,
+  class: "shared-actions"
+}
 const _hoisted_15 = {
-  key: 1,
+  key: 0,
   class: "badge bg-warning text-dark"
 }
 const _hoisted_16 = ["href"]
@@ -134,7 +137,7 @@ const _hoisted_68 = { value: "mtime_asc" }
 const _hoisted_69 = { value: "size_desc" }
 const _hoisted_70 = { value: "size_asc" }
 const _hoisted_71 = { class: "small text-muted" }
-const _hoisted_72 = ["onClick"]
+const _hoisted_72 = ["onClick", "title", "aria-label"]
 const _hoisted_73 = { class: "file-item-name" }
 const _hoisted_74 = { class: "file-name" }
 const _hoisted_75 = { class: "file-submeta" }
@@ -166,7 +169,7 @@ const _hoisted_86 = { class: "modal-dialog modal-xl modal-dialog-centered" }
 const _hoisted_87 = { class: "modal-content bg-dark border-0 shadow-lg" }
 const _hoisted_88 = { class: "modal-header border-0 py-2" }
 const _hoisted_89 = {
-  class: "modal-title text-white",
+  class: "h6 modal-title text-white",
   id: "sharedPreviewModalTitle"
 }
 const _hoisted_90 = ["aria-label"]
@@ -189,75 +192,76 @@ return function render(_ctx, _cache) {
         _createElementVNode("div", null, [
           _createElementVNode("div", _hoisted_2, [
             _createElementVNode("img", {
+              src: baseUrl + 'logo.svg',
+              width: "120",
+              height: "32",
+              alt: "eXtplorer logo",
+              class: "shared-logo shared-logo-light"
+            }, null, 8 /* PROPS */, _hoisted_3),
+            _createElementVNode("img", {
               src: baseUrl + 'logo-dark.svg',
               width: "120",
               height: "32",
-              alt: "eXtplorer logo"
-            }, null, 8 /* PROPS */, _hoisted_3),
+              alt: "eXtplorer logo",
+              class: "shared-logo shared-logo-dark"
+            }, null, 8 /* PROPS */, _hoisted_4),
             _createElementVNode("div", null, [
-              _createElementVNode("h1", _hoisted_4, _toDisplayString(shareTitle), 1 /* TEXT */),
-              _createElementVNode("p", _hoisted_5, _toDisplayString(t('shared_via', 'Shared via eXtplorer')), 1 /* TEXT */)
+              _createElementVNode("h1", _hoisted_5, _toDisplayString(shareTitle), 1 /* TEXT */),
+              _createElementVNode("p", _hoisted_6, _toDisplayString(t('shared_via', 'Shared via eXtplorer')), 1 /* TEXT */)
             ])
           ]),
-          _createElementVNode("div", _hoisted_6, [
-            _createElementVNode("span", _hoisted_7, [
+          _createElementVNode("div", _hoisted_7, [
+            _createElementVNode("span", _hoisted_8, [
               _cache[0] || (_cache[0] = _createElementVNode("i", { class: "ri-shield-check-line me-1" }, null, -1 /* CACHED */)),
               _createTextVNode(_toDisplayString(shareModeLabel), 1 /* TEXT */)
             ]),
             shareExpiresAt
-              ? (_openBlock(), _createElementBlock("span", _hoisted_8, [
+              ? (_openBlock(), _createElementBlock("span", _hoisted_9, [
                   _cache[1] || (_cache[1] = _createElementVNode("i", { class: "ri-timer-line me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(t('shared_expires', 'Expires')) + " " + _toDisplayString(shareExpiresDate), 1 /* TEXT */)
                 ]))
-              : (_openBlock(), _createElementBlock("span", _hoisted_9, [
+              : (_openBlock(), _createElementBlock("span", _hoisted_10, [
                   _cache[2] || (_cache[2] = _createElementVNode("i", { class: "ri-infinity-line me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(t('shared_no_expiry', 'No expiry')), 1 /* TEXT */)
                 ])),
             shareSender
-              ? (_openBlock(), _createElementBlock("span", _hoisted_10, [
+              ? (_openBlock(), _createElementBlock("span", _hoisted_11, [
                   _cache[3] || (_cache[3] = _createElementVNode("i", { class: "ri-mail-line me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(shareSender), 1 /* TEXT */)
                 ]))
               : shareCreatedBy
-                ? (_openBlock(), _createElementBlock("span", _hoisted_11, [
+                ? (_openBlock(), _createElementBlock("span", _hoisted_12, [
                     _cache[4] || (_cache[4] = _createElementVNode("i", { class: "ri-user-3-line me-1" }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(shareCreatedBy), 1 /* TEXT */)
                   ]))
                 : _createCommentVNode("v-if", true),
             (!isFile && !loading)
-              ? (_openBlock(), _createElementBlock("span", _hoisted_12, [
+              ? (_openBlock(), _createElementBlock("span", _hoisted_13, [
                   _cache[5] || (_cache[5] = _createElementVNode("i", { class: "ri-folders-line me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(summaryText), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true)
           ])
         ]),
-        _createElementVNode("div", _hoisted_13, [
-          isFile
-            ? (_openBlock(), _createElementBlock("a", {
-                key: 0,
-                href: baseUrl + 's/' + hash + '/download',
-                class: "btn btn-primary btn-sm"
-              }, [
-                _cache[6] || (_cache[6] = _createElementVNode("i", { class: "ri-download-line me-1" }, null, -1 /* CACHED */)),
-                _createTextVNode(_toDisplayString(t('shared_download', 'Download')), 1 /* TEXT */)
-              ], 8 /* PROPS */, _hoisted_14))
-            : uploadMode
-              ? (_openBlock(), _createElementBlock("span", _hoisted_15, _toDisplayString(t('shared_upload_only', 'Upload Only')), 1 /* TEXT */))
-              : (_openBlock(), _createElementBlock("a", {
-                  key: 2,
-                  href: baseUrl + 's/' + hash + '/download',
-                  class: "btn btn-primary btn-sm"
-                }, [
-                  _cache[7] || (_cache[7] = _createElementVNode("i", { class: "ri-download-2-line me-1" }, null, -1 /* CACHED */)),
-                  _createTextVNode(_toDisplayString(t('shared_download_all', 'Download All')), 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_16))
-        ])
+        (!isFile)
+          ? (_openBlock(), _createElementBlock("div", _hoisted_14, [
+              uploadMode
+                ? (_openBlock(), _createElementBlock("span", _hoisted_15, _toDisplayString(t('shared_upload_only', 'Upload Only')), 1 /* TEXT */))
+                : (_openBlock(), _createElementBlock("a", {
+                    key: 1,
+                    href: baseUrl + 's/' + hash + '/download',
+                    class: "btn btn-primary btn-sm"
+                  }, [
+                    _cache[6] || (_cache[6] = _createElementVNode("i", { class: "ri-download-2-line me-1" }, null, -1 /* CACHED */)),
+                    _createTextVNode(_toDisplayString(t('shared_download_all', 'Download All')), 1 /* TEXT */)
+                  ], 8 /* PROPS */, _hoisted_16))
+            ]))
+          : _createCommentVNode("v-if", true)
       ]),
       _createElementVNode("div", _hoisted_17, [
         isFile
           ? (_openBlock(), _createElementBlock("div", _hoisted_18, [
-              _cache[8] || (_cache[8] = _createElementVNode("i", { class: "ri-file-text-line preview-icon" }, null, -1 /* CACHED */)),
+              _cache[7] || (_cache[7] = _createElementVNode("i", { class: "ri-file-text-line preview-icon" }, null, -1 /* CACHED */)),
               _createElementVNode("h2", _hoisted_19, _toDisplayString(filename), 1 /* TEXT */),
               _createElementVNode("p", _hoisted_20, _toDisplayString(formatSize(size)), 1 /* TEXT */),
               _createElementVNode("a", {
@@ -267,13 +271,13 @@ return function render(_ctx, _cache) {
             ]))
           : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
               loading
-                ? (_openBlock(), _createElementBlock("div", _hoisted_22, [...(_cache[9] || (_cache[9] = [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_22, [...(_cache[8] || (_cache[8] = [
                     _createElementVNode("div", { class: "spinner-border text-primary" }, null, -1 /* CACHED */)
                   ]))]))
                 : (_openBlock(), _createElementBlock("div", _hoisted_23, [
                     uploadMode
                       ? (_openBlock(), _createElementBlock("div", _hoisted_24, [
-                          _cache[11] || (_cache[11] = _createElementVNode("div", { class: "shared-upload-panel-icon" }, [
+                          _cache[10] || (_cache[10] = _createElementVNode("div", { class: "shared-upload-panel-icon" }, [
                             _createElementVNode("i", { class: "ri-upload-cloud-2-line" })
                           ], -1 /* CACHED */)),
                           _createElementVNode("div", null, [
@@ -295,7 +299,7 @@ return function render(_ctx, _cache) {
                                   class: "btn btn-primary btn-sm",
                                   onClick: openFilePicker
                                 }, [
-                                  _cache[10] || (_cache[10] = _createElementVNode("i", { class: "ri-upload-2-line me-1" }, null, -1 /* CACHED */)),
+                                  _cache[9] || (_cache[9] = _createElementVNode("i", { class: "ri-upload-2-line me-1" }, null, -1 /* CACHED */)),
                                   _createTextVNode(_toDisplayString(uploading ? t('shared_uploading', 'Uploading...') : t('shared_upload_button', 'Upload Files')), 1 /* TEXT */)
                                 ], 8 /* PROPS */, _hoisted_32),
                                 uploading
@@ -413,7 +417,7 @@ return function render(_ctx, _cache) {
                           _createElementVNode("div", _hoisted_58, [
                             _createElementVNode("div", _hoisted_59, [
                               _createElementVNode("div", _hoisted_60, [
-                                _cache[12] || (_cache[12] = _createElementVNode("span", { class: "input-group-text bg-white" }, [
+                                _cache[11] || (_cache[11] = _createElementVNode("span", { class: "input-group-text bg-white" }, [
                                   _createElementVNode("i", { class: "ri-search-line" })
                                 ], -1 /* CACHED */)),
                                 _withDirectives(_createElementVNode("input", {
@@ -454,21 +458,29 @@ return function render(_ctx, _cache) {
                           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(filteredFiles, (file) => {
                             return (_openBlock(), _createElementBlock("div", {
                               key: file.name,
-                              class: "file-item",
-                              onClick: $event => (open(file))
+                              class: "file-item"
                             }, [
-                              _createElementVNode("i", {
-                                class: _normalizeClass([getIcon(file), "file-icon"])
-                              }, null, 2 /* CLASS */),
-                              _createElementVNode("div", _hoisted_73, [
-                                _createElementVNode("div", _hoisted_74, _toDisplayString(file.name), 1 /* TEXT */),
-                                _createElementVNode("div", _hoisted_75, _toDisplayString(file.type === 'dir' ? t('shared_folder', 'Folder') : fileExtLabel(file.name)), 1 /* TEXT */)
-                              ]),
-                              _createElementVNode("div", _hoisted_76, _toDisplayString(formatSize(file.size)), 1 /* TEXT */),
-                              _createElementVNode("div", {
-                                class: "file-meta",
-                                title: formatDate(file.mtime)
-                              }, _toDisplayString(formatRelativeDate(file.mtime)), 9 /* TEXT, PROPS */, _hoisted_77),
+                              _createElementVNode("button", {
+                                type: "button",
+                                class: "shared-file-open",
+                                onClick: $event => (open(file)),
+                                title: file.name,
+                                "aria-label": (file.type === 'dir' ? t('shared_folder', 'Folder') + ': ' : '') + file.name
+                              }, [
+                                _createElementVNode("i", {
+                                  class: _normalizeClass([getIcon(file), "file-icon"]),
+                                  "aria-hidden": "true"
+                                }, null, 2 /* CLASS */),
+                                _createElementVNode("div", _hoisted_73, [
+                                  _createElementVNode("div", _hoisted_74, _toDisplayString(file.name), 1 /* TEXT */),
+                                  _createElementVNode("div", _hoisted_75, _toDisplayString(file.type === 'dir' ? t('shared_folder', 'Folder') : fileExtLabel(file.name)), 1 /* TEXT */)
+                                ]),
+                                _createElementVNode("div", _hoisted_76, _toDisplayString(formatSize(file.size)), 1 /* TEXT */),
+                                _createElementVNode("div", {
+                                  class: "file-meta",
+                                  title: formatDate(file.mtime)
+                                }, _toDisplayString(formatRelativeDate(file.mtime)), 9 /* TEXT, PROPS */, _hoisted_77)
+                              ], 8 /* PROPS */, _hoisted_72),
                               _createElementVNode("div", _hoisted_78, [
                                 (!uploadMode && file.type !== 'dir' && isPreviewable(file))
                                   ? (_openBlock(), _createElementBlock("button", {
@@ -478,8 +490,11 @@ return function render(_ctx, _cache) {
                                       onClick: _withModifiers($event => (previewItem(file)), ["stop"]),
                                       title: t('shared_preview', 'Preview'),
                                       "aria-label": t('shared_preview_file', 'Preview file')
-                                    }, [...(_cache[13] || (_cache[13] = [
-                                      _createElementVNode("i", { class: "ri-eye-line" }, null, -1 /* CACHED */)
+                                    }, [...(_cache[12] || (_cache[12] = [
+                                      _createElementVNode("i", {
+                                        class: "ri-eye-line",
+                                        "aria-hidden": "true"
+                                      }, null, -1 /* CACHED */)
                                     ]))], 8 /* PROPS */, _hoisted_79))
                                   : _createCommentVNode("v-if", true),
                                 (!uploadMode && file.type !== 'dir')
@@ -490,16 +505,19 @@ return function render(_ctx, _cache) {
                                       onClick: _withModifiers($event => (downloadItem(file)), ["stop"]),
                                       title: t('shared_download', 'Download'),
                                       "aria-label": t('shared_download_file', 'Download file')
-                                    }, [...(_cache[14] || (_cache[14] = [
-                                      _createElementVNode("i", { class: "ri-download-line" }, null, -1 /* CACHED */)
+                                    }, [...(_cache[13] || (_cache[13] = [
+                                      _createElementVNode("i", {
+                                        class: "ri-download-line",
+                                        "aria-hidden": "true"
+                                      }, null, -1 /* CACHED */)
                                     ]))], 8 /* PROPS */, _hoisted_80))
                                   : _createCommentVNode("v-if", true)
                               ])
-                            ], 8 /* PROPS */, _hoisted_72))
+                            ]))
                           }), 128 /* KEYED_FRAGMENT */)),
                           (filteredFiles.length === 0)
                             ? (_openBlock(), _createElementBlock("div", _hoisted_81, [
-                                _cache[15] || (_cache[15] = _createElementVNode("i", { class: "ri-folder-open-line" }, null, -1 /* CACHED */)),
+                                _cache[14] || (_cache[14] = _createElementVNode("i", { class: "ri-folder-open-line" }, null, -1 /* CACHED */)),
                                 _createElementVNode("p", _hoisted_82, _toDisplayString(t('shared_empty_no_match', 'No files match your view.')), 1 /* TEXT */),
                                 (files.length > 0)
                                   ? (_openBlock(), _createElementBlock("p", _hoisted_83, _toDisplayString(t('shared_empty_try_clear', 'Try clearing the search or changing the sort.')), 1 /* TEXT */))
@@ -516,7 +534,7 @@ return function render(_ctx, _cache) {
         _createElementVNode("div", _hoisted_86, [
           _createElementVNode("div", _hoisted_87, [
             _createElementVNode("div", _hoisted_88, [
-              _createElementVNode("h6", _hoisted_89, _toDisplayString(previewState.filename), 1 /* TEXT */),
+              _createElementVNode("h2", _hoisted_89, _toDisplayString(previewState.filename), 1 /* TEXT */),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn-close btn-close-white",
@@ -543,7 +561,7 @@ return function render(_ctx, _cache) {
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'audio')
                 ? (_openBlock(), _createElementBlock("div", _hoisted_94, [
-                    _cache[16] || (_cache[16] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
+                    _cache[15] || (_cache[15] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
                     _createElementVNode("audio", {
                       src: previewState.src,
                       controls: "",

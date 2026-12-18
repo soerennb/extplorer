@@ -41,10 +41,25 @@ const AdminApp = {
                     <h1 class="h5 mb-1">{{ activeLabel }}</h1>
                     <div class="small text-muted">{{ activeDescription }}</div>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 align-items-center">
                     <a class="btn btn-outline-secondary btn-sm btn-icon-label text-nowrap" :href="baseUrl">
                         <i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{ t('admin_back_to_file_manager', 'Back to File Manager') }}</span>
                     </a>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu', 'User menu')" data-testid="admin-user-menu">
+                            <i class="ri-user-line" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ currentUsername }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" :href="baseUrl + '?open=profile'"><i class="ri-user-settings-line me-2" aria-hidden="true"></i>{{ t('profile_settings', 'Profile & Settings') }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><div class="dropdown-header">{{ t('appearance', 'Appearance') }}</div></li>
+                            <li><a class="dropdown-item" :class="{active: theme === 'light'}" href="#" @click.prevent="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}</a></li>
+                            <li><a class="dropdown-item" :class="{active: theme === 'dark'}" href="#" @click.prevent="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}</a></li>
+                            <li><a class="dropdown-item" :class="{active: theme === 'auto'}" href="#" @click.prevent="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" @click.prevent="logout" data-testid="admin-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout', 'Logout') }}</a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
@@ -70,6 +85,7 @@ const AdminApp = {
         return {
             baseUrl: Api.route(''),
             currentUsername: window.username || '',
+            theme: (() => { try { return localStorage.getItem('extplorer_theme') || 'auto'; } catch (e) { return 'auto'; } })(),
             activeSection: usersAllowed ? 'users' : 'settings',
             activeSettingsTab: 'email',
             navItems: [
@@ -194,6 +210,26 @@ const AdminApp = {
             if (window.location.hash !== nextHash) {
                 window.location.hash = nextHash;
             }
+        },
+        setTheme(mode) {
+            this.theme = mode;
+            try { localStorage.setItem('extplorer_theme', mode); } catch (e) { /* ignore */ }
+            const resolved = mode === 'auto'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : mode;
+            document.documentElement.setAttribute('data-bs-theme', resolved);
+        },
+        logout() {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = Api.route('logout');
+            const token = document.createElement('input');
+            token.type = 'hidden';
+            token.name = window.csrfTokenName;
+            token.value = window.csrfHash;
+            form.appendChild(token);
+            document.body.appendChild(form);
+            form.submit();
         }
     }
 };

@@ -70,13 +70,77 @@
             .admin-sidebar { width: 280px !important; border-right: 1px solid var(--bs-border-color) !important; border-bottom: none !important; }
             .admin-main-header { position: static; flex-wrap: wrap; padding: 0.75rem 1rem; gap: 0.5rem; }
             .admin-mobile-bar .btn,
-            .admin-sidebar .btn-close { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+            .admin-sidebar .btn-close,
+            .admin-sidebar-nav .nav-link,
+            .admin-main .btn,
+            .admin-main .btn-sm,
+            .admin-main .form-control,
+            .admin-main .form-control-sm,
+            .admin-main .form-select,
+            .admin-main .form-select-sm,
+            .admin-main .nav-pills .nav-link { min-height: 44px; }
+            .admin-main .btn,
+            .admin-mobile-bar .btn,
+            .admin-sidebar .btn-close { min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+            .admin-main .nav-pills .nav-link { display: inline-flex; align-items: center; }
             .admin-main-header .btn { white-space: nowrap; }
             .admin-main-body { padding: 1rem 0.75rem; }
         }
 
+        @media (max-width: 767.98px) {
+            .admin-table-scroll { max-height: none; overflow-x: visible; }
+            .admin-stack-table,
+            .admin-stack-table tbody,
+            .admin-stack-table tr,
+            .admin-stack-table td { display: block; width: 100%; }
+            .admin-stack-table thead { display: none; }
+            .admin-stack-table tr {
+                border: 1px solid var(--bs-border-color);
+                border-radius: 0.5rem;
+                margin-bottom: 0.75rem;
+                padding: 0.5rem 0.75rem;
+                background: var(--bs-body-bg);
+            }
+            .admin-stack-table td {
+                border: 0;
+                padding: 0.35rem 0;
+                text-align: left !important;
+                display: flex;
+                gap: 0.75rem;
+                justify-content: space-between;
+                align-items: flex-start;
+                white-space: normal;
+                max-width: none !important;
+                overflow-wrap: anywhere;
+            }
+            .admin-stack-table td::before {
+                content: attr(data-label);
+                flex: 0 0 38%;
+                font-weight: 600;
+                color: var(--bs-secondary-color);
+                font-size: 0.75rem;
+            }
+            .admin-stack-table td > * { min-width: 0; }
+            .admin-stack-table .badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+            .admin-stack-table .admin-stack-empty td { display: block; }
+            .admin-stack-table .admin-stack-empty td::before { display: none; }
+            .admin-stack-table .admin-log-path { max-width: none; white-space: normal; }
+        }
+
+        .btn-close { box-sizing: border-box; }
         .admin-note { font-size: 0.75rem; }
-        .admin-badge { font-size: 0.7rem; }
+        .admin-badge { font-size: 0.75rem; }
+        .admin-main .table.small .badge { font-size: 0.75rem; }
+        .admin-log-filters .btn-outline-secondary {
+            --bs-btn-color: #495057;
+            --bs-btn-border-color: #495057;
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: #495057;
+            --bs-btn-hover-border-color: #495057;
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: #343a40;
+            --bs-btn-active-border-color: #343a40;
+        }
         .admin-table-scroll { max-height: 55vh; }
         .admin-log-path { max-width: 240px; }
         .admin-meta-label { width: 220px; }

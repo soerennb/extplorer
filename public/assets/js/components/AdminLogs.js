@@ -1,7 +1,7 @@
 const AdminLogs = {
     template: `
     <div>
-        <div class="border rounded p-2 mb-2 bg-body-tertiary">
+        <div class="border rounded p-2 mb-2 bg-body-tertiary admin-log-filters">
             <div class="row g-2 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsUser">{{ t('admin_logs_filter_user', 'User') }}</label>
@@ -12,8 +12,8 @@ const AdminLogs = {
                     <input id="adminLogsAction" type="text" class="form-control form-control-sm" v-model.trim="logFilters.action" :placeholder="t('admin_logs_filter_action_placeholder', 'action')">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small mb-1" for="adminLogsPath">{{ t('admin_logs_filter_path', 'Path contains') }}</label>
-                    <input id="adminLogsPath" type="text" class="form-control form-control-sm" v-model.trim="logFilters.path_contains" :placeholder="t('admin_logs_filter_path_placeholder', '/path')">
+                    <label class="form-label small mb-1" for="adminLogsPath">{{ t('admin_logs_filter_path', 'Details contains') }}</label>
+                    <input id="adminLogsPath" type="text" class="form-control form-control-sm" v-model.trim="logFilters.path_contains" :placeholder="t('admin_logs_filter_path_placeholder', 'path or event detail')">
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsFrom">{{ t('admin_logs_filter_from', 'From') }}</label>
@@ -40,25 +40,25 @@ const AdminLogs = {
         <div v-if="isLoadingLogs" class="text-muted small mb-2">{{ t('admin_logs_loading', 'Loading logs…') }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-sm table-striped table-hover small align-middle">
+            <table class="table table-sm table-striped table-hover small align-middle admin-stack-table">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_logs_col_date', 'Date') }}</th>
                         <th>{{ t('admin_logs_col_user', 'User') }}</th>
                         <th>{{ t('admin_logs_col_action', 'Action') }}</th>
-                        <th>{{ t('admin_logs_col_path', 'Path') }}</th>
+                        <th>{{ t('admin_logs_col_path', 'Details') }}</th>
                         <th>{{ t('admin_logs_col_ip', 'IP') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="log in logs" :key="log.timestamp + log.action">
-                        <td class="text-nowrap">{{ formatDate(log.timestamp) }}</td>
-                        <td>{{ log.user }}</td>
-                        <td><strong>{{ log.action }}</strong></td>
-                        <td class="text-truncate admin-log-path" :title="log.path">{{ log.path }}</td>
-                        <td>{{ log.ip }}</td>
+                        <td class="text-nowrap" :data-label="t('admin_logs_col_date', 'Date')">{{ formatDate(log.timestamp) }}</td>
+                        <td :data-label="t('admin_logs_col_user', 'User')">{{ log.user }}</td>
+                        <td :data-label="t('admin_logs_col_action', 'Action')"><strong>{{ log.action }}</strong></td>
+                        <td class="text-truncate admin-log-path" :data-label="t('admin_logs_col_path', 'Details')" :title="log.path">{{ log.path }}</td>
+                        <td :data-label="t('admin_logs_col_ip', 'IP')">{{ log.ip }}</td>
                     </tr>
-                    <tr v-if="logs.length === 0 && !isLoadingLogs">
+                    <tr v-if="logs.length === 0 && !isLoadingLogs" class="admin-stack-empty">
                         <td colspan="5" class="text-center text-muted py-5">
                             <i class="ri-inbox-line d-block fs-3 mb-2" aria-hidden="true"></i>
                             <div class="fw-semibold text-body">{{ hasActiveFilters ? t('admin_logs_empty', 'No log entries match your filters.') : t('admin_logs_empty_unfiltered', 'No audit activity has been recorded yet.') }}</div>
@@ -171,7 +171,7 @@ const AdminLogs = {
                 return;
             }
 
-            const header = ['timestamp', 'date', 'user', 'action', 'path', 'ip'];
+            const header = ['timestamp', 'date', 'user', 'action', 'details', 'ip'];
             const rows = this.logs.map((log) => {
                 const ts = (log.timestamp ?? 0);
                 const date = this.formatDate(ts);

@@ -94,5 +94,10 @@
     "share_expiry_in_week": "in 1 Woche",
     "share_expiry_in_weeks": "in {weeks} Wochen",
     "share_mode_not_allowed": "Dieser Freigabemodus ist laut Richtlinie nicht erlaubt.",
-    "share_recreate_hint": "Beenden Sie das Teilen, um Modus, Passwort oder Ablauf zu ändern, und erstellen Sie dann einen neuen Link."
+    "share_recreate_hint": "Beenden Sie das Teilen, um Modus, Passwort oder Ablauf zu ändern, und erstellen Sie dann einen neuen Link.",
+    "share_target_label": "Freigabe",
+    "share_stop_confirm_title": "Diesen Link nicht mehr teilen?",
+    "share_stop_confirm_text": "Alle mit dem Link zu {target} verlieren sofort den Zugriff.",
+    "share_stopped": "Freigabe beendet.",
+    "share_stopped_password_recreate": "Passwortgeschützte Freigabe beendet. Erstelle einen neuen Link, um ein neues Passwort zu setzen."
 }

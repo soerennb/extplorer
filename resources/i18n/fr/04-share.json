@@ -94,5 +94,10 @@
     "share_expiry_in_week": "dans 1 semaine",
     "share_expiry_in_weeks": "dans {weeks} semaines",
     "share_mode_not_allowed": "Ce mode de partage n’est pas autorisé par la règle.",
-    "share_recreate_hint": "Arrêtez le partage pour modifier le mode, le mot de passe ou l’expiration, puis créez un nouveau lien."
+    "share_recreate_hint": "Arrêtez le partage pour modifier le mode, le mot de passe ou l’expiration, puis créez un nouveau lien.",
+    "share_target_label": "Partage",
+    "share_stop_confirm_title": "Arrêter le partage de ce lien ?",
+    "share_stop_confirm_text": "Toutes les personnes disposant du lien vers {target} perdront l’accès immédiatement.",
+    "share_stopped": "Partage arrêté.",
+    "share_stopped_password_recreate": "Partage protégé par mot de passe arrêté. Créez un nouveau lien pour définir un nouveau mot de passe."
 }

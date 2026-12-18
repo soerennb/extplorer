@@ -1,5 +1,6 @@
+<?php $pageLocale = is_string($locale ?? null) && $locale !== '' ? $locale : 'en'; ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= esc($pageLocale) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
     <?php
         $translations = is_array($translations ?? null) ? $translations : [];
-        $locale = is_string($locale ?? null) && $locale !== '' ? $locale : 'en';
+        $locale = $pageLocale;
         $st = static function (string $key, string $fallback = '') use ($translations): string {
             $value = $translations[$key] ?? null;
             if (is_string($value) && $value !== '') {
@@ -52,6 +53,9 @@
         .shared-container { max-width: 1100px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; background: var(--bs-body-bg); box-shadow: 0 0 20px rgba(0,0,0,0.05); }
         .shared-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--bs-border-color); display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
         .shared-brand { display: flex; align-items: center; gap: 0.75rem; }
+        .shared-logo-dark { display: none; }
+        [data-bs-theme="dark"] .shared-logo-light { display: none; }
+        [data-bs-theme="dark"] .shared-logo-dark { display: inline; }
         .shared-title { margin: 0; font-weight: 600; }
         .shared-subtitle { margin: 0.1rem 0 0 0; }
         .shared-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
@@ -86,8 +90,10 @@
         .shared-upload-queue-status { min-width: 90px; text-align: right; }
         .shared-upload-queue-progress { margin-top: 0.35rem; }
         .progress-compact { height: 6px; }
-        .file-item { display: flex; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--bs-border-color); cursor: pointer; }
+        .file-item { display: flex; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid var(--bs-border-color); }
         .file-item:hover { background-color: var(--bs-tertiary-bg); }
+        .shared-file-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.25rem; border: 0; background: transparent; color: inherit; text-align: left; padding: 0.5rem 0.75rem; cursor: pointer; }
+        .shared-file-open:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; border-radius: 0.35rem; }
         .file-item-name { flex: 1; min-width: 0; }
         .file-name { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .file-submeta { font-size: 0.8rem; color: var(--bs-secondary-color); margin-top: 0.1rem; }
@@ -129,6 +135,25 @@
             .shared-container { max-width: 100%; min-height: 100vh; box-shadow: none; }
             .shared-header { flex-direction: column; align-items: stretch; }
             .shared-actions { align-items: stretch; }
+            .shared-actions .btn,
+            .shared-toolbar .btn,
+            .shared-toolbar .form-control,
+            .shared-toolbar .form-select,
+            .shared-breadcrumbs .btn,
+            .shared-file-open,
+            .file-actions .btn,
+            .preview-box .btn,
+            .shared-dropzone .btn {
+                min-height: 44px;
+            }
+            .file-actions .btn,
+            .shared-breadcrumbs .btn {
+                min-width: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .shared-toolbar .input-group .btn { min-width: 44px; }
         }
     </style>
 </head>

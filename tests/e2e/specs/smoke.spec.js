@@ -344,7 +344,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await fileItem(page, originalName).click();
   await page.getByTestId("toolbar-more-actions").click();
-  await page.getByRole("link", { name: "Version History" }).click();
+  await page.getByRole("button", { name: "Version History" }).click();
   await expect(page.locator("#fileHistoryModal")).toBeVisible();
   await expect(page.locator("#fileHistoryModal tbody tr")).toHaveCount(1);
   const historyIcon = await page
@@ -363,7 +363,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await fileItem(page, originalName).click();
   await fileItem(page, comparisonName).click({ modifiers: ["Control"] });
   await page.getByTestId("toolbar-more-actions").click();
-  await page.getByRole("link", { name: "Compare" }).click();
+  await page.getByRole("button", { name: "Compare" }).click();
   await expect(page.locator("#diffModal")).toBeVisible();
   await expect(page.locator("#diffViewer .d2h-file-wrapper")).toBeVisible();
   await expect(page.locator("#diffViewer")).toContainText(

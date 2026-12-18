@@ -10,7 +10,7 @@ const AdminRoles = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle">
+            <table class="table table-striped table-hover small align-middle admin-stack-table">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_roles_col_name', 'Role Name') }}</th>
@@ -21,8 +21,8 @@ const AdminRoles = {
                 </thead>
                 <tbody>
                     <tr v-for="(perms, name) in rolesList" :key="name">
-                        <td class="fw-semibold">{{ name }}</td>
-                        <td>
+                        <td class="fw-semibold" :data-label="t('admin_roles_col_name', 'Role Name')">{{ name }}</td>
+                        <td :data-label="t('admin_roles_col_usage', 'Usage')">
                             <div class="d-flex flex-wrap gap-1 align-items-center">
                                 <span
                                     v-if="roleUsage(name).protected"
@@ -52,13 +52,13 @@ const AdminRoles = {
                                 {{ t('admin_roles_remove_assignments_hint', 'Remove assignments before deleting.') }}
                             </div>
                         </td>
-                        <td>
+                        <td :data-label="t('admin_roles_col_permissions', 'Permissions')">
                             <div v-if="perms.length" class="d-flex flex-wrap gap-1">
-                                <span v-for="perm in perms" :key="perm" class="badge bg-primary-subtle text-primary border border-primary-subtle admin-badge" :title="perm">{{ permissionLabel(perm) }}</span>
+                                <span v-for="perm in perms" :key="perm" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge" :title="perm">{{ permissionLabel(perm) }}</span>
                             </div>
                             <span v-else class="text-muted small">—</span>
                         </td>
-                        <td class="text-end">
+                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editRole(name, perms)" :title="t('admin_roles_role_label', 'Role: ') + name" :aria-label="t('admin_roles_role_label', 'Role: ') + name">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
@@ -73,7 +73,7 @@ const AdminRoles = {
                             </button>
                         </td>
                     </tr>
-                    <tr v-if="Object.keys(rolesList).length === 0">
+                    <tr v-if="Object.keys(rolesList).length === 0" class="admin-stack-empty">
                         <td colspan="4" class="text-center text-muted py-4">{{ t('admin_roles_empty', 'No roles defined.') }}</td>
                     </tr>
                 </tbody>
@@ -82,16 +82,22 @@ const AdminRoles = {
 
         <div v-if="editingRole" class="card mt-3 bg-body-tertiary border">
             <div class="card-body">
-                <h6>{{ t('admin_roles_role_label', 'Role: ') }}{{ editingRole.name || t('admin_new', 'New') }}</h6>
-                <input
-                    v-if="!editingRole.isEdit"
-                    type="text"
-                    id="adminRoleName"
-                    class="form-control form-control-sm mb-2"
-                    :aria-label="t('admin_roles_col_name', 'Role Name')"
-                    :placeholder="t('admin_roles_col_name', 'Role Name')"
-                    v-model="editingRole.name"
-                >
+                <h2 class="h6">{{ t('admin_roles_role_label', 'Role: ') }}{{ editingRole.name || t('admin_new', 'New') }}</h2>
+                <div v-if="!editingRole.isEdit" class="mb-2">
+                    <label class="form-label small fw-bold" for="adminRoleName">{{ t('admin_roles_col_name', 'Role Name') }}</label>
+                    <input
+                        type="text"
+                        id="adminRoleName"
+                        class="form-control form-control-sm"
+                        :class="{ 'is-invalid': formError }"
+                        :aria-invalid="formError ? 'true' : 'false'"
+                        :aria-describedby="formError ? 'adminRoleNameError' : null"
+                        :placeholder="t('admin_roles_col_name', 'Role Name')"
+                        v-model="editingRole.name"
+                        @input="formError = null"
+                    >
+                    <div v-if="formError" id="adminRoleNameError" class="invalid-feedback d-block" role="alert">{{ formError }}</div>
+                </div>
                 <label class="form-label small fw-bold d-block mb-2">{{ t('admin_roles_permissions_label', 'Permissions') }}</label>
                 <div class="row g-2">
                     <div v-if="editingRole.name === 'admin'" class="col-md-6">
@@ -132,7 +138,8 @@ const AdminRoles = {
             protectedRoles: ['admin', 'user'],
             editingRole: null,
             isSavingRole: false,
-            error: null
+            error: null,
+            formError: null
         };
     },
     mounted() {
@@ -220,17 +227,21 @@ const AdminRoles = {
         },
         showAddRoleForm() {
             this.editingRole = { name: '', perms: [], isEdit: false };
+            this.formError = null;
         },
         editRole(name, perms) {
             this.editingRole = { name, perms: [...perms], isEdit: true };
+            this.formError = null;
         },
         async saveRole() {
             if (!this.editingRole) return;
             const name = String(this.editingRole.name || '').trim();
             if (!name) {
-                this.error = this.t('admin_roles_name_required', 'Role name is required.');
+                this.formError = this.t('admin_roles_name_required', 'Role name is required.');
+                this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                 return;
             }
+            this.formError = null;
             this.isSavingRole = true;
             try {
                 const perms = [...this.editingRole.perms];

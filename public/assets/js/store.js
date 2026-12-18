@@ -71,6 +71,7 @@ const store = Vue.reactive({
         this.error = null;
         this.isTrashMode = true;
         this.selectedItems = [];
+        this.searchQuery = '';
         try {
             const res = await Api.get('trash/list');
             if (generation !== this.navigationGeneration) return;
@@ -177,6 +178,10 @@ const store = Vue.reactive({
     },
 
     async performSearch(query) {
+        if (this.isTrashMode) {
+            this.searchQuery = '';
+            return this.loadTrash();
+        }
         const generation = ++this.navigationGeneration;
         if (!query) {
             return this.loadPath(this.cwd);
@@ -197,8 +202,13 @@ const store = Vue.reactive({
         }
     },
 
+    itemKey(file) {
+        return String(file?.path ?? file?.originalPath ?? file?.name ?? '');
+    },
+
     toggleSelection(file) {
-        const index = this.selectedItems.findIndex(f => f.name === file.name);
+        const key = this.itemKey(file);
+        const index = this.selectedItems.findIndex(f => this.itemKey(f) === key);
         if (index === -1) {
             this.selectedItems.push(file);
         } else {
@@ -207,7 +217,8 @@ const store = Vue.reactive({
     },
 
     isSelected(file) {
-        return this.selectedItems.some(f => f.name === file.name);
+        const key = this.itemKey(file);
+        return this.selectedItems.some(f => this.itemKey(f) === key);
     },
 
     clearSelection() {

@@ -22,7 +22,7 @@ const AdminUsers = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle">
+            <table class="table table-striped table-hover small align-middle admin-stack-table">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_users_col_username', 'Username') }}</th>
@@ -33,12 +33,12 @@ const AdminUsers = {
                 </thead>
                 <tbody>
                     <tr v-for="user in filteredUsers" :key="user.username">
-                        <td class="fw-semibold">{{ user.display_name || user.username }}<span v-if="user.auth_source === 'external'" class="d-block small text-muted">{{ t('external_auth_managed') }}</span></td>
-                        <td>
+                        <td class="fw-semibold" :data-label="t('admin_users_col_username', 'Username')">{{ user.display_name || user.username }}<span v-if="user.auth_source === 'external'" class="d-block small text-muted">{{ t('external_auth_managed') }}</span></td>
+                        <td :data-label="t('admin_users_col_groups', 'Groups')">
                             <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary me-1">{{ g }}</span>
                         </td>
-                        <td class="text-muted small">{{ user.home_dir }}</td>
-                        <td class="text-end">
+                        <td class="text-muted small" :data-label="t('admin_users_col_home', 'Home Dir')">{{ user.home_dir }}</td>
+                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editUser(user)" :title="t('admin_users_edit_prefix', 'Edit User: ') + user.username" :aria-label="t('admin_users_edit_prefix', 'Edit User: ') + user.username">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
@@ -47,7 +47,7 @@ const AdminUsers = {
                             </button>
                         </td>
                     </tr>
-                    <tr v-if="filteredUsers.length === 0">
+                    <tr v-if="filteredUsers.length === 0" class="admin-stack-empty">
                         <td colspan="4" class="text-center text-muted py-4">{{ t('admin_users_empty', 'No users match your filter.') }}</td>
                     </tr>
                 </tbody>
@@ -57,7 +57,7 @@ const AdminUsers = {
         <div v-if="editingUser" class="card mt-3 bg-body-tertiary border">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h6 class="mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h6>
+                    <h2 class="h6 mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h2>
                     <div class="small text-muted">{{ t('admin_users_changes_apply', 'Changes apply immediately on save.') }}</div>
                 </div>
                 <div v-if="formError" class="alert alert-danger small py-2" role="alert">{{ formError }}</div>
@@ -98,7 +98,7 @@ const AdminUsers = {
                         >
                         <div v-if="systemBlocklist.length" class="mt-1">
                             <span class="small text-muted d-block admin-note">{{ t('admin_users_system_blocklist', 'System Blocklist (Always Applied):') }}</span>
-                            <span v-for="ext in systemBlocklist" :key="ext" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle me-1 admin-badge">{{ ext }}</span>
+                            <span v-for="ext in systemBlocklist" :key="ext" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1 admin-badge">{{ ext }}</span>
                         </div>
                     </div>
                     <div class="col-md-12">
@@ -125,7 +125,7 @@ const AdminUsers = {
                         <div v-if="effectivePermissions.loading" class="text-muted small">{{ t('admin_users_loading_perms', 'Loading permissions…') }}</div>
                         <div v-else-if="effectivePermissions.perms.length === 0" class="text-muted small">{{ t('admin_users_no_perms', 'No permissions resolved.') }}</div>
                         <div v-else class="d-flex flex-wrap gap-1">
-                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
+                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
                         </div>
                     </div>
                 </div>

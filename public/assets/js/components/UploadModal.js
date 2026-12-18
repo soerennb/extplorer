@@ -42,7 +42,7 @@ const UploadModal = {
                         <i class="ri-information-line me-1" aria-hidden="true"></i>{{ t('upload_limit_contact_admin', 'Contact your administrator if you need to upload larger files.') }}
                     </div>
 
-                    <div class="row g-3 mb-3">
+                    <div v-if="canUploadHere" class="row g-3 mb-3">
                         <div class="col-md-7">
                             <label class="form-label small fw-bold" for="uploadConflictSelect">{{ t('upload_conflict_label', 'If a file already exists') }}</label>
                             <select id="uploadConflictSelect" class="form-select form-select-sm" v-model="conflictMode" :disabled="uploading">
@@ -65,17 +65,17 @@ const UploadModal = {
                         <div class="spinner-border spinner-border-sm me-1"></div> {{ t('upload_checking_permissions', 'Checking permissions...') }}
                     </div>
 
-                    <div v-if="hasBlockedFiles" class="alert alert-warning small d-flex align-items-center">
+                    <div v-if="canUploadHere && hasBlockedFiles" class="alert alert-warning small d-flex align-items-center">
                         <i class="ri-alert-line fs-5 me-2" aria-hidden="true"></i>
                         <div>{{ t('blocked_files_msg', 'Some files have blocked extensions and will be skipped.') }}</div>
                     </div>
 
-                    <div v-if="files.length === 0" class="text-center text-muted py-4 border rounded bg-light-subtle">
+                    <div v-if="canUploadHere && files.length === 0" class="text-center text-muted py-4 border rounded bg-light-subtle">
                         <i class="ri-inbox-line fs-2 d-block mb-2" aria-hidden="true"></i>
                         {{ t('upload_empty_queue', 'No files queued yet.') }}
                     </div>
 
-                    <div v-else class="list-group list-group-flush mb-3 upload-list">
+                    <div v-else-if="canUploadHere" class="list-group list-group-flush mb-3 upload-list">
                         <div v-for="item in files" :key="item.id" class="list-group-item px-0 py-3">
                             <div class="d-flex align-items-start justify-content-between gap-3">
                                 <div class="d-flex align-items-start text-truncate">

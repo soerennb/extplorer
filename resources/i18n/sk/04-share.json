@@ -94,5 +94,10 @@
     "share_expiry_in_week": "za 1 týždeň",
     "share_expiry_in_weeks": "za {weeks} týždňov",
     "share_mode_not_allowed": "Tento režim zdieľania nie je povolený pravidlami.",
-    "share_recreate_hint": "Zastavte zdieľanie, aby ste zmenili režim, heslo alebo platnosť, a potom vytvorte nový odkaz."
+    "share_recreate_hint": "Zastavte zdieľanie, aby ste zmenili režim, heslo alebo platnosť, a potom vytvorte nový odkaz.",
+    "share_target_label": "Zdieľanie",
+    "share_stop_confirm_title": "Zastaviť zdieľanie tohto odkazu?",
+    "share_stop_confirm_text": "Všetci s odkazom na {target} okamžite stratia prístup.",
+    "share_stopped": "Zdieľanie zastavené.",
+    "share_stopped_password_recreate": "Zdieľanie chránené heslom bolo zastavené. Vytvorte nový odkaz a nastavte nové heslo."
 }

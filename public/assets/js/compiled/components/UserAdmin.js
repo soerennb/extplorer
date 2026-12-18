@@ -205,7 +205,7 @@ return function render(_ctx, _cache) {
                               _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_date', 'Date')), 1 /* TEXT */),
                               _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_user', 'User')), 1 /* TEXT */),
                               _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_action', 'Action')), 1 /* TEXT */),
-                              _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_path', 'Path')), 1 /* TEXT */)
+                              _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_path', 'Details')), 1 /* TEXT */)
                             ])
                           ]),
                           _createElementVNode("tbody", null, [

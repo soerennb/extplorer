@@ -163,5 +163,7 @@
     "perm_read": "Čítanie",
     "perm_write": "Zápis",
     "perm_execute": "Spustenie",
-    "perm_presets": "Predvoľby"
+    "perm_presets": "Predvoľby",
+    "preview_not_supported": "Náhľad pre tento typ súboru nie je podporovaný.",
+    "compare_files_title": "Porovnať súbory"
 }

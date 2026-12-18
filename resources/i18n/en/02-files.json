@@ -163,5 +163,7 @@
     "perm_read": "Read",
     "perm_write": "Write",
     "perm_execute": "Execute",
-    "perm_presets": "Presets"
+    "perm_presets": "Presets",
+    "preview_not_supported": "Preview not supported for this file type.",
+    "compare_files_title": "Compare Files"
 }

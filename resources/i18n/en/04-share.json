@@ -94,5 +94,10 @@
     "share_expiry_in_week": "in 1 week",
     "share_expiry_in_weeks": "in {weeks} weeks",
     "share_mode_not_allowed": "Share mode is not allowed by policy.",
-    "share_recreate_hint": "Stop sharing to change the mode, password or expiry, then create a new link."
+    "share_recreate_hint": "Stop sharing to change the mode, password or expiry, then create a new link.",
+    "share_target_label": "Sharing",
+    "share_stop_confirm_title": "Stop sharing this link?",
+    "share_stop_confirm_text": "Everyone with the link to {target} will lose access immediately.",
+    "share_stopped": "Sharing stopped.",
+    "share_stopped_password_recreate": "Password-protected share stopped. Create a new link to set a new password."
 }

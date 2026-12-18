@@ -20,37 +20,54 @@ const _hoisted_8 = {
   key: 2,
   class: "table-responsive admin-table-scroll"
 }
-const _hoisted_9 = { class: "table table-striped table-hover small align-middle" }
+const _hoisted_9 = { class: "table table-striped table-hover small align-middle admin-stack-table" }
 const _hoisted_10 = { class: "sticky-top bg-body" }
 const _hoisted_11 = { class: "text-end" }
-const _hoisted_12 = { class: "fw-semibold" }
-const _hoisted_13 = { class: "d-flex flex-wrap gap-1 align-items-center" }
-const _hoisted_14 = ["title"]
+const _hoisted_12 = ["data-label"]
+const _hoisted_13 = ["data-label"]
+const _hoisted_14 = { class: "d-flex flex-wrap gap-1 align-items-center" }
 const _hoisted_15 = ["title"]
-const _hoisted_16 = {
+const _hoisted_16 = ["title"]
+const _hoisted_17 = {
   key: 0,
   class: "small text-muted mt-1"
 }
-const _hoisted_17 = { class: "text-end" }
-const _hoisted_18 = ["onClick", "title", "aria-label"]
-const _hoisted_19 = ["onClick", "disabled", "title", "aria-label"]
-const _hoisted_20 = {
+const _hoisted_18 = ["data-label"]
+const _hoisted_19 = ["data-label"]
+const _hoisted_20 = ["onClick", "title", "aria-label"]
+const _hoisted_21 = ["onClick", "disabled", "title", "aria-label"]
+const _hoisted_22 = {
   key: 3,
   class: "card mt-3 bg-body-tertiary border"
 }
-const _hoisted_21 = { class: "card-body" }
-const _hoisted_22 = ["aria-label", "placeholder", "onUpdate:modelValue"]
-const _hoisted_23 = { class: "small d-block mb-1" }
-const _hoisted_24 = { class: "d-flex flex-wrap gap-2" }
-const _hoisted_25 = ["id", "value", "onUpdate:modelValue"]
-const _hoisted_26 = ["for"]
-const _hoisted_27 = { class: "mt-3 text-end" }
-const _hoisted_28 = ["onClick", "disabled"]
-const _hoisted_29 = ["onClick", "disabled"]
+const _hoisted_23 = { class: "card-body" }
+const _hoisted_24 = { class: "h6" }
+const _hoisted_25 = {
+  key: 0,
+  class: "mb-2"
+}
+const _hoisted_26 = {
+  class: "form-label small fw-bold",
+  for: "adminGroupName"
+}
+const _hoisted_27 = ["aria-invalid", "aria-describedby", "placeholder", "onUpdate:modelValue", "onInput"]
+const _hoisted_28 = {
+  key: 0,
+  id: "adminGroupNameError",
+  class: "invalid-feedback d-block",
+  role: "alert"
+}
+const _hoisted_29 = { class: "small d-block mb-1" }
+const _hoisted_30 = { class: "d-flex flex-wrap gap-2" }
+const _hoisted_31 = ["id", "value", "onUpdate:modelValue"]
+const _hoisted_32 = ["for"]
+const _hoisted_33 = { class: "mt-3 text-end" }
+const _hoisted_34 = ["onClick", "disabled"]
+const _hoisted_35 = ["onClick", "disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelText: _vModelText, withDirectives: _withDirectives, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelText: _vModelText, normalizeClass: _normalizeClass, withDirectives: _withDirectives, vModelCheckbox: _vModelCheckbox } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
       _createElementVNode("div", _hoisted_1, [
@@ -100,31 +117,37 @@ return function render(_ctx, _cache) {
               _createElementVNode("tbody", null, [
                 (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(groupsList, (roles, name) => {
                   return (_openBlock(), _createElementBlock("tr", { key: name }, [
-                    _createElementVNode("td", _hoisted_12, _toDisplayString(name), 1 /* TEXT */),
-                    _createElementVNode("td", null, [
-                      _createElementVNode("div", _hoisted_13, [
+                    _createElementVNode("td", {
+                      class: "fw-semibold",
+                      "data-label": t('admin_groups_col_name', 'Group Name')
+                    }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_12),
+                    _createElementVNode("td", { "data-label": t('admin_groups_col_usage', 'Usage') }, [
+                      _createElementVNode("div", _hoisted_14, [
                         _createElementVNode("span", {
                           class: "badge text-bg-secondary",
                           title: t('admin_groups_assigned_users_title', 'Assigned users: ') + groupUsage(name).assigned_users_count
-                        }, _toDisplayString(t('admin_groups_users_badge', 'Users')) + " " + _toDisplayString(groupUsage(name).assigned_users_count), 9 /* TEXT, PROPS */, _hoisted_14),
+                        }, _toDisplayString(t('admin_groups_users_badge', 'Users')) + " " + _toDisplayString(groupUsage(name).assigned_users_count), 9 /* TEXT, PROPS */, _hoisted_15),
                         _createElementVNode("span", {
                           class: "badge text-bg-info",
                           title: t('admin_groups_roles_granted_title', 'Roles granted: ') + groupUsage(name).roles_count
-                        }, _toDisplayString(t('admin_groups_roles_badge', 'Roles')) + " " + _toDisplayString(groupUsage(name).roles_count), 9 /* TEXT, PROPS */, _hoisted_15)
+                        }, _toDisplayString(t('admin_groups_roles_badge', 'Roles')) + " " + _toDisplayString(groupUsage(name).roles_count), 9 /* TEXT, PROPS */, _hoisted_16)
                       ]),
                       (groupUsage(name).assigned_users_count)
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_16, _toDisplayString(t('admin_groups_unassign_hint', 'Unassign users before deleting.')), 1 /* TEXT */))
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_17, _toDisplayString(t('admin_groups_unassign_hint', 'Unassign users before deleting.')), 1 /* TEXT */))
                         : _createCommentVNode("v-if", true)
-                    ]),
-                    _createElementVNode("td", null, [
+                    ], 8 /* PROPS */, _hoisted_13),
+                    _createElementVNode("td", { "data-label": t('admin_groups_col_roles', 'Assigned Roles') }, [
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(roles, (r) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: r,
                           class: "badge bg-info me-1"
                         }, _toDisplayString(r), 1 /* TEXT */))
                       }), 128 /* KEYED_FRAGMENT */))
-                    ]),
-                    _createElementVNode("td", _hoisted_17, [
+                    ], 8 /* PROPS */, _hoisted_18),
+                    _createElementVNode("td", {
+                      class: "text-end",
+                      "data-label": t('admin_actions', 'Actions')
+                    }, [
                       _createElementVNode("button", {
                         class: "btn btn-sm btn-outline-primary me-1",
                         onClick: $event => (editGroup(name, roles)),
@@ -135,7 +158,7 @@ return function render(_ctx, _cache) {
                           class: "ri-edit-line",
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)
-                      ]))], 8 /* PROPS */, _hoisted_18),
+                      ]))], 8 /* PROPS */, _hoisted_20),
                       _createElementVNode("button", {
                         class: "btn btn-sm btn-outline-danger",
                         onClick: $event => (deleteGroup(name)),
@@ -147,32 +170,39 @@ return function render(_ctx, _cache) {
                           class: "ri-delete-bin-line",
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)
-                      ]))], 8 /* PROPS */, _hoisted_19)
-                    ])
+                      ]))], 8 /* PROPS */, _hoisted_21)
+                    ], 8 /* PROPS */, _hoisted_19)
                   ]))
                 }), 128 /* KEYED_FRAGMENT */))
               ])
             ])
           ])),
       editingGroup
-        ? (_openBlock(), _createElementBlock("div", _hoisted_20, [
-            _createElementVNode("div", _hoisted_21, [
-              _createElementVNode("h6", null, _toDisplayString(t('admin_groups_group_label', 'Group: ')) + _toDisplayString(editingGroup.name || t('admin_new', 'New')), 1 /* TEXT */),
+        ? (_openBlock(), _createElementBlock("div", _hoisted_22, [
+            _createElementVNode("div", _hoisted_23, [
+              _createElementVNode("h2", _hoisted_24, _toDisplayString(t('admin_groups_group_label', 'Group: ')) + _toDisplayString(editingGroup.name || t('admin_new', 'New')), 1 /* TEXT */),
               (!editingGroup.isEdit)
-                ? _withDirectives((_openBlock(), _createElementBlock("input", {
-                    key: 0,
-                    type: "text",
-                    id: "adminGroupName",
-                    class: "form-control form-control-sm mb-2",
-                    "aria-label": t('admin_groups_col_name', 'Group Name'),
-                    placeholder: t('admin_groups_col_name', 'Group Name'),
-                    "onUpdate:modelValue": $event => ((editingGroup.name) = $event)
-                  }, null, 8 /* PROPS */, _hoisted_22)), [
-                    [_vModelText, editingGroup.name]
-                  ])
+                ? (_openBlock(), _createElementBlock("div", _hoisted_25, [
+                    _createElementVNode("label", _hoisted_26, _toDisplayString(t('admin_groups_col_name', 'Group Name')), 1 /* TEXT */),
+                    _withDirectives(_createElementVNode("input", {
+                      type: "text",
+                      id: "adminGroupName",
+                      class: _normalizeClass(["form-control form-control-sm", { 'is-invalid': formError }]),
+                      "aria-invalid": formError ? 'true' : 'false',
+                      "aria-describedby": formError ? 'adminGroupNameError' : null,
+                      placeholder: t('admin_groups_col_name', 'Group Name'),
+                      "onUpdate:modelValue": $event => ((editingGroup.name) = $event),
+                      onInput: $event => (formError = null)
+                    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_27), [
+                      [_vModelText, editingGroup.name]
+                    ]),
+                    formError
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_28, _toDisplayString(formError), 1 /* TEXT */))
+                      : _createCommentVNode("v-if", true)
+                  ]))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("label", _hoisted_23, _toDisplayString(t('admin_groups_roles_label', 'Roles')), 1 /* TEXT */),
-              _createElementVNode("div", _hoisted_24, [
+              _createElementVNode("label", _hoisted_29, _toDisplayString(t('admin_groups_roles_label', 'Roles')), 1 /* TEXT */),
+              _createElementVNode("div", _hoisted_30, [
                 (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rolesList, (perms, rname) => {
                   return (_openBlock(), _createElementBlock("div", {
                     key: rname,
@@ -184,27 +214,27 @@ return function render(_ctx, _cache) {
                       id: 'admin_group_chk_r_'+rname,
                       value: rname,
                       "onUpdate:modelValue": $event => ((editingGroup.roles) = $event)
-                    }, null, 8 /* PROPS */, _hoisted_25), [
+                    }, null, 8 /* PROPS */, _hoisted_31), [
                       [_vModelCheckbox, editingGroup.roles]
                     ]),
                     _createElementVNode("label", {
                       class: "form-check-label",
                       for: 'admin_group_chk_r_'+rname
-                    }, _toDisplayString(rname), 9 /* TEXT, PROPS */, _hoisted_26)
+                    }, _toDisplayString(rname), 9 /* TEXT, PROPS */, _hoisted_32)
                   ]))
                 }), 128 /* KEYED_FRAGMENT */))
               ]),
-              _createElementVNode("div", _hoisted_27, [
+              _createElementVNode("div", _hoisted_33, [
                 _createElementVNode("button", {
                   class: "btn btn-secondary btn-sm me-2",
                   onClick: $event => (editingGroup = null),
                   disabled: isSavingGroup
-                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_28),
+                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_34),
                 _createElementVNode("button", {
                   class: "btn btn-primary btn-sm",
                   onClick: saveGroup,
                   disabled: isSavingGroup
-                }, _toDisplayString(isSavingGroup ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_29)
+                }, _toDisplayString(isSavingGroup ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_35)
               ])
             ])
           ]))
@@ -220,7 +250,8 @@ return function render(_ctx, _cache) {
             usageByGroup: {},
             editingGroup: null,
             isSavingGroup: false,
-            error: null
+            error: null,
+            formError: null
         };
     },
     mounted() {
@@ -292,15 +323,24 @@ return function render(_ctx, _cache) {
         },
         showAddGroupForm() {
             this.editingGroup = { name: '', roles: [], isEdit: false };
+            this.formError = null;
         },
         editGroup(name, roles) {
             this.editingGroup = { name, roles: [...roles], isEdit: true };
+            this.formError = null;
         },
         async saveGroup() {
             if (!this.editingGroup) return;
+            const name = String(this.editingGroup.name || '').trim();
+            if (!name) {
+                this.formError = this.t('admin_groups_name_required', 'Group name is required.');
+                this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
+                return;
+            }
+            this.formError = null;
             this.isSavingGroup = true;
             try {
-                await Api.post('groups', { name: this.editingGroup.name, roles: this.editingGroup.roles });
+                await Api.post('groups', { name, roles: this.editingGroup.roles });
                 await this.loadGroups();
                 this.editingGroup = null;
                 this.toastSuccess(this.t('admin_groups_saved', 'Group saved.'));

@@ -9,7 +9,7 @@ const _hoisted_1 = {
   tabindex: "-1",
   "aria-labelledby": "transferModalTitle"
 }
-const _hoisted_2 = { class: "modal-dialog modal-lg" }
+const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" }
 const _hoisted_3 = { class: "modal-content" }
 const _hoisted_4 = { class: "modal-header" }
 const _hoisted_5 = {

@@ -4,7 +4,6 @@ const app = createApp({
     render: appTemplateRender,
     components: {
         FileTree,
-        UserAdmin,
         UserProfile,
         ShareModal,
         UploadModal,
@@ -14,7 +13,6 @@ const app = createApp({
     setup() {
         const editorFile = ref(null);
         const propFile = ref(null);
-        const userAdmin = ref(null);
         const userProfile = ref(null);
         const shareModal = ref(null);
         const uploadModal = ref(null);
@@ -26,6 +24,7 @@ const app = createApp({
         const commandPaletteQuery = ref('');
         const commandPaletteInput = ref(null);
         const commandPaletteSelectedIndex = ref(0);
+        const mobileBreadcrumbOpen = ref(false);
         const detailsPaneOpen = ref(localStorage.getItem('extplorer_details_pane') === 'true' && window.innerWidth >= 992);
         const contextMenu = Vue.reactive({ visible: false, x: 0, y: 0, file: null });
         const theme = ref(localStorage.getItem('extplorer_theme') || 'auto');
@@ -35,6 +34,7 @@ const app = createApp({
         const mobileSearchOpen = ref(false);
         const emailSetupDismissed = ref(localStorage.getItem('extplorer_email_setup_dismissed') === '1');
 
+        let commandPaletteReturnFocus = null;
         let aceEditor = null;
         let editorModal = null;
         let diffModal = null;
@@ -49,7 +49,9 @@ const app = createApp({
 
         // --- Watchers ---
         watch(() => [store.cwd, store.isTrashMode], ([newCwd, isTrash]) => {
+            mobileBreadcrumbOpen.value = false;
             if (isTrash) {
+                mobileSearchOpen.value = false;
                 document.title = 'eXtplorer - ' + (i18n.t('trash') === 'trash' ? 'Recycle Bin' : i18n.t('trash'));
                 return;
             }
@@ -66,6 +68,7 @@ const app = createApp({
         });
 
         const webDavUrl = computed(() => Api.route('dav'));
+        const canUploadHere = computed(() => Boolean(store.cwd && store.cwd !== '/' && store.capabilities?.upload !== false));
         const propertiesTargetSummary = computed(() => {
             if (!propFile.value) return '';
             if (propFile.value.isBulk) {
@@ -110,11 +113,13 @@ const app = createApp({
             const hasClipboard = store.clipboard && store.clipboard.items && store.clipboard.items.length > 0;
             const unavailable = i18n.t('command_unavailable');
             return [
-                { id: 'search', label: i18n.t('command_open_search'), icon: 'ri-search-line', enabled: true, action: focusSearch },
-                { id: 'upload', label: i18n.t('upload'), icon: 'ri-upload-cloud-2-line', enabled: !store.isLoading && store.capabilities.upload !== false, action: uploadFile },
+                { id: 'search', label: i18n.t('command_open_search'), icon: 'ri-search-line', shortcut: '/', enabled: !store.isTrashMode, reason: unavailable, action: focusSearch },
+                { id: 'upload', label: i18n.t('upload'), icon: 'ri-upload-cloud-2-line', enabled: !store.isLoading && canUploadHere.value, reason: i18n.t('upload_select_target_folder'), action: uploadFile },
                 { id: 'new-folder', label: i18n.t('new_folder'), icon: 'ri-folder-add-line', enabled: !store.isLoading && !store.isTrashMode, reason: unavailable, action: createFolder },
                 { id: 'send-files', label: i18n.t('send_files'), icon: 'ri-send-plane-line', enabled: transferAvailable.value === true, reason: i18n.t('transfer_email_test_required'), action: openTransfer },
                 { id: 'share', label: i18n.t('share'), icon: 'ri-share-line', enabled: hasSingleSelection && !store.isTrashMode && supports(store.selectedItems[0], 'share'), reason: i18n.t('command_requires_one_selection'), action: openShare },
+                { id: 'rename', label: i18n.t('rename'), icon: 'ri-edit-line', shortcut: 'F2', enabled: hasSingleSelection && !store.isTrashMode, reason: i18n.t('command_requires_one_selection'), action: renameSelected },
+                { id: 'delete', label: i18n.t('delete'), icon: 'ri-delete-bin-line', shortcut: 'Delete', enabled: hasSelection && !store.isTrashMode, reason: i18n.t('command_requires_selection'), action: deleteSelected },
                 { id: 'properties', label: i18n.t('properties'), icon: 'ri-information-line', enabled: hasSelection, reason: i18n.t('command_requires_selection'), action: showProperties },
                 { id: 'perms', label: i18n.t('perms'), icon: 'ri-lock-2-line', enabled: hasSelection && !store.isTrashMode, reason: i18n.t('command_requires_selection'), action: chmodSelected },
                 { id: 'download', label: i18n.t('download'), icon: 'ri-download-line', enabled: hasSingleSelection && !store.isTrashMode, reason: i18n.t('command_requires_one_selection'), action: downloadSelected },
@@ -128,7 +133,7 @@ const app = createApp({
                 { id: 'list', label: i18n.t('command_list_view'), icon: 'ri-list-check', enabled: store.viewMode !== 'list', reason: unavailable, action: () => store.toggleViewMode('list') },
                 { id: 'theme', label: i18n.t('command_toggle_theme'), icon: 'ri-contrast-2-line', enabled: true, action: toggleTheme },
                 { id: 'profile', label: i18n.t('command_open_profile'), icon: 'ri-user-settings-line', enabled: true, action: openProfile },
-                { id: 'quick-admin', label: i18n.t('command_open_quick_admin'), icon: 'ri-flashlight-line', enabled: isAdmin.value, reason: unavailable, action: openAdmin },
+                { id: 'help', label: i18n.t('help'), icon: 'ri-question-line', shortcut: '?', enabled: true, action: openHelp },
                 { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } }
             ];
         });
@@ -138,6 +143,10 @@ const app = createApp({
                 ? commandActions.value.filter((command) => command.label.toLowerCase().includes(q))
                 : commandActions.value;
             return commands;
+        });
+        const commandPaletteActiveId = computed(() => {
+            const command = filteredCommandActions.value[commandPaletteSelectedIndex.value];
+            return command ? 'command-option-' + command.id : null;
         });
         const paginationPages = computed(() => {
             const total = totalPages.value;
@@ -381,6 +390,7 @@ const app = createApp({
             store.toggleBookmark(file);
         };
         const focusSearch = () => {
+            if (store.isTrashMode) return;
             if (window.matchMedia && window.matchMedia('(max-width: 575.98px)').matches) {
                 openMobileSearch();
                 return;
@@ -403,10 +413,12 @@ const app = createApp({
         };
         const closeMobileSearch = () => { mobileSearchOpen.value = false; };
         const runSearch = () => {
+            if (store.isTrashMode) return;
             if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
             store.performSearch(store.searchQuery.trim());
         };
         const onSearchInput = () => {
+            if (store.isTrashMode) return;
             if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
             const query = store.searchQuery.trim();
             if (!query) {
@@ -421,6 +433,10 @@ const app = createApp({
         const clearSearch = () => {
             if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
             store.searchQuery = '';
+            if (store.isTrashMode) {
+                store.loadTrash();
+                return;
+            }
             store.performSearch('');
         };
         const dismissEmailSetup = () => {
@@ -450,22 +466,35 @@ const app = createApp({
             });
         };
         const openCommandPalette = () => {
+            if (commandPaletteOpen.value) return;
+            const active = document.activeElement;
+            commandPaletteReturnFocus = active && typeof active.focus === 'function' ? active : null;
             commandPaletteOpen.value = true;
             commandPaletteQuery.value = '';
             commandPaletteSelectedIndex.value = 0;
             nextTick(() => commandPaletteInput.value && commandPaletteInput.value.focus());
         };
-        const closeCommandPalette = () => {
+        const closeCommandPalette = (restoreFocus = true) => {
+            if (!commandPaletteOpen.value) return;
             commandPaletteOpen.value = false;
+            const target = commandPaletteReturnFocus;
+            commandPaletteReturnFocus = null;
+            if (restoreFocus && target && typeof target.focus === 'function' && document.contains(target)) {
+                nextTick(() => target.focus());
+            }
         };
         const moveCommandSelection = (delta) => {
             const total = filteredCommandActions.value.length;
             if (!total) return;
             commandPaletteSelectedIndex.value = (commandPaletteSelectedIndex.value + delta + total) % total;
+            nextTick(() => {
+                const option = document.getElementById(commandPaletteActiveId.value || '');
+                if (option && typeof option.scrollIntoView === 'function') option.scrollIntoView({ block: 'nearest' });
+            });
         };
         const runCommand = (command) => {
             if (!command || !command.enabled) return;
-            closeCommandPalette();
+            closeCommandPalette(false);
             command.action();
         };
         const runSelectedCommand = () => {
@@ -474,6 +503,10 @@ const app = createApp({
             const preferred = commands[commandPaletteSelectedIndex.value];
             const command = preferred && preferred.enabled ? preferred : commands.find((item) => item.enabled);
             runCommand(command);
+        };
+        const toggleMobileBreadcrumb = () => {
+            if (store.isTrashMode) return;
+            mobileBreadcrumbOpen.value = !mobileBreadcrumbOpen.value;
         };
         const goToPath = (path) => {
             store.loadPath(path);
@@ -509,7 +542,8 @@ const app = createApp({
             }
             const target = items[items.indexOf(event.currentTarget) + step];
             if (!target) return;
-            const file = filteredFiles.value.find((item) => item.name === target.dataset.fileName);
+            const targetKey = target.dataset.filePath || target.dataset.fileName || '';
+            const file = filteredFiles.value.find((item) => (item.path || item.originalPath || item.name) === targetKey);
             if (file) store.selectedItems = [file];
             target.focus();
         };
@@ -559,7 +593,7 @@ const app = createApp({
                 } else if (isPreviewable(file)) {
                     openPreview(file);
                     closeOffcanvas();
-                } else Swal.fire('Info', 'Preview not supported for this file type.', 'info');
+                } else Swal.fire(i18n.t('shared_preview') || 'Preview', i18n.t('preview_not_supported') || 'Preview not supported for this file type.', 'info');
             }
         };
 
@@ -673,7 +707,7 @@ const app = createApp({
         };
 
         const uploadFile = () => {
-            if (!store.isLoading && uploadModal.value) uploadModal.value.open();
+            if (!store.isLoading && canUploadHere.value && uploadModal.value) uploadModal.value.open();
         };
 
         const performUpload = async (files, targetPath = null, silent = false) => {
@@ -1023,7 +1057,6 @@ const app = createApp({
         };
 
         // --- Remote/Auth ---
-        const openAdmin = () => { if (userAdmin.value) userAdmin.value.open(); };
         const openProfile = (tab = null) => { if (userProfile.value) userProfile.value.open(tab); };
         const transferAvailable = computed(() => transferCapability.value?.available === true);
         const transferSettingsUrl = computed(() => {
@@ -1084,7 +1117,7 @@ const app = createApp({
         const showWebDav = () => webdavModal.show();
         const copyWebDavUrl = () => {
             const i = document.getElementById('webdav_url_input'); i.select(); document.execCommand('copy');
-            Swal.fire({ title: 'Copied!', icon: 'success', toast: true, position: 'top-end', timer: 3000, showConfirmButton: false });
+            Swal.fire({ title: i18n.t('copied') || 'Copied!', icon: 'success', toast: true, position: 'top-end', timer: 3000, showConfirmButton: false });
         };
         const changePassword = () => openProfile('security');
 
@@ -1207,6 +1240,16 @@ const app = createApp({
             nextTick(() => {
                 if (window.forcePasswordChange) {
                     openProfile('security');
+                    return;
+                }
+                const openParam = new URLSearchParams(window.location.search).get('open');
+                if (openParam === 'profile') {
+                    openProfile();
+                    try {
+                        const url = new URL(window.location.href);
+                        url.searchParams.delete('open');
+                        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+                    } catch (e) { /* ignore */ }
                 }
             });
 
@@ -1215,6 +1258,30 @@ const app = createApp({
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                     e.preventDefault();
                     openCommandPalette();
+                    return;
+                }
+                if (commandPaletteOpen.value && e.key === 'Tab') {
+                    const root = document.querySelector('.command-palette');
+                    if (root) {
+                        const focusables = [...root.querySelectorAll('input:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')]
+                            .filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+                        if (!focusables.length) {
+                            e.preventDefault();
+                            return;
+                        }
+                        const first = focusables[0];
+                        const last = focusables[focusables.length - 1];
+                        const active = document.activeElement;
+                        if (e.shiftKey) {
+                            if (active === first || !root.contains(active)) {
+                                e.preventDefault();
+                                last.focus();
+                            }
+                        } else if (active === last || !root.contains(active)) {
+                            e.preventDefault();
+                            first.focus();
+                        }
+                    }
                     return;
                 }
                 if (commandPaletteOpen.value && e.key === 'Escape') {
@@ -1234,7 +1301,7 @@ const app = createApp({
                 else if (e.key === '?') { e.preventDefault(); openHelp(); }
                 else if (e.key === '/' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); focusSearch(); }
                 else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); store.selectedItems = [...filteredFiles.value]; }
-            });
+            }, true);
 
             const editorModalEl = document.getElementById('editorModal');
             editorModalEl.addEventListener('shown.bs.modal', () => {
@@ -1276,13 +1343,14 @@ const app = createApp({
 
         return {
             store, i18n, t: (k, p) => i18n.t(k, p),
-            commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions,
+            commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions, commandPaletteActiveId,
             detailsPaneOpen, detailsItem, detailsShareLabel, detailsTypeLabel, currentFolderBookmark,
+            mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchEnd, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
-            supports, isAdmin, openAdmin, changePassword, theme, setTheme, toggleTheme, userAdmin, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
+            supports, isAdmin, canUploadHere, changePassword, theme, setTheme, toggleTheme, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
             transferCapability, transferCapabilityLoading, transferAvailable, transferSettingsUrl, emailSetupDismissed, dismissEmailSetup,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorSaveStatus, commandPaletteTooltip,

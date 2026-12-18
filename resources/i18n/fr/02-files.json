@@ -163,5 +163,7 @@
     "perm_read": "Lecture",
     "perm_write": "Écriture",
     "perm_execute": "Exécution",
-    "perm_presets": "Préréglages"
+    "perm_presets": "Préréglages",
+    "preview_not_supported": "Aperçu non pris en charge pour ce type de fichier.",
+    "compare_files_title": "Comparer les fichiers"
 }

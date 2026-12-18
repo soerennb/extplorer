@@ -8,6 +8,14 @@ const ShareModal = {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="modal-body">
+                    <div v-if="currentFile" class="alert alert-light border small mb-3 d-flex align-items-start gap-2" data-testid="share-target">
+                        <i class="ri-share-line mt-1" aria-hidden="true"></i>
+                        <div class="min-w-0">
+                            <div class="text-muted">{{ t('share_target_label', 'Sharing') }}</div>
+                            <div class="fw-semibold text-break">{{ currentFile.name }}</div>
+                            <div class="text-muted text-break">/{{ targetPath }}</div>
+                        </div>
+                    </div>
                     <div v-if="loading" class="text-center"><div class="spinner-border"></div></div>
 
                     <div v-else-if="currentShare">
@@ -39,8 +47,6 @@ const ShareModal = {
                         </div>
 
                         <div class="d-grid gap-2">
-                            <button class="btn btn-outline-primary" @click="copyLink"><i class="ri-file-copy-line me-1" aria-hidden="true"></i>{{ t('copy') }}</button>
-                            <button class="btn btn-outline-secondary" @click="openLink"><i class="ri-external-link-line me-1" aria-hidden="true"></i>{{ t('share_open_link', 'Open link') }}</button>
                             <button class="btn btn-danger" :disabled="loading" @click="deleteShare">{{ t('stop_sharing') || 'Stop Sharing' }}</button>
                         </div>
                         <div class="form-text mt-2">{{ t('share_recreate_hint', 'Stop sharing to change the mode, password or expiry, then create a new link.') }}</div>
@@ -56,6 +62,7 @@ const ShareModal = {
                         </div>
 
                         <form @submit.prevent="createShare">
+                        <input type="hidden" name="share_username" autocomplete="username" :value="targetPath || ''">
                         <div v-if="policyLoaded" class="alert alert-light border small">
                             <div v-if="policy.require_password">
                                 <strong>{{ t('share_policy_password_required', 'Password is required by policy.') }}</strong>
@@ -185,6 +192,7 @@ const ShareModal = {
             }
         });
         let modalInstance = null;
+        let lastKnownPassword = '';
 
         const shareUrl = computed(() => {
             if (!currentShare.value) return '';
@@ -244,6 +252,7 @@ const ShareModal = {
             currentFile.value = file;
             targetPath.value = file.path;
             isDirectory.value = file.type === 'dir';
+            lastKnownPassword = '';
             form.password = '';
             form.expiryDays = 0;
             form.mode = 'read';
@@ -318,19 +327,82 @@ const ShareModal = {
                     expires: expires,
                     mode: form.mode
                 });
+                lastKnownPassword = form.password || '';
                 currentShare.value = res.share;
             } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
             finally { loading.value = false; }
         };
 
-        const deleteShare = async () => {
-            if (!currentShare.value) return;
+        const recreateShare = async (share, password) => {
             loading.value = true;
             try {
-                await Api.post('share/delete', { hash: currentShare.value.hash });
+                const res = await Api.post('share/create', {
+                    path: targetPath.value,
+                    password: password || '',
+                    expires: share.expires_at || null,
+                    mode: share.mode || 'read'
+                });
+                currentShare.value = res.share;
+                lastKnownPassword = password || '';
+            } catch(e) {
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            } finally {
+                loading.value = false;
+            }
+        };
+
+        const deleteShare = async () => {
+            if (!currentShare.value) return;
+            const share = { ...currentShare.value };
+            const target = '/' + (targetPath.value || share.path || '');
+            const confirmed = await Swal.fire({
+                icon: 'warning',
+                title: t('share_stop_confirm_title', 'Stop sharing this link?'),
+                text: t('share_stop_confirm_text', 'Everyone with the link to {target} will lose access immediately.', { target }),
+                showCancelButton: true,
+                showCloseButton: true,
+                focusCancel: true,
+                confirmButtonText: t('stop_sharing', 'Stop Sharing'),
+                cancelButtonText: t('cancel', 'Cancel'),
+                confirmButtonColor: '#b02a37'
+            });
+            if (!confirmed.isConfirmed) return;
+            loading.value = true;
+            try {
+                await Api.post('share/delete', { hash: share.hash });
                 currentShare.value = null;
-            } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
-            finally { loading.value = false; }
+            } catch(e) {
+                Swal.fire(i18n.t('error'), e.message, 'error');
+                loading.value = false;
+                return;
+            }
+            loading.value = false;
+            const canUndo = !share.password_protected || lastKnownPassword !== '';
+            if (share.password_protected && lastKnownPassword === '') {
+                await Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'info',
+                    title: t('share_stopped_password_recreate', 'Password-protected share stopped. Create a new link to set a new password.'),
+                    timer: 5000,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
+                return;
+            }
+            const result = await Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: t('share_stopped', 'Sharing stopped.'),
+                showConfirmButton: canUndo,
+                confirmButtonText: t('undo', 'Undo'),
+                timer: canUndo ? 8000 : 3500,
+                timerProgressBar: true
+            });
+            if (result.isConfirmed && canUndo) {
+                await recreateShare(share, lastKnownPassword);
+            }
         };
 
         const copyLink = () => {
@@ -343,7 +415,7 @@ const ShareModal = {
                 i.select();
                 document.execCommand('copy');
             }
-            Swal.fire({ title: 'Copied!', icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
+            Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
         };
 
         const openLink = () => {
@@ -358,7 +430,7 @@ const ShareModal = {
         };
 
         return {
-            open, loading, currentShare, form, createShare, deleteShare, shareUrl, copyLink, openLink, formatDate, expiryHuman, expiryPreview, expiryOptions, policy, policyLoaded,
+            open, loading, currentShare, currentFile, targetPath, form, createShare, deleteShare, shareUrl, copyLink, openLink, formatDate, expiryHuman, expiryPreview, expiryOptions, policy, policyLoaded,
             uploadPolicy, modeOptions, isDirectory, modeLabel, sendCopy,
             t
         };

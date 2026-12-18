@@ -54,6 +54,10 @@
         }
         @media (max-width: 991.98px) {
             .sidebar { width: auto; border-right: none; }
+            .sidebar .btn-sm,
+            .sidebar .btn-link.btn-sm,
+            .sidebar .offcanvas-header .btn-close,
+            .mobile-breadcrumb-panel .btn { min-width: 44px; min-height: 44px; }
             .details-pane {
                 position: absolute;
                 top: 0;
@@ -245,14 +249,33 @@
         .navbar-logo { height: 48px; width: auto; margin-right: 10px; }
         .mobile-current-path {
             min-width: 0;
-            max-width: 42vw;
+            max-width: none;
+            flex: 1 1 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            min-height: 44px;
+            padding: 0.25rem 0.35rem;
+            border: 0;
+            background: transparent;
+            color: #fff;
+            text-align: left;
         }
+        .mobile-current-path:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 0.35rem; }
         .mobile-current-path-text {
             display: block;
+            flex: 1 1 auto;
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        .mobile-breadcrumb-panel .breadcrumb-item + .breadcrumb-item::before { color: var(--bs-secondary-color); }
+        .file-result-path { font-weight: 400; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .command-palette-shortcut { flex: 0 0 auto; font-size: 0.75rem; }
+        .btn-close { box-sizing: border-box; }
+        .dropdown-menu .dropdown-item:disabled { pointer-events: none; opacity: 0.5; }
+        .dropdown-menu .dropdown-item kbd { margin-left: auto; font-size: 0.75rem; }
         @media (max-width: 575.98px) {
             .app-navbar {
                 min-height: 48px;
@@ -267,7 +290,8 @@
                 height: 30px;
                 margin-right: 0;
             }
-            .app-navbar .navbar-brand { margin-right: 0; }
+            .app-navbar .navbar-brand { display: none; }
+            .mobile-breadcrumb-panel .btn { min-height: 44px; }
             .navbar-nav-tools { flex-shrink: 0; }
             .navbar-nav-tools .dropdown .btn { margin-left: 0 !important; }
             .app-navbar .btn-sm {
@@ -320,14 +344,28 @@
             .bookmark-item-action,
             .mobile-search-panel .btn,
             .email-setup-alert .btn-close,
-            .email-setup-alert .email-setup-action {
+            .email-setup-alert .email-setup-action,
+            .dropdown-menu .dropdown-item,
+            .context-menu .dropdown-item,
+            .command-palette-item,
+            .modal .btn:not(.btn-close),
+            .modal .form-control,
+            .modal .form-select,
+            .sidebar .btn-sm,
+            .sidebar .btn-link.btn-sm,
+            .sidebar .offcanvas-header .btn-close,
+            .sidebar .file-item-btn {
                 min-width: 44px;
                 min-height: 44px;
             }
-            .email-setup-alert { flex-wrap: wrap; padding: 0.75rem; gap: 0.5rem !important; }
-            .email-setup-alert .email-setup-text { flex: 1 1 calc(100% - 2.5rem); }
-            .email-setup-alert .email-setup-action { flex: 1 1 auto; justify-content: center; }
-            .email-setup-alert .btn-close { padding: 0.85rem; }
+            .modal .btn-close { min-width: 44px; min-height: 44px; }
+            .modal .form-check-label { min-height: 44px; display: inline-flex; align-items: center; }
+            .dropdown-menu .dropdown-item,
+            .context-menu .dropdown-item { display: flex; align-items: center; }
+            .email-setup-alert { flex-wrap: nowrap !important; padding: 0.4rem 0.5rem !important; gap: 0.35rem !important; margin: 0.5rem !important; align-items: center; }
+            .email-setup-alert .email-setup-text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .email-setup-alert .email-setup-action { flex: 0 0 auto; min-height: 44px; padding: 0.35rem 0.6rem; font-size: 0.8rem; }
+            .email-setup-alert .btn-close { flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0.75rem; box-sizing: border-box; }
             .app-statusbar .form-select-sm { min-height: 44px; }
             .list-view .file-item { min-height: 44px; }
             .app-toolbar .btn-sm .d-none {
@@ -336,6 +374,9 @@
             .details-pane .btn-close { padding: 0.75rem; }
             .sidebar .file-item,
             .sidebar .tree-item-interactive { min-height: 44px; }
+            .sidebar .btn-sm,
+            .sidebar .btn-link.btn-sm,
+            .sidebar .offcanvas-header .btn-close { min-width: 44px; min-height: 44px; }
             .mobile-search-panel { position: sticky; top: 0; z-index: 4; }
             .app-statusbar-pagination {
                 width: 100%;
@@ -557,7 +598,7 @@
         .qr-image { width: 200px; height: 200px; }
         .qr-input-group { max-width: 300px; margin: 0 auto; }
         .admin-note { font-size: 0.75rem; }
-        .admin-badge { font-size: 0.7rem; }
+        .admin-badge { font-size: 0.75rem; }
         .admin-table-scroll { max-height: 400px; }
         .admin-log-path { max-width: 200px; }
         .admin-meta-label { width: 200px; }
@@ -707,7 +748,6 @@
     <script src="<?= base_url('assets/js/store.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/FileTree.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/UserAdmin.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/profile/mounts.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/profile/webdav.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/profile/security.js?v=' . config('App')->version) ?>"></script>

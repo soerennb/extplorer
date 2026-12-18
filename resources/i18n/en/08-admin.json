@@ -108,8 +108,8 @@
     "admin_logs_filter_user_placeholder": "username",
     "admin_logs_filter_action": "Action",
     "admin_logs_filter_action_placeholder": "action",
-    "admin_logs_filter_path": "Path contains",
-    "admin_logs_filter_path_placeholder": "/path",
+    "admin_logs_filter_path": "Details contains",
+    "admin_logs_filter_path_placeholder": "path or event detail",
     "admin_logs_filter_from": "From",
     "admin_logs_filter_to": "To",
     "admin_logs_apply": "Apply",
@@ -120,7 +120,7 @@
     "admin_logs_col_date": "Date",
     "admin_logs_col_user": "User",
     "admin_logs_col_action": "Action",
-    "admin_logs_col_path": "Path",
+    "admin_logs_col_path": "Details",
     "admin_logs_col_ip": "IP",
     "admin_logs_empty": "No log entries match your filters.",
     "admin_logs_empty_filtered_hint": "Adjust or reset the filters to broaden the audit search.",
@@ -177,5 +177,6 @@
     "admin_perm_admin_users": "Manage users",
     "admin_perm_admin_users_desc": "Create, edit and delete users, groups and roles.",
     "admin_perm_admin_settings": "Manage settings",
-    "admin_perm_admin_settings_desc": "Change system settings."
+    "admin_perm_admin_settings_desc": "Change system settings.",
+    "admin_groups_name_required": "Group name is required."
 }

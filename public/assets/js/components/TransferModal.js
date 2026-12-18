@@ -1,7 +1,7 @@
 const TransferModal = {
     template: `
     <div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalTitle">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="transferModalTitle"><i class="ri-send-plane-fill me-2"></i>{{ t('transfer_title', 'Send Files') }}</h5>
