@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="eXtplorer 3 protected share">
     <?php
         $translations = is_array($translations ?? null) ? $translations : [];
         $st = static function (string $key, string $fallback = '') use ($translations): string {
@@ -16,10 +17,11 @@
     ?>
     <title><?= esc($sharedPageTitle) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
+    <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
     <style <?= csp_style_nonce() ?>>
-        body, html { height: 100%; background-color: #f8f9fa; }
+        body, html { height: 100%; background-color: var(--bs-tertiary-bg); }
         body { margin: 0; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
         .shared-password-card { width: 100%; max-width: 420px; border: none; border-radius: 1rem; }
         .shared-password-icon { font-size: 2.5rem; color: var(--bs-primary); }
@@ -33,7 +35,7 @@
             </div>
             <h5 class="mb-2"><?= esc($st('shared_password_required', 'Password Required')) ?></h5>
             <p class="text-muted small mb-4"><?= esc($st('shared_password_protected', 'This share is protected.')) ?></p>
-            
+
             <?php if (session()->getFlashdata('error')): ?>
                 <div class="alert alert-danger small"><?= esc(session()->getFlashdata('error')) ?></div>
             <?php endif; ?>

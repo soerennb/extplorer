@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="eXtplorer 3 web file manager">
     <title>eXtplorer</title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
@@ -15,7 +16,7 @@
         #app { display: flex; flex-direction: column; height: 100%; }
         .main-container { flex: 1; display: flex; overflow: hidden; position: relative; }
         .content-area { flex: 1; overflow: auto; min-width: 0; }
-        
+
         /* Sidebar */
         .sidebar {
             width: 250px;
@@ -57,7 +58,7 @@
                 box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.16);
             }
         }
-        
+
         /* Main Container Drag Over */
         .main-container.drag-over { background-color: var(--bs-primary-bg-subtle); border: 2px dashed var(--bs-primary); }
         .drag-operation-indicator {
@@ -296,6 +297,26 @@
             .app-statusbar-pagesize .form-select {
                 max-width: 76px;
             }
+            .app-navbar .btn-sm,
+            .app-toolbar .btn-sm,
+            .app-statusbar .btn-sm,
+            .content-area .btn-sm,
+            .details-pane .btn-sm,
+            .selection-dock-actions .btn,
+            .details-pane .btn-close,
+            .bookmark-item-action {
+                min-width: 44px;
+                min-height: 44px;
+            }
+            .app-statusbar .form-select-sm { min-height: 44px; }
+            .list-view .file-item { min-height: 44px; }
+            .app-toolbar .btn-sm .d-none {
+                display: none !important;
+            }
+            .details-pane .btn-close { padding: 0.75rem; }
+            .selection-dock-actions .btn { min-width: 44px; min-height: 44px; }
+            .sidebar .file-item,
+            .sidebar .tree-item-interactive { min-height: 44px; }
             .app-statusbar-pagination {
                 width: 100%;
                 order: 3 !important;
@@ -307,9 +328,9 @@
                 --bs-pagination-font-size: 0.8rem;
             }
         }
-        
-        .file-item { 
-            cursor: pointer; 
+
+        .file-item {
+            cursor: pointer;
             border-radius: 4px;
             transition: background-color 0.2s;
             color: var(--bs-body-color);
@@ -335,7 +356,7 @@
         .list-sort-btn:hover { color: var(--bs-body-color); }
         .list-sort-btn:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: 2px; }
         .mount-badge { font-size: 0.65rem; }
-        
+
         /* Grid View */
         .grid-view {
             display: grid;
@@ -344,11 +365,11 @@
             align-content: start;
             width: 100%;
         }
-        .grid-view .file-item { 
-            width: auto; 
-            padding: 10px; 
+        .grid-view .file-item {
+            width: auto;
+            padding: 10px;
             margin: 0;
-            text-align: center; 
+            text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -370,11 +391,11 @@
         }
         @media (min-width: 768px) { .grid-view .file-icon { height: 4.5rem; font-size: 3rem; } }
 
-        .grid-view .file-name { 
-            width: 100%; 
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
+        .grid-view .file-name {
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             font-size: 0.8rem;
         }
         @media (min-width: 768px) { .grid-view .file-name { font-size: 0.9rem; } }
@@ -396,6 +417,7 @@
                 --list-cols: 32px minmax(var(--list-name-min), 1fr) var(--list-size) var(--list-date);
             }
         }
+        .list-view-header-table { width: 100%; }
         .list-view-header {
             display: grid;
             grid-template-columns: var(--list-cols);
@@ -423,29 +445,32 @@
         @media (min-width: 768px) {
             .list-view .file-item { padding: 2px 15px; min-height: 32px; }
         }
+        @media (max-width: 767.98px) {
+            .list-view .file-item { min-height: 44px; padding: 8px 15px; }
+        }
 
-        .list-view .file-icon { 
-            font-size: 1.2rem; 
-            width: 24px; 
+        .list-view .file-icon {
+            font-size: 1.2rem;
+            width: 24px;
             min-width: 24px;
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
             justify-self: center;
         }
-        .list-view .file-name { 
-            flex: 1; 
-            text-overflow: ellipsis; 
+        .list-view .file-name {
+            flex: 1;
+            text-overflow: ellipsis;
             overflow: hidden;
             line-height: 1.2;
             min-width: 0;
         }
-        
+
         .list-view .file-meta-col {
             display: none; /* Hide on mobile */
-            font-size: 0.8rem; 
-            color: var(--bs-secondary-color); 
-            margin-left: 15px; 
+            font-size: 0.8rem;
+            color: var(--bs-secondary-color);
+            margin-left: 15px;
             text-align: right;
         }
         .list-view .file-meta-col,
@@ -460,13 +485,20 @@
             .list-view .file-meta-col { display: block; }
         }
         .rotate-90 { transform: rotate(90deg); }
-        
+
         [v-cloak] { display: none; }
-        
+
         [data-bs-theme="dark"] .navbar { background-color: var(--bs-body-bg) !important; border-bottom: 1px solid var(--bs-border-color); }
         [data-bs-theme="light"] .navbar { background-color: var(--bs-dark) !important; }
-        
+
         .dropdown-menu { box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); }
+        .min-w-0 { min-width: 0; }
+        .email-setup-action { --bs-btn-bg: #0a58ca; --bs-btn-border-color: #0a58ca; --bs-btn-hover-bg: #084298; --bs-btn-hover-border-color: #084298; --bs-btn-active-bg: #06357a; --bs-btn-active-border-color: #06357a; }
+        .file-item-btn { border: 0; background: transparent; color: var(--bs-body-color); }
+        .version-label { color: var(--bs-primary-text-emphasis) !important; }
+        .app-toolbar .btn-outline-secondary { --bs-btn-color: #545b62; --bs-btn-border-color: #545b62; --bs-btn-hover-bg: #545b62; --bs-btn-hover-border-color: #545b62; --bs-btn-active-bg: #495057; --bs-btn-active-border-color: #495057; }
+        .app-toolbar .btn-outline-success { --bs-btn-color: #146c43; --bs-btn-border-color: #146c43; --bs-btn-hover-bg: #146c43; --bs-btn-hover-border-color: #146c43; --bs-btn-active-bg: #0f5132; --bs-btn-active-border-color: #0f5132; }
+        .app-toolbar .btn-outline-danger { --bs-btn-color: #b02a37; --bs-btn-border-color: #b02a37; --bs-btn-hover-bg: #b02a37; --bs-btn-hover-border-color: #b02a37; --bs-btn-active-bg: #842029; --bs-btn-active-border-color: #842029; }
         .icon-large { font-size: 4rem; }
         .thumb-grid { width: 100%; height: 100%; object-fit: cover; }
 
@@ -487,8 +519,12 @@
         .preview-modal-body { min-height: 400px; background: #000; }
         .preview-pdf-frame { height: 80vh; border: none; }
         .tree-indent { padding-left: 15px; }
-        .tree-item-interactive { cursor: pointer; user-select: none; color: var(--bs-body-color); }
+        .tree-item-interactive { cursor: pointer; user-select: none; color: var(--bs-body-color); padding: 0.25rem 0.5rem; }
         .tree-item-interactive:hover { background-color: var(--bs-tertiary-bg); }
+        .tree-select-btn { min-width: 0; color: inherit; text-decoration: none; font-size: inherit; line-height: 1.35; border: 0; background: transparent; padding: 0; text-align: left; box-shadow: none; }
+        .tree-select-btn:hover, .tree-select-btn:focus { color: inherit; background: transparent; }
+        .tree-toggle-btn { width: 1.25rem; height: 1.25rem; padding: 0; border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: none; }
+        .tree-select-btn:focus-visible, .tree-toggle-btn:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: 4px; }
         .tree-toggle { transition: transform 0.2s; }
         .tree-folder { color: #ffc107; }
         .tree-folder-selected { color: #fff; }

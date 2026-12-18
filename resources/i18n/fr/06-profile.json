@@ -4,8 +4,9 @@
     "language": "Langue",
     "language_desc": "Choisissez la langue de l'interface pour ce navigateur.",
     "language_updated": "Langue mise à jour",
-    "language_english": "Anglais",
-    "language_german": "Allemand",
+    "language_english": "English",
+    "language_german": "Deutsch",
     "language_french": "Français",
-    "language_slovak": "Slovaque"
+    "language_slovak": "Slovenčina",
+    "webdav_device_label": "Nom de l’appareil"
 }

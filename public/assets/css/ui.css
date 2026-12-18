@@ -30,6 +30,16 @@
     border-radius: var(--bs-border-radius);
     font-weight: 500;
 }
+.swal2-popup .swal2-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+.swal2-popup .swal2-actions {
+    gap: 0.5rem;
+}
+.swal2-popup .swal2-input {
+    margin: 0.5rem 0;
+}
 
 /* The app shell is a fixed 100% height layout; SweetAlert2's height:auto
    would collapse it behind every dialog. */

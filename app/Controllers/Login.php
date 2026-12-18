@@ -107,10 +107,10 @@ class Login extends BaseController
             } catch (\Throwable $e) {
                 return redirect()->back()->with('error', $this->remoteConnectionErrorMessage($e, $loginMessages));
             }
-            
+
             try {
                 $this->openRemoteConnection($mode, $host, $username, $password, $port, $fingerprint, $tlsPin, $authMethod, $privateKey, $publicKey, $passphrase);
-                
+
                 $auth = new AuthenticationService();
                 $auth->startRemoteSession($username, [
                     'mode' => $mode,
@@ -147,17 +147,17 @@ class Login extends BaseController
                 if (!$code) {
                     return redirect()->back()->withInput()->with('2fa_required', '1');
                 }
-                
+
                 $service = new \App\Services\TwoFactorService();
                 $secret = $userModel->get2faSecret($username);
-                
+
                 if (!$service->verifyCode($secret, $code)) {
                      $validRecovery = $userModel->consumeRecoveryCode($username, trim((string)$code), (int)($user['auth_version'] ?? 1));
                      if ($validRecovery) {
                          $user['auth_version'] = (int)($user['auth_version'] ?? 1) + 1;
                          LogService::log('Use recovery code', '', 'Recovery code consumed', $username);
                      }
-                     
+
                      if (!$validRecovery) {
                          return redirect()->back()->withInput()->with('2fa_required', '1')->with('error', $loginMessages['login_invalid_2fa']);
                      }
@@ -165,7 +165,7 @@ class Login extends BaseController
             }
 
             if (!(new AuthenticationService($userModel))->startLocalSession($user)) {
-                return redirect()->back()->with('error', $loginMessages['login_invalid_credentials']);
+                return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
             }
 
             $remember = new RememberMeService();
@@ -179,7 +179,7 @@ class Login extends BaseController
 
             return $response;
         } else {
-            return redirect()->back()->with('error', $loginMessages['login_invalid_credentials']);
+            return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
         }
     }
 
@@ -376,6 +376,7 @@ class Login extends BaseController
             'login_security_note',
             'login_sign_in',
             'login_subtitle',
+            'login_subtitle_local',
             'username',
             'password',
             'login_connection_mode',

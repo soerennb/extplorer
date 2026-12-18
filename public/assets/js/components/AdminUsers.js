@@ -102,7 +102,11 @@ const AdminUsers = {
                     </div>
                     <div class="col-md-12">
                         <label class="form-label small d-block">{{ t('admin_users_field_groups', 'Groups') }}</label>
-                        <div class="d-flex flex-wrap gap-2">
+                        <div v-if="Object.keys(groupsList).length === 0" class="small text-muted">
+                            {{ t('admin_users_no_groups', 'No groups defined yet.') }}
+                            <a href="#groups" class="ms-1" @click.prevent="goToGroups">{{ t('admin_users_manage_groups', 'Manage groups') }}</a>
+                        </div>
+                        <div v-else class="d-flex flex-wrap gap-2">
                             <div v-for="(roles, gname) in groupsList" :key="gname" class="form-check small">
                                 <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external'">
                                 <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ gname }}</label>
@@ -116,16 +120,18 @@ const AdminUsers = {
                                 {{ effectivePermissions.loading ? '…' : t('admin_users_refresh', 'Refresh') }}
                             </button>
                         </div>
+                        <div class="form-text mb-1">{{ t('admin_users_effective_hint', 'Permissions inherited from the user’s role and groups.') }}</div>
                         <div v-if="effectivePermissions.loading" class="text-muted small">{{ t('admin_users_loading_perms', 'Loading permissions…') }}</div>
                         <div v-else-if="effectivePermissions.perms.length === 0" class="text-muted small">{{ t('admin_users_no_perms', 'No permissions resolved.') }}</div>
                         <div v-else class="d-flex flex-wrap gap-1">
-                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary border border-primary-subtle admin-badge">{{ perm }}</span>
+                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
                         </div>
                     </div>
                 </div>
                 <div v-if="!isNew" class="form-check mt-3">
-                    <input id="adminUserDisabled" type="checkbox" class="form-check-input" v-model="editingUser.disabled" :disabled="editingUser.username === currentUsername">
+                    <input id="adminUserDisabled" type="checkbox" class="form-check-input" v-model="editingUser.disabled" :disabled="editingUser.username === currentUsername" :aria-describedby="editingUser.username === currentUsername ? 'adminUserDisabledHint' : null">
                     <label class="form-check-label small" for="adminUserDisabled">{{ t('external_auth_block_account') }}</label>
+                    <div v-if="editingUser.username === currentUsername" id="adminUserDisabledHint" class="form-text">{{ t('admin_users_block_self', 'You cannot block your own account.') }}</div>
                 </div>
                 <div class="mt-3 text-end">
                     <button class="btn btn-secondary btn-sm me-2" @click="cancelEdit" :disabled="isSavingUser">{{ t('cancel', 'Cancel') }}</button>
@@ -209,6 +215,12 @@ const AdminUsers = {
             } catch (e) {
                 // Non-blocking
             }
+        },
+        goToGroups() {
+            window.location.hash = '#groups';
+        },
+        permissionLabel(permission) {
+            return permission === '*' ? this.t('admin_users_effective_all', 'All permissions (administrator)') : permission;
         },
         showAddForm() {
             this.isNew = true;

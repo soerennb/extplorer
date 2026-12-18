@@ -11,7 +11,7 @@ const AdminSettings = {
     },
     render: ((Vue) => {
 const _Vue = Vue
-const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
+const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = _Vue
 
 const _hoisted_1 = {
   key: 0,
@@ -182,59 +182,63 @@ const _hoisted_130 = { class: "col-md-4" }
 const _hoisted_131 = { class: "form-label small fw-bold" }
 const _hoisted_132 = ["onUpdate:modelValue", "aria-label"]
 const _hoisted_133 = { class: "form-text" }
-const _hoisted_134 = { key: 4 }
-const _hoisted_135 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_136 = { class: "row g-3" }
-const _hoisted_137 = { class: "col-md-6" }
-const _hoisted_138 = { class: "form-label small fw-bold" }
-const _hoisted_139 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_140 = { class: "form-text" }
-const _hoisted_141 = { class: "col-md-6" }
-const _hoisted_142 = { class: "form-check form-switch mb-2" }
-const _hoisted_143 = ["onUpdate:modelValue"]
-const _hoisted_144 = {
+const _hoisted_134 = {
+  key: 0,
+  class: "alert alert-warning small mt-2 mb-0"
+}
+const _hoisted_135 = { key: 4 }
+const _hoisted_136 = { class: "border-bottom pb-2 mb-3" }
+const _hoisted_137 = { class: "row g-3" }
+const _hoisted_138 = { class: "col-md-6" }
+const _hoisted_139 = { class: "form-label small fw-bold" }
+const _hoisted_140 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_141 = { class: "form-text" }
+const _hoisted_142 = { class: "col-md-6" }
+const _hoisted_143 = { class: "form-check form-switch mb-2" }
+const _hoisted_144 = ["onUpdate:modelValue"]
+const _hoisted_145 = {
   class: "form-check-label small fw-bold",
   for: "remoteLoginEnabled"
 }
-const _hoisted_145 = { class: "form-label small fw-bold" }
-const _hoisted_146 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_147 = { class: "form-text" }
-const _hoisted_148 = { key: 5 }
-const _hoisted_149 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_150 = { class: "row g-3" }
-const _hoisted_151 = { class: "col-md-6" }
-const _hoisted_152 = { class: "form-label small fw-bold" }
-const _hoisted_153 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_154 = { class: "form-text" }
-const _hoisted_155 = { key: 6 }
-const _hoisted_156 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_157 = { class: "row g-3" }
-const _hoisted_158 = { class: "col-md-4" }
-const _hoisted_159 = { class: "form-label small fw-bold" }
-const _hoisted_160 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_161 = { class: "form-text" }
-const _hoisted_162 = { class: "border-bottom pb-2 mb-3 mt-4" }
-const _hoisted_163 = { class: "row g-3" }
-const _hoisted_164 = { class: "col-md-12" }
-const _hoisted_165 = { class: "form-check form-switch mb-0" }
-const _hoisted_166 = ["onUpdate:modelValue"]
-const _hoisted_167 = {
+const _hoisted_146 = { class: "form-label small fw-bold" }
+const _hoisted_147 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_148 = { class: "form-text" }
+const _hoisted_149 = { key: 5 }
+const _hoisted_150 = { class: "border-bottom pb-2 mb-3" }
+const _hoisted_151 = { class: "row g-3" }
+const _hoisted_152 = { class: "col-md-6" }
+const _hoisted_153 = { class: "form-label small fw-bold" }
+const _hoisted_154 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_155 = { class: "form-text" }
+const _hoisted_156 = { key: 6 }
+const _hoisted_157 = { class: "border-bottom pb-2 mb-3" }
+const _hoisted_158 = { class: "row g-3" }
+const _hoisted_159 = { class: "col-md-4" }
+const _hoisted_160 = { class: "form-label small fw-bold" }
+const _hoisted_161 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_162 = { class: "form-text" }
+const _hoisted_163 = { class: "border-bottom pb-2 mb-3 mt-4" }
+const _hoisted_164 = { class: "row g-3" }
+const _hoisted_165 = { class: "col-md-12" }
+const _hoisted_166 = { class: "form-check form-switch mb-0" }
+const _hoisted_167 = ["onUpdate:modelValue"]
+const _hoisted_168 = {
   class: "form-check-label small fw-bold",
   for: "adminDavEnabled"
 }
-const _hoisted_168 = { class: "form-text mt-1" }
-const _hoisted_169 = { class: "mt-4 pt-3 border-top text-end" }
-const _hoisted_170 = {
+const _hoisted_169 = { class: "form-text mt-1" }
+const _hoisted_170 = { class: "mt-4 pt-3 border-top text-end" }
+const _hoisted_171 = {
   key: 0,
   class: "text-warning small mb-2 text-start"
 }
-const _hoisted_171 = ["onClick", "disabled"]
 const _hoisted_172 = ["onClick", "disabled"]
-const _hoisted_173 = ["disabled"]
+const _hoisted_173 = ["onClick", "disabled"]
+const _hoisted_174 = ["disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, withModifiers: _withModifiers, normalizeClass: _normalizeClass, createElementVNode: _createElementVNode, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, withModifiers: _withModifiers, normalizeClass: _normalizeClass, createElementVNode: _createElementVNode, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, createTextVNode: _createTextVNode } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
       error
@@ -697,60 +701,69 @@ return function render(_ctx, _cache) {
                           ]
                         ]),
                         _createElementVNode("div", _hoisted_133, _toDisplayString(t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.')), 1 /* TEXT */)
-                      ])
+                      ]),
+                      phpUploadLimitWarning
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_134, [
+                            _cache[0] || (_cache[0] = _createElementVNode("i", {
+                              class: "ri-alert-line me-1",
+                              "aria-hidden": "true"
+                            }, null, -1 /* CACHED */)),
+                            _createTextVNode(_toDisplayString(phpUploadLimitWarning), 1 /* TEXT */)
+                          ]))
+                        : _createCommentVNode("v-if", true)
                     ])
                   ]))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'mounts')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_134, [
-                    _createElementVNode("h6", _hoisted_135, _toDisplayString(t('admin_settings_mounts_heading', 'External Mounts')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_136, [
-                      _createElementVNode("div", _hoisted_137, [
-                        _createElementVNode("label", _hoisted_138, _toDisplayString(t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", _hoisted_135, [
+                    _createElementVNode("h6", _hoisted_136, _toDisplayString(t('admin_settings_mounts_heading', 'External Mounts')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_137, [
+                      _createElementVNode("div", _hoisted_138, [
+                        _createElementVNode("label", _hoisted_139, _toDisplayString(t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("textarea", {
                           class: "form-control form-control-sm",
                           rows: "4",
                           "onUpdate:modelValue": $event => ((settings.mount_root_allowlist_text) = $event),
                           "aria-label": t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)'),
                           placeholder: t('admin_settings_mounts_allowlist_placeholder', '/srv/data\\n/mnt/storage')
-                        }, null, 8 /* PROPS */, _hoisted_139), [
+                        }, null, 8 /* PROPS */, _hoisted_140), [
                           [_vModelText, settings.mount_root_allowlist_text]
                         ]),
-                        _createElementVNode("div", _hoisted_140, _toDisplayString(t('admin_settings_mounts_allowlist_hint', 'Only paths under these roots can be mounted. Leave empty to disable external mounts.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_141, _toDisplayString(t('admin_settings_mounts_allowlist_hint', 'Only paths under these roots can be mounted. Leave empty to disable external mounts.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_141, [
-                        _createElementVNode("div", _hoisted_142, [
+                      _createElementVNode("div", _hoisted_142, [
+                        _createElementVNode("div", _hoisted_143, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "remoteLoginEnabled",
                             "onUpdate:modelValue": $event => ((settings.remote_login_enabled) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_143), [
+                          }, null, 8 /* PROPS */, _hoisted_144), [
                             [_vModelCheckbox, settings.remote_login_enabled]
                           ]),
-                          _createElementVNode("label", _hoisted_144, _toDisplayString(t('admin_settings_remote_login_enabled', 'Enable direct remote login')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_145, _toDisplayString(t('admin_settings_remote_login_enabled', 'Enable direct remote login')), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("label", _hoisted_145, _toDisplayString(t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')), 1 /* TEXT */),
+                        _createElementVNode("label", _hoisted_146, _toDisplayString(t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("textarea", {
                           class: "form-control form-control-sm",
                           rows: "4",
                           "onUpdate:modelValue": $event => ((settings.remote_endpoint_allowlist_text) = $event),
                           "aria-label": t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)'),
                           placeholder: t('admin_settings_remote_endpoint_allowlist_placeholder', 'sftp://files.example.com:22\\nftps://ftp.example.com:990')
-                        }, null, 8 /* PROPS */, _hoisted_146), [
+                        }, null, 8 /* PROPS */, _hoisted_147), [
                           [_vModelText, settings.remote_endpoint_allowlist_text]
                         ]),
-                        _createElementVNode("div", _hoisted_147, _toDisplayString(t('admin_settings_remote_endpoint_allowlist_hint', 'Use protocol://hostname:port. Empty means deny all remote connections; wildcards and open networks are not accepted.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_148, _toDisplayString(t('admin_settings_remote_endpoint_allowlist_hint', 'Use protocol://hostname:port. Empty means deny all remote connections; wildcards and open networks are not accepted.')), 1 /* TEXT */)
                       ])
                     ])
                   ]))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'logging')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_148, [
-                    _createElementVNode("h6", _hoisted_149, _toDisplayString(t('admin_settings_logging_heading', 'Audit Logging')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_150, [
-                      _createElementVNode("div", _hoisted_151, [
-                        _createElementVNode("label", _hoisted_152, _toDisplayString(t('admin_settings_logging_retention', 'Retention Count')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", _hoisted_149, [
+                    _createElementVNode("h6", _hoisted_150, _toDisplayString(t('admin_settings_logging_heading', 'Audit Logging')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_151, [
+                      _createElementVNode("div", _hoisted_152, [
+                        _createElementVNode("label", _hoisted_153, _toDisplayString(t('admin_settings_logging_retention', 'Retention Count')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
                           type: "number",
                           min: "100",
@@ -759,7 +772,7 @@ return function render(_ctx, _cache) {
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.log_retention_count) = $event),
                           "aria-label": t('admin_settings_logging_retention', 'Retention Count')
-                        }, null, 8 /* PROPS */, _hoisted_153), [
+                        }, null, 8 /* PROPS */, _hoisted_154), [
                           [
                             _vModelText,
                             settings.log_retention_count,
@@ -767,17 +780,17 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_154, _toDisplayString(t('admin_settings_logging_retention_hint', 'How many recent audit log entries to keep (100-20000).')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_155, _toDisplayString(t('admin_settings_logging_retention_hint', 'How many recent audit log entries to keep (100-20000).')), 1 /* TEXT */)
                       ])
                     ])
                   ]))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'security')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_155, [
-                    _createElementVNode("h6", _hoisted_156, _toDisplayString(t('admin_settings_security_heading', 'Session Security')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_157, [
-                      _createElementVNode("div", _hoisted_158, [
-                        _createElementVNode("label", _hoisted_159, _toDisplayString(t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", _hoisted_156, [
+                    _createElementVNode("h6", _hoisted_157, _toDisplayString(t('admin_settings_security_heading', 'Session Security')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_158, [
+                      _createElementVNode("div", _hoisted_159, [
+                        _createElementVNode("label", _hoisted_160, _toDisplayString(t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
                           type: "number",
                           min: "0",
@@ -785,7 +798,7 @@ return function render(_ctx, _cache) {
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.session_idle_timeout_minutes) = $event),
                           "aria-label": t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')
-                        }, null, 8 /* PROPS */, _hoisted_160), [
+                        }, null, 8 /* PROPS */, _hoisted_161), [
                           [
                             _vModelText,
                             settings.session_idle_timeout_minutes,
@@ -793,31 +806,31 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_161, _toDisplayString(t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_162, _toDisplayString(t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.')), 1 /* TEXT */)
                       ])
                     ]),
-                    _createElementVNode("h6", _hoisted_162, _toDisplayString(t('admin_settings_dav_heading', 'WebDAV')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_163, [
-                      _createElementVNode("div", _hoisted_164, [
-                        _createElementVNode("div", _hoisted_165, [
+                    _createElementVNode("h6", _hoisted_163, _toDisplayString(t('admin_settings_dav_heading', 'WebDAV')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_164, [
+                      _createElementVNode("div", _hoisted_165, [
+                        _createElementVNode("div", _hoisted_166, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminDavEnabled",
                             "onUpdate:modelValue": $event => ((settings.webdav_enabled) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_166), [
+                          }, null, 8 /* PROPS */, _hoisted_167), [
                             [_vModelCheckbox, settings.webdav_enabled]
                           ]),
-                          _createElementVNode("label", _hoisted_167, _toDisplayString(t('admin_settings_dav_enabled', 'Enable WebDAV')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_168, _toDisplayString(t('admin_settings_dav_enabled', 'Enable WebDAV')), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("div", _hoisted_168, _toDisplayString(t('admin_settings_dav_enabled_hint', 'Allow users to access files via WebDAV.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_169, _toDisplayString(t('admin_settings_dav_enabled_hint', 'Allow users to access files via WebDAV.')), 1 /* TEXT */)
                       ])
                     ])
                   ]))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_169, [
+              _createElementVNode("div", _hoisted_170, [
                 settingsDirty
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_170, _toDisplayString(t('admin_settings_unsaved', 'You have unsaved settings changes.')), 1 /* TEXT */))
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_171, _toDisplayString(t('admin_settings_unsaved', 'You have unsaved settings changes.')), 1 /* TEXT */))
                   : _createCommentVNode("v-if", true),
                 (settingsTab === 'email')
                   ? (_openBlock(), _createElementBlock("button", {
@@ -826,7 +839,7 @@ return function render(_ctx, _cache) {
                       class: "btn btn-outline-secondary btn-sm me-2",
                       onClick: validateEmailSettings,
                       disabled: !settings || settingsDirty || isValidatingEmail
-                    }, _toDisplayString(isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate')), 9 /* TEXT, PROPS */, _hoisted_171))
+                    }, _toDisplayString(isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate')), 9 /* TEXT, PROPS */, _hoisted_172))
                   : _createCommentVNode("v-if", true),
                 (settingsTab === 'email')
                   ? (_openBlock(), _createElementBlock("button", {
@@ -835,13 +848,13 @@ return function render(_ctx, _cache) {
                       class: "btn btn-outline-secondary btn-sm me-2",
                       onClick: testEmail,
                       disabled: !settings || settingsDirty || isTestingEmail
-                    }, _toDisplayString(isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email')), 9 /* TEXT, PROPS */, _hoisted_172))
+                    }, _toDisplayString(isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email')), 9 /* TEXT, PROPS */, _hoisted_173))
                   : _createCommentVNode("v-if", true),
                 _createElementVNode("button", {
                   type: "submit",
                   class: "btn btn-primary btn-sm",
                   disabled: !settingsDirty || isSavingSettings
-                }, _toDisplayString(isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings')), 9 /* TEXT, PROPS */, _hoisted_173)
+                }, _toDisplayString(isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings')), 9 /* TEXT, PROPS */, _hoisted_174)
               ])
             ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_19)
           ]))
@@ -853,6 +866,7 @@ return function render(_ctx, _cache) {
         return {
             settings: null,
             settingsOriginal: null,
+            systemInfo: null,
             settingsTab: this.initialTab || 'email',
             emailValidation: { ok: null, message: '', timeoutId: null },
             error: null,
@@ -869,6 +883,18 @@ return function render(_ctx, _cache) {
             } catch (e) {
                 return false;
             }
+        },
+        phpUploadLimitWarning() {
+            if (!this.settings || !this.systemInfo) return '';
+            const configured = Number(this.settings.upload_max_file_mb) || 0;
+            const phpBytes = this.parseIniSize(this.systemInfo.upload_max_filesize);
+            if (configured > 0 && phpBytes > 0 && phpBytes < configured * 1024 * 1024) {
+                return this.t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
+                    php: this.systemInfo.upload_max_filesize,
+                    configured: configured + ' MB'
+                });
+            }
+            return '';
         }
     },
     watch: {
@@ -894,10 +920,17 @@ return function render(_ctx, _cache) {
             }
             return value;
         },
+        parseIniSize(value) {
+            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
+            if (!match) return 0;
+            const multipliers = { '': 1, k: 1024, m: 1024 * 1024, g: 1024 * 1024 * 1024, t: 1024 * 1024 * 1024 * 1024 };
+            return Math.round(Number(match[1]) * (multipliers[match[2].toLowerCase()] || 1));
+        },
         async loadSettings() {
             this.error = null;
             try {
                 this.settings = await Api.get('settings');
+                this.systemInfo = await Api.get('system').catch(() => null);
                 if (!this.settings.mount_root_allowlist_text && Array.isArray(this.settings.mount_root_allowlist)) {
                     this.settings.mount_root_allowlist_text = this.settings.mount_root_allowlist.join('\n');
                 }

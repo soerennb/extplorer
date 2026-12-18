@@ -1,36 +1,48 @@
 const AdminApp = {
     template: `
     <div class="admin-page">
-        <aside class="admin-sidebar border-end">
-            <div class="admin-sidebar-header">
+        <aside class="admin-sidebar border-end offcanvas-lg offcanvas-start" id="adminSidebarOffcanvas" tabindex="-1" :aria-label="t('admin_console', 'Admin Console')">
+            <div class="offcanvas-header d-lg-none">
+                <div class="fw-semibold">{{ t('admin_console', 'Admin Console') }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebarOffcanvas" :aria-label="t('close', 'Close')"></button>
+            </div>
+            <div class="admin-sidebar-header d-none d-lg-block">
                 <div class="fw-semibold">{{ t('admin_console', 'Admin Console') }}</div>
                 <div class="small text-muted">{{ t('app_name', 'eXtplorer 3') }}</div>
             </div>
-            <nav class="nav flex-column admin-sidebar-nav">
-                <a v-for="item in navItems"
-                   :key="item.section"
-                   href="#"
-                   class="nav-link d-flex align-items-center gap-2"
-                   :class="{ active: activeSection === item.section }"
-                   @click.prevent="navigate(item.section, item.section === 'settings' ? activeSettingsTab : null)">
-                    <i :class="item.icon" aria-hidden="true"></i>
-                    <span>{{ t(item.labelKey, item.labelFallback) }}</span>
-                </a>
-            </nav>
-            <div class="admin-sidebar-footer small text-muted">
-                <div>{{ t('admin_signed_in_as', 'Signed in as') }}</div>
-                <div class="fw-semibold text-body">{{ currentUsername }}</div>
+            <div class="offcanvas-body admin-sidebar-body">
+                <nav class="nav flex-column admin-sidebar-nav">
+                    <a v-for="item in navItems"
+                       :key="item.section"
+                       href="#"
+                       class="nav-link d-flex align-items-center gap-2"
+                       :class="{ active: activeSection === item.section }"
+                       @click.prevent="navigate(item.section, item.section === 'settings' ? activeSettingsTab : null)">
+                        <i :class="item.icon" aria-hidden="true"></i>
+                        <span>{{ t(item.labelKey, item.labelFallback) }}</span>
+                    </a>
+                </nav>
+                <div class="admin-sidebar-footer small text-muted">
+                    <div>{{ t('admin_signed_in_as', 'Signed in as') }}</div>
+                    <div class="fw-semibold text-body">{{ currentUsername }}</div>
+                </div>
             </div>
         </aside>
 
         <main class="admin-main">
+            <div class="admin-mobile-bar d-flex d-lg-none align-items-center gap-2 px-3 py-2 border-bottom bg-body">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#adminSidebarOffcanvas" :aria-label="t('menu', 'Menu')">
+                    <i class="ri-menu-line" aria-hidden="true"></i>
+                </button>
+                <span class="fw-semibold text-truncate">{{ t('admin_console', 'Admin Console') }}</span>
+            </div>
             <div class="admin-main-header border-bottom">
-                <div>
+                <div class="min-w-0">
                     <h1 class="h5 mb-1">{{ activeLabel }}</h1>
                     <div class="small text-muted">{{ activeDescription }}</div>
                 </div>
                 <div class="d-flex gap-2">
-                    <a class="btn btn-outline-secondary btn-sm btn-icon-label" :href="baseUrl">
+                    <a class="btn btn-outline-secondary btn-sm btn-icon-label text-nowrap" :href="baseUrl">
                         <i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{ t('admin_back_to_file_manager', 'Back to File Manager') }}</span>
                     </a>
                 </div>
@@ -155,6 +167,12 @@ const AdminApp = {
 
             this.activeSection = nextSection;
         },
+        closeMobileNav() {
+            if (typeof window === 'undefined' || window.innerWidth >= 992) return;
+            const el = document.getElementById('adminSidebarOffcanvas');
+            const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
+            if (instance) instance.hide();
+        },
         navigate(section, tab = null) {
             if (!this.navItems.some((item) => item.section === section)) return;
             this.activeSection = section;
@@ -162,6 +180,7 @@ const AdminApp = {
                 this.activeSettingsTab = tab;
             }
             this.updateHash();
+            this.closeMobileNav();
         },
         handleSettingsTabChange(tab) {
             this.activeSettingsTab = tab || 'email';

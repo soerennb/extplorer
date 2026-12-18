@@ -427,7 +427,7 @@ return function render(_ctx, _cache) {
             return formatDate(ts);
         });
 
-        const formatDate = (ts) => new Date(ts * 1000).toLocaleString();
+        const formatDate = (ts) => i18n.formatDate(ts);
         const expiryHuman = (ts) => {
             if (!ts) return t('share_no_expiry', 'No expiry');
             const now = Math.floor(Date.now() / 1000);

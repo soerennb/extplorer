@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="eXtplorer 3 administration console">
     <title>eXtplorer Admin</title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
@@ -20,7 +21,9 @@
             display: flex;
             flex-direction: column;
             background: var(--bs-tertiary-bg);
+            flex-shrink: 0;
         }
+        .admin-sidebar-body { display: flex; flex-direction: column; flex: 1; padding: 0; }
         .admin-sidebar-header {
             padding: 1rem;
             border-bottom: 1px solid var(--bs-border-color);
@@ -43,6 +46,12 @@
         }
 
         .admin-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .admin-mobile-bar {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            min-height: 48px;
+        }
         .admin-main-header {
             padding: 1rem 1.25rem;
             display: flex;
@@ -58,8 +67,10 @@
 
         @media (max-width: 991.98px) {
             .admin-page { flex-direction: column; }
-            .admin-sidebar { width: 100%; border-right: none !important; border-bottom: 1px solid var(--bs-border-color); }
-            .admin-main-header { position: static; }
+            .admin-sidebar { width: 280px !important; border-right: 1px solid var(--bs-border-color) !important; border-bottom: none !important; }
+            .admin-main-header { position: static; flex-wrap: wrap; padding: 0.75rem 1rem; gap: 0.5rem; }
+            .admin-main-header .btn { white-space: nowrap; }
+            .admin-main-body { padding: 1rem 0.75rem; }
         }
 
         .admin-note { font-size: 0.75rem; }

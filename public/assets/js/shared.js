@@ -556,11 +556,22 @@ function createSharedApp(config) {
                 const i = Math.floor(Math.log(b) / Math.log(k));
                 return parseFloat((b / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
             };
-            const formatDate = (t) => new Date(t * 1000).toLocaleDateString();
+            const formatDate = (t) => {
+                try {
+                    return new Intl.DateTimeFormat(locale || 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(t * 1000));
+                } catch (e) {
+                    return new Date(t * 1000).toLocaleDateString();
+                }
+            };
 
             onMounted(() => {
-                loadPath();
-                previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+                if (!isFile) {
+                    loadPath();
+                }
+                const previewEl = document.getElementById('previewModal');
+                if (previewEl) {
+                    previewModal = new bootstrap.Modal(previewEl);
+                }
             });
 
             return {

@@ -34,10 +34,19 @@ const UploadModal = {
                         <div>{{ t('upload_select_target_folder', 'Open a writable folder before uploading files.') }}</div>
                     </div>
 
+                    <div class="d-flex flex-wrap gap-2 small text-muted mb-3">
+                        <span><i class="ri-folder-line me-1" aria-hidden="true"></i>{{ t('upload_target_folder', 'Uploading to: {path}', { path: '/' + (store.cwd || '') }) }}</span>
+                        <span class="ms-md-auto"><i class="ri-database-2-line me-1" aria-hidden="true"></i>{{ maxSizeLabel }}</span>
+                    </div>
+                    <div v-if="phpLimitWarning" class="alert alert-warning small py-2">
+                        <i class="ri-alert-line me-1" aria-hidden="true"></i>{{ phpLimitWarning }}
+                    </div>
+
                     <div class="row g-3 mb-3">
                         <div class="col-md-7">
                             <label class="form-label small fw-bold" for="uploadConflictSelect">{{ t('upload_conflict_label', 'If a file already exists') }}</label>
                             <select id="uploadConflictSelect" class="form-select form-select-sm" v-model="conflictMode" :disabled="uploading">
+                                <option value="ask">{{ t('upload_conflict_ask', 'Ask each time') }}</option>
                                 <option value="replace">{{ t('upload_conflict_replace', 'Replace existing file') }}</option>
                                 <option value="skip">{{ t('upload_conflict_skip', 'Skip the new file') }}</option>
                                 <option value="keep_both">{{ t('upload_conflict_keep_both', 'Keep both files') }}</option>
@@ -124,8 +133,8 @@ const UploadModal = {
         const folderInput = ref(null);
         const uploading = ref(false);
         const configLoading = ref(false);
-        const conflictMode = ref('replace');
-        const config = reactive({ allowed: [], blocked: [], system: [] });
+        const conflictMode = ref('ask');
+        const config = reactive({ allowed: [], blocked: [], system: [], uploadMaxFileMb: 0, phpUploadMax: '' });
         let modalInstance = null;
         let nextId = 1;
 
@@ -136,6 +145,8 @@ const UploadModal = {
                 config.allowed = res.allowed_extensions ? res.allowed_extensions.split(',').map(s => s.trim().toLowerCase()) : [];
                 config.blocked = res.blocked_extensions ? res.blocked_extensions.split(',').map(s => s.trim().toLowerCase()) : [];
                 config.system = res.system_blocklist || [];
+                config.uploadMaxFileMb = Number(res.upload_max_file_mb) || 0;
+                config.phpUploadMax = String(res.php_upload_max_filesize || '');
             } catch(e) { console.error(e); }
             finally { configLoading.value = false; }
         };
@@ -221,6 +232,53 @@ const UploadModal = {
         }, 0));
         const totalProgress = computed(() => totalBytes.value > 0 ? Math.round((totalUploadedBytes.value / totalBytes.value) * 100) : 0);
 
+        const parseIniSize = (value) => {
+            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
+            if (!match) return 0;
+            const multipliers = { '': 1, k: 1024, m: 1024 * 1024, g: 1024 * 1024 * 1024, t: 1024 * 1024 * 1024 * 1024 };
+            return Math.round(Number(match[1]) * (multipliers[match[2].toLowerCase()] || 1));
+        };
+
+        const configuredMaxBytes = computed(() => config.uploadMaxFileMb > 0 ? config.uploadMaxFileMb * 1024 * 1024 : 0);
+        const phpMaxBytes = computed(() => parseIniSize(config.phpUploadMax));
+        const effectiveMaxBytes = computed(() => {
+            const configured = configuredMaxBytes.value;
+            const php = phpMaxBytes.value;
+            if (configured > 0 && php > 0) return Math.min(configured, php);
+            return configured || php || 0;
+        });
+        const maxSizeLabel = computed(() => {
+            if (!effectiveMaxBytes.value) return t('upload_max_size_unlimited', 'No size limit configured');
+            return t('upload_max_size', 'Max file size: {size}', { size: formatSize(effectiveMaxBytes.value) });
+        });
+        const phpLimitWarning = computed(() => {
+            if (configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value) {
+                return t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
+                    php: config.phpUploadMax,
+                    configured: config.uploadMaxFileMb + ' MB'
+                });
+            }
+            return '';
+        });
+
+        const askConflict = async (name, path) => {
+            const choice = await Swal.fire({
+                icon: 'warning',
+                title: t('upload_conflict_ask_title', 'File already exists'),
+                text: t('upload_conflict_ask_text', '"{name}" already exists in {path}. Choose what to do.', { name, path: '/' + (path || '') }),
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: t('upload_conflict_replace_short', 'Replace'),
+                denyButtonText: t('upload_conflict_skip_short', 'Skip'),
+                cancelButtonText: t('upload_conflict_keep_both_short', 'Keep both'),
+                allowOutsideClick: false,
+                focusCancel: true
+            });
+            if (choice.isConfirmed) return 'replace';
+            if (choice.isDenied) return 'skip';
+            return 'keep_both';
+        };
+
         const startUpload = async () => {
             if (!canUploadHere.value) {
                 Swal.fire(i18n.t('upload_files'), t('upload_select_target_folder', 'Open a writable folder before uploading files.'), 'info');
@@ -232,6 +290,16 @@ const UploadModal = {
             const pending = files.value.filter(f => f.valid && ['pending', 'error', 'canceled'].includes(f.status));
 
             for (const item of pending) {
+                if (effectiveMaxBytes.value > 0 && item.file.size > effectiveMaxBytes.value) {
+                    item.status = 'error';
+                    item.errorMessage = t('upload_exceeds_limit', 'File exceeds the maximum upload size of {size}.', { size: formatSize(effectiveMaxBytes.value) });
+                    continue;
+                }
+                let effectiveConflict = conflictMode.value;
+                if (effectiveConflict === 'ask') {
+                    const existing = (store.files || []).some((file) => file && file.name === item.file.name);
+                    effectiveConflict = existing ? await askConflict(item.file.name, path) : 'replace';
+                }
                 item.status = 'uploading';
                 item.progress = 0;
                 item.errorMessage = '';
@@ -239,7 +307,7 @@ const UploadModal = {
                 try {
                     item.controller = new AbortController();
                     const payload = await FileUploadClient.upload(item.file, {
-                        path, relativePath: item.relativePath, conflict: conflictMode.value,
+                        path, relativePath: item.relativePath, conflict: effectiveConflict,
                         signal: item.controller.signal,
                         onProgress: (fraction) => { item.progress = Math.min(99, Math.round(fraction * 100)); }
                     });
@@ -270,6 +338,7 @@ const UploadModal = {
 
         const open = () => {
             files.value = [];
+            conflictMode.value = 'ask';
             loadConfig();
             if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('uploadModal'));
             modalInstance.show();
@@ -282,7 +351,7 @@ const UploadModal = {
             if (['zip','tar','gz','rar','7z'].includes(ext)) return 'ri-file-zip-line';
             return 'ri-file-line';
         };
-        
+
         const formatSize = (bytes) => {
             if (!bytes) return '0 B';
             const k = 1024;
@@ -316,10 +385,12 @@ const UploadModal = {
         };
 
         return {
+            store,
             dragOver, files, fileInput, folderInput, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
             completedCount, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
             triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open,
-            getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t
+            getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
+            maxSizeLabel, phpLimitWarning
         };
     }
 };

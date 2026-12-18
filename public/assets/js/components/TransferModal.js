@@ -65,7 +65,7 @@ const TransferModal = {
                                          @drop.prevent="handleDrop"
                                          :class="{'bg-primary-subtle border-primary': isDragOver}"
                                     >
-                                        
+
                                         <div v-if="allFiles.length === 0">
                                             <i class="ri-upload-cloud-2-line display-4 text-muted mb-2"></i>
                                             <p class="mb-2">{{ t('transfer_drop_hint', 'Drag & Drop files or folders here') }}</p>
@@ -79,7 +79,7 @@ const TransferModal = {
                                                 <input id="transferFolderInput" name="transfer_folder_files" type="file" multiple webkitdirectory class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer" @change="handleFileSelect" :aria-label="t('transfer_browse_folder', 'Browse Folder')">
                                             </button>
                                         </div>
-                                        
+
                                         <div v-else class="text-start w-100">
                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                 <span class="fw-bold">{{ allFiles.length }} {{ t('transfer_files_badge', 'Files') }}</span>
@@ -265,9 +265,9 @@ const TransferModal = {
             uploadProgress: 0,
             successLink: null,
             lastTransfer: null,
-            
+
             resumeState: null,
-            
+
             history: [],
             loadingHistory: false,
             historyFilter: 'all',
@@ -351,16 +351,16 @@ const TransferModal = {
         },
         async resumeUpload() {
             if (!this.resumeState) return;
-            
+
             const { sessionId, recipients, form, fileNames } = this.resumeState;
-            
+
             // Restore Form
             this.recipients = recipients || [];
             this.recipientInput = '';
             this.recipientError = '';
             this.form = form;
             this.resumeState.isResuming = true;
-            
+
             // Ask user to re-select files (security restriction: can't restore File objects)
             const { value: fileList } = await Swal.fire({
                 title: this.t('transfer_resume_title', 'Resume Upload'),
@@ -374,12 +374,12 @@ const TransferModal = {
                 // Verify files match
                 const selectedNames = Array.from(fileList).map(f => f.name).sort();
                 const savedNames = fileNames.sort();
-                
+
                 // Simple name check
                 if (JSON.stringify(selectedNames) !== JSON.stringify(savedNames)) {
                     return Swal.fire(this.t('error', 'Error'), this.t('transfer_resume_mismatch', 'Selected files do not match the pending upload.'), 'error');
                 }
-                
+
                 this.files = Array.from(fileList);
                 this.sendTransfer(sessionId); // Pass existing session ID
             }
@@ -469,9 +469,9 @@ const TransferModal = {
             this.isUploading = true;
             this.resumeState = null; // Hide resume UI
             this.uploadProgress = 0;
-            
+
             const sessionId = existingSessionId || (Date.now().toString(36) + Math.random().toString(36).substr(2));
-            
+
             // Save state for resume (only for browser files)
             if (this.files.length > 0) {
                 localStorage.setItem('extplorer_transfer_resume', JSON.stringify({
@@ -497,9 +497,9 @@ const TransferModal = {
                 // 2. Upload Files
                 const totalBytes = this.totalSize;
                 let uploadedBytes = 0; // Local counter for progress
-                
+
                 // Adjust total bytes calculation to include internal files if we want weighted progress
-                // For simplicity, we just base progress on the "uploading" part of browser files, 
+                // For simplicity, we just base progress on the "uploading" part of browser files,
                 // but if we have internal files, they are "instant", so we should count them as done.
                 const internalSize = this.internalFiles.reduce((acc, f) => acc + f.size, 0);
                 uploadedBytes += internalSize;
@@ -507,7 +507,7 @@ const TransferModal = {
                 for (let file of this.files) {
                     const CHUNK_SIZE = 1024 * 1024; // 1MB
                     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-                    
+
                     // Check status from server to skip chunks
                     let startChunk = 0;
                     let startOffset = 0;
@@ -543,15 +543,15 @@ const TransferModal = {
                         fd.append('totalChunks', totalChunks);
                         fd.append('fileOffset', startByte);
                         fd.append('fileSize', file.size);
-                        
+
                         await this.uploadChunk(fd);
-                        
+
                         uploadedBytes += chunk.size;
                         // Avoid >100% due to chunk overhead/estimates
                         this.uploadProgress = Math.min(95, Math.round((uploadedBytes / totalBytes) * 95));
                     }
                 }
-                
+
                 this.uploadProgress = 98;
 
                 // 3. Finalize Send
@@ -708,7 +708,7 @@ const TransferModal = {
                 this.loadHistory();
             } catch (e) { alert(e.message); }
         },
-        
+
         // Helpers
         formatSize(bytes) {
             if (bytes === 0) return '0 B';
@@ -719,7 +719,7 @@ const TransferModal = {
         },
         formatDate(ts) {
             if (!ts) return this.t('never', 'Never');
-            return new Date(ts * 1000).toLocaleDateString();
+            return i18n.formatDate(ts, { dateStyle: 'medium' });
         },
         isExpired(ts) {
             if (!ts) return false;

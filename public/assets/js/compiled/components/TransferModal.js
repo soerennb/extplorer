@@ -1100,7 +1100,7 @@ return function render(_ctx, _cache) {
         },
         formatDate(ts) {
             if (!ts) return this.t('never', 'Never');
-            return new Date(ts * 1000).toLocaleDateString();
+            return i18n.formatDate(ts, { dateStyle: 'medium' });
         },
         isExpired(ts) {
             if (!ts) return false;

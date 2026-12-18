@@ -82,44 +82,58 @@ const _hoisted_40 = {
 const _hoisted_41 = { class: "small text-muted d-block admin-note" }
 const _hoisted_42 = { class: "col-md-12" }
 const _hoisted_43 = { class: "form-label small d-block" }
-const _hoisted_44 = { class: "d-flex flex-wrap gap-2" }
-const _hoisted_45 = ["id", "value", "onUpdate:modelValue", "disabled"]
-const _hoisted_46 = ["for"]
-const _hoisted_47 = {
+const _hoisted_44 = {
+  key: 0,
+  class: "small text-muted"
+}
+const _hoisted_45 = ["onClick"]
+const _hoisted_46 = {
+  key: 1,
+  class: "d-flex flex-wrap gap-2"
+}
+const _hoisted_47 = ["id", "value", "onUpdate:modelValue", "disabled"]
+const _hoisted_48 = ["for"]
+const _hoisted_49 = {
   key: 1,
   class: "col-md-12"
 }
-const _hoisted_48 = { class: "d-flex align-items-center justify-content-between" }
-const _hoisted_49 = { class: "form-label small fw-bold mb-1" }
-const _hoisted_50 = ["onClick", "disabled"]
-const _hoisted_51 = {
+const _hoisted_50 = { class: "d-flex align-items-center justify-content-between" }
+const _hoisted_51 = { class: "form-label small fw-bold mb-1" }
+const _hoisted_52 = ["onClick", "disabled"]
+const _hoisted_53 = { class: "form-text mb-1" }
+const _hoisted_54 = {
   key: 0,
   class: "text-muted small"
 }
-const _hoisted_52 = {
+const _hoisted_55 = {
   key: 1,
   class: "text-muted small"
 }
-const _hoisted_53 = {
+const _hoisted_56 = {
   key: 2,
   class: "d-flex flex-wrap gap-1"
 }
-const _hoisted_54 = {
+const _hoisted_57 = {
   key: 0,
   class: "form-check mt-3"
 }
-const _hoisted_55 = ["onUpdate:modelValue", "disabled"]
-const _hoisted_56 = {
+const _hoisted_58 = ["onUpdate:modelValue", "disabled", "aria-describedby"]
+const _hoisted_59 = {
   class: "form-check-label small",
   for: "adminUserDisabled"
 }
-const _hoisted_57 = { class: "mt-3 text-end" }
-const _hoisted_58 = ["onClick", "disabled"]
-const _hoisted_59 = ["onClick", "disabled"]
+const _hoisted_60 = {
+  key: 0,
+  id: "adminUserDisabledHint",
+  class: "form-text"
+}
+const _hoisted_61 = { class: "mt-3 text-end" }
+const _hoisted_62 = ["onClick", "disabled"]
+const _hoisted_63 = ["onClick", "disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, vModelText: _vModelText, withDirectives: _withDirectives, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, createTextVNode: _createTextVNode, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, vModelText: _vModelText, withDirectives: _withDirectives, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, createTextVNode: _createTextVNode, withModifiers: _withModifiers, vModelCheckbox: _vModelCheckbox } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
       _createElementVNode("div", _hoisted_1, [
@@ -302,80 +316,94 @@ return function render(_ctx, _cache) {
                 ]),
                 _createElementVNode("div", _hoisted_42, [
                   _createElementVNode("label", _hoisted_43, _toDisplayString(t('admin_users_field_groups', 'Groups')), 1 /* TEXT */),
-                  _createElementVNode("div", _hoisted_44, [
-                    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(groupsList, (roles, gname) => {
-                      return (_openBlock(), _createElementBlock("div", {
-                        key: gname,
-                        class: "form-check small"
-                      }, [
-                        _withDirectives(_createElementVNode("input", {
-                          class: "form-check-input",
-                          type: "checkbox",
-                          id: 'admin_chk_g_'+gname,
-                          value: gname,
-                          "onUpdate:modelValue": $event => ((editingUser.groups) = $event),
-                          disabled: editingUser.auth_source === 'external'
-                        }, null, 8 /* PROPS */, _hoisted_45), [
-                          [_vModelCheckbox, editingUser.groups]
-                        ]),
-                        _createElementVNode("label", {
-                          class: "form-check-label",
-                          for: 'admin_chk_g_'+gname
-                        }, _toDisplayString(gname), 9 /* TEXT, PROPS */, _hoisted_46)
+                  (Object.keys(groupsList).length === 0)
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_44, [
+                        _createTextVNode(_toDisplayString(t('admin_users_no_groups', 'No groups defined yet.')) + " ", 1 /* TEXT */),
+                        _createElementVNode("a", {
+                          href: "#groups",
+                          class: "ms-1",
+                          onClick: _withModifiers(goToGroups, ["prevent"])
+                        }, _toDisplayString(t('admin_users_manage_groups', 'Manage groups')), 9 /* TEXT, PROPS */, _hoisted_45)
                       ]))
-                    }), 128 /* KEYED_FRAGMENT */))
-                  ])
+                    : (_openBlock(), _createElementBlock("div", _hoisted_46, [
+                        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(groupsList, (roles, gname) => {
+                          return (_openBlock(), _createElementBlock("div", {
+                            key: gname,
+                            class: "form-check small"
+                          }, [
+                            _withDirectives(_createElementVNode("input", {
+                              class: "form-check-input",
+                              type: "checkbox",
+                              id: 'admin_chk_g_'+gname,
+                              value: gname,
+                              "onUpdate:modelValue": $event => ((editingUser.groups) = $event),
+                              disabled: editingUser.auth_source === 'external'
+                            }, null, 8 /* PROPS */, _hoisted_47), [
+                              [_vModelCheckbox, editingUser.groups]
+                            ]),
+                            _createElementVNode("label", {
+                              class: "form-check-label",
+                              for: 'admin_chk_g_'+gname
+                            }, _toDisplayString(gname), 9 /* TEXT, PROPS */, _hoisted_48)
+                          ]))
+                        }), 128 /* KEYED_FRAGMENT */))
+                      ]))
                 ]),
                 (!isNew)
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_47, [
-                      _createElementVNode("div", _hoisted_48, [
-                        _createElementVNode("label", _hoisted_49, _toDisplayString(t('admin_users_effective_perms', 'Effective Permissions')), 1 /* TEXT */),
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_49, [
+                      _createElementVNode("div", _hoisted_50, [
+                        _createElementVNode("label", _hoisted_51, _toDisplayString(t('admin_users_effective_perms', 'Effective Permissions')), 1 /* TEXT */),
                         _createElementVNode("button", {
                           class: "btn btn-outline-secondary btn-sm py-0 px-2",
                           onClick: $event => (loadEffectivePermissions(editingUser.username)),
                           disabled: effectivePermissions.loading
-                        }, _toDisplayString(effectivePermissions.loading ? '…' : t('admin_users_refresh', 'Refresh')), 9 /* TEXT, PROPS */, _hoisted_50)
+                        }, _toDisplayString(effectivePermissions.loading ? '…' : t('admin_users_refresh', 'Refresh')), 9 /* TEXT, PROPS */, _hoisted_52)
                       ]),
+                      _createElementVNode("div", _hoisted_53, _toDisplayString(t('admin_users_effective_hint', 'Permissions inherited from the user’s role and groups.')), 1 /* TEXT */),
                       (effectivePermissions.loading)
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_51, _toDisplayString(t('admin_users_loading_perms', 'Loading permissions…')), 1 /* TEXT */))
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_54, _toDisplayString(t('admin_users_loading_perms', 'Loading permissions…')), 1 /* TEXT */))
                         : (effectivePermissions.perms.length === 0)
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_52, _toDisplayString(t('admin_users_no_perms', 'No permissions resolved.')), 1 /* TEXT */))
-                          : (_openBlock(), _createElementBlock("div", _hoisted_53, [
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_55, _toDisplayString(t('admin_users_no_perms', 'No permissions resolved.')), 1 /* TEXT */))
+                          : (_openBlock(), _createElementBlock("div", _hoisted_56, [
                               (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(effectivePermissions.perms, (perm) => {
                                 return (_openBlock(), _createElementBlock("span", {
                                   key: perm,
                                   class: "badge bg-primary-subtle text-primary border border-primary-subtle admin-badge"
-                                }, _toDisplayString(perm), 1 /* TEXT */))
+                                }, _toDisplayString(permissionLabel(perm)), 1 /* TEXT */))
                               }), 128 /* KEYED_FRAGMENT */))
                             ]))
                     ]))
                   : _createCommentVNode("v-if", true)
               ]),
               (!isNew)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_54, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_57, [
                     _withDirectives(_createElementVNode("input", {
                       id: "adminUserDisabled",
                       type: "checkbox",
                       class: "form-check-input",
                       "onUpdate:modelValue": $event => ((editingUser.disabled) = $event),
-                      disabled: editingUser.username === currentUsername
-                    }, null, 8 /* PROPS */, _hoisted_55), [
+                      disabled: editingUser.username === currentUsername,
+                      "aria-describedby": editingUser.username === currentUsername ? 'adminUserDisabledHint' : null
+                    }, null, 8 /* PROPS */, _hoisted_58), [
                       [_vModelCheckbox, editingUser.disabled]
                     ]),
-                    _createElementVNode("label", _hoisted_56, _toDisplayString(t('external_auth_block_account')), 1 /* TEXT */)
+                    _createElementVNode("label", _hoisted_59, _toDisplayString(t('external_auth_block_account')), 1 /* TEXT */),
+                    (editingUser.username === currentUsername)
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_60, _toDisplayString(t('admin_users_block_self', 'You cannot block your own account.')), 1 /* TEXT */))
+                      : _createCommentVNode("v-if", true)
                   ]))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_57, [
+              _createElementVNode("div", _hoisted_61, [
                 _createElementVNode("button", {
                   class: "btn btn-secondary btn-sm me-2",
                   onClick: cancelEdit,
                   disabled: isSavingUser
-                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_58),
+                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_62),
                 _createElementVNode("button", {
                   class: "btn btn-primary btn-sm",
                   onClick: saveUser,
                   disabled: isSavingUser
-                }, _toDisplayString(isSavingUser ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_59)
+                }, _toDisplayString(isSavingUser ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_63)
               ])
             ])
           ]))
@@ -456,6 +484,12 @@ return function render(_ctx, _cache) {
             } catch (e) {
                 // Non-blocking
             }
+        },
+        goToGroups() {
+            window.location.hash = '#groups';
+        },
+        permissionLabel(permission) {
+            return permission === '*' ? this.t('admin_users_effective_all', 'All permissions (administrator)') : permission;
         },
         showAddForm() {
             this.isNew = true;

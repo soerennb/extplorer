@@ -7,12 +7,13 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="eXtplorer 3 sign in">
     <title><?= esc($lt('login_title', 'Login - eXtplorer 3')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
+    <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
     <style <?= csp_style_nonce() ?>>
-        :root { color-scheme: light; }
         body, html { height: 100%; }
         body {
             margin: 0;
@@ -26,8 +27,11 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
             border-radius: 18px;
             overflow: hidden;
             box-shadow: 0 24px 60px rgba(23, 30, 43, 0.18);
-            background: #fff;
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
         }
+        [data-bs-theme="dark"] body { background: radial-gradient(circle at top left, #0f172a 0%, #111827 45%, #0b1120 100%); }
+        [data-bs-theme="dark"] .login-shell { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
         .login-side {
             background: linear-gradient(135deg, #1b2a4e 0%, #233a6b 50%, #2a4a83 100%);
             color: #e7ecf7;
@@ -39,12 +43,13 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
             color: #e7ecf7;
         }
         .login-panel {
-            background: #fff;
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
         }
         .login-logo { width: 160px; height: auto; }
-        .login-subtitle { color: #6b7280; }
-        .form-hint { color: #7b8190; }
-        .remote-card { background: #f6f8fb; border: 1px solid #e6e9f0; }
+        .login-subtitle { color: var(--bs-secondary-color); }
+        .form-hint { color: var(--bs-secondary-color); }
+        .remote-card { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); }
         .remote-test-status { margin-top: 0.75rem; }
         .btn-check:checked + .btn-outline-primary {
             background-color: #1f4f9a;
@@ -80,7 +85,9 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
                         <h3 class="fw-semibold mb-1"><?= esc($lt('login_sign_in', 'Sign in')) ?></h3>
-                        <div class="login-subtitle"><?= esc($lt('login_subtitle', 'Choose a connection mode and continue.')) ?></div>
+                        <div class="login-subtitle"><?= esc(!empty($remote_login_enabled)
+                            ? $lt('login_subtitle', 'Choose a connection mode and continue.')
+                            : $lt('login_subtitle_local', 'Sign in to continue.')) ?></div>
                     </div>
                     <span class="badge text-bg-light border">eXtplorer 3</span>
                 </div>
@@ -109,7 +116,7 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
                             <label class="form-label" for="login_username"><?= esc($lt('username', 'Username')) ?></label>
                             <div class="input-group">
                                 <span class="input-group-text" aria-hidden="true"><i class="ri-user-line"></i></span>
-                                <input type="text" name="username" id="login_username" class="form-control" required autofocus autocomplete="username">
+                                <input type="text" name="username" id="login_username" class="form-control" value="<?= esc((string)(old('username') ?? session()->getFlashdata('login_username') ?? '')) ?>" required autofocus autocomplete="username">
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -121,24 +128,24 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
                         </div>
                     </div>
 
+                    <?php if (!empty($remote_login_enabled)): ?>
                     <div class="mb-3">
                         <label class="form-label fw-semibold"><?= esc($lt('login_connection_mode', 'Connection Mode')) ?></label>
                         <div class="btn-group btn-group-sm w-100" role="group" aria-label="<?= esc($lt('login_connection_mode', 'Connection Mode')) ?>">
                             <input type="radio" class="btn-check" name="mode" id="mode_local" value="local" checked>
                             <label class="btn btn-outline-primary" for="mode_local"><?= esc($lt('login_mode_local', 'Local')) ?></label>
-                            <?php if (!empty($remote_login_enabled)): ?>
                             <input type="radio" class="btn-check" name="mode" id="mode_ftp" value="ftp">
                             <label class="btn btn-outline-primary" for="mode_ftp">FTP</label>
                             <input type="radio" class="btn-check" name="mode" id="mode_ftps" value="ftps">
                             <label class="btn btn-outline-primary" for="mode_ftps">FTPS</label>
                             <input type="radio" class="btn-check" name="mode" id="mode_sftp" value="sftp">
                             <label class="btn btn-outline-primary" for="mode_sftp">SFTP</label>
-                            <?php endif; ?>
                         </div>
-                        <div class="form-hint small mt-1"><?= esc(!empty($remote_login_enabled)
-                            ? $lt('login_mode_ftp_hint', 'FTP/SFTP uses the username and password above. Private network hosts may require administrator allowlisting.')
-                            : $lt('login_remote_disabled', 'Direct FTP/SFTP login is disabled by administrator policy.')) ?></div>
+                        <div class="form-hint small mt-1"><?= esc($lt('login_mode_ftp_hint', 'FTP/SFTP uses the username and password above. Private network hosts may require administrator allowlisting.')) ?></div>
                     </div>
+                    <?php else: ?>
+                    <input type="hidden" name="mode" value="local">
+                    <?php endif; ?>
 
                     <?php if (!empty($remote_login_enabled)): ?>
                     <div id="remote_fields" class="collapse">

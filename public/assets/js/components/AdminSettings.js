@@ -216,6 +216,9 @@ const AdminSettings = {
                             <input type="number" min="0" max="102400" class="form-control form-control-sm" v-model.number="settings.quota_per_user_mb" :aria-label="t('admin_settings_governance_quota', 'Per-User Quota (MB)')">
                             <div class="form-text">{{ t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.') }}</div>
                         </div>
+                        <div v-if="phpUploadLimitWarning" class="alert alert-warning small mt-2 mb-0">
+                            <i class="ri-alert-line me-1" aria-hidden="true"></i>{{ phpUploadLimitWarning }}
+                        </div>
                     </div>
                 </div>
 
@@ -294,6 +297,7 @@ const AdminSettings = {
         return {
             settings: null,
             settingsOriginal: null,
+            systemInfo: null,
             settingsTab: this.initialTab || 'email',
             emailValidation: { ok: null, message: '', timeoutId: null },
             error: null,
@@ -310,6 +314,18 @@ const AdminSettings = {
             } catch (e) {
                 return false;
             }
+        },
+        phpUploadLimitWarning() {
+            if (!this.settings || !this.systemInfo) return '';
+            const configured = Number(this.settings.upload_max_file_mb) || 0;
+            const phpBytes = this.parseIniSize(this.systemInfo.upload_max_filesize);
+            if (configured > 0 && phpBytes > 0 && phpBytes < configured * 1024 * 1024) {
+                return this.t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
+                    php: this.systemInfo.upload_max_filesize,
+                    configured: configured + ' MB'
+                });
+            }
+            return '';
         }
     },
     watch: {
@@ -335,10 +351,17 @@ const AdminSettings = {
             }
             return value;
         },
+        parseIniSize(value) {
+            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
+            if (!match) return 0;
+            const multipliers = { '': 1, k: 1024, m: 1024 * 1024, g: 1024 * 1024 * 1024, t: 1024 * 1024 * 1024 * 1024 };
+            return Math.round(Number(match[1]) * (multipliers[match[2].toLowerCase()] || 1));
+        },
         async loadSettings() {
             this.error = null;
             try {
                 this.settings = await Api.get('settings');
+                this.systemInfo = await Api.get('system').catch(() => null);
                 if (!this.settings.mount_root_allowlist_text && Array.isArray(this.settings.mount_root_allowlist)) {
                     this.settings.mount_root_allowlist_text = this.settings.mount_root_allowlist.join('\n');
                 }

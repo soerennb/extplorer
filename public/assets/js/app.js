@@ -29,12 +29,21 @@ const app = createApp({
         const detailsPaneOpen = ref(localStorage.getItem('extplorer_details_pane') === 'true');
         const contextMenu = Vue.reactive({ visible: false, x: 0, y: 0, file: null });
         const theme = ref(localStorage.getItem('extplorer_theme') || 'auto');
+        const editorLoading = ref(false);
+        const editorDirty = ref(false);
+        const emailSetupDismissed = ref(localStorage.getItem('extplorer_email_setup_dismissed') === '1');
 
         let aceEditor = null;
         let editorModal = null;
         let diffModal = null;
         let propModal = null;
         let webdavModal = null;
+        let editorAllowClose = false;
+        let editorSuppressChange = false;
+        let editorLoadedValue = '';
+        let searchTimer = null;
+        const isMac = /Mac|iPhone|iPad|iPod/.test((typeof navigator !== 'undefined' && (navigator.platform || navigator.userAgent)) || '');
+        const shortcutModifier = isMac ? '⌘' : 'Ctrl';
 
         // --- Watchers ---
         watch(() => store.cwd, (newCwd) => {
@@ -187,6 +196,17 @@ const app = createApp({
             if (!detailsItem.value || detailsItem.value.isBulk) return '';
             return detailsItem.value.is_shared ? i18n.t('share_status_shared') : i18n.t('share_status_private');
         });
+        const detailsTypeLabel = computed(() => {
+            if (!detailsItem.value) return '';
+            if (detailsItem.value.isBulk || detailsItem.value.type === 'multiple') return i18n.t('multiple_items');
+            if (detailsItem.value.type === 'dir') return i18n.t('folder_type');
+            return detailsItem.value.mime || i18n.t('file_type');
+        });
+        const itemsCountLabel = computed(() => {
+            const count = store.pagination.total;
+            return count === 1 ? i18n.t('items_count_one') : i18n.t('items_count', { count });
+        });
+        const commandPaletteTooltip = computed(() => `${i18n.t('command_palette')} (${shortcutModifier}+K)`);
 
         const emptyStateIcon = computed(() => {
             if (store.isTrashMode) return 'ri-delete-bin-7-line';
@@ -218,7 +238,8 @@ const app = createApp({
             const i = Math.floor(Math.log(b) / Math.log(k));
             return parseFloat((b / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         };
-        const formatDate = (t) => t ? new Date(t * 1000).toLocaleString() : '-';
+        const formatDate = (t) => t ? i18n.formatDate(t) : '-';
+        const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const getIcon = (f) => {
             if (f.is_mount && f.is_external) {
                 if (f.mount_type === 'ftp' || f.mount_type === 'ssh2') return 'ri-cloud-fill text-info';
@@ -268,41 +289,70 @@ const app = createApp({
             finally { store.isLoading = false; }
         };
 
+        const confirmDialog = async (title, text, confirmButtonText, danger = false) => {
+            const result = await Swal.fire({
+                icon: 'warning',
+                title,
+                text,
+                showCancelButton: true,
+                confirmButtonText,
+                cancelButtonText: i18n.t('cancel'),
+                focusCancel: true,
+                ...(danger ? { confirmButtonColor: '#b02a37' } : {})
+            });
+            return Boolean(result.isConfirmed);
+        };
+
+        const showUndoToast = (message, undo) => {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: message,
+                showConfirmButton: true,
+                confirmButtonText: i18n.t('undo'),
+                timer: 6000,
+                timerProgressBar: true
+            }).then(async (result) => {
+                if (!result.isConfirmed || typeof undo !== 'function') return;
+                try { await undo(); }
+                catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
+            });
+        };
+
         const deletePermanent = async () => {
             if (!store.selectedItems.length) return;
-            const res = await Swal.fire({ 
-                title: i18n.t('confirm_permanent_delete') || 'Delete Permanently?', 
-                text: i18n.t('cannot_undo') || 'This cannot be undone!', 
-                icon: 'warning', 
-                showCancelButton: true,
-                confirmButtonColor: '#d33'
-            });
-            if (res.isConfirmed) {
-                try {
-                    store.isLoading = true;
-                    for (const item of store.selectedItems) {
-                        await Api.post('trash/delete', { id: item.id });
-                    }
-                    store.loadTrash();
-                } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
-                finally { store.isLoading = false; }
-            }
+            const target = selectedTargetSummary();
+            const confirmed = await confirmDialog(
+                i18n.t('confirm_delete_permanent_title'),
+                i18n.t('confirm_delete_permanent_text', { target }),
+                i18n.t('confirm_delete_permanent_button'),
+                true
+            );
+            if (!confirmed) return;
+            try {
+                store.isLoading = true;
+                for (const item of store.selectedItems) {
+                    await Api.post('trash/delete', { id: item.id });
+                }
+                store.loadTrash();
+            } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
+            finally { store.isLoading = false; }
         };
 
         const emptyTrash = async () => {
-            const res = await Swal.fire({ 
-                title: 'Empty Trash?', 
-                text: 'All items will be permanently deleted.', 
-                icon: 'warning', 
-                showCancelButton: true,
-                confirmButtonColor: '#d33'
-            });
-            if (res.isConfirmed) {
-                try {
-                    await Api.post('trash/empty', {});
-                    store.loadTrash();
-                } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
-            }
+            if (!store.trashItems.length) return;
+            const confirmed = await confirmDialog(
+                i18n.t('confirm_empty_trash_title'),
+                i18n.t('confirm_empty_trash_text', { count: store.trashItems.length }),
+                i18n.t('confirm_empty_trash_button'),
+                true
+            );
+            if (!confirmed) return;
+            try {
+                await Api.post('trash/empty', {});
+                store.loadTrash();
+            } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
         };
 
         // --- Core Actions ---
@@ -325,6 +375,52 @@ const app = createApp({
                 input.focus();
                 input.select();
             }
+        };
+        const runSearch = () => {
+            if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+            store.performSearch(store.searchQuery.trim());
+        };
+        const onSearchInput = () => {
+            if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+            const query = store.searchQuery.trim();
+            if (!query) {
+                store.performSearch('');
+                return;
+            }
+            searchTimer = setTimeout(() => {
+                searchTimer = null;
+                store.performSearch(store.searchQuery.trim());
+            }, 250);
+        };
+        const clearSearch = () => {
+            if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+            store.searchQuery = '';
+            store.performSearch('');
+        };
+        const dismissEmailSetup = () => {
+            emailSetupDismissed.value = true;
+            try { localStorage.setItem('extplorer_email_setup_dismissed', '1'); } catch (e) { /* ignore */ }
+        };
+        const openHelp = async () => {
+            const rows = [
+                [i18n.t('shortcut_command_palette'), `${shortcutModifier}+K`],
+                [i18n.t('shortcut_search'), '/'],
+                [i18n.t('shortcut_rename'), 'F2'],
+                [i18n.t('shortcut_delete'), 'Delete'],
+                [i18n.t('shortcut_select_all'), `${shortcutModifier}+A`],
+                [i18n.t('shortcut_open'), 'Enter'],
+                [i18n.t('shortcut_escape'), 'Esc'],
+                [i18n.t('shortcut_save'), `${shortcutModifier}+S`],
+                [i18n.t('shortcut_help'), '?']
+            ];
+            const table = rows.map(([label, key]) => `<tr><td class="text-start">${escapeHtml(label)}</td><td class="text-end"><kbd>${escapeHtml(key)}</kbd></td></tr>`).join('');
+            await Swal.fire({
+                title: i18n.t('keyboard_shortcuts'),
+                html: `<p class="small text-muted text-start mb-2">${escapeHtml(i18n.t('help_shortcuts_desc'))}</p>` +
+                    `<table class="table table-sm small mb-3">${table}</table>` +
+                    `<p class="small mb-0"><a href="https://github.com/soerennb/extplorer/blob/main/docs/user-guide.md" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n.t('open_documentation'))}</a></p>`,
+                confirmButtonText: i18n.t('close')
+            });
         };
         const openCommandPalette = () => {
             commandPaletteOpen.value = true;
@@ -355,7 +451,7 @@ const app = createApp({
         const goToPath = (path) => {
             store.loadPath(path);
         };
-        
+
         const closeOffcanvas = () => {
             const el = document.getElementById('sidebarOffcanvas');
             const instance = bootstrap.Offcanvas.getInstance(el);
@@ -409,18 +505,28 @@ const app = createApp({
 
                 if (textExts.includes(ext)) {
                     try {
+                        editorLoading.value = true;
+                        editorDirty.value = false;
+                        editorAllowClose = false;
                         const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
                         store.addToRecent(file);
                         editorFile.value = file;
                         editorModal.show();
                         const setContent = () => {
+                            if (!aceEditor) return;
+                            editorSuppressChange = true;
+                            editorLoadedValue = res.content;
                             aceEditor.setValue(res.content, -1);
                             const modeMap = { 'php':'php', 'js':'javascript', 'html':'html', 'css':'css', 'json':'json', 'xml':'xml', 'md':'markdown', 'sql':'sql' };
                             aceEditor.session.setMode("ace/mode/" + (modeMap[ext] || 'text'));
+                            editorSuppressChange = false;
+                            editorDirty.value = false;
+                            editorLoading.value = false;
+                            if (editorModal && editorModal._element) aceEditor.resize();
                         };
                         if (aceEditor) setContent();
                         else document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
-                    } catch(e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
+                    } catch(e) { editorLoading.value = false; Swal.fire(i18n.t('error'), e.message, 'error'); }
                 } else if (isPreviewable(file)) {
                     openPreview(file);
                     closeOffcanvas();
@@ -433,6 +539,9 @@ const app = createApp({
             if (!editorFile.value || !aceEditor) return;
             try {
                 await Api.post('save', { path: editorFile.value.path, content: aceEditor.getValue() });
+                editorLoadedValue = aceEditor.getValue();
+                editorDirty.value = false;
+                editorAllowClose = true;
                 editorModal.hide();
                 Swal.fire(i18n.t('saved'), '', 'success');
                 reload();
@@ -440,10 +549,33 @@ const app = createApp({
         };
 
         // --- File Operations ---
+        const validateEntryName = (value) => {
+            const trimmed = String(value ?? '').trim();
+            if (!trimmed) return i18n.t('invalid_name_required');
+            if (trimmed === '.' || trimmed === '..') return i18n.t('invalid_name_special');
+            if (/[\/\\\x00-\x1f]/.test(trimmed)) return i18n.t('invalid_name_chars');
+            return null;
+        };
+
+        const promptName = async ({ title, label, inputValue = '', confirmText = i18n.t('create') }) => {
+            const result = await Swal.fire({
+                title,
+                input: 'text',
+                inputLabel: label,
+                inputValue,
+                inputAttributes: { 'aria-label': label, autocomplete: 'off' },
+                showCancelButton: true,
+                confirmButtonText: confirmText,
+                cancelButtonText: i18n.t('cancel'),
+                inputValidator: (value) => validateEntryName(value)
+            });
+            return result.isConfirmed ? String(result.value ?? '').trim() : null;
+        };
+
         const createFolder = async () => {
             if (store.isLoading) return;
             const target = store.cwd;
-            const { value: name } = await Swal.fire({ title: i18n.t('new_folder'), input: 'text', showCancelButton: true });
+            const name = await promptName({ title: i18n.t('new_folder'), label: i18n.t('input_folder_name') });
             if (name) {
                 try { await Api.post('mkdir', { path: target ? target + '/' + name : name }); reload(); store.refreshTree(); }
                 catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
@@ -452,27 +584,42 @@ const app = createApp({
 
         const deleteSelected = async () => {
             if (!store.selectedItems.length || !store.selectedItems.every(f => supports(f, 'trash'))) return;
-            const res = await Swal.fire({ title: i18n.t('confirm_title'), text: i18n.t('confirm_text'), icon: 'warning', showCancelButton: true });
-            if (res.isConfirmed) {
-                try {
-                    for (const f of store.selectedItems) await Api.post('rm', { path: f.path });
-                    reload();
-                    store.refreshTree();
-                    store.selectedItems = [];
-                } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
-            }
+            const target = selectedTargetSummary();
+            const confirmed = await confirmDialog(
+                i18n.t('confirm_move_trash_title'),
+                i18n.t('confirm_move_trash_text', { target }),
+                i18n.t('confirm_move_trash_button')
+            );
+            if (!confirmed) return;
+            try {
+                for (const f of store.selectedItems) await Api.post('rm', { path: f.path });
+                reload();
+                store.refreshTree();
+                store.selectedItems = [];
+            } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
         };
 
         const renameSelected = async () => {
             if (store.selectedItems.length !== 1) return;
             const file = store.selectedItems[0];
-            const { value: newName } = await Swal.fire({ title: i18n.t('rename'), input: 'text', inputValue: file.name, showCancelButton: true });
+            const newName = await promptName({
+                title: i18n.t('rename'),
+                label: i18n.t('input_rename'),
+                inputValue: file.name,
+                confirmText: i18n.t('rename')
+            });
             if (newName && newName !== file.name) {
+                const targetPath = (store.cwd ? store.cwd + '/' : '') + newName;
                 try {
-                    await Api.post('mv', { from: file.path, to: (store.cwd ? store.cwd + '/' : '') + newName });
+                    await Api.post('mv', { from: file.path, to: targetPath });
                     reload();
                     store.refreshTree();
                     store.selectedItems = [];
+                    showUndoToast(i18n.t('renamed'), async () => {
+                        await Api.post('mv', { from: targetPath, to: file.path });
+                        reload();
+                        store.refreshTree();
+                    });
                 } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
             }
         };
@@ -503,13 +650,13 @@ const app = createApp({
                     store.refreshTree();
                     Swal.fire(i18n.t('uploaded'), '', 'success');
                 }
-            } catch (e) { 
+            } catch (e) {
                 if (!silent) Swal.fire(i18n.t('error'), e.message, 'error');
                 throw e; // Rethrow to let caller know
             }
-            finally { 
+            finally {
                 if (!silent) {
-                    store.isLoading = false; 
+                    store.isLoading = false;
                     resetUploadProgress();
                 }
             }
@@ -530,15 +677,27 @@ const app = createApp({
             if (store.isLoading || !store.clipboard.items.length) return;
             const target = store.cwd;
             const generation = store.navigationGeneration;
+            const mode = store.clipboard.mode;
+            const movedItems = mode === 'cut' ? [...store.clipboard.items] : [];
             try {
                 store.isLoading = true;
                 for (const file of store.clipboard.items) {
                     const to = (target ? target + '/' : '') + file.name;
-                    await Api.post(store.clipboard.mode === 'copy' ? 'cp' : 'mv', { from: file.path, to });
+                    await Api.post(mode === 'copy' ? 'cp' : 'mv', { from: file.path, to });
                 }
-                if (store.clipboard.mode === 'cut') { store.clipboard.items = []; store.clipboard.mode = null; }
+                if (mode === 'cut') { store.clipboard.items = []; store.clipboard.mode = null; }
                 await reload();
-                Swal.fire(i18n.t('success'), '', 'success');
+                if (movedItems.length) {
+                    showUndoToast(i18n.t('moved'), async () => {
+                        for (const file of movedItems) {
+                            await Api.post('mv', { from: (target ? target + '/' : '') + file.name, to: file.path });
+                        }
+                        await reload();
+                        store.refreshTree();
+                    });
+                } else {
+                    Swal.fire(i18n.t('success'), '', 'success');
+                }
             } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
             finally { if (store.navigationGeneration === generation) store.isLoading = false; }
         };
@@ -549,10 +708,19 @@ const app = createApp({
 
         const createArchive = async () => {
             if (!store.selectedItems.length) return;
-            const { value: name } = await Swal.fire({ title: i18n.t('archive'), input: 'text', inputValue: 'archive.zip', showCancelButton: true });
+            const name = await promptName({ title: i18n.t('archive'), label: i18n.t('input_archive_name'), inputValue: 'archive.zip' });
             if (name) {
-                try { await Api.post('archive', { paths: store.selectedItems.map(f => f.path), name, cwd: store.cwd }); reload(); store.refreshTree(); }
-                catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
+                const archivePath = (store.cwd ? store.cwd + '/' : '') + name;
+                try {
+                    await Api.post('archive', { paths: store.selectedItems.map(f => f.path), name, cwd: store.cwd });
+                    reload();
+                    store.refreshTree();
+                    showUndoToast(i18n.t('archived'), async () => {
+                        await Api.post('rm', { path: archivePath });
+                        reload();
+                        store.refreshTree();
+                    });
+                } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
             }
         };
 
@@ -565,17 +733,41 @@ const app = createApp({
 
         const chmodSelected = async () => {
             if (!store.selectedItems.length) return;
-            const { value: form } = await Swal.fire({
+            const previousModes = store.selectedItems.map((item) => ({ path: item.path, mode: String(item.perms || '') }));
+            const rawCurrent = String(store.selectedItems[0].perms || '755');
+            const currentMode = /^[0-7]{3,4}$/.test(rawCurrent) ? rawCurrent : '755';
+            const label = escapeHtml(i18n.t('octal_mode'));
+            const html = `<div class="text-start">` +
+                `<label for="swal-perms-mode" class="form-label small fw-semibold">${label}</label>` +
+                `<input id="swal-perms-mode" class="swal2-input" inputmode="numeric" autocomplete="off" aria-label="${label}">` +
+                `<div class="form-text text-start">${escapeHtml(i18n.t('current_mode', { mode: currentMode }))}</div>` +
+                `<div class="form-text text-start">${escapeHtml(i18n.t('permissions_help'))}</div>` +
+                `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${escapeHtml(i18n.t('apply_recursively'))}</label></div>` +
+                `</div>`;
+            const result = await Swal.fire({
                 title: i18n.t('perms'),
-                html: `<input id="swal-i1" class="swal2-input" placeholder="${i18n.t('octal_mode')}">` +
-                      `<div class="form-check mt-3 text-start ms-5"><input class="form-check-input" type="checkbox" id="swal-i2"><label class="form-check-label" for="swal-i2">${i18n.t('apply_recursively')}</label></div>`,
-                // Remote listings supply perms; assign it as a value, never as markup.
-                didOpen: () => { document.getElementById('swal-i1').value = String(store.selectedItems[0].perms || '755'); },
-                focusConfirm: false, preConfirm: () => [document.getElementById('swal-i1').value, document.getElementById('swal-i2').checked], showCancelButton: true
+                html,
+                didOpen: () => {
+                    const input = document.getElementById('swal-perms-mode');
+                    if (input) { input.value = currentMode; input.focus(); input.select(); }
+                },
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: i18n.t('save'),
+                cancelButtonText: i18n.t('cancel'),
+                preConfirm: () => {
+                    const mode = String(document.getElementById('swal-perms-mode')?.value || '').trim();
+                    const recursive = Boolean(document.getElementById('swal-perms-recursive')?.checked);
+                    if (!/^[0-7]{3,4}$/.test(mode)) {
+                        Swal.showValidationMessage(i18n.t('invalid_octal_mode'));
+                        return false;
+                    }
+                    return [mode, recursive];
+                }
             });
+            const form = result.value;
             if (form) {
                 const [mode, recursive] = form;
-                if (!mode || !/^[0-7]{3,4}$/.test(mode)) return Swal.fire(i18n.t('error'), i18n.t('invalid_octal_mode'), 'error');
                 if (recursive) {
                     const confirmed = await confirmRecursiveChange(
                         i18n.t('confirm_recursive_perms_title'),
@@ -583,8 +775,22 @@ const app = createApp({
                     );
                     if (!confirmed) return;
                 }
-                try { await Api.post('chmod', { paths: store.selectedItems.map(f => f.path), mode, recursive }); reload(); store.selectedItems = []; Swal.fire(i18n.t('saved'), '', 'success'); }
-                catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
+                try {
+                    await Api.post('chmod', { paths: store.selectedItems.map(f => f.path), mode, recursive });
+                    reload();
+                    store.selectedItems = [];
+                    const canUndo = !recursive && previousModes.every((item) => /^[0-7]{3,4}$/.test(item.mode));
+                    if (canUndo) {
+                        showUndoToast(i18n.t('saved'), async () => {
+                            for (const item of previousModes) {
+                                await Api.post('chmod', { paths: [item.path], mode: item.mode, recursive: false });
+                            }
+                            await reload();
+                        });
+                    } else {
+                        Swal.fire(i18n.t('saved'), '', 'success');
+                    }
+                } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
             }
         };
 
@@ -598,20 +804,19 @@ const app = createApp({
 
         const saveChown = async () => {
             if (!propFile.value) return;
+            const data = { user: propFile.value.owner, group: propFile.value.group, recursive: propFile.value.recursive };
+            if (propFile.value.isBulk) data.paths = propFile.value.paths; else data.path = propFile.value.path;
+            const confirmed = await confirmDialog(
+                i18n.t('confirm_chown_title'),
+                i18n.t('confirm_chown_text', {
+                    target: propertiesTargetSummary.value,
+                    owner: data.user || '-',
+                    group: data.group || '-'
+                }),
+                i18n.t('confirm_chown_button')
+            );
+            if (!confirmed) return;
             try {
-                const data = { user: propFile.value.owner, group: propFile.value.group, recursive: propFile.value.recursive };
-                if (propFile.value.isBulk) data.paths = propFile.value.paths; else data.path = propFile.value.path;
-                if (data.recursive) {
-                    const confirmed = await confirmRecursiveChange(
-                        i18n.t('confirm_recursive_owner_title'),
-                        i18n.t('confirm_recursive_owner_text', {
-                            target: propertiesTargetSummary.value,
-                            owner: data.user || '-',
-                            group: data.group || '-'
-                        })
-                    );
-                    if (!confirmed) return;
-                }
                 await Api.post('chown', data); reload(); Swal.fire(i18n.t('saved'), '', 'success');
             } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
         };
@@ -783,13 +988,13 @@ const app = createApp({
                     styleEl.textContent = `.context-menu{top:${contextMenu.y}px;left:${contextMenu.x}px;}`;
                 };
 
-        const showContextMenu = (e, f) => { 
-            contextMenu.visible = true; 
-            contextMenu.x = e.clientX; 
-            contextMenu.y = e.clientY; 
-            contextMenu.file = f; 
-            store.selectedItems = [f]; 
-            
+        const showContextMenu = (e, f) => {
+            contextMenu.visible = true;
+            contextMenu.x = e.clientX;
+            contextMenu.y = e.clientY;
+            contextMenu.file = f;
+            store.selectedItems = [f];
+
             // Positioning
             let styleEl = document.getElementById('context-menu-style');
             if (styleEl) {
@@ -817,8 +1022,8 @@ const app = createApp({
         };
         const cmAction = (a) => {
             hideContextMenu(); const f = contextMenu.file; if (!f) return;
-            const actions = { 
-                'open':()=>open(f), 'download':downloadSelected, 'copy':copySelected, 'cut':cutSelected, 'paste':paste, 
+            const actions = {
+                'open':()=>open(f), 'download':downloadSelected, 'copy':copySelected, 'cut':cutSelected, 'paste':paste,
                 'rename':renameSelected, 'perms':chmodSelected, 'properties':showProperties, 'delete':deleteSelected,
                 'restore': restoreSelected, 'delete_perm': deletePermanent,
                 'share': openShare, 'history': openHistory
@@ -853,7 +1058,7 @@ const app = createApp({
                     openProfile('security');
                 }
             });
-            
+
             window.addEventListener('keydown', (e) => {
                 const t = e.target, isI = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable;
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -871,26 +1076,61 @@ const app = createApp({
                 if (e.key === 'Delete') { e.preventDefault(); deleteSelected(); }
                 else if (e.key === 'F2') { e.preventDefault(); renameSelected(); }
                 else if (e.key === 'Enter' && store.selectedItems.length === 1) { e.preventDefault(); open(store.selectedItems[0]); }
-                else if (e.key === 'Escape') { store.clearSelection(); hideContextMenu(); }
+                else if (e.key === 'Escape') {
+                    if (document.querySelector('.modal.show, .swal2-container')) return;
+                    store.clearSelection(); hideContextMenu();
+                }
+                else if (e.key === '?') { e.preventDefault(); openHelp(); }
+                else if (e.key === '/' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); focusSearch(); }
                 else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); store.selectedItems = [...filteredFiles.value]; }
             });
 
-            document.getElementById('editorModal').addEventListener('shown.bs.modal', () => {
-                if (!aceEditor) { aceEditor = ace.edit("aceEditor"); aceEditor.setTheme(document.documentElement.getAttribute('data-bs-theme') === 'dark' ? "ace/theme/monokai" : "ace/theme/chrome"); }
+            const editorModalEl = document.getElementById('editorModal');
+            editorModalEl.addEventListener('shown.bs.modal', () => {
+                if (!aceEditor) {
+                    aceEditor = ace.edit("aceEditor");
+                    aceEditor.setTheme(document.documentElement.getAttribute('data-bs-theme') === 'dark' ? "ace/theme/monokai" : "ace/theme/chrome");
+                    aceEditor.session.on('change', () => { if (!editorSuppressChange) editorDirty.value = aceEditor.getValue() !== editorLoadedValue; });
+                }
                 aceEditor.resize();
+            });
+            editorModalEl.addEventListener('hide.bs.modal', async (event) => {
+                if (!editorDirty.value || editorAllowClose) return;
+                event.preventDefault();
+                const result = await Swal.fire({
+                    icon: 'warning',
+                    title: i18n.t('editor_unsaved_title'),
+                    text: i18n.t('editor_unsaved_text'),
+                    showCancelButton: true,
+                    confirmButtonText: i18n.t('editor_discard'),
+                    cancelButtonText: i18n.t('editor_keep_editing'),
+                    focusCancel: true
+                });
+                if (result.isConfirmed) {
+                    editorAllowClose = true;
+                    editorDirty.value = false;
+                    editorModal.hide();
+                }
+            });
+            editorModalEl.addEventListener('hidden.bs.modal', () => {
+                editorAllowClose = false;
+                editorDirty.value = false;
+                editorLoading.value = false;
+                editorFile.value = null;
             });
         });
 
         return {
             store, i18n, t: (k, p) => i18n.t(k, p),
             commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions,
-            detailsPaneOpen, detailsItem, detailsShareLabel, currentFolderBookmark,
+            detailsPaneOpen, detailsItem, detailsShareLabel, detailsTypeLabel, currentFolderBookmark,
             goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchEnd, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, openAdmin, changePassword, theme, setTheme, toggleTheme, userAdmin, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
-            transferCapability, transferCapabilityLoading, transferAvailable, transferSettingsUrl,
+            transferCapability, transferCapabilityLoading, transferAvailable, transferSettingsUrl, emailSetupDismissed, dismissEmailSetup,
+            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, commandPaletteTooltip,
             contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, cmAction,
             previewState, nextPreview, prevPreview, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,

@@ -367,7 +367,8 @@ const UserProfile = {
                             <button type="button" class="btn btn-outline-secondary btn-sm d-block mt-2" @click="copyWebDavSecret">{{ t('copy_code') || 'Copy' }}</button>
                         </div>
                         <div class="input-group input-group-sm mb-3">
-                            <input type="text" class="form-control" maxlength="64" v-model="webDavLabel" :placeholder="t('webdav_label_placeholder') || 'Device name'">
+                            <label class="visually-hidden" for="profile-webdav-label">{{ t('webdav_device_label') || 'Device name' }}</label>
+                            <input id="profile-webdav-label" name="webdav_device_label" type="text" class="form-control" maxlength="64" v-model="webDavLabel" :aria-label="t('webdav_device_label') || 'Device name'" :placeholder="t('webdav_label_placeholder') || 'Device name'">
                             <button type="button" class="btn btn-primary" @click="createWebDavCredential" :disabled="webDavLoading || !webDavLabel.trim()">
                                 <span v-if="webDavLoading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                 {{ t('webdav_create') || 'Create app password' }}

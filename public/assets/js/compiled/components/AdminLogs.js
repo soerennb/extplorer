@@ -401,7 +401,7 @@ return function render(_ctx, _cache) {
             this.toastBase().fire({ icon: 'success', title: message });
         },
         formatDate(timestamp) {
-            return new Date(timestamp * 1000).toLocaleString();
+            return i18n.formatDate(timestamp);
         }
     }
 };

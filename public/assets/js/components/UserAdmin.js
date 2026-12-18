@@ -130,6 +130,6 @@ const UserAdmin = {
             catch (error) { this.error = error.message; }
             finally { this.isLoadingLogs = false; }
         },
-        formatDate(timestamp) { return new Date(Number(timestamp) * 1000).toLocaleString(); }
+        formatDate(timestamp) { return i18n.formatDate(Number(timestamp)); }
     }
 };

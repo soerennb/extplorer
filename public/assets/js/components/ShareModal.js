@@ -9,7 +9,7 @@ const ShareModal = {
                 </div>
                 <div class="modal-body">
                     <div v-if="loading" class="text-center"><div class="spinner-border"></div></div>
-                    
+
                     <div v-else-if="currentShare">
                         <div class="alert alert-success border small mb-3" role="status">
                             <strong>{{ t('share_link_active', 'Public link active') }}</strong>
@@ -47,7 +47,7 @@ const ShareModal = {
 
                     <div v-else>
                         <p class="small text-muted">{{ t('share_desc') || 'Create a public link for this item.' }}</p>
-                        
+
                         <div v-if="!isDirectory && transferAvailable" class="d-grid mb-3">
                             <button class="btn btn-outline-primary btn-sm" @click="sendCopy">
                                 <i class="ri-send-plane-fill me-2"></i> {{ t('send_files') || 'Send a Copy' }}
@@ -218,7 +218,7 @@ const ShareModal = {
             return formatDate(ts);
         });
 
-        const formatDate = (ts) => new Date(ts * 1000).toLocaleString();
+        const formatDate = (ts) => i18n.formatDate(ts);
         const expiryHuman = (ts) => {
             if (!ts) return t('share_no_expiry', 'No expiry');
             const now = Math.floor(Date.now() / 1000);
@@ -246,10 +246,10 @@ const ShareModal = {
             form.mode = 'read';
             currentShare.value = null;
             policyLoaded.value = false;
-            
+
             if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('shareModal'));
             modalInstance.show();
-            
+
             // Check if already shared
             loading.value = true;
             try {
