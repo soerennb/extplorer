@@ -1,0 +1,6 @@
+{
+  "tag": "v3.2.2",
+  "zip_sha256": "2f031a9c28173081cfb37319b87d7cc19bc414afb7f66de7b29100ef2863f83e",
+  "image_digest": "sha256:363b04ba4860a122d303d26de99965732e516c0552ab2d8c22ed98da1eba3798",
+  "nginx_image": "ghcr.io/soerennb/extplorer3-nginx@sha256:75127e513b8bc995a317e323278e13b64e0b8c206a6cc01b639edaef341e68e2"
+}

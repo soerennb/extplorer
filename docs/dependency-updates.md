@@ -187,7 +187,7 @@ Fixable HIGH/CRITICAL findings or CVE-2026-58055 block publication.
 
 The release Compose bundle pins the two public manifests by digest. CI pulls
 both without registry credentials and uses the bundled configuration to test
-upgrade and rollback from 3.2.1 with existing volumes. A newly created GHCR
+upgrade and rollback from 3.2.2 with existing volumes. A newly created GHCR
 package must be made public before the anonymous pull succeeds. After enabling
 public visibility in GitHub Package settings, rerun the failed release jobs
 to reuse the verified architecture builds and manifests.
