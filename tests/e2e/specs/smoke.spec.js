@@ -454,7 +454,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   await page.getByTestId("go-up").click();
   await expect(fileItem(page, sourceName)).toBeVisible();
   await fileItem(page, sourceName).click();
-  await page.locator('button[title="Copy"]').click();
+  await page.getByTestId("selection-copy").click();
 
   await page.getByTestId("create-folder").click();
   await page.locator(".swal2-input").fill(targetName);

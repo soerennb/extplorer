@@ -1939,7 +1939,8 @@ return function render(_ctx, _cache) {
                         type: "button",
                         class: "btn btn-outline-secondary btn-sm btn-icon-label",
                         onClick: copySelected,
-                        "aria-label": t('copy')
+                        "aria-label": t('copy'),
+                        "data-testid": "selection-copy"
                       }, [
                         _cache[78] || (_cache[78] = _createElementVNode("i", {
                           class: "ri-file-copy-line",

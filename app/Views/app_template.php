@@ -606,7 +606,7 @@
                         <i class="ri-download-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('download') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="copySelected" :aria-label="t('copy')">
+                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="copySelected" :aria-label="t('copy')" data-testid="selection-copy">
                         <i class="ri-file-copy-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('copy') }}</span>
                     </button>
