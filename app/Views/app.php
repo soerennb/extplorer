@@ -1000,6 +1000,7 @@
         }
     </style>
     <style <?= csp_style_nonce() ?> id="context-menu-style"></style>
+    <link rel="stylesheet" href="<?= base_url('assets/css/app-experience.css?v=' . config('App')->version) ?>">
 </head>
 <body>
     <?= view('app_template') ?>
@@ -1044,5 +1045,6 @@
     <script src="<?= base_url('assets/js/file-preview.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-drag-drop.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/app.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/sheet-gestures.js?v=' . config('App')->version) ?>"></script>
 </body>
 </html>

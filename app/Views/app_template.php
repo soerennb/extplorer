@@ -464,9 +464,9 @@
                     </div>
 
                     <div v-else>
-                        <div v-if="store.cwd" class="d-flex d-sm-none justify-content-end mb-2">
-                            <button type="button" class="btn btn-light btn-sm shadow-sm" @click="goUp" :title="t('up_one_level') || 'Up one level'" :aria-label="t('up_one_level') || 'Up one level'">
-                                <i class="ri-arrow-up-line" aria-hidden="true"></i> {{ t('up_one_level') || 'Up one level' }}
+                        <div v-if="store.cwd" class="d-flex d-sm-none mobile-up-row">
+                            <button type="button" class="btn btn-sm btn-icon-label mobile-up-btn" @click="goUp" :title="t('up_one_level') || 'Up one level'" :aria-label="t('up_one_level') || 'Up one level'">
+                                <i class="ri-arrow-left-s-line" aria-hidden="true"></i><span>{{ t('up_one_level') || 'Up one level' }}</span>
                             </button>
                         </div>
                         <div :class="containerClass" class="position-relative">
@@ -810,7 +810,7 @@
 
         <!-- Properties Modal -->
         <div class="modal fade" id="propModal" tabindex="-1" aria-labelledby="propModalTitle">
-            <div class="modal-dialog modal-fullscreen-sm-down">
+            <div class="modal-dialog modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header py-2">
                         <h2 class="h5 modal-title fs-6" id="propModalTitle">{{ t('properties') }}</h2>

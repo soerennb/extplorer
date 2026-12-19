@@ -246,7 +246,7 @@ const _hoisted_163 = {
 const _hoisted_164 = { key: 1 }
 const _hoisted_165 = {
   key: 0,
-  class: "d-flex d-sm-none justify-content-end mb-2"
+  class: "d-flex d-sm-none mobile-up-row"
 }
 const _hoisted_166 = ["onClick", "title", "aria-label"]
 const _hoisted_167 = ["aria-label"]
@@ -452,7 +452,7 @@ const _hoisted_291 = {
   tabindex: "-1",
   "aria-labelledby": "propModalTitle"
 }
-const _hoisted_292 = { class: "modal-dialog modal-fullscreen-sm-down" }
+const _hoisted_292 = { class: "modal-dialog modal-dialog-scrollable" }
 const _hoisted_293 = { class: "modal-content" }
 const _hoisted_294 = { class: "modal-header py-2" }
 const _hoisted_295 = {
@@ -1829,16 +1829,16 @@ return function render(_ctx, _cache) {
                           ? (_openBlock(), _createElementBlock("div", _hoisted_165, [
                               _createElementVNode("button", {
                                 type: "button",
-                                class: "btn btn-light btn-sm shadow-sm",
+                                class: "btn btn-sm btn-icon-label mobile-up-btn",
                                 onClick: goUp,
                                 title: t('up_one_level') || 'Up one level',
                                 "aria-label": t('up_one_level') || 'Up one level'
                               }, [
                                 _cache[74] || (_cache[74] = _createElementVNode("i", {
-                                  class: "ri-arrow-up-line",
+                                  class: "ri-arrow-left-s-line",
                                   "aria-hidden": "true"
                                 }, null, -1 /* CACHED */)),
-                                _createTextVNode(" " + _toDisplayString(t('up_one_level') || 'Up one level'), 1 /* TEXT */)
+                                _createElementVNode("span", null, _toDisplayString(t('up_one_level') || 'Up one level'), 1 /* TEXT */)
                               ], 8 /* PROPS */, _hoisted_166)
                             ]))
                           : _createCommentVNode("v-if", true),

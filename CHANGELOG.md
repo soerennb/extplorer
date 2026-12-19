@@ -4,8 +4,14 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The share dialog showed the raw key "expiration" instead of a translated label.
+- On phones, the navbar logo no longer squeezes the current folder name.
+
 ### Added
 
+- App-like look and feel: self-hosted Plus Jakarta Sans, tonal buttons, calmer spacing and a selection state that keeps icons legible. Dialogs were redesigned and open as swipe-to-dismiss bottom sheets on phones. Menus, dialogs, folder contents and panes now animate with reduced-motion fallbacks. Folders use the brand blue.
 - Animated logo: the navbar logo greets each page load, and the sign-in page uses an interactive variant that tucks its sheet away while a password is typed, turns its X while signing in and shakes once after a failed sign-in. All motion respects reduced-motion settings. See [DESIGN.md](DESIGN.md).
 
 ## [3.2.3] - 2026-12-18

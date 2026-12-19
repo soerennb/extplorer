@@ -1,7 +1,7 @@
 # eXtplorer 3 Design
 
-This document records the visual identity of eXtplorer 3. It covers the logo, the
-animated logo and its login variant, and the tokens the UI already uses. Read it
+This document records the visual identity of eXtplorer 3: tokens and type, the
+component and dialog system, motion, the logo, the animated logo and its login variant. Read it
 before you add a logo to a new surface, change brand colors or add motion.
 
 ## Brand foundations
@@ -26,11 +26,103 @@ deliberate highlights. It is never a second primary color.
 
 ### Type, shape and depth
 
-- Font: `"Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`.
-  The wordmark uses the same stack at weight 700 with `letter-spacing: -0.4` (user units).
-- Radii: `--app-radius-sm` 7px (controls), `--app-radius` 10px, `--app-radius-lg` 16px (cards, shells).
-- Shadows: `--app-shadow-sm` for resting surfaces and `--app-shadow-md` for floating shells.
-  Use a border or a shadow on an element, not both.
+- **Font:** Plus Jakarta Sans (variable, weights 200 to 800, OFL-1.1). It is self-hosted from
+  `@fontsource-variable/plus-jakarta-sans` as two WOFF2 subsets (latin and latin-ext, which covers
+  Slovak). Token: `--ext-font-sans`, with Segoe UI and the system stack as fallback. We self-host
+  because Segoe UI does not exist on Linux or Android, where the UI used to fall back to DejaVu Sans.
+  The font is recorded in `scripts/vendor-assets.json` and in the inventory in
+  `docs/dependency-updates.md`.
+- **Type scale:** body 15px (`0.9375rem`), line-height 1.55; small text 13px; dialog titles 18px at
+  weight 700; headings use `letter-spacing: -0.018em` and `text-wrap: balance`. Section labels
+  (`.dropdown-header`, sidebar headings) are 11px, uppercase, tracking 0.08em. Sizes, counts and
+  dates use tabular figures.
+- **Radii:** `--app-radius-sm` 9px (controls), `--app-radius` 12px (tiles, alerts), `--app-radius-lg`
+  16px (file cards), `--app-radius-xl` 22px (dialogs, sheets, the offcanvas). Pills (999px) are
+  reserved for search, the selection dock and status chips.
+- **Elevation:** `--app-shadow-sm` and `--app-shadow-md` for surfaces; `--ext-overlay-shadow` for
+  dialogs and sheets. Use either a border or a shadow, not both. In the dark theme, overlays sit on
+  `--ext-elevated` (`#131d31`) with a 6% white outline, because shadows vanish on navy.
+
+## Surfaces and components
+
+The file manager reads like a mobile app: a calm canvas, tonal controls, and
+dialogs that become bottom sheets on phones. Global rules live in
+`public/assets/css/ui.css` (all pages). Rules for the file manager shell live in
+`public/assets/css/app-experience.css`, which `app.php` loads after its inline
+styles.
+
+### Buttons
+
+- **Primary** (`.btn-primary`): one per view or dialog, for the action the user came to do.
+- **Tonal** (`.btn-secondary`, `.btn-light`, toolbar `.btn-outline-secondary`, dialog-footer
+  outline buttons): a neutral `--ext-tonal-bg` fill with no border. Use it for every secondary action.
+- **Outline:** only for side actions that need a coloured hint, such as "Browse files" or "Stop sharing".
+- Labels are weight 600. Dialog footers use 44px tall buttons. Every button presses to `scale(.97)`.
+
+### Dialogs
+
+- Bootstrap modals: no header or footer dividers, 22px radius, a navy backdrop at 46% (black at 62% in dark).
+- The title row is optional icon tile (36px, tinted primary), title, then a round tonal close button.
+- Body padding is 24px (20px on phones). Nested boxes are flattened: cards, `alert-light` and bordered
+  blocks inside a dialog become tinted surfaces without borders. Dashed drop zones keep their dashed edge.
+- Tables inside dialogs read as key/value lists (muted key column, hairline rows, no zebra).
+- SweetAlert2 prompts and confirms follow the same system: left-aligned title and input, Cancel on
+  the left and the primary action on the right. Confirms with an icon are centred. Never use SweetAlert for
+  more than one input; build a modal instead.
+- Avoid full-screen dialogs on phones unless the task needs the whole screen (editor, diff). Prefer the sheet.
+
+### Bottom sheets (phones, below 576px)
+
+- Every non-fullscreen modal and SweetAlert dialog docks to the bottom edge, full width, with 22px top
+  corners and a grab handle. It is at most 94dvh tall; the body scrolls while the footer stays visible.
+  The footer respects `env(safe-area-inset-bottom)`.
+- **Swipe to dismiss:** `public/assets/js/sheet-gestures.js` lets the header drag the sheet down.
+  The sheet closes after 96px, or after a quick flick. The body never starts the gesture, so scrolling
+  stays intact.
+- Dialogs that protect unsaved work use `data-bs-backdrop="static"`. They show no grab handle and
+  ignore the gesture.
+- The mobile "More actions" sheet uses the same handle, radius and motion.
+
+### File manager shell
+
+- **Navbar:** translucent tonal icon buttons on the brand gradient, and a pill search that turns
+  white on focus. On phones the logo is hidden and the current folder name becomes the title (17px, 700).
+- **Toolbar:** tonal buttons, a primary Upload, quiet dividers; 44px targets on phones.
+- **Folders** use the brand folder blue `--ext-folder` (`#3b82f6`, `#60a5fa` in dark), the same blue as
+  the logo's folder. Other file types keep their semantic icon colours.
+- **Selection** is a tinted fill (`--ext-selected-bg`) with a blue ring, not a solid blue block, so icons,
+  thumbnails and badges stay legible. Tree, list and grid all use it.
+- **Grid cards:** 16px radius with a hairline border. Hover lifts with a shadow while the icon rises 2px.
+  The card itself never moves, so the pointer never loses its target.
+- **Phones:** the "open folder" arrow sits in the card's top-right corner (44px target). "Up one level"
+  is a back-style text button above the grid.
+
+## Motion
+
+Motion explains state and continuity. It never makes anyone wait.
+
+| Token | Value | Use |
+|---|---|---|
+| `--ext-ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Arrivals, sheets, menus |
+| `--ext-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Strokes, loops |
+| `--ext-dur-fast` | 140ms | Hover, press, colour changes |
+| `--ext-dur` | 220ms | Routine state changes |
+| `--ext-dur-slow` | 320ms | Dialog entrance |
+
+| Moment | Motion |
+|---|---|
+| Dialog opens / closes | Rises 14px from `scale(.97)` in 320ms; exits in 150ms |
+| Sheet opens / closes (phones) | Slides up from the bottom edge in 380ms; exits in 200ms; follows the finger while dragged |
+| Menu / context menu | Fades in from `scale(.96)` in 170ms, using the independent `scale`/`translate` properties so Popper's `transform` stays untouched |
+| Folder loads | Items rise 8px and fade in over 300ms; the stagger is 20ms per item and capped at 220ms |
+| Details pane | Slides 16px in from the right |
+| Selection dock | Rises from below in 280ms |
+| Toast | Drops 10px in, leaves upward |
+| Button / close press | `scale(.97)` / `scale(.92)` |
+
+Under `prefers-reduced-motion: reduce`, nothing travels. Dialogs, menus, items
+and panes switch to short opacity fades (120 to 160ms), and press scaling is
+off. Feedback stays visible.
 
 ## Logo
 
