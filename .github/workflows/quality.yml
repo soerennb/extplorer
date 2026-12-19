@@ -286,6 +286,10 @@ jobs:
     name: Web server compatibility (${{ matrix.server }}, ${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
+    # Temporary (ex3-6e0d): Alpine v3.24 aarch64 has not published BusyBox and
+    # ssl_client 1.37.0-r35 yet, so the pinned Nginx sidecar cannot build on arm64.
+    # Remove once the arm64 job passes again; do not relax the package pins.
+    continue-on-error: ${{ matrix.arch == 'arm64' }}
     strategy:
       fail-fast: false
       matrix:
