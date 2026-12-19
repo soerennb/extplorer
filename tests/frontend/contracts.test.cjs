@@ -43,6 +43,25 @@ test('selection is keyed by path when basenames collide', () => {
     assert.deepEqual(store.selectedItems, [second]);
 });
 
+test('folder colour labels follow renames and moves, including subfolders', () => {
+    const saved = {};
+    const localStorage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; }, removeItem() {} };
+    const store = load('store.js', 'store', { localStorage, window: { innerWidth: 1280, username: 'alice', addEventListener() {} } });
+    store.setFolderColor('Home/Projects', 'teal');
+    store.setFolderColor('Home/Projects/2026', 'red');
+    store.setFolderColor('Home/Projects-old', 'gray');
+    store.setFolderColor('Home/Other', 'not-a-colour');
+    assert.equal(store.folderColor('Home/Other'), '');
+    store.moveFolderColors('Home/Projects', 'Archive/Projects');
+    assert.equal(store.folderColor('Archive/Projects'), 'teal');
+    assert.equal(store.folderColor('Archive/Projects/2026'), 'red');
+    assert.equal(store.folderColor('Home/Projects'), '');
+    assert.equal(store.folderColor('Home/Projects-old'), 'gray');
+    assert.equal(saved['extplorer_folder_colors:alice'], JSON.stringify(store.folderColors));
+    store.setFolderColor('Archive/Projects', '');
+    assert.equal(store.folderColor('Archive/Projects'), '');
+});
+
 test('navigation after search discards the stale search result', async () => {
     const pending = [];
     const store = load('store.js', 'store', { Api: { get: () => new Promise((resolve) => pending.push(resolve)) } });

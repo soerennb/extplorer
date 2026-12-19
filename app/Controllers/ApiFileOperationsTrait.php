@@ -96,6 +96,10 @@ trait ApiFileOperationsTrait
                     fclose($stream);
                 }
             }
+            // Binary data cannot round-trip through JSON or the text editor.
+            if (str_contains($content, "\0") || !mb_check_encoding($content, 'UTF-8')) {
+                return $this->fail(lang('Files.not_a_text_file'), 415, 'not_a_text_file');
+            }
             return $this->respond(['content' => $content]);
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());

@@ -48,10 +48,11 @@ const FileTree = {
         getIcon(item) {
             if (this.root) return 'ri-hard-drive-2-line';
             if (item.is_mount && item.is_external) {
-                if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill text-info';
-                return 'ri-hard-drive-2-fill text-primary';
+                if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill ft ft-mount-remote';
+                return 'ri-hard-drive-2-fill ft ft-mount';
             }
-            return this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder';
+            const color = this.store.folderColor(this.path);
+            return (this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder') + (color ? ' folder-c-' + color : '');
         },
         select() {
             this.store.loadPath(this.path);
@@ -110,10 +111,9 @@ const FileTree = {
                 </button>
                 <button type="button"
                         class="tree-select-btn flex-grow-1 d-flex align-items-center"
-                        :class="{'text-white': isSelected}"
                         :aria-current="isSelected ? 'location' : null"
                         @click="select">
-                    <i class="me-2" :class="[getIcon(item || {type: 'dir'}), isSelected ? 'text-white' : '']" aria-hidden="true"></i>
+                    <i class="me-2" :class="getIcon(item || {type: 'dir'})" aria-hidden="true"></i>
                     <span class="text-truncate">{{ name }}</span>
                 </button>
             </div>

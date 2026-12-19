@@ -89,13 +89,34 @@ styles.
   white on focus. On phones the logo is hidden and the current folder name becomes the title (17px, 700).
 - **Toolbar:** tonal buttons, a primary Upload, quiet dividers; 44px targets on phones.
 - **Folders** use the brand folder blue `--ext-folder` (`#3b82f6`, `#60a5fa` in dark), the same blue as
-  the logo's folder. Other file types keep their semantic icon colours.
+  the logo's folder, unless the user gives them a colour label (see "Colour accents").
 - **Selection** is a tinted fill (`--ext-selected-bg`) with a blue ring, not a solid blue block, so icons,
   thumbnails and badges stay legible. Tree, list and grid all use it.
 - **Grid cards:** 16px radius with a hairline border. Hover lifts with a shadow while the icon rises 2px.
   The card itself never moves, so the pointer never loses its target.
 - **Phones:** the "open folder" arrow sits in the card's top-right corner (44px target). "Up one level"
   is a back-style text button above the grid.
+- **Edit:** text and code files show an "Edit" action in the context menu (with the `E` shortcut),
+  the selection dock, the details pane (as the primary button), the mobile actions sheet and the
+  command palette. `isEditable()` in `app.js` decides: a known text extension, the `edit` storage
+  capability, the `write` permission and not in the Recycle Bin. Double-clicking common text files
+  still opens the editor directly. Binary content is refused by `api/content` with a readable 415 error.
+
+### Colour accents
+
+One categorical palette (`--ext-c-red` … `--ext-c-gray`, tuned separately for dark mode) carries
+every accent colour, so folders, file kinds and navigation never invent their own hues.
+
+| Use | Rule |
+|---|---|
+| Folder labels | Eight colours plus the default brand blue. Users pick one from the context menu, the details pane or the mobile sheet. Labels are stored per user and per browser (`extplorer_folder_colors:<user>` in `localStorage`, like bookmarks). They follow renames, cut/paste and drag-and-drop moves, including subfolders. |
+| File kinds | `getIcon()` maps the extension to a kind (`ft-image`, `ft-video`, `ft-audio`, `ft-pdf`, `ft-archive`, `ft-doc`, `ft-sheet`, `ft-slides`, `ft-code`, `ft-text`). Grid files sit on a tinted squircle tile (`color-mix` at 13%, 18% in dark); list rows and the details pane use the same tile at smaller sizes. Folders keep their bare silhouette, so the two read differently at a glance. |
+| Navigation chips | Sidebar destinations (shared links, Recycle Bin, help) use a filled 26px squircle with a white glyph, like system settings. |
+| Action icons | In the mobile actions sheet, each icon takes the colour of what it does; the button itself stays tonal. |
+
+Colour is never the only signal: folder names, file names and labels always remain. The swatch
+picker exposes each colour's name as its accessible label and marks the current one with
+`aria-pressed` and a check mark.
 
 ## Motion
 

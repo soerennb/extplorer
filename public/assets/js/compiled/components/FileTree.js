@@ -48,10 +48,11 @@ const FileTree = {
         getIcon(item) {
             if (this.root) return 'ri-hard-drive-2-line';
             if (item.is_mount && item.is_external) {
-                if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill text-info';
-                return 'ri-hard-drive-2-fill text-primary';
+                if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill ft ft-mount-remote';
+                return 'ri-hard-drive-2-fill ft ft-mount';
             }
-            return this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder';
+            const color = this.store.folderColor(this.path);
+            return (this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder') + (color ? ' folder-c-' + color : '');
         },
         select() {
             this.store.loadPath(this.path);
@@ -142,16 +143,16 @@ return function render(_ctx, _cache) {
           : _createCommentVNode("v-if", true),
         _createElementVNode("button", {
           type: "button",
-          class: _normalizeClass(["tree-select-btn flex-grow-1 d-flex align-items-center", {'text-white': isSelected}]),
+          class: "tree-select-btn flex-grow-1 d-flex align-items-center",
           "aria-current": isSelected ? 'location' : null,
           onClick: select
         }, [
           _createElementVNode("i", {
-            class: _normalizeClass(["me-2", [getIcon(item || {type: 'dir'}), isSelected ? 'text-white' : '']]),
+            class: _normalizeClass(["me-2", getIcon(item || {type: 'dir'})]),
             "aria-hidden": "true"
           }, null, 2 /* CLASS */),
           _createElementVNode("span", _hoisted_4, _toDisplayString(name), 1 /* TEXT */)
-        ], 10 /* CLASS, PROPS */, _hoisted_3)
+        ], 8 /* PROPS */, _hoisted_3)
       ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_1),
       isOpen
         ? (_openBlock(), _createElementBlock("div", _hoisted_5, [

@@ -1,3 +1,5 @@
+const FOLDER_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'purple', 'pink', 'gray'];
+
 const store = Vue.reactive({
     cwd: '',
     files: [],
@@ -10,6 +12,13 @@ const store = Vue.reactive({
     clipboard: { items: [], mode: null },
     bookmarks: JSON.parse(localStorage.getItem('extplorer_bookmarks') || '[]'),
     recentFiles: JSON.parse(localStorage.getItem('extplorer_recent_files') || '[]'),
+    // Folder colour labels are a per-user, per-browser preference, like bookmarks.
+    folderColors: (() => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem('extplorer_folder_colors:' + (window.username || '')) || '{}');
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) { return {}; }
+    })(),
     showHidden: localStorage.getItem('extplorer_show_hidden') === 'true',
     viewMode: localStorage.getItem('extplorer_view_mode') || 'grid',
     isMobile: window.innerWidth < 992,
@@ -104,6 +113,47 @@ const store = Vue.reactive({
     clearRecent() {
         this.recentFiles = [];
         localStorage.removeItem('extplorer_recent_files');
+    },
+
+    folderColor(path) {
+        const color = this.folderColors[String(path || '')];
+        return FOLDER_COLORS.includes(color) ? color : '';
+    },
+
+    setFolderColor(path, color) {
+        const key = String(path || '');
+        if (!key) return;
+        const next = { ...this.folderColors };
+        if (color && FOLDER_COLORS.includes(color)) next[key] = color;
+        else delete next[key];
+        this.folderColors = next;
+        this.saveFolderColors();
+    },
+
+    // Keep labels attached when a folder (or one of its ancestors) is renamed or moved.
+    moveFolderColors(from, to) {
+        const source = String(from || '');
+        const target = String(to || '');
+        if (!source || !target || source === target) return;
+        let changed = false;
+        const next = {};
+        for (const [path, color] of Object.entries(this.folderColors)) {
+            if (path === source || path.startsWith(source + '/')) {
+                next[target + path.slice(source.length)] = color;
+                changed = true;
+            } else if (!(path in next)) {
+                next[path] = color;
+            }
+        }
+        if (!changed) return;
+        this.folderColors = next;
+        this.saveFolderColors();
+    },
+
+    saveFolderColors() {
+        try {
+            localStorage.setItem('extplorer_folder_colors:' + (window.username || ''), JSON.stringify(this.folderColors));
+        } catch (e) { /* storage full or disabled: keep the in-memory labels */ }
     },
 
     saveBookmarks() {

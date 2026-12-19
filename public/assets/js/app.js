@@ -121,6 +121,7 @@ const app = createApp({
                 { id: 'new-folder', label: i18n.t('new_folder'), icon: 'ri-folder-add-line', enabled: !store.isLoading && !store.isTrashMode, reason: unavailable, action: createFolder },
                 { id: 'send-files', label: i18n.t('send_files'), icon: 'ri-send-plane-line', enabled: transferAvailable.value === true, reason: i18n.t('transfer_email_test_required'), action: openTransfer },
                 { id: 'share', label: i18n.t('share'), icon: 'ri-share-line', enabled: hasSingleSelection && !store.isTrashMode && supports(store.selectedItems[0], 'share'), reason: i18n.t('command_requires_one_selection'), action: openShare },
+                { id: 'edit', label: i18n.t('edit'), icon: 'ri-file-edit-line', shortcut: 'E', enabled: hasSingleSelection && isEditable(store.selectedItems[0]), reason: i18n.t('command_requires_editable_file'), action: editSelected },
                 { id: 'rename', label: i18n.t('rename'), icon: 'ri-edit-line', shortcut: 'F2', enabled: hasSingleSelection && !store.isTrashMode, reason: i18n.t('command_requires_one_selection'), action: renameSelected },
                 { id: 'delete', label: i18n.t('delete'), icon: 'ri-delete-bin-line', shortcut: 'Delete', enabled: hasSelection && !store.isTrashMode, reason: i18n.t('command_requires_selection'), action: deleteSelected },
                 { id: 'properties', label: i18n.t('properties'), icon: 'ri-information-line', enabled: hasSelection, reason: i18n.t('command_requires_selection'), action: showProperties },
@@ -340,20 +341,46 @@ const app = createApp({
         };
         const formatDate = (t) => t ? i18n.formatDate(t) : '-';
         const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        // Icon + colour family per file kind. `ft-*` classes map to the categorical palette in app-experience.css.
+        const FILE_KINDS = [
+            { kind: 'image', icon: 'ri-image-fill', exts: ['jpg','jpeg','png','gif','svg','webp','bmp','ico','avif','heic','tif','tiff'] },
+            { kind: 'video', icon: 'ri-movie-fill', exts: ['mp4','webm','mov','mkv','avi','m4v'] },
+            { kind: 'audio', icon: 'ri-music-2-fill', exts: ['mp3','wav','ogg','flac','m4a','aac','opus'] },
+            { kind: 'pdf', icon: 'ri-file-pdf-2-fill', exts: ['pdf'] },
+            { kind: 'archive', icon: 'ri-file-zip-fill', exts: ['zip','tar','gz','tgz','rar','7z','bz2','xz'] },
+            { kind: 'doc', icon: 'ri-file-word-2-fill', exts: ['doc','docx','odt','rtf','pages'] },
+            { kind: 'sheet', icon: 'ri-file-excel-2-fill', exts: ['xls','xlsx','ods','csv','tsv','numbers'] },
+            { kind: 'slides', icon: 'ri-file-ppt-2-fill', exts: ['ppt','pptx','odp','key'] },
+            { kind: 'code', icon: 'ri-code-s-slash-fill', exts: ['php','js','mjs','ts','css','scss','html','htm','json','xml','sql','sh','py','rb','go','java','c','h','cpp','vue','yml','yaml','ini','conf','toml','env','htaccess','gitignore'] },
+            { kind: 'text', icon: 'ri-file-text-fill', exts: ['txt','md','markdown','log','rst'] },
+        ];
+        const fileKind = (f) => {
+            const ext = String(f?.extension || '').toLowerCase();
+            return FILE_KINDS.find((entry) => entry.exts.includes(ext)) || { kind: 'other', icon: 'ri-file-3-fill' };
+        };
         const getIcon = (f) => {
             if (f.is_mount && f.is_external) {
-                if (f.mount_type === 'ftp' || f.mount_type === 'ssh2') return 'ri-cloud-fill text-info';
-                return 'ri-hard-drive-2-fill text-primary';
+                if (f.mount_type === 'ftp' || f.mount_type === 'ssh2') return 'ri-cloud-fill ft ft-mount-remote';
+                return 'ri-hard-drive-2-fill ft ft-mount';
             }
-            if (f.type === 'dir') return 'ri-folder-fill text-warning';
-            const ext = f.extension?.toLowerCase();
-            if (['jpg','jpeg','png','gif','svg','webp'].includes(ext)) return 'ri-image-fill text-success';
-            if (['mp3','wav','ogg'].includes(ext)) return 'ri-music-fill text-info';
-            if (['mp4','webm','mov'].includes(ext)) return 'ri-movie-fill text-info';
-            if (['pdf'].includes(ext)) return 'ri-file-pdf-line text-danger';
-            if (['zip','tar','gz','rar'].includes(ext)) return 'ri-file-zip-line text-warning';
-            if (['php','js','css','html','json','sql'].includes(ext)) return 'ri-code-s-slash-line text-primary';
-            return 'ri-file-line text-secondary';
+            if (f.type === 'dir') {
+                const color = store.folderColor(f.path);
+                return 'ri-folder-fill folder-icon' + (color ? ' folder-c-' + color : '');
+            }
+            const { kind, icon } = fileKind(f);
+            return icon + ' ft ft-' + kind;
+        };
+
+        // --- Folder colour labels ---
+        const folderColorOptions = computed(() => [
+            { key: '', label: i18nText('folder_color_default', 'Default') },
+            ...FOLDER_COLORS.map((key) => ({ key, label: i18nText('folder_color_' + key, key) }))
+        ]);
+        const folderColorOf = (f) => (f && f.type === 'dir' ? store.folderColor(f.path) : '');
+        const setFolderColor = (f, color) => {
+            if (!f || f.type !== 'dir' || !f.path) return;
+            store.setFolderColor(f.path, color);
+            hideContextMenu();
         };
 
         // --- UI & Theme ---
@@ -543,6 +570,7 @@ const app = createApp({
                 [i18n.t('shortcut_command_palette'), `${shortcutModifier}+K`],
                 [i18n.t('shortcut_search'), '/'],
                 [i18n.t('shortcut_rename'), 'F2'],
+                [i18n.t('shortcut_edit'), 'E'],
                 [i18n.t('shortcut_delete'), 'Delete'],
                 [i18n.t('shortcut_select_all'), `${shortcutModifier}+A`],
                 [i18n.t('shortcut_open'), 'Enter'],
@@ -682,45 +710,68 @@ const app = createApp({
             store.setPageSize(next);
         };
 
+        // Opening one of these files goes straight to the editor; the wider list can be edited on request.
+        const TEXT_OPEN_EXTENSIONS = ['php','js','css','html','json','xml','txt','md','sql','gitignore','env'];
+        const EDITABLE_EXTENSIONS = [...TEXT_OPEN_EXTENSIONS,
+            'htm','mjs','ts','scss','less','vue','svg','csv','tsv','log','markdown','rst','yml','yaml','toml','ini','conf','cfg',
+            'htaccess','sh','py','rb','go','java','c','h','cpp','properties','editorconfig','tpl','twig','phtml'];
+        const canWrite = () => {
+            const perms = window.userPermissions || [];
+            return perms.includes('*') || perms.includes('write');
+        };
+        const isEditable = (file) => Boolean(file)
+            && file.type !== 'dir'
+            && !store.isTrashMode
+            && EDITABLE_EXTENSIONS.includes(String(file.extension || '').toLowerCase())
+            && supports(file, 'edit')
+            && canWrite();
+        const EDITOR_MODES = { php: 'php', phtml: 'php', js: 'javascript', mjs: 'javascript', ts: 'javascript', vue: 'html', html: 'html', htm: 'html', twig: 'html', tpl: 'html', css: 'css', scss: 'css', less: 'css', json: 'json', xml: 'xml', svg: 'xml', md: 'markdown', markdown: 'markdown', sql: 'sql' };
+
+        const editSelected = () => {
+            if (store.selectedItems.length === 1 && isEditable(store.selectedItems[0])) openEditor(store.selectedItems[0]);
+        };
+
         const open = async (file) => {
             if (file.type === 'dir') {
                 store.loadPath(file.path);
                 closeOffcanvas();
             } else {
                 const ext = file.extension?.toLowerCase();
-                const textExts = ['php','js','css','html','json','xml','txt','md','sql','gitignore','env'];
-
-                if (textExts.includes(ext)) {
-                    try {
-                        editorLoading.value = true;
-                        editorDirty.value = false;
-                        editorAllowClose = false;
-                        editorSaveStatus.value = '';
-                        const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
-                        store.addToRecent(file);
-                        editorFile.value = file;
-                        editorModal.show();
-                        const setContent = () => {
-                            if (!aceEditor) return;
-                            editorSuppressChange = true;
-                            editorLoadedValue = res.content;
-                            aceEditor.setValue(res.content, -1);
-                            const modeMap = { 'php':'php', 'js':'javascript', 'html':'html', 'css':'css', 'json':'json', 'xml':'xml', 'md':'markdown', 'sql':'sql' };
-                            aceEditor.session.setMode("ace/mode/" + (modeMap[ext] || 'text'));
-                            editorSuppressChange = false;
-                            editorDirty.value = false;
-                            editorLoading.value = false;
-                            applyEditorAccessibility(res.name || file.name);
-                            if (editorModal && editorModal._element) aceEditor.resize();
-                        };
-                        if (aceEditor) setContent();
-                        else document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
-                    } catch(e) { editorLoading.value = false; Swal.fire(i18n.t('error'), e.message, 'error'); }
+                if (TEXT_OPEN_EXTENSIONS.includes(ext)) {
+                    await openEditor(file);
                 } else if (isPreviewable(file)) {
                     openPreview(file);
                     closeOffcanvas();
                 } else Swal.fire(i18n.t('shared_preview') || 'Preview', i18n.t('preview_not_supported') || 'Preview not supported for this file type.', 'info');
             }
+        };
+
+        const openEditor = async (file) => {
+            const ext = file.extension?.toLowerCase();
+            try {
+                editorLoading.value = true;
+                editorDirty.value = false;
+                editorAllowClose = false;
+                editorSaveStatus.value = '';
+                const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
+                store.addToRecent(file);
+                editorFile.value = file;
+                editorModal.show();
+                const setContent = () => {
+                    if (!aceEditor) return;
+                    editorSuppressChange = true;
+                    editorLoadedValue = res.content;
+                    aceEditor.setValue(res.content, -1);
+                    aceEditor.session.setMode("ace/mode/" + (EDITOR_MODES[ext] || 'text'));
+                    editorSuppressChange = false;
+                    editorDirty.value = false;
+                    editorLoading.value = false;
+                    applyEditorAccessibility(res.name || file.name);
+                    if (editorModal && editorModal._element) aceEditor.resize();
+                };
+                if (aceEditor) setContent();
+                else document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
+            } catch(e) { editorLoading.value = false; Swal.fire(i18n.t('error'), e.message, 'error'); }
         };
 
         const applyEditorAccessibility = (fileName) => {
@@ -832,11 +883,13 @@ const app = createApp({
                 const targetPath = (store.cwd ? store.cwd + '/' : '') + newName;
                 try {
                     await Api.post('mv', { from: file.path, to: targetPath });
+                    store.moveFolderColors(file.path, targetPath);
                     reload();
                     store.refreshTree();
                     store.selectedItems = [];
                     showUndoToast(i18n.t('renamed'), async () => {
                         await Api.post('mv', { from: targetPath, to: file.path });
+                        store.moveFolderColors(targetPath, file.path);
                         reload();
                         store.refreshTree();
                     });
@@ -904,6 +957,7 @@ const app = createApp({
                 for (const file of store.clipboard.items) {
                     const to = (target ? target + '/' : '') + file.name;
                     await Api.post(mode === 'copy' ? 'cp' : 'mv', { from: file.path, to });
+                    if (mode !== 'copy') store.moveFolderColors(file.path, to);
                 }
                 if (mode === 'cut') { store.clipboard.items = []; store.clipboard.mode = null; }
                 await reload();
@@ -911,6 +965,7 @@ const app = createApp({
                     showUndoToast(i18n.t('moved'), async () => {
                         for (const file of movedItems) {
                             await Api.post('mv', { from: (target ? target + '/' : '') + file.name, to: file.path });
+                            store.moveFolderColors((target ? target + '/' : '') + file.name, file.path);
                         }
                         await reload();
                         store.refreshTree();
@@ -1317,11 +1372,23 @@ const app = createApp({
             contextMenu.file = f;
             store.selectedItems = [f];
 
-            // Positioning
+            // Positioning: open at the pointer, then keep the whole menu inside the viewport.
             let styleEl = document.getElementById('context-menu-style');
             if (styleEl) {
                 styleEl.textContent = `.context-menu{top:${contextMenu.y}px;left:${contextMenu.x}px;}`;
             }
+            Vue.nextTick(() => {
+                const menu = document.querySelector('.context-menu');
+                if (!menu || !styleEl || !contextMenu.visible) return;
+                const margin = 8;
+                const rect = menu.getBoundingClientRect();
+                const x = Math.max(margin, Math.min(contextMenu.x, window.innerWidth - rect.width - margin));
+                const y = Math.max(margin, Math.min(contextMenu.y, window.innerHeight - rect.height - margin));
+                if (x === contextMenu.x && y === contextMenu.y) return;
+                contextMenu.x = x;
+                contextMenu.y = y;
+                styleEl.textContent = `.context-menu{top:${y}px;left:${x}px;}`;
+            });
         };
         const hideContextMenu = () => contextMenu.visible = false;
         const logout = async (provider = false) => {
@@ -1348,7 +1415,7 @@ const app = createApp({
                 'open':()=>open(f), 'download':downloadSelected, 'copy':copySelected, 'cut':cutSelected, 'paste':paste,
                 'rename':renameSelected, 'perms':chmodSelected, 'properties':showProperties, 'delete':deleteSelected,
                 'restore': restoreSelected, 'delete_perm': deletePermanent,
-                'share': openShare, 'history': openHistory
+                'share': openShare, 'history': openHistory, 'edit': () => { if (isEditable(f)) openEditor(f); }
             };
             if (actions[a]) actions[a]();
         };
@@ -1457,6 +1524,7 @@ const app = createApp({
                 if (isI) return;
                 if (e.key === 'Delete') { e.preventDefault(); deleteSelected(); }
                 else if (e.key === 'F2') { e.preventDefault(); renameSelected(); }
+                else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey && store.selectedItems.length === 1 && isEditable(store.selectedItems[0])) { e.preventDefault(); editSelected(); }
                 else if (e.key === 'Enter' && store.selectedItems.length === 1) { e.preventDefault(); open(store.selectedItems[0]); }
                 else if (e.key === 'Escape') {
                     if (document.querySelector('.modal.show, .swal2-container')) return;
@@ -1516,7 +1584,7 @@ const app = createApp({
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
-            supports, isAdmin, canUploadHere, changePassword, theme, setTheme, toggleTheme, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
+            supports, isAdmin, canUploadHere, isEditable, editSelected, folderColorOptions, folderColorOf, setFolderColor, changePassword, theme, setTheme, toggleTheme, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
             transferCapability, transferCapabilityLoading, transferAvailable, transferSettingsUrl, emailSetupDismissed, dismissEmailSetup,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorSaveStatus, commandPaletteTooltip,

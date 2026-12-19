@@ -362,7 +362,7 @@
                          <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
                               @click="openSharedLinks"
                               data-testid="shared-links-toggle">
-                             <i class="ri-links-line me-2" aria-hidden="true"></i>
+                             <i class="ri-links-line me-2 nav-chip nav-chip--teal" aria-hidden="true"></i>
                              <span>{{ t('shared_links') || 'Shared links' }}</span>
                          </button>
                          <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
@@ -370,12 +370,12 @@
                               @click="toggleTrash"
                               data-testid="trash-toggle"
                               data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas">
-                             <i class="ri-delete-bin-line me-2" aria-hidden="true"></i>
+                             <i class="ri-delete-bin-line me-2 nav-chip nav-chip--red" aria-hidden="true"></i>
                              <span>{{ t('trash') || 'Recycle Bin' }}</span>
                          </button>
                          <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
                               @click="openHelp">
-                             <i class="ri-question-line me-2" aria-hidden="true"></i>
+                             <i class="ri-question-line me-2 nav-chip nav-chip--purple" aria-hidden="true"></i>
                              <span>{{ t('help') || 'Help' }} &amp; {{ t('keyboard_shortcuts') || 'Keyboard shortcuts' }}</span>
                          </button>
                      </div>
@@ -613,7 +613,22 @@
                             </dd>
                         </template>
                     </dl>
+                    <template v-if="!detailsItem.isBulk && detailsItem.type === 'dir' && detailsItem.path && !store.isTrashMode">
+                        <div class="details-section-label">{{ t('folder_color') || 'Folder colour' }}</div>
+                        <div class="folder-color-picker mb-3" role="group" :aria-label="t('folder_color') || 'Folder colour'">
+                    <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                            class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
+                            :aria-pressed="folderColorOf(detailsItem) === c.key ? 'true' : 'false'"
+                            :aria-label="c.label" :title="c.label"
+                            @click.stop="setFolderColor(detailsItem, c.key)">
+                        <i v-if="folderColorOf(detailsItem) === c.key" class="ri-check-line" aria-hidden="true"></i>
+                    </button>
+                </div>
+                    </template>
                     <div class="d-grid gap-2">
+                        <button v-if="!detailsItem.isBulk && isEditable(detailsItem)" class="btn btn-primary btn-sm" @click="editSelected" data-testid="details-edit">
+                            <i class="ri-file-edit-line me-1" aria-hidden="true"></i>{{ t('edit') }}
+                        </button>
                         <button class="btn btn-outline-primary btn-sm" @click="showProperties" :disabled="store.selectedItems.length === 0">
                             <i class="ri-information-line me-1" aria-hidden="true"></i>{{ t('properties') }}
                         </button>
@@ -668,6 +683,15 @@
                             data-testid="selection-download">
                         <i class="ri-download-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('download') }}</span>
+                    </button>
+                    <button v-if="store.selectedItems.length === 1 && isEditable(store.selectedItems[0])"
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm btn-icon-label selection-dock-edit"
+                            @click="editSelected"
+                            :aria-label="t('edit')"
+                            data-testid="selection-edit">
+                        <i class="ri-file-edit-line" aria-hidden="true"></i>
+                        <span class="selection-dock-label">{{ t('edit') }}</span>
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="copySelected" :aria-label="t('copy')" data-testid="selection-copy">
                         <i class="ri-file-copy-line" aria-hidden="true"></i>
@@ -738,7 +762,7 @@
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
-                        <h2 class="h5 modal-title fs-6" id="editorModalTitle">{{ t('editing', {name: editorFile?.name}) }} <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span></h2>
+                        <h2 class="h5 modal-title fs-6" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate">{{ t('editing', {name: editorFile?.name}) }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span></h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body p-0 overflow-hidden position-relative">
@@ -955,23 +979,38 @@
                     <template v-if="!store.isTrashMode">
                         <div class="mobile-actions-grid mobile-actions-quick">
                             <button v-if="store.selectedItems.length === 1" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="closeMobileActions(); downloadSelected()">
-                                <i class="ri-download-line" aria-hidden="true"></i>{{ t('download') }}
+                                <i class="ri-download-line act-ic act-ic--blue" aria-hidden="true"></i>{{ t('download') }}
+                            </button>
+                            <button v-if="store.selectedItems.length === 1 && isEditable(store.selectedItems[0])" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); editSelected()" data-testid="mobile-edit">
+                                <i class="ri-file-edit-line act-ic act-ic--purple" aria-hidden="true"></i>{{ t('edit') }}
                             </button>
                             <button v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share')" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="closeMobileActions(); openShare()">
-                                <i class="ri-share-line" aria-hidden="true"></i>{{ t('share') }}
+                                <i class="ri-share-line act-ic act-ic--teal" aria-hidden="true"></i>{{ t('share') }}
                             </button>
                             <button v-if="store.selectedItems.length === 1" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); renameSelected()">
-                                <i class="ri-edit-line" aria-hidden="true"></i>{{ t('rename') }}
+                                <i class="ri-edit-line act-ic act-ic--orange" aria-hidden="true"></i>{{ t('rename') }}
                             </button>
                             <button v-if="store.selectedItems.length > 0 && store.selectedItems.every(f => supports(f, 'trash'))" type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="closeMobileActions(); deleteSelected()">
                                 <i class="ri-delete-bin-line" aria-hidden="true"></i>{{ t('delete') }}
                             </button>
                             <button v-if="!store.isLoading" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); createFolder()">
-                                <i class="ri-folder-add-line" aria-hidden="true"></i>{{ t('new_folder') }}
+                                <i class="ri-folder-add-line act-ic act-ic--blue" aria-hidden="true"></i>{{ t('new_folder') }}
                             </button>
                             <button v-if="store.clipboard.items.length > 0 && !store.isLoading" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); paste()">
-                                <i class="ri-clipboard-line" aria-hidden="true"></i>{{ t('paste') }}
+                                <i class="ri-clipboard-line act-ic act-ic--green" aria-hidden="true"></i>{{ t('paste') }}
                             </button>
+                        </div>
+                        <div v-if="store.selectedItems.length === 1 && store.selectedItems[0].type === 'dir' && store.selectedItems[0].path" class="mobile-actions-color">
+                            <div class="details-section-label">{{ t('folder_color') || 'Folder colour' }}</div>
+                            <div class="folder-color-picker" role="group" :aria-label="t('folder_color') || 'Folder colour'">
+                                <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                                        class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
+                                        :aria-pressed="folderColorOf(store.selectedItems[0]) === c.key ? 'true' : 'false'"
+                                        :aria-label="c.label" :title="c.label"
+                                        @click="setFolderColor(store.selectedItems[0], c.key)">
+                                    <i v-if="folderColorOf(store.selectedItems[0]) === c.key" class="ri-check-line" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                         <p v-if="store.selectedItems.length === 0" class="small text-muted mt-2 mb-0">{{ t('mobile_actions_select_hint', 'Select a file for more actions, or use the groups below.') }}</p>
                         <details class="mobile-actions-group">
@@ -1028,6 +1067,9 @@
                 <button type="button" class="dropdown-item" @click="cmAction('open')">
                     <i class="ri-folder-open-line me-2"></i> {{ t('open') || 'Open' }}
                 </button>
+                <button type="button" v-if="isEditable(contextMenu.file)" class="dropdown-item d-flex align-items-center" @click="cmAction('edit')" data-testid="context-edit">
+                    <i class="ri-file-edit-line me-2"></i> <span class="flex-grow-1 ms-1">{{ t('edit') || 'Edit' }}</span><kbd class="ms-3">E</kbd>
+                </button>
                 <button type="button" class="dropdown-item" @click="cmAction('download')">
                     <i class="ri-download-line me-2"></i> {{ t('download') }}
                 </button>
@@ -1057,6 +1099,19 @@
                 <button type="button" v-if="contextMenu.file && contextMenu.file.type !== 'dir' && supports(contextMenu.file, 'versions')" class="dropdown-item" @click="cmAction('history')">
                     <i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}
                 </button>
+                <template v-if="contextMenu.file && contextMenu.file.type === 'dir' && contextMenu.file.path">
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-header">{{ t('folder_color') || 'Folder colour' }}</div>
+                    <div class="folder-color-picker px-2 pb-1" role="group" :aria-label="t('folder_color') || 'Folder colour'">
+                    <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                            class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
+                            :aria-pressed="folderColorOf(contextMenu.file) === c.key ? 'true' : 'false'"
+                            :aria-label="c.label" :title="c.label"
+                            @click.stop="setFolderColor(contextMenu.file, c.key)">
+                        <i v-if="folderColorOf(contextMenu.file) === c.key" class="ri-check-line" aria-hidden="true"></i>
+                    </button>
+                </div>
+                </template>
                 <div class="dropdown-divider"></div>
                 <button type="button" v-if="supports(contextMenu.file, 'trash')" class="dropdown-item text-danger" @click="cmAction('delete')">
                     <i class="ri-delete-bin-line me-2"></i> {{ t('delete') }}
