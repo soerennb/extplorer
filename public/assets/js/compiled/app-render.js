@@ -639,7 +639,7 @@ return function render(_ctx, _cache) {
             "aria-label": t('app_name') || 'eXtplorer 3'
           }, [
             _createElementVNode("img", {
-              src: baseUrl + 'logo-compact-dark.svg',
+              src: baseUrl + 'logo-animated-dark.svg',
               alt: "eXtplorer 3",
               class: "navbar-logo",
               width: "136",

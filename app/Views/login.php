@@ -1,6 +1,7 @@
 <?php
 $login_t = $login_t ?? [];
 $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ?? $fallback ?: $key;
+$login_has_error = (bool) session()->getFlashdata('error');
 ?>
 <!DOCTYPE html>
 <html lang="<?= esc($login_locale ?? 'en') ?>">
@@ -14,6 +15,8 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/brand-logo.css?v=' . config('App')->version) ?>">
+    <script src="<?= base_url('assets/js/brand-logo.js?v=' . config('App')->version) ?>" defer></script>
     <style <?= csp_style_nonce() ?>>
         body, html { height: 100%; }
         body {
@@ -82,12 +85,12 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
             background: var(--bs-body-bg);
             color: var(--bs-body-color);
         }
-        .login-logo { width: 210px; max-width: 78%; height: auto; }
+        .login-logo { width: 240px; max-width: 82%; height: auto; }
         .login-subtitle { color: var(--bs-secondary-color); }
         .form-hint { color: var(--bs-secondary-color); }
         .login-security-note { color: #dbe7fb; font-weight: 500; }
         .login-mobile-brand { display: none; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; }
-        .login-mobile-logo { width: 170px; max-width: 70%; height: auto; }
+        .login-mobile-logo { width: 176px; max-width: 70%; height: auto; }
         .login-shell .form-control,
         .login-shell .form-select,
         .login-shell .btn { min-height: 44px; border-radius: var(--app-radius-sm); }
@@ -119,7 +122,11 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
         <div class="row g-0">
             <div class="col-lg-5 login-side p-4 p-lg-5 d-flex flex-column justify-content-between">
                 <div>
-                    <img src="<?= base_url('logo-compact-dark.svg') ?>" alt="eXtplorer 3" class="login-logo mb-4" width="210" height="53">
+                    <?= view('partials/brand_logo', [
+                        'brand_id' => 'login-side-logo',
+                        'brand_class' => 'brand-logo--on-dark login-logo mb-4' . ($login_has_error ? ' is-error' : ''),
+                        'brand_interactive' => true,
+                    ]) ?>
                     <h2 class="fw-semibold mb-2"><?= esc($lt('login_welcome_back', 'Welcome back')) ?></h2>
                     <p class="mb-4"><?= esc($lt('login_intro', 'Secure, fast file access across local and remote mounts.')) ?></p>
                     <div class="d-flex flex-wrap gap-2">
@@ -134,8 +141,11 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
             </div>
             <div class="col-lg-7 login-panel p-4 p-lg-5">
                 <div class="login-mobile-brand">
-                    <img src="<?= base_url('logo-compact.svg') ?>" alt="eXtplorer 3" class="login-mobile-logo brand-logo-light" width="170" height="43">
-                    <img src="<?= base_url('logo-compact-dark.svg') ?>" alt="eXtplorer 3" class="login-mobile-logo brand-logo-dark" width="170" height="43">
+                    <?= view('partials/brand_logo', [
+                        'brand_id' => 'login-mobile-logo',
+                        'brand_class' => 'login-mobile-logo' . ($login_has_error ? ' is-error' : ''),
+                        'brand_interactive' => true,
+                    ]) ?>
                 </div>
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>

@@ -23,6 +23,9 @@ For developers and system administrators who want to understand how the applicat
 ### [Security Boundaries and Verification](security.md)
 Trust boundaries, vulnerability reporting, security review and release checks.
 
+### [Design](../DESIGN.md)
+Brand colors, logo files, the animated logo and its login variant, and how to use them in the app and on the website.
+
 ### [Changelog](../CHANGELOG.md)
 Release history and notable changes for each eXtplorer 3 version.
 

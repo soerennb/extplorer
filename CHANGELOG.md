@@ -4,6 +4,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Animated logo: the navbar logo greets each page load, and the sign-in page uses an interactive variant that tucks its sheet away while a password is typed, turns its X while signing in and shakes once after a failed sign-in. All motion respects reduced-motion settings. See [DESIGN.md](DESIGN.md).
+
 ## [3.2.3] - 2026-12-18
 
 ### Security

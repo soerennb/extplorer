@@ -8,7 +8,7 @@
                 </button>
 
                 <a class="navbar-brand d-flex align-items-center" :href="routeBaseUrl" :aria-label="t('app_name') || 'eXtplorer 3'">
-                    <img :src="baseUrl + 'logo-compact-dark.svg'" alt="eXtplorer 3" class="navbar-logo" width="136" height="34">
+                    <img :src="baseUrl + 'logo-animated-dark.svg'" alt="eXtplorer 3" class="navbar-logo" width="136" height="34">
                 </a>
 
                 <button type="button" class="btn btn-link text-white text-decoration-none d-lg-none mobile-current-path me-auto"
