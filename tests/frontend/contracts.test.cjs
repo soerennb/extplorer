@@ -225,7 +225,7 @@ test('admin add user requires an explicit home directory and validates inline', 
     assert.match(context.fieldErrors.password, /at least 12/);
     assert.match(context.fieldErrors.home_dir, /required/i);
     assert.equal(focused, 'adminUserPassword');
-    context.editingUser.password = 'Long-Enough-Pass-2026';
+    context.editingUser.password = 'x'.repeat(16);
     context.editingUser.home_dir = 'Home/alice';
     await context.saveUser();
     assert.equal(sent.length, 1);
