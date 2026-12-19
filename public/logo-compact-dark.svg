@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50" width="200" height="50" role="img" aria-label="eXtplorer 3">
+  <defs>
+    <linearGradient id="lpdFolder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="lpdX" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 2)">
+    <path d="M4 7h14l5 6h14c2.2 0 4 1.8 4 4v22c0 2.2-1.8 4-4 4H4c-2.2 0-4-1.8-4-4V11c0-2.2 1.8-4 4-4Z" fill="#2563EB"/>
+    <rect x="7" y="5" width="33" height="35" rx="2" fill="#E2E8F0" stroke="#475569" transform="rotate(-5 24 42)"/>
+    <path d="M0 24c0-3.3 1.7-5 5-5h34c3.3 0 5 1.7 5 5v20c0 2.2-1.8 4-4 4H4c-2.2 0-4-1.8-4-4V24Z" fill="url(#lpdFolder)"/>
+    <path d="M17 27l14 14M31 27L17 41" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+    <path d="M31 27L17 41" fill="none" stroke="url(#lpdX)" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(56 0)" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-weight="700" font-size="25" letter-spacing="-0.4">
+    <text x="0" y="34"><tspan fill="#7DB4FF">e</tspan><tspan fill="#FB923C">X</tspan><tspan fill="#F1F5FB">tplorer</tspan></text>
+    <text x="132" y="34" font-size="18" font-weight="600" fill="#A9B9D6">3</text>
+  </g>
+</svg>

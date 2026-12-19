@@ -103,7 +103,7 @@ const i18n = Vue.reactive({
         await this.load(locale);
         return this.locale;
     },
-    
+
     t(key, params = {}) {
         let str = this.messages[key] || this.fallbackMessages[key] || key;
         if (str === key && typeof window !== 'undefined' && window.appEnvironment === 'development') {
@@ -113,6 +113,20 @@ const i18n = Vue.reactive({
             str = str.split(`{${k}}`).join(params[k]);
         });
         return str;
+    },
+    formatDate(timestamp, options = {}) {
+        const value = Number(timestamp);
+        if (!Number.isFinite(value)) return '-';
+        const date = new Date(value * 1000);
+        try {
+            return new Intl.DateTimeFormat(this.locale || 'en', {
+                dateStyle: 'medium',
+                timeStyle: 'medium',
+                ...options
+            }).format(date);
+        } catch (e) {
+            return date.toLocaleString();
+        }
     }
 });
 

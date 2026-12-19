@@ -1,42 +1,52 @@
     <div id="app" v-cloak data-testid="app-shell">
         <!-- Navbar -->
-        <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar" :aria-label="t('primary_navigation') || 'File navigation'">
             <div class="container-fluid">
                 <!-- Mobile Sidebar Toggle -->
-                <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-label="Menu">
+                <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" :aria-label="t('menu') || 'Menu'">
                     <i class="ri-menu-line" aria-hidden="true"></i>
                 </button>
 
-                <a class="navbar-brand d-flex align-items-center" href="#">
-                    <img :src="baseUrl + 'logo-dark.svg'" alt="Logo" class="navbar-logo">
+                <a class="navbar-brand d-flex align-items-center" :href="routeBaseUrl" :aria-label="t('app_name') || 'eXtplorer 3'">
+                    <img :src="baseUrl + 'logo-animated-dark.svg'" alt="eXtplorer 3" class="navbar-logo" width="136" height="34">
                 </a>
 
-                <div class="d-lg-none text-white mobile-current-path me-auto">
-                    <span class="mobile-current-path-text">{{ store.cwd || '/' }}</span>
-                </div>
+                <button type="button" class="btn btn-link text-white text-decoration-none d-lg-none mobile-current-path me-auto"
+                        @click="toggleMobileBreadcrumb"
+                        :aria-expanded="mobileBreadcrumbOpen ? 'true' : 'false'"
+                        aria-controls="mobileBreadcrumbPanel"
+                        :title="store.isTrashMode ? (t('trash') || 'Recycle Bin') : (store.cwd || '/')"
+                        :aria-label="(t('path') || 'Path') + ' ' + (store.isTrashMode ? (t('trash') || 'Recycle Bin') : (store.cwd || '/'))">
+                    <span class="mobile-current-path-text">{{ store.isTrashMode ? (t('trash') || 'Recycle Bin') : (store.cwd || '/') }}</span>
+                    <i class="ri-arrow-down-s-line ms-1" aria-hidden="true"></i>
+                </button>
 
                 <div class="d-flex align-items-center text-white me-3 desktop-path" data-testid="current-path">
                     <span class="me-2 text-white-50">{{ t('path') }}</span>
                     <nav aria-label="breadcrumb" class="path-breadcrumb">
                         <ol class="breadcrumb mb-0">
                             <li class="breadcrumb-item">
-                                <a href="#" class="link-light text-decoration-none" @click.prevent="goToPath('')" :aria-label="t('root_folder')" :title="t('root_folder')"><i class="ri-home-4-line" aria-hidden="true"></i></a>
+                                <button type="button" class="link-light text-decoration-none breadcrumb-btn" @click="goToPath('')" :aria-label="t('root_folder')" :title="t('root_folder')"><i class="ri-hard-drive-2-line" aria-hidden="true"></i></button>
                             </li>
                             <li v-for="(crumb, idx) in breadcrumbs" :key="crumb.path" class="breadcrumb-item" :class="{active: idx === breadcrumbs.length - 1}">
-                                <a href="#" class="link-light text-decoration-none" :aria-current="idx === breadcrumbs.length - 1 ? 'location' : null" @click.prevent="goToPath(crumb.path)">{{ crumb.name }}</a>
+                                <button type="button" class="link-light text-decoration-none breadcrumb-btn" :aria-current="idx === breadcrumbs.length - 1 ? 'location' : null" @click="goToPath(crumb.path)">{{ crumb.name }}</button>
                             </li>
                         </ol>
                     </nav>
                 </div>
 
-                <div class="me-3 navbar-search">
+                <div v-if="!store.isTrashMode" class="me-3 navbar-search">
                     <div class="input-group input-group-sm">
                         <input id="navbarSearchInput" type="text" class="form-control bg-body-tertiary text-body border-secondary-subtle"
-                               :placeholder="t('filter_placeholder')"
-                               aria-label="Search files"
+                               :placeholder="t('search_placeholder') || 'Search files...'"
+                               :aria-label="t('search_files') || 'Search files'"
                                v-model="store.searchQuery"
-                               @keyup.enter="store.performSearch(store.searchQuery)">
-                        <button class="btn btn-outline-secondary" type="button" @click="store.performSearch(store.searchQuery)" aria-label="Search">
+                               @input="onSearchInput"
+                               @keyup.enter="runSearch">
+                        <button v-if="store.searchQuery" class="btn btn-outline-secondary" type="button" @click="clearSearch" :aria-label="t('clear_search') || 'Clear search'" :title="t('clear_search') || 'Clear search'">
+                            <i class="ri-close-line" aria-hidden="true"></i>
+                        </button>
+                        <button class="btn btn-outline-secondary" type="button" @click="runSearch" :aria-label="t('search_files') || 'Search files'">
                             <i class="ri-search-line" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -46,58 +56,70 @@
                     <button class="btn btn-outline-light btn-sm btn-icon-label d-none d-sm-inline-flex" @click="goUp" :disabled="store.isLoading || !store.cwd" data-testid="go-up">
                         <i class="ri-arrow-up-line" aria-hidden="true"></i><span>{{ t('up') }}</span>
                     </button>
-                    <button class="btn btn-outline-light btn-sm d-none d-sm-inline-flex align-items-center" @click="reload" aria-label="Refresh" title="Refresh">
+                    <button v-if="!store.isTrashMode" class="btn btn-outline-light btn-sm d-inline-flex d-sm-none align-items-center" type="button" @click="openMobileSearch" :aria-label="t('search_files') || 'Search files'" :title="t('search_files') || 'Search files'">
+                        <i class="ri-search-line" aria-hidden="true"></i>
+                    </button>
+                    <button class="btn btn-outline-light btn-sm d-none d-sm-inline-flex align-items-center" @click="reload" :aria-label="t('refresh') || 'Refresh'" :title="t('refresh') || 'Refresh'">
                         <i class="ri-refresh-line" aria-hidden="true"></i>
                     </button>
-                    <button class="btn btn-outline-light btn-sm d-inline-flex align-items-center" @click="openCommandPalette" :aria-label="t('command_palette')" :title="t('command_palette')">
+                    <button class="btn btn-outline-light btn-sm d-none d-sm-inline-flex align-items-center" @click="openCommandPalette" :aria-label="t('command_palette')" :title="commandPaletteTooltip">
                         <i class="ri-command-line" aria-hidden="true"></i>
                     </button>
-                    <div class="btn-group btn-group-sm d-none d-sm-flex" role="group" aria-label="View mode">
-                        <button class="btn btn-outline-light" :class="{active: store.viewMode === 'grid'}" @click="store.toggleViewMode('grid')" aria-label="Grid view" :aria-pressed="store.viewMode === 'grid'">
+                    <div class="btn-group btn-group-sm d-none d-sm-flex" role="group" :aria-label="t('view_mode') || 'View mode'">
+                        <button class="btn btn-outline-light" :class="{active: store.viewMode === 'grid'}" @click="store.toggleViewMode('grid')" :aria-label="t('grid_view') || 'Grid view'" :aria-pressed="store.viewMode === 'grid'">
                             <i class="ri-grid-fill" aria-hidden="true"></i>
                         </button>
-                        <button class="btn btn-outline-light" :class="{active: store.viewMode === 'list'}" @click="store.toggleViewMode('list')" aria-label="List view" :aria-pressed="store.viewMode === 'list'">
+                        <button class="btn btn-outline-light" :class="{active: store.viewMode === 'list'}" @click="store.toggleViewMode('list')" :aria-label="t('list_view') || 'List view'" :aria-pressed="store.viewMode === 'list'">
                             <i class="ri-list-check" aria-hidden="true"></i>
                         </button>
                     </div>
 
 	                    <div class="dropdown">
-                        <button class="btn btn-outline-light btn-sm ms-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-label="User menu" data-testid="user-menu">
+                        <button class="btn btn-outline-light btn-sm ms-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu') || 'User menu'" data-testid="user-menu">
                             <i class="ri-user-line" aria-hidden="true"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow">
-	                            <li><a class="dropdown-item" href="#" @click.prevent="openProfile"><i class="ri-user-settings-line me-2"></i>{{ t('profile_settings') || 'Profile & Settings' }}</a></li>
-	                            <li v-if="isAdmin"><a class="dropdown-item" href="#" @click.prevent="openAdmin"><i class="ri-flashlight-line me-2"></i>Quick Admin</a></li>
-                            <li v-if="isAdmin"><a class="dropdown-item" :href="routeBaseUrl + 'admin'"><i class="ri-settings-3-line me-2"></i> Admin Console</a></li>
+	                            <li><a class="dropdown-item" :href="routeBaseUrl + '?open=profile'" @click.prevent="openProfile"><i class="ri-user-settings-line me-2"></i>{{ t('profile_settings') || 'Profile & Settings' }}</a></li>
+                            <li v-if="isAdmin"><a class="dropdown-item" :href="routeBaseUrl + 'admin'"><i class="ri-settings-3-line me-2"></i> {{ t('admin_console') || 'Admin Console' }}</a></li>
+                            <li><button type="button" class="dropdown-item" @click="openSharedLinks" data-testid="open-shared-links"><i class="ri-links-line me-2" aria-hidden="true"></i>{{ t('shared_links') || 'Shared links' }}</button></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><h6 class="dropdown-header">Appearance</h6></li>
-                            <li><a class="dropdown-item" :class="{active: theme === 'light'}" href="#" @click.prevent="setTheme('light')">
-                                <i class="ri-sun-line me-2"></i> {{ t('theme_light') }}
-                            </a></li>
-                            <li><a class="dropdown-item" :class="{active: theme === 'dark'}" href="#" @click.prevent="setTheme('dark')">
-                                <i class="ri-moon-line me-2"></i> {{ t('theme_dark') }}
-                            </a></li>
-                            <li><a class="dropdown-item" :class="{active: theme === 'auto'}" href="#" @click.prevent="setTheme('auto')">
-                                <i class="ri-computer-line me-2"></i> {{ t('theme_auto') }}
-                            </a></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" @click="openHelp"><i class="ri-question-line me-2" aria-hidden="true"></i><span class="flex-grow-1">{{ t('help') || 'Help' }} &amp; {{ t('keyboard_shortcuts') || 'Keyboard shortcuts' }}</span><kbd>?</kbd></button></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li v-if="externalLogoutEnabled"><a class="dropdown-item" href="#" @click.prevent="logout(true)" data-testid="provider-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('external_logout_title') }}</a></li>
-                            <li><a class="dropdown-item text-danger" href="#" @click.prevent="logout" data-testid="logout"><i class="ri-logout-box-r-line me-2"></i>{{ t('logout') || 'Logout' }}</a></li>
+                            <li><div class="dropdown-header">{{ t('appearance') || 'Appearance' }}</div></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'light'}" @click="setTheme('light')">
+                                <i class="ri-sun-line me-2" aria-hidden="true"></i> {{ t('theme_light') }}
+                            </button></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'dark'}" @click="setTheme('dark')">
+                                <i class="ri-moon-line me-2" aria-hidden="true"></i> {{ t('theme_dark') }}
+                            </button></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'auto'}" @click="setTheme('auto')">
+                                <i class="ri-computer-line me-2" aria-hidden="true"></i> {{ t('theme_auto') }}
+                            </button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li v-if="externalLogoutEnabled"><button type="button" class="dropdown-item" @click="logout(true)" data-testid="provider-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('external_logout_title') }}</button></li>
+                            <li><button type="button" class="dropdown-item text-danger" @click="logout" data-testid="logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout') || 'Logout' }}</button></li>
                         </ul>
                     </div>
                 </div>
             </div>
         </nav>
 
-        <!-- Components -->
-        <user-admin ref="userAdmin"></user-admin>
-        <user-profile ref="userProfile"></user-profile>
-        <share-modal ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile"></share-modal>
-        <upload-modal ref="uploadModal"></upload-modal>
-        <file-history-modal ref="fileHistoryModal"></file-history-modal>
-        <transfer-modal ref="transferModal"></transfer-modal>
+        <div v-show="mobileBreadcrumbOpen && !store.isTrashMode" id="mobileBreadcrumbPanel" class="mobile-breadcrumb-panel d-lg-none border-bottom bg-body px-3 py-2">
+            <nav :aria-label="t('path') || 'Path'">
+                <ol class="breadcrumb mb-0 flex-wrap">
+                    <li class="breadcrumb-item">
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" @click="goToPath(''); mobileBreadcrumbOpen = false">
+                            <i class="ri-hard-drive-2-line me-1" aria-hidden="true"></i>{{ t('root_folder') || 'Root folder' }}
+                        </button>
+                    </li>
+                    <li v-for="(crumb, idx) in breadcrumbs" :key="crumb.path" class="breadcrumb-item" :class="{active: idx === breadcrumbs.length - 1}">
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" :aria-current="idx === breadcrumbs.length - 1 ? 'location' : null" @click="goToPath(crumb.path); mobileBreadcrumbOpen = false">{{ crumb.name }}</button>
+                    </li>
+                </ol>
+            </nav>
+        </div>
 
-        <div v-if="commandPaletteOpen" class="command-palette-backdrop" @mousedown.self="closeCommandPalette">
+        <div v-if="commandPaletteOpen" class="command-palette-backdrop" @mousedown.self="closeCommandPalette()">
             <section class="command-palette" role="dialog" aria-modal="true" :aria-label="t('command_palette')">
                 <div class="command-palette-search input-group input-group-lg">
                     <span class="input-group-text bg-transparent border-0">
@@ -113,22 +135,29 @@
                         autocomplete="off"
                         :placeholder="t('command_palette_placeholder')"
                         :aria-label="t('command_palette')"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-controls="commandPaletteList"
+                        :aria-activedescendant="commandPaletteActiveId"
                         @keydown.down.prevent="moveCommandSelection(1)"
                         @keydown.up.prevent="moveCommandSelection(-1)"
                         @keydown.enter.prevent="runSelectedCommand"
-                        @keydown.esc.prevent="closeCommandPalette"
+                        @keydown.esc.prevent="closeCommandPalette()"
                     >
-                    <button type="button" class="btn btn-link text-secondary text-decoration-none" @click="closeCommandPalette" :aria-label="t('close') || 'Close'">
+                    <button type="button" class="btn btn-link text-secondary text-decoration-none" @click="closeCommandPalette()" :aria-label="t('close') || 'Close'">
                         <i class="ri-close-line" aria-hidden="true"></i>
                     </button>
                 </div>
-                <div class="command-palette-list py-1">
+                <div id="commandPaletteList" class="command-palette-list py-1" role="listbox">
                     <button
                         v-for="(command, index) in filteredCommandActions"
                         :key="command.id"
+                        :id="'command-option-' + command.id"
                         type="button"
+                        role="option"
                         class="command-palette-item"
                         :class="{ active: index === commandPaletteSelectedIndex }"
+                        :aria-selected="index === commandPaletteSelectedIndex ? 'true' : 'false'"
                         :disabled="!command.enabled"
                         @mouseenter="commandPaletteSelectedIndex = index"
                         @click="runCommand(command)"
@@ -138,10 +167,14 @@
                             <span class="d-block fw-semibold">{{ command.label }}</span>
                             <span v-if="!command.enabled && command.reason" class="d-block small text-muted">{{ command.reason }}</span>
                         </span>
+                        <kbd v-if="command.shortcut" class="command-palette-shortcut">{{ command.shortcut }}</kbd>
                     </button>
                     <div v-if="filteredCommandActions.length === 0" class="text-center text-muted small py-4">
                         {{ t('command_no_results') }}
                     </div>
+                </div>
+                <div v-if="commandPaletteHiddenUnavailable > 0" class="command-palette-footnote small text-muted border-top px-3 py-2">
+                    {{ t('command_unavailable_hidden', { count: commandPaletteHiddenUnavailable }) || (commandPaletteHiddenUnavailable + ' unavailable commands hidden — type to search all') }}
                 </div>
             </section>
         </div>
@@ -149,21 +182,18 @@
         <!-- Toolbar -->
         <div class="bg-body-tertiary border-bottom p-2 d-flex gap-1 gap-md-2 align-items-center flex-wrap app-toolbar">
             <template v-if="!store.isTrashMode">
-                <button class="btn btn-primary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="createFolder" :disabled="store.isLoading" :title="t('new_folder')" data-testid="create-folder">
+                <button class="btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="createFolder" :disabled="store.isLoading" :title="t('new_folder')" data-testid="create-folder">
                     <i class="ri-folder-add-line" aria-hidden="true"></i><span class="d-none d-md-inline">{{ t('new_folder') }}</span>
                 </button>
-                <button class="btn btn-primary btn-sm btn-icon-label app-toolbar-primary" @click="uploadFile" :disabled="store.isLoading" :title="t('upload')" data-testid="upload">
+                <button class="btn btn-primary btn-sm btn-icon-label app-toolbar-primary" @click="uploadFile" :disabled="store.isLoading || !canUploadHere" :title="canUploadHere ? t('upload') : t('upload_select_target_folder')" data-testid="upload">
                     <i class="ri-upload-cloud-2-line" aria-hidden="true"></i><span>{{ t('upload') }}</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label selection-mode-toggle" :class="{ active: store.selectionMode }" @click="store.toggleSelectionMode()" :aria-pressed="store.selectionMode ? 'true' : 'false'" :title="store.selectionMode ? (t('done_selecting') || 'Done') : (t('select_multiple') || 'Select')" data-testid="selection-mode-toggle">
+                    <i :class="store.selectionMode ? 'ri-checkbox-multiple-fill' : 'ri-checkbox-multiple-line'" aria-hidden="true"></i><span class="d-none d-md-inline">{{ store.selectionMode ? (t('done_selecting') || 'Done') : (t('select_multiple') || 'Select') }}</span>
                 </button>
 
                 <div class="vr mx-1 d-none d-sm-block"></div>
 
-                <button class="btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="copySelected" :disabled="store.selectedItems.length === 0" :title="t('copy')">
-                    <i class="ri-file-copy-line" aria-hidden="true"></i><span class="d-none d-xl-inline">{{ t('copy') }}</span>
-                </button>
-                <button class="btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="cutSelected" :disabled="store.selectedItems.length === 0" :title="t('cut')">
-                    <i class="ri-scissors-cut-line" aria-hidden="true"></i><span class="d-none d-xl-inline">{{ t('cut') }}</span>
-                </button>
                 <button class="btn btn-outline-success btn-sm btn-icon-label d-none d-sm-inline-flex" @click="paste" :disabled="store.isLoading || store.clipboard.items.length === 0" :title="t('paste')">
                     <i class="ri-clipboard-line" aria-hidden="true"></i>
                     <span class="d-none d-md-inline">{{ t('paste') }}</span>
@@ -172,74 +202,72 @@
 
                 <div class="vr mx-1 d-none d-sm-block"></div>
 
-                <button class="btn btn-outline-danger btn-sm btn-icon-label d-none d-sm-inline-flex" @click="deleteSelected" :disabled="store.selectedItems.length === 0" :title="t('delete')">
-                    <i class="ri-delete-bin-line" aria-hidden="true"></i><span class="d-none d-md-inline">{{ t('delete') }}</span>
-                </button>
                 <button class="btn btn-outline-secondary btn-sm btn-icon-label" @click="toggleDetailsPane" :class="{active: detailsPaneOpen}" :aria-pressed="detailsPaneOpen" :title="t('details_pane')">
                     <i class="ri-layout-right-line" aria-hidden="true"></i> <span class="d-none d-xl-inline">{{ t('details') }}</span>
                 </button>
 
                 <!-- Overflow Menu -->
-                <div class="dropdown app-toolbar-overflow">
-                    <button class="btn btn-outline-secondary btn-sm btn-icon-label dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-label="More actions">
+                <div class="dropdown app-toolbar-overflow d-none d-sm-inline-flex">
+                    <button class="btn btn-outline-secondary btn-sm btn-icon-label dropdown-toggle" type="button" data-bs-toggle="dropdown" data-testid="toolbar-more-actions" :aria-label="t('more_actions') || 'More actions'">
                         <i class="ri-more-2-fill" aria-hidden="true"></i>
-                        <span class="d-sm-none">{{ t('more_actions') }}</span>
+                        <span class="d-none">{{ t('more_actions') }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li class="d-sm-none"><a class="dropdown-item" href="#" @click.prevent="createFolder">
-                            <i class="ri-folder-add-line me-2"></i> {{ t('new_folder') }}
-                        </a></li>
-                        <li class="d-sm-none"><a class="dropdown-item" :class="{disabled: store.selectedItems.length === 0}" href="#" @click.prevent="copySelected">
-                            <i class="ri-file-copy-line me-2"></i> {{ t('copy') }}
-                        </a></li>
-                        <li class="d-sm-none"><a class="dropdown-item" :class="{disabled: store.selectedItems.length === 0}" href="#" @click.prevent="cutSelected">
-                            <i class="ri-scissors-cut-line me-2"></i> {{ t('cut') }}
-                        </a></li>
-                        <li class="d-sm-none"><a class="dropdown-item" :class="{disabled: store.isLoading || store.clipboard.items.length === 0}" href="#" @click.prevent="paste">
-                            <i class="ri-clipboard-line me-2"></i> {{ t('paste') }}
-                        </a></li>
-                        <li class="d-sm-none"><a class="dropdown-item text-danger" :class="{disabled: store.selectedItems.length === 0}" href="#" @click.prevent="deleteSelected">
-                            <i class="ri-delete-bin-line me-2"></i> {{ t('delete') }}
-                        </a></li>
+                        <li class="d-sm-none"><button type="button" class="dropdown-item" @click="createFolder" :disabled="store.isLoading">
+                            <i class="ri-folder-add-line me-2" aria-hidden="true"></i> {{ t('new_folder') }}
+                        </button></li>
+                        <li class="d-sm-none"><button type="button" class="dropdown-item" @click="paste" :disabled="store.isLoading || store.clipboard.items.length === 0">
+                            <i class="ri-clipboard-line me-2" aria-hidden="true"></i> {{ t('paste') }}
+                        </button></li>
                         <li class="d-sm-none"><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length !== 1}" href="#" @click.prevent="downloadSelected">
-                            <i class="ri-download-line me-2"></i> {{ t('download') }}
-                        </a></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length !== 1}" href="#" @click.prevent="renameSelected">
-                            <i class="ri-edit-line me-2"></i> {{ t('rename') }}
-                        </a></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length === 0}" href="#" @click.prevent="chmodSelected">
-                            <i class="ri-lock-2-line me-2"></i> {{ t('perms') }}
-                        </a></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length === 0}" href="#" @click.prevent="showProperties">
-                            <i class="ri-information-line me-2"></i> {{ t('properties') }}
-                        </a></li>
+                        <li><div class="dropdown-header">{{ t('section_file') || 'File' }}</div></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1" @click="downloadSelected">
+                            <i class="ri-download-line me-2" aria-hidden="true"></i> {{ t('download') }}
+                        </button></li>
+                        <li><button type="button" class="dropdown-item d-flex align-items-center" :disabled="store.selectedItems.length !== 1" @click="renameSelected" data-testid="toolbar-rename">
+                            <i class="ri-edit-line me-2" aria-hidden="true"></i><span class="flex-grow-1">{{ t('rename') }}</span><kbd class="d-none d-sm-inline">F2</kbd>
+                        </button></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1 || !supports(store.selectedItems[0], 'share')" @click="openShare">
+                            <i class="ri-share-line me-2" aria-hidden="true"></i> {{ t('share') }}
+                        </button></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length === 0" @click="chmodSelected">
+                            <i class="ri-lock-2-line me-2" aria-hidden="true"></i> {{ t('perms') }}
+                        </button></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length === 0" @click="showProperties">
+                            <i class="ri-information-line me-2" aria-hidden="true"></i> {{ t('properties') }}
+                        </button></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length !== 2}" href="#" @click.prevent="diffSelected">
-                            <i class="ri-git-merge-line me-2"></i> Diff
-                        </a></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length === 0}" href="#" @click.prevent="createArchive">
-                            <i class="ri-file-zip-line me-2"></i> {{ t('archive') }}
-                        </a></li>
-                        <li><a class="dropdown-item" :class="{disabled: store.selectedItems.length !== 1 || !isArchive(store.selectedItems[0])}" href="#" @click.prevent="extractArchive">
-                            <i class="ri-folder-zip-line me-2"></i> {{ t('extract') }}
-                        </a></li>
+                        <li><div class="dropdown-header">{{ t('section_archive') || 'Archive' }}</div></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 2" @click="diffSelected">
+                            <i class="ri-git-merge-line me-2" aria-hidden="true"></i> {{ t('compare') || 'Compare' }}
+                        </button></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length === 0" @click="createArchive">
+                            <i class="ri-file-zip-line me-2" aria-hidden="true"></i> {{ t('archive') }}
+                        </button></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1 || !isArchive(store.selectedItems[0])" @click="extractArchive">
+                            <i class="ri-folder-zip-line me-2" aria-hidden="true"></i> {{ t('extract') }}
+                        </button></li>
+                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1 || store.selectedItems[0].type === 'dir' || !supports(store.selectedItems[0], 'versions')" @click="openHistory">
+                            <i class="ri-history-line me-2" aria-hidden="true"></i> {{ t('version_history') }}
+                        </button></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#" @click.prevent="store.toggleHidden()">
-                            <i class="me-2" :class="store.showHidden ? 'ri-eye-line' : 'ri-eye-off-line'"></i>
-                            {{ t('show_hidden') }}
-                        </a></li>
+                        <li><div class="dropdown-header">{{ t('section_view') || 'View' }}</div></li>
+                        <li><button type="button" class="dropdown-item d-flex align-items-center" role="menuitemcheckbox" :aria-checked="store.showHidden ? 'true' : 'false'" @click="store.toggleHidden()">
+                            <i class="me-2" :class="store.showHidden ? 'ri-eye-line' : 'ri-eye-off-line'" aria-hidden="true"></i>
+                            <span class="flex-grow-1">{{ t('show_hidden') }}</span>
+                            <i v-if="store.showHidden" class="ri-check-line ms-2" aria-hidden="true"></i>
+                        </button></li>
                     </ul>
                 </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label d-sm-none" @click="openMobileActions" data-testid="toolbar-more-actions-mobile" :aria-label="t('more_actions') || 'More actions'">
+                    <i class="ri-more-2-fill" aria-hidden="true"></i><span>{{ t('more_actions') || 'More' }}</span>
+                </button>
             </template>
             <template v-else>
-                <div class="d-flex align-items-center text-danger fw-bold me-auto">
-                    <i class="ri-delete-bin-line me-2"></i> {{ t('trash') || 'Recycle Bin' }}
+                <div class="d-flex align-items-center text-danger-emphasis fw-bold me-auto">
+                    <i class="ri-delete-bin-line me-2" aria-hidden="true"></i> {{ t('trash') || 'Recycle Bin' }}
                 </div>
-                <button class="btn btn-success btn-sm btn-icon-label" @click="restoreSelected" :disabled="store.selectedItems.length === 0" data-testid="trash-restore">
-                    <i class="ri-restart-line" aria-hidden="true"></i><span>{{ t('restore') || 'Restore' }}</span>
-                </button>
-                <button class="btn btn-outline-danger btn-sm btn-icon-label" @click="emptyTrash" data-testid="empty-trash">
+                <button class="btn btn-outline-danger btn-sm btn-icon-label" @click="emptyTrash" :disabled="store.trashItems.length === 0" data-testid="empty-trash">
                     <i class="ri-delete-bin-2-line" aria-hidden="true"></i><span>{{ t('empty_trash') || 'Empty Trash' }}</span>
                 </button>
             </template>
@@ -262,9 +290,9 @@
             </div>
 
             <!-- Sidebar -->
-            <div class="sidebar offcanvas-lg offcanvas-start p-2" id="sidebarOffcanvas" tabindex="-1">
+            <div class="sidebar offcanvas-lg offcanvas-start p-2" id="sidebarOffcanvas" tabindex="-1" :aria-label="t('menu') || 'Menu'">
                  <div class="offcanvas-header d-lg-none">
-                     <h5 class="offcanvas-title">Menu</h5>
+                     <h2 class="h5 offcanvas-title">{{ t('menu') || 'Menu' }}</h2>
                      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas" :aria-label="t('close') || 'Close'"></button>
                  </div>
                  <div class="offcanvas-body d-flex flex-column p-0">
@@ -276,31 +304,34 @@
                          <button v-else-if="transferAvailable" class="btn btn-primary btn-sm flex-fill" type="button" @click="openTransfer">
                              <i class="ri-send-plane-fill me-1"></i> {{ t('send_files') || 'Send Files' }}
                          </button>
-                         <a v-else-if="transferSettingsUrl" class="btn btn-outline-primary btn-sm flex-fill" :href="transferSettingsUrl">
-                             <i class="ri-mail-settings-line me-1"></i> {{ t('transfer_email_configure') || 'Configure email delivery' }}
-                         </a>
                          <button v-else class="btn btn-outline-secondary btn-sm flex-fill" type="button" disabled :title="t('transfer_email_admin_required') || 'Ask an administrator to configure and test email delivery before sending files.'">
                              <i class="ri-mail-close-line me-1"></i> {{ t('send_files') || 'Send Files' }}
                          </button>
-                         <button v-if="webdavEnabled" class="btn btn-outline-primary btn-sm" @click="showWebDav" title="WebDAV Connect" aria-label="WebDAV Connect">
+                         <button v-if="webdavEnabled" class="btn btn-outline-primary btn-sm" @click="showWebDav" :title="t('webdav_connect') || 'WebDAV Connect'" :aria-label="t('webdav_connect') || 'WebDAV Connect'">
                              <i class="ri-link" aria-hidden="true"></i>
                          </button>
+                     </div>
+
+                     <div v-if="!transferCapabilityLoading && !transferAvailable" class="small text-muted px-2 mb-3 mt-n2">
+                         <span>{{ t('transfer_email_unavailable') || 'File sending is unavailable until email delivery is configured and tested.' }}</span>
+                         <a v-if="isAdmin && transferSettingsUrl" :href="transferSettingsUrl" class="d-inline-block mt-1">{{ t('transfer_email_configure') || 'Configure email delivery' }}</a>
                      </div>
 
                      <!-- Bookmarks -->
                      <div class="mb-4">
                          <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-                             <h6 class="small fw-bold text-uppercase text-muted mb-0">{{ t('bookmarks') }}</h6>
+                             <div class="h6 small fw-bold text-uppercase text-muted mb-0">{{ t('bookmarks') }}</div>
                              <button class="btn btn-link btn-sm p-0 text-decoration-none" @click="toggleBookmark(currentFolderBookmark)" :aria-label="t('bookmark_current_folder')" :title="t('bookmark_current_folder')">
                                  <i :class="store.isBookmarked(currentFolderBookmark) ? 'ri-star-fill' : 'ri-star-line'" aria-hidden="true"></i>
                              </button>
                          </div>
                          <div v-if="store.bookmarks.length === 0" class="small text-muted px-2">{{ t('bookmarks_empty') }}</div>
                          <div v-for="bookmark in store.bookmarks" :key="bookmark.path"
-                              class="d-flex align-items-center py-1 px-2 rounded small file-item"
-                              data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas">
-                             <i :class="getIcon(bookmark)" class="me-2"></i>
-                             <span class="text-truncate flex-grow-1" @click="open(bookmark)">{{ bookmark.name }}</span>
+                              class="d-flex align-items-center py-1 px-2 rounded small file-item">
+                             <button type="button" class="btn btn-link btn-sm p-0 text-start flex-grow-1 d-flex align-items-center text-decoration-none text-body min-w-0" @click="open(bookmark)">
+                                 <i :class="getIcon(bookmark)" class="me-2"></i>
+                                 <span class="text-truncate">{{ bookmark.name }}</span>
+                             </button>
                              <button class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="store.removeBookmark(bookmark.path)" :aria-label="t('remove_bookmark') + ': ' + bookmark.name" :title="t('remove_bookmark')">
                                  <i class="ri-close-line" aria-hidden="true"></i>
                              </button>
@@ -310,41 +341,79 @@
                      <!-- Recent Files -->
                      <div v-if="store.recentFiles.length > 0" class="mb-4">
                          <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-                             <h6 class="small fw-bold text-uppercase text-muted mb-0">{{ t('recent_files') }}</h6>
-                             <button class="btn btn-link btn-sm p-0 text-decoration-none" @click="store.clearRecent()" aria-label="Clear recent files" title="Clear recent files">
+                             <div class="h6 small fw-bold text-uppercase text-muted mb-0">{{ t('recent_files') }}</div>
+                             <button class="btn btn-link btn-sm p-0 text-decoration-none" @click="store.clearRecent()" :aria-label="t('clear_recent') || 'Clear recent files'" :title="t('clear_recent') || 'Clear recent files'">
                                  <i class="ri-delete-bin-7-line" aria-hidden="true"></i>
                              </button>
                          </div>
                          <div v-for="file in store.recentFiles" :key="file.path"
-                              class="d-flex align-items-center py-1 px-2 rounded small file-item"
-                              @click="open(file)"
-                              data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas">
-                             <i :class="getIcon(file)" class="me-2"></i>
-                             <span class="text-truncate">{{ file.name }}</span>
+                              class="d-flex align-items-center py-1 px-2 rounded small file-item">
+                             <button type="button" class="btn btn-link btn-sm p-0 text-start flex-grow-1 d-flex align-items-center text-decoration-none text-body min-w-0" @click="open(file)">
+                                 <i :class="getIcon(file)" class="me-2"></i>
+                                 <span class="text-truncate">{{ file.name }}</span>
+                             </button>
                          </div>
                      </div>
 
-                     <h6 class="small fw-bold text-uppercase text-muted mb-2 px-2">Explorer</h6>
-                     <file-tree path="" name="Root" :root="true" @click="isMobile ? closeOffcanvas() : null"></file-tree>
+                     <div class="h6 small fw-bold text-uppercase text-muted mb-2 px-2">{{ t('explorer') || 'Explorer' }}</div>
+                     <file-tree path="" name="Root" :root="true" @click="store.isMobile ? closeOffcanvas() : null"></file-tree>
 
-                     <div class="mt-4 px-2">
-                         <div class="d-flex align-items-center py-1 px-2 rounded small file-item"
-                              :class="{'bg-danger-subtle text-danger': store.isTrashMode}"
+                     <div class="mt-4 px-2 d-grid gap-1">
+                         <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
+                              @click="openSharedLinks"
+                              data-testid="shared-links-toggle">
+                             <i class="ri-links-line me-2 nav-chip nav-chip--teal" aria-hidden="true"></i>
+                             <span>{{ t('shared_links') || 'Shared links' }}</span>
+                         </button>
+                         <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
+                              :class="{'bg-danger-subtle text-danger-emphasis': store.isTrashMode}"
                               @click="toggleTrash"
                               data-testid="trash-toggle"
                               data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas">
-                             <i class="ri-delete-bin-line me-2"></i>
+                             <i class="ri-delete-bin-line me-2 nav-chip nav-chip--red" aria-hidden="true"></i>
                              <span>{{ t('trash') || 'Recycle Bin' }}</span>
-                         </div>
+                         </button>
+                         <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
+                              @click="openHelp">
+                             <i class="ri-question-line me-2 nav-chip nav-chip--purple" aria-hidden="true"></i>
+                             <span>{{ t('help') || 'Help' }} &amp; {{ t('keyboard_shortcuts') || 'Keyboard shortcuts' }}</span>
+                         </button>
                      </div>
                  </div>
             </div>
 
             <!-- Content -->
-            <div id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0}" @click.stop="store.clearSelection(); hideContextMenu()">
+            <main id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0}" @click.stop="store.clearSelection(); hideContextMenu()">
+                <h1 class="visually-hidden">{{ breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1].name : t('root_folder') }}</h1>
+                <div v-if="mobileSearchOpen && !store.isTrashMode" class="mobile-search-panel d-sm-none border-bottom bg-body p-2" role="search">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="input-group input-group-sm flex-grow-1">
+                            <input id="mobileSearchInput" type="text" class="form-control"
+                                   :placeholder="t('search_placeholder') || 'Search files...'"
+                                   :aria-label="t('search_files') || 'Search files'"
+                                   v-model="store.searchQuery"
+                                   @input="onSearchInput"
+                                   @keyup.enter="runSearch">
+                            <button v-if="store.searchQuery" class="btn btn-outline-secondary" type="button" @click="clearSearch" :aria-label="t('clear_search') || 'Clear search'" :title="t('clear_search') || 'Clear search'">
+                                <i class="ri-close-circle-line" aria-hidden="true"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" @click="runSearch" :aria-label="t('search_files') || 'Search files'">
+                                <i class="ri-search-line" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" @click="closeMobileSearch" :aria-label="t('close') || 'Close'" :title="t('close') || 'Close'">
+                            <i class="ri-close-line" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div v-if="store.searchQuery && !store.isTrashMode && filteredFiles.length > 0" class="d-flex align-items-center gap-2 px-3 pt-2 small text-muted">
+                    <i class="ri-search-line" aria-hidden="true"></i>
+                    <span>{{ t('search_results_count', { query: store.searchQuery, count: store.pagination.total }) }}</span>
+                    <button type="button" class="btn btn-link btn-sm p-0" @click="clearSearch">{{ t('clear_search') || 'Clear search' }}</button>
+                </div>
                 <div v-if="store.uploadProgress > 0" class="mb-3">
                     <div class="d-flex justify-content-between small text-muted mb-1">
-                        <span>Uploading: <strong>{{ store.uploadFileName }}</strong></span>
+                        <span>{{ t('uploading') || 'Uploading...' }} <strong>{{ store.uploadFileName }}</strong></span>
                         <span v-if="store.uploadTotal > 1">{{ store.uploadCurrent + 1 }} / {{ store.uploadTotal }}</span>
                     </div>
                     <div class="progress progress-thin">
@@ -372,59 +441,63 @@
                         </div>
 
                         <!-- Title -->
-                        <h4 class="fw-normal mb-3">{{ emptyStateTitle }}</h4>
+                        <h2 class="h4 fw-normal mb-3">{{ emptyStateTitle }}</h2>
 
                         <!-- Subtitle/Description -->
                         <p class="mb-5 text-center px-4 empty-state-text">
                             {{ emptyStateDescription }}
                         </p>
 
-                        <!-- CTAs (only for normal directory) -->
-                        <div v-if="!store.isTrashMode && !store.searchQuery" class="d-flex gap-2">
-                            <button class="btn btn-primary btn-sm px-3" @click="createFolder" :disabled="store.isLoading">
-                                <i class="ri-folder-add-line me-1"></i> {{ t('new_folder') }}
+                        <!-- CTA for Search (Clear) or first-run / empty folder actions -->
+                        <button v-if="store.searchQuery" class="btn btn-outline-primary btn-sm px-3" @click="clearSearch">
+                            <i class="ri-close-circle-line me-1"></i> {{ t('clear_search') || 'Clear search' }}
+                        </button>
+                        <div v-else-if="!store.isTrashMode" class="d-flex flex-wrap justify-content-center gap-2">
+                            <button v-if="canUploadHere" type="button" class="btn btn-primary btn-sm btn-icon-label" @click="uploadFile" data-testid="empty-upload">
+                                <i class="ri-upload-cloud-2-line" aria-hidden="true"></i><span>{{ t('upload_files') || 'Upload files' }}</span>
                             </button>
-                            <button class="btn btn-outline-secondary btn-sm px-3" @click="uploadFile" :disabled="store.isLoading">
-                                <i class="ri-upload-cloud-2-line me-1"></i> {{ t('upload') }}
+                            <button type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="createFolder" :disabled="store.isLoading" data-testid="empty-create-folder">
+                                <i class="ri-folder-add-line" aria-hidden="true"></i><span>{{ t('new_folder') || 'New folder' }}</span>
                             </button>
                         </div>
-
-                        <!-- CTA for Search (Clear) -->
-                        <button v-if="store.searchQuery" class="btn btn-outline-primary btn-sm px-3" @click="store.searchQuery = ''; store.performSearch('')">
-                            <i class="ri-close-circle-line me-1"></i> Clear Search
-                        </button>
+                        <p v-if="!store.isTrashMode && !store.searchQuery && canUploadHere" class="small text-muted mt-3 mb-0">{{ t('empty_dir_hint', 'You can also drag files here to upload them.') }}</p>
                     </div>
 
-                    <div v-else :class="containerClass" class="position-relative">
-                        <button v-if="store.cwd" class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 shadow-sm d-sm-none" @click="goUp" :title="t('up_one_level') || 'Up one level'" :aria-label="t('up_one_level') || 'Up one level'">
-                            <i class="ri-arrow-up-line" aria-hidden="true"></i>
-                        </button>
+                    <div v-else>
+                        <div v-if="store.cwd" class="d-flex d-sm-none mobile-up-row">
+                            <button type="button" class="btn btn-sm btn-icon-label mobile-up-btn" @click="goUp" :title="t('up_one_level') || 'Up one level'" :aria-label="t('up_one_level') || 'Up one level'">
+                                <i class="ri-arrow-left-s-line" aria-hidden="true"></i><span>{{ t('up_one_level') || 'Up one level' }}</span>
+                            </button>
+                        </div>
+                        <div :class="containerClass" class="position-relative">
                         <!-- Header for List View -->
-                        <div v-if="store.viewMode === 'list'" class="list-view-header text-muted border-bottom px-3 py-2 small fw-bold user-select-none w-100">
-                            <div class="list-view-header-spacer"></div>
-                            <div class="list-view-name-col" :aria-sort="store.sortBy === 'name' ? (store.sortDesc ? 'descending' : 'ascending') : null">
+                        <div v-if="store.viewMode === 'list'" class="list-view-header-table" role="table" :aria-label="t('files_list_label')">
+                        <div class="list-view-header text-muted border-bottom px-3 py-2 small fw-bold user-select-none w-100" role="row">
+                            <div class="list-view-header-spacer" role="columnheader"></div>
+                            <div class="list-view-name-col" role="columnheader" :aria-sort="store.sortBy === 'name' ? (store.sortDesc ? 'descending' : 'ascending') : null">
                                 <button type="button" class="list-sort-btn" @click="setSort('name')">
                                     {{ t('name') }}
                                     <i v-if="store.sortBy === 'name'" :class="store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            <div class="file-meta-col size-col" :aria-sort="store.sortBy === 'size' ? (store.sortDesc ? 'descending' : 'ascending') : null">
+                            <div class="file-meta-col size-col" role="columnheader" :aria-sort="store.sortBy === 'size' ? (store.sortDesc ? 'descending' : 'ascending') : null">
                                 <button type="button" class="list-sort-btn" @click="setSort('size')">
                                     {{ t('size') }}
                                     <i v-if="store.sortBy === 'size'" :class="store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            <div class="file-meta-col date-col" :aria-sort="store.sortBy === 'mtime' ? (store.sortDesc ? 'descending' : 'ascending') : null">
+                            <div class="file-meta-col date-col" role="columnheader" :aria-sort="store.sortBy === 'mtime' ? (store.sortDesc ? 'descending' : 'ascending') : null">
                                 <button type="button" class="list-sort-btn" @click="setSort('mtime')">
                                     {{ t('date') }}
                                     <i v-if="store.sortBy === 'mtime'" :class="store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
+                        </div>
 
                         <!-- File Loop -->
                         <div class="file-items" role="listbox" aria-multiselectable="true" :aria-label="t('files_list_label')">
-                        <div v-for="(file, index) in filteredFiles" :key="file.name" class="file-item"
+                        <div v-for="(file, index) in filteredFiles" :key="file.path || file.originalPath || file.name" class="file-item"
                              role="option"
                              data-testid="file-item"
                              :tabindex="isTabStop(file, index) ? 0 : -1"
@@ -455,20 +528,35 @@
                                      :src="getThumbUrl(file)"
                                      alt=""
                                      class="rounded shadow-sm thumb-grid"
+                                     width="96"
+                                     height="96"
                                      loading="lazy"
                                      decoding="async"
                                      draggable="false">
                                 <i v-else :class="getIcon(file)" aria-hidden="true"></i>
-
-                                <div v-if="file.is_shared" class="position-absolute bottom-0 end-0 bg-white rounded-circle shadow-sm d-flex align-items-center justify-content-center shared-badge">
-                                    <i class="ri-share-forward-line text-primary shared-badge-icon"></i>
-                                </div>
+                                <span v-if="store.selectionMode" class="file-select-mark" aria-hidden="true">
+                                    <i :class="store.isSelected(file) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'"></i>
+                                </span>
                             </div>
 
                             <div class="file-name" :title="file.name">
-                                {{ file.name }}
-                                <span v-if="file.is_mount && file.is_external" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-1 mount-badge">Mount</span>
-                                <i v-if="file.type === 'dir'" class="ri-arrow-right-line d-md-none ms-2 text-muted" @click.stop="open(file)"></i>
+                                <span class="file-name-text">{{ file.name }}</span>
+                                <span v-if="file.is_shared" class="shared-pill" :title="t('share_status_shared') || 'Shared'">
+                                    <i class="ri-share-forward-line" aria-hidden="true"></i><span class="shared-pill-label">{{ t('shared_badge_label') || 'Shared' }}</span>
+                                </span>
+                                <span v-if="file.is_mount && file.is_external" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle ms-1 mount-badge">{{ t('mount') || 'Mount' }}</span>
+                                <button v-if="file.type === 'dir'" type="button" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + file.name" :title="t('open') || 'Open'">
+                                    <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                                </button>
+                                <div v-if="store.searchQuery && file.path" class="file-result-path text-muted text-truncate" :title="'/' + file.path">/{{ file.path }}</div>
+                                <div v-if="store.isTrashMode" class="trash-item-meta small text-muted">
+                                    <span class="text-truncate" :title="'/' + (file.originalPath || file.name)">/{{ file.originalPath || file.name }}</span>
+                                    <span v-if="file.deletedAt"> · {{ formatDate(file.deletedAt) }}</span>
+                                    <span> · {{ trashExpiryLabel(file) }}</span>
+                                </div>
+                                <button v-if="store.isTrashMode" type="button" class="btn btn-link btn-sm p-0 text-success trash-restore-btn" @click.stop="restoreTrashItem(file)" :aria-label="(t('restore') || 'Restore') + ': ' + file.name" :title="t('restore') || 'Restore'">
+                                    <i class="ri-restart-line me-1" aria-hidden="true"></i><span class="trash-restore-label">{{ t('restore') || 'Restore' }}</span>
+                                </button>
                             </div>
 
                             <!-- List View Meta -->
@@ -476,14 +564,17 @@
                                 <div class="file-meta-col size-col tabular-nums">{{ formatSize(file.size) }}</div>
                                 <div class="file-meta-col date-col tabular-nums">{{ formatDate(file.mtime) }}</div>
                             </template>
+                            <div v-if="store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size" class="grid-file-meta small text-muted tabular-nums">{{ formatSize(file.size) }}</div>
+                        </div>
                         </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </main>
+            <div v-if="detailsPaneOpen && store.isMobile" class="details-backdrop d-lg-none" @click="closeDetailsPane"></div>
             <aside v-if="detailsPaneOpen" class="details-pane p-3" aria-labelledby="detailsPaneTitle" @click.stop>
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                    <h6 id="detailsPaneTitle" class="mb-0">{{ t('details') }}</h6>
+                    <h2 id="detailsPaneTitle" class="h6 mb-0">{{ t('details') }}</h2>
                     <button type="button" class="btn-close" @click="closeDetailsPane" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div v-if="!detailsItem" class="text-center text-muted small py-4">
@@ -506,13 +597,15 @@
                     </div>
                     <dl class="row small mb-3">
                         <dt class="col-4">{{ t('type') }}</dt>
-                        <dd class="col-8 text-truncate">{{ detailsItem.mime || detailsItem.type }}</dd>
-                        <dt class="col-4">{{ t('size') }}</dt>
-                        <dd class="col-8">{{ formatSize(detailsItem.size || 0) }}</dd>
+                        <dd class="col-8 text-truncate" :title="detailsItem.mime || ''">{{ detailsTypeLabel }}</dd>
+                        <template v-if="detailsItem.type !== 'dir' && detailsItem.type !== 'multiple'">
+                            <dt class="col-4">{{ t('size') }}</dt>
+                            <dd class="col-8">{{ formatSize(detailsItem.size || 0) || '—' }}</dd>
+                        </template>
                         <dt class="col-4">{{ t('date') }}</dt>
                         <dd class="col-8">{{ detailsItem.mtime ? formatDate(detailsItem.mtime) : '-' }}</dd>
                         <dt class="col-4">{{ t('perms') }}</dt>
-                        <dd class="col-8">{{ detailsItem.perms || '-' }}</dd>
+                        <dd class="col-8" :title="detailsItem.perms || ''">{{ detailsPermissionsLabel }}</dd>
                         <template v-if="!detailsItem.isBulk">
                             <dt class="col-4">{{ t('share') }}</dt>
                             <dd class="col-8">
@@ -520,7 +613,22 @@
                             </dd>
                         </template>
                     </dl>
+                    <template v-if="!detailsItem.isBulk && detailsItem.type === 'dir' && detailsItem.path && !store.isTrashMode">
+                        <div class="details-section-label">{{ t('folder_color') || 'Folder colour' }}</div>
+                        <div class="folder-color-picker mb-3" role="group" :aria-label="t('folder_color') || 'Folder colour'">
+                    <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                            class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
+                            :aria-pressed="folderColorOf(detailsItem) === c.key ? 'true' : 'false'"
+                            :aria-label="c.label" :title="c.label"
+                            @click.stop="setFolderColor(detailsItem, c.key)">
+                        <i v-if="folderColorOf(detailsItem) === c.key" class="ri-check-line" aria-hidden="true"></i>
+                    </button>
+                </div>
+                    </template>
                     <div class="d-grid gap-2">
+                        <button v-if="!detailsItem.isBulk && isEditable(detailsItem)" class="btn btn-primary btn-sm" @click="editSelected" data-testid="details-edit">
+                            <i class="ri-file-edit-line me-1" aria-hidden="true"></i>{{ t('edit') }}
+                        </button>
                         <button class="btn btn-outline-primary btn-sm" @click="showProperties" :disabled="store.selectedItems.length === 0">
                             <i class="ri-information-line me-1" aria-hidden="true"></i>{{ t('properties') }}
                         </button>
@@ -549,6 +657,7 @@
                     :aria-label="t('clear_selection')"
                     :title="t('clear_selection')">
                 <i class="ri-close-line" aria-hidden="true"></i>
+                <span class="selection-dock-clear-label">{{ t('clear_selection_short') || 'Clear' }}</span>
             </button>
 
             <div class="selection-dock-divider" aria-hidden="true"></div>
@@ -559,7 +668,7 @@
                         <i class="ri-restart-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('restore') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="deletePermanent" :aria-label="t('delete_perm')">
+                    <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="deletePermanent" :aria-label="t('delete_perm')" data-testid="selection-delete-permanent">
                         <i class="ri-delete-bin-2-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('delete_perm') }}</span>
                     </button>
@@ -575,7 +684,16 @@
                         <i class="ri-download-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('download') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="copySelected" :aria-label="t('copy')">
+                    <button v-if="store.selectedItems.length === 1 && isEditable(store.selectedItems[0])"
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm btn-icon-label selection-dock-edit"
+                            @click="editSelected"
+                            :aria-label="t('edit')"
+                            data-testid="selection-edit">
+                        <i class="ri-file-edit-line" aria-hidden="true"></i>
+                        <span class="selection-dock-label">{{ t('edit') }}</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="copySelected" :aria-label="t('copy')" data-testid="selection-copy">
                         <i class="ri-file-copy-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('copy') }}</span>
                     </button>
@@ -588,58 +706,6 @@
                         <span class="selection-dock-label">{{ t('delete') }}</span>
                     </button>
 
-                    <div class="dropup">
-                        <button class="btn btn-outline-secondary btn-sm btn-icon-label dropdown-toggle"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                                data-testid="selection-more"
-                                :aria-label="t('selection_more_actions')"
-                                :title="t('selection_more_actions')">
-                            <i class="ri-more-2-fill" aria-hidden="true"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li v-if="store.selectedItems.length === 1">
-                                <a class="dropdown-item" href="#" @click.prevent="renameSelected" data-testid="selection-rename">
-                                    <i class="ri-edit-line me-2" aria-hidden="true"></i>{{ t('rename') }}
-                                </a>
-                            </li>
-                            <li v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share')">
-                                <a class="dropdown-item" href="#" @click.prevent="openShare">
-                                    <i class="ri-share-line me-2" aria-hidden="true"></i>{{ t('share_title') || 'Share' }}
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#" @click.prevent="chmodSelected">
-                                    <i class="ri-lock-2-line me-2" aria-hidden="true"></i>{{ t('perms') }}
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#" @click.prevent="showProperties">
-                                    <i class="ri-information-line me-2" aria-hidden="true"></i>{{ t('properties') }}
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#" @click.prevent="createArchive">
-                                    <i class="ri-file-zip-line me-2" aria-hidden="true"></i>{{ t('archive') }}
-                                </a>
-                            </li>
-                            <li v-if="store.selectedItems.length === 1 && isArchive(store.selectedItems[0])">
-                                <a class="dropdown-item" href="#" @click.prevent="extractArchive">
-                                    <i class="ri-folder-zip-line me-2" aria-hidden="true"></i>{{ t('extract') }}
-                                </a>
-                            </li>
-                            <li v-if="store.selectedItems.length === 1 && store.selectedItems[0].type !== 'dir' && supports(store.selectedItems[0], 'versions')">
-                                <a class="dropdown-item" href="#" @click.prevent="openHistory">
-                                    <i class="ri-history-line me-2" aria-hidden="true"></i>{{ t('version_history') }}
-                                </a>
-                            </li>
-                            <li v-if="store.selectedItems.length === 2">
-                                <a class="dropdown-item" href="#" @click.prevent="diffSelected">
-                                    <i class="ri-git-merge-line me-2" aria-hidden="true"></i>Diff
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
                 </template>
             </div>
         </div>
@@ -648,28 +714,28 @@
         <div class="bg-body-tertiary border-top px-3 py-2 small text-muted d-flex flex-wrap align-items-center gap-2 app-statusbar">
             <div class="d-flex align-items-center me-auto app-statusbar-summary">
                 <span class="me-2 fw-bold text-primary version-label">v{{ appVersion }}</span>
-                <span>{{ t('items_count', {count: store.pagination.total}) }}</span>
+                <span>{{ itemsCountLabel }}</span>
                 <span class="ms-2 connection-label">({{ connectionMode === 'local' ? t('local_fs') : connectionMode.toUpperCase() }})</span>
             </div>
 
             <div v-if="store.pagination.total > store.pagination.pageSize" class="d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination">
-                <nav aria-label="File list pagination">
+                <nav :aria-label="t('file_list_pagination') || 'File list pagination'">
                     <ul class="pagination pagination-lg mb-0 flex-wrap gap-1">
                         <li class="page-item" :class="{disabled: store.pagination.page <= 1}">
-                            <a class="page-link d-flex align-items-center" href="#" @click.prevent="changePage(-1)" aria-label="Previous page">
+                            <button type="button" class="page-link d-flex align-items-center" @click="changePage(-1)" :aria-label="t('previous_page') || 'Previous page'">
                                 <i class="ri-arrow-left-s-line"></i>
                                 <span class="d-none d-sm-inline ms-1">{{ t('prev') }}</span>
-                            </a>
+                            </button>
                         </li>
                         <li v-for="p in paginationPages" :key="p.key" class="page-item" :class="{active: p.type === 'page' && p.number === store.pagination.page, disabled: p.type === 'ellipsis'}">
                             <span v-if="p.type === 'ellipsis'" class="page-link">…</span>
-                            <a v-else class="page-link" href="#" @click.prevent="goToPage(p.number)">{{ p.number }}</a>
+                            <button v-else type="button" class="page-link" @click="goToPage(p.number)">{{ p.number }}</button>
                         </li>
                         <li class="page-item" :class="{disabled: store.pagination.page >= totalPages}">
-                            <a class="page-link d-flex align-items-center" href="#" @click.prevent="changePage(1)" aria-label="Next page">
+                            <button type="button" class="page-link d-flex align-items-center" @click="changePage(1)" :aria-label="t('next_page') || 'Next page'">
                                 <span class="d-none d-sm-inline me-1">{{ t('next') }}</span>
                                 <i class="ri-arrow-right-s-line"></i>
-                            </a>
+                            </button>
                         </li>
                     </ul>
                 </nav>
@@ -677,8 +743,8 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 ms-auto order-1 order-md-2 app-statusbar-pagesize">
-                <label for="pageSizeSelect" class="small text-muted d-none d-sm-inline mb-0">{{ t('rows_per_page') || 'Rows' }}</label>
-                <select id="pageSizeSelect" class="form-select form-select-sm w-auto" :value="store.pagination.pageSize" @change="setPageSize($event)">
+                <label for="pageSizeSelect" class="small text-muted mb-0">{{ t('rows_per_page') || 'Rows per page' }}</label>
+                <select id="pageSizeSelect" class="form-select form-select-sm w-auto" :aria-label="t('rows_per_page') || 'Rows per page'" :value="store.pagination.pageSize" @change="setPageSize($event)">
                     <option value="25">25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
@@ -692,30 +758,34 @@
         <!-- Modals -->
 
         <!-- Editor Modal -->
-        <div class="modal fade" id="editorModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal fade" id="editorModal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="editorModalTitle">
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
-                        <h5 class="modal-title fs-6">{{ t('editing', {name: editorFile?.name}) }}</h5>
+                        <h2 class="h5 modal-title fs-6" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate">{{ t('editing', {name: editorFile?.name}) }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span></h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
-                    <div class="modal-body p-0 overflow-hidden">
+                    <div class="modal-body p-0 overflow-hidden position-relative">
+                        <div v-if="editorLoading" class="d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3" role="status">
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                            <span class="small text-muted">{{ t('editor_loading') || 'Loading editor…' }}</span>
+                        </div>
                         <div id="aceEditor" class="h-100 w-100"></div>
+                        <div class="visually-hidden" role="status" aria-live="polite">{{ editorSaveStatus }}</div>
                     </div>
                     <div class="modal-footer py-2">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">{{ t('close') }}</button>
-                        <button type="button" class="btn btn-primary btn-sm" :disabled="!supports(editorFile, 'edit')" @click="saveFile">{{ t('save') }}</button>
+                        <button type="button" class="btn btn-primary btn-sm" :disabled="!supports(editorFile, 'edit') || editorLoading || !editorDirty" @click="saveFile">{{ t('save') }}</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Diff Modal -->
-        <div class="modal fade" id="diffModal" tabindex="-1">
+        <div class="modal fade" id="diffModal" tabindex="-1" aria-labelledby="diffModalTitle">
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
-                        <h5 class="modal-title fs-6">Compare Files</h5>
+                        <h2 class="h5 modal-title fs-6" id="diffModalTitle">{{ t('compare_files_title') || 'Compare Files' }}</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body overflow-auto">
@@ -726,11 +796,11 @@
         </div>
 
         <!-- Preview Modal -->
-        <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalTitle">
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content bg-dark border-0 shadow-lg">
                     <div class="modal-header border-0 py-2">
-                        <h6 class="modal-title text-white">{{ previewState.filename }}</h6>
+                        <h2 class="h6 modal-title text-white" id="previewModalTitle">{{ previewState.filename }}</h2>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
@@ -763,20 +833,20 @@
         </div>
 
         <!-- Properties Modal -->
-        <div class="modal fade" id="propModal" tabindex="-1">
-            <div class="modal-dialog modal-fullscreen-sm-down">
+        <div class="modal fade" id="propModal" tabindex="-1" aria-labelledby="propModalTitle">
+            <div class="modal-dialog modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header py-2">
-                        <h5 class="modal-title fs-6">{{ t('properties') }}</h5>
+                        <h2 class="h5 modal-title fs-6" id="propModalTitle">{{ t('properties') }}</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div v-if="propFile" class="modal-body">
                         <div class="text-center mb-3">
                             <i :class="getIcon(propFile)" class="icon-large"></i>
-                            <h6 class="mt-2">{{ propFile.name }}</h6>
+                            <h3 class="h6 mt-2">{{ propFile.name }}</h3>
                         </div>
                         <section aria-labelledby="propertiesMetadataHeading">
-                            <h6 id="propertiesMetadataHeading" class="text-uppercase text-muted small fw-bold mb-2">{{ t('properties_metadata') }}</h6>
+                            <h3 id="propertiesMetadataHeading" class="text-uppercase text-muted small fw-bold mb-2">{{ t('properties_metadata') }}</h3>
                             <table class="table table-sm small mb-0">
                                 <tbody>
                                     <tr><th>{{ t('name') }}</th><td>{{ propFile.name }}</td></tr>
@@ -787,31 +857,29 @@
                                             <i class="ri-calculator-line" aria-hidden="true"></i> {{ t('calculate') }}
                                         </button>
                                     </td></tr>
-                                    <tr><th>{{ t('mime') }}</th><td>{{ propFile.mime }}</td></tr>
+                                    <tr><th>{{ t('type') }}</th><td :title="propFile.mime || ''">{{ friendlyTypeLabel(propFile) }}</td></tr>
                                     <tr><th>{{ t('date') }}</th><td>{{ formatDate(propFile.mtime) }}</td></tr>
-                                    <tr><th>{{ t('perms') }}</th><td>{{ propFile.perms }}</td></tr>
+                                    <tr><th>{{ t('perms') }}</th><td :title="propFile.perms || ''">{{ friendlyPermissions(propFile.perms) }}</td></tr>
                                     <tr><th>{{ t('owner') }}</th><td>{{ propFile.owner || '-' }}</td></tr>
                                     <tr><th>{{ t('group') }}</th><td>{{ propFile.group || '-' }}</td></tr>
                                 </tbody>
                             </table>
                         </section>
 
-                        <section v-if="isAdmin" class="border border-warning-subtle rounded bg-warning-subtle p-3 mt-3" aria-labelledby="propertiesAdminHeading">
-                            <div class="d-flex align-items-start gap-2 mb-3">
+                        <details v-if="isAdmin" class="border border-warning-subtle rounded bg-warning-subtle p-3 mt-3">
+                            <summary class="d-flex align-items-center gap-2 fw-semibold">
                                 <i class="ri-shield-keyhole-line text-warning-emphasis fs-5" aria-hidden="true"></i>
-                                <div>
-                                    <h6 id="propertiesAdminHeading" class="mb-1">{{ t('properties_ownership_actions') }}</h6>
-                                    <div class="small text-warning-emphasis">{{ t('properties_ownership_desc') }}</div>
-                                </div>
-                            </div>
+                                <span>{{ t('properties_ownership_actions') }}</span>
+                            </summary>
+                            <div id="propertiesOwnershipHelp" class="small text-warning-emphasis mt-2 mb-3">{{ t('properties_ownership_desc') }}</div>
                             <div class="row g-2">
                                 <div class="col-sm-6">
                                     <label class="form-label small" for="propOwner">{{ t('owner') }}</label>
-                                    <input id="propOwner" type="text" class="form-control form-control-sm" v-model="propFile.owner" autocomplete="off">
+                                    <input id="propOwner" name="owner" type="text" class="form-control form-control-sm" v-model="propFile.owner" autocomplete="off" aria-describedby="propertiesOwnershipHelp">
                                 </div>
                                 <div class="col-sm-6">
                                     <label class="form-label small" for="propGroup">{{ t('group') }}</label>
-                                    <input id="propGroup" type="text" class="form-control form-control-sm" v-model="propFile.group" autocomplete="off">
+                                    <input id="propGroup" name="group" type="text" class="form-control form-control-sm" v-model="propFile.group" autocomplete="off" aria-describedby="propertiesOwnershipHelp">
                                 </div>
                             </div>
                             <div class="form-check small mt-3">
@@ -827,18 +895,18 @@
                                     <i class="ri-shield-check-line me-1" aria-hidden="true"></i>{{ t('apply_owner_group') }}
                                 </button>
                             </div>
-                        </section>
+                        </details>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- WebDAV Modal -->
-        <div class="modal fade" id="webdavModal" tabindex="-1">
+        <div class="modal fade" id="webdavModal" tabindex="-1" aria-labelledby="webdavModalTitle">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header py-2">
-                        <h5 class="modal-title fs-6">{{ t('webdav_connect') }}</h5>
+                        <h2 class="h5 modal-title fs-6" id="webdavModalTitle">{{ t('webdav_connect') }}</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body">
@@ -892,58 +960,174 @@
             </div>
         </div>
 
+        <!-- Components -->
+        <user-profile ref="userProfile"></user-profile>
+        <share-modal ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile"></share-modal>
+        <shared-links-modal ref="sharedLinksModal" @edit-share="openShareFromRecord"></shared-links-modal>
+        <upload-modal ref="uploadModal"></upload-modal>
+        <file-history-modal ref="fileHistoryModal"></file-history-modal>
+        <transfer-modal ref="transferModal"></transfer-modal>
+
+        <!-- Mobile action sheet -->
+        <div v-if="mobileActionsOpen" class="mobile-actions-backdrop d-sm-none" @click.self="closeMobileActions">
+            <section class="mobile-actions-sheet" role="dialog" aria-modal="true" :aria-label="t('more_actions') || 'More actions'">
+                <div class="mobile-actions-header">
+                    <h2 class="h6 mb-0">{{ t('more_actions') || 'More actions' }}</h2>
+                    <button type="button" class="btn-close" @click="closeMobileActions" :aria-label="t('close') || 'Close'"></button>
+                </div>
+                <div class="mobile-actions-body">
+                    <template v-if="!store.isTrashMode">
+                        <div class="mobile-actions-grid mobile-actions-quick">
+                            <button v-if="store.selectedItems.length === 1" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="closeMobileActions(); downloadSelected()">
+                                <i class="ri-download-line act-ic act-ic--blue" aria-hidden="true"></i>{{ t('download') }}
+                            </button>
+                            <button v-if="store.selectedItems.length === 1 && isEditable(store.selectedItems[0])" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); editSelected()" data-testid="mobile-edit">
+                                <i class="ri-file-edit-line act-ic act-ic--purple" aria-hidden="true"></i>{{ t('edit') }}
+                            </button>
+                            <button v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share')" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="closeMobileActions(); openShare()">
+                                <i class="ri-share-line act-ic act-ic--teal" aria-hidden="true"></i>{{ t('share') }}
+                            </button>
+                            <button v-if="store.selectedItems.length === 1" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); renameSelected()">
+                                <i class="ri-edit-line act-ic act-ic--orange" aria-hidden="true"></i>{{ t('rename') }}
+                            </button>
+                            <button v-if="store.selectedItems.length > 0 && store.selectedItems.every(f => supports(f, 'trash'))" type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="closeMobileActions(); deleteSelected()">
+                                <i class="ri-delete-bin-line" aria-hidden="true"></i>{{ t('delete') }}
+                            </button>
+                            <button v-if="!store.isLoading" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); createFolder()">
+                                <i class="ri-folder-add-line act-ic act-ic--blue" aria-hidden="true"></i>{{ t('new_folder') }}
+                            </button>
+                            <button v-if="store.clipboard.items.length > 0 && !store.isLoading" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); paste()">
+                                <i class="ri-clipboard-line act-ic act-ic--green" aria-hidden="true"></i>{{ t('paste') }}
+                            </button>
+                        </div>
+                        <div v-if="store.selectedItems.length === 1 && store.selectedItems[0].type === 'dir' && store.selectedItems[0].path" class="mobile-actions-color">
+                            <div class="details-section-label">{{ t('folder_color') || 'Folder colour' }}</div>
+                            <div class="folder-color-picker" role="group" :aria-label="t('folder_color') || 'Folder colour'">
+                                <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                                        class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
+                                        :aria-pressed="folderColorOf(store.selectedItems[0]) === c.key ? 'true' : 'false'"
+                                        :aria-label="c.label" :title="c.label"
+                                        @click="setFolderColor(store.selectedItems[0], c.key)">
+                                    <i v-if="folderColorOf(store.selectedItems[0]) === c.key" class="ri-check-line" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p v-if="store.selectedItems.length === 0" class="small text-muted mt-2 mb-0">{{ t('mobile_actions_select_hint', 'Select a file for more actions, or use the groups below.') }}</p>
+                        <details class="mobile-actions-group">
+                            <summary>{{ t('section_file') || 'File' }}</summary>
+                            <div class="mobile-actions-grid">
+                                <button v-if="store.selectedItems.length > 0" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); showProperties()">
+                                    <i class="ri-information-line" aria-hidden="true"></i>{{ t('properties') }}
+                                </button>
+                                <button v-if="store.selectedItems.length > 0" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); chmodSelected()">
+                                    <i class="ri-lock-2-line" aria-hidden="true"></i>{{ t('perms') }}
+                                </button>
+                                <button v-if="store.selectedItems.length === 2" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); diffSelected()">
+                                    <i class="ri-git-merge-line" aria-hidden="true"></i>{{ t('compare') || 'Compare' }}
+                                </button>
+                                <button v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'versions')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); openHistory()">
+                                    <i class="ri-history-line" aria-hidden="true"></i>{{ t('version_history') }}
+                                </button>
+                            </div>
+                        </details>
+                        <details class="mobile-actions-group">
+                            <summary>{{ t('section_archive') || 'Archive' }}</summary>
+                            <div class="mobile-actions-grid">
+                                <button v-if="store.selectedItems.length > 0" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); createArchive()">
+                                    <i class="ri-file-zip-line" aria-hidden="true"></i>{{ t('archive') }}
+                                </button>
+                                <button v-if="store.selectedItems.length === 1 && isArchive(store.selectedItems[0])" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); extractArchive()">
+                                    <i class="ri-folder-zip-line" aria-hidden="true"></i>{{ t('extract') }}
+                                </button>
+                            </div>
+                        </details>
+                    </template>
+                    <details class="mobile-actions-group" :open="store.isTrashMode">
+                        <summary>{{ t('section_view') || 'View' }}</summary>
+                        <div class="mobile-actions-grid">
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="store.toggleHidden()">
+                                <i :class="store.showHidden ? 'ri-eye-line' : 'ri-eye-off-line'" aria-hidden="true"></i>{{ t('show_hidden') }}
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="store.toggleViewMode('grid')">
+                                <i class="ri-grid-fill" aria-hidden="true"></i>{{ t('grid_view') || 'Grid view' }}
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="store.toggleViewMode('list')">
+                                <i class="ri-list-check" aria-hidden="true"></i>{{ t('list_view') || 'List view' }}
+                            </button>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </div>
+
         <!-- Context Menu -->
         <div v-if="contextMenu.visible"
              class="dropdown-menu show context-menu">
             <template v-if="!store.isTrashMode">
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('open')">
+                <button type="button" class="dropdown-item" @click="cmAction('open')">
                     <i class="ri-folder-open-line me-2"></i> {{ t('open') || 'Open' }}
-                </a>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('download')">
+                </button>
+                <button type="button" v-if="isEditable(contextMenu.file)" class="dropdown-item d-flex align-items-center" @click="cmAction('edit')" data-testid="context-edit">
+                    <i class="ri-file-edit-line me-2"></i> <span class="flex-grow-1 ms-1">{{ t('edit') || 'Edit' }}</span><kbd class="ms-3">E</kbd>
+                </button>
+                <button type="button" class="dropdown-item" @click="cmAction('download')">
                     <i class="ri-download-line me-2"></i> {{ t('download') }}
-                </a>
-                <a v-if="supports(contextMenu.file, 'share')" class="dropdown-item" href="#" @click.prevent="cmAction('share')">
+                </button>
+                <button type="button" v-if="supports(contextMenu.file, 'share')" class="dropdown-item" @click="cmAction('share')">
                     <i class="ri-share-line me-2"></i> {{ t('share_title') || 'Share' }}
-                </a>
+                </button>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('copy')">
+                <button type="button" class="dropdown-item" @click="cmAction('copy')">
                     <i class="ri-file-copy-line me-2"></i> {{ t('copy') }}
-                </a>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('cut')">
+                </button>
+                <button type="button" class="dropdown-item" @click="cmAction('cut')">
                     <i class="ri-scissors-cut-line me-2"></i> {{ t('cut') }}
-                </a>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('paste')" :class="{disabled: store.isLoading || store.clipboard.items.length === 0}">
+                </button>
+                <button type="button" class="dropdown-item" @click="cmAction('paste')" :disabled="store.isLoading || store.clipboard.items.length === 0">
                     <i class="ri-clipboard-line me-2"></i> {{ t('paste') }}
-                </a>
+                </button>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('rename')">
+                <button type="button" class="dropdown-item" @click="cmAction('rename')">
                     <i class="ri-edit-line me-2"></i> {{ t('rename') }}
-                </a>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('perms')">
+                </button>
+                <button type="button" class="dropdown-item" @click="cmAction('perms')">
                     <i class="ri-lock-2-line me-2"></i> {{ t('perms') }}
-                </a>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('properties')">
+                </button>
+                <button type="button" class="dropdown-item" @click="cmAction('properties')">
                     <i class="ri-information-line me-2"></i> {{ t('properties') }}
-                </a>
-                <a v-if="contextMenu.file && contextMenu.file.type !== 'dir' && supports(contextMenu.file, 'versions')" class="dropdown-item" href="#" @click.prevent="cmAction('history')">
+                </button>
+                <button type="button" v-if="contextMenu.file && contextMenu.file.type !== 'dir' && supports(contextMenu.file, 'versions')" class="dropdown-item" @click="cmAction('history')">
                     <i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}
-                </a>
+                </button>
+                <template v-if="contextMenu.file && contextMenu.file.type === 'dir' && contextMenu.file.path">
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-header">{{ t('folder_color') || 'Folder colour' }}</div>
+                    <div class="folder-color-picker px-2 pb-1" role="group" :aria-label="t('folder_color') || 'Folder colour'">
+                    <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                            class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
+                            :aria-pressed="folderColorOf(contextMenu.file) === c.key ? 'true' : 'false'"
+                            :aria-label="c.label" :title="c.label"
+                            @click.stop="setFolderColor(contextMenu.file, c.key)">
+                        <i v-if="folderColorOf(contextMenu.file) === c.key" class="ri-check-line" aria-hidden="true"></i>
+                    </button>
+                </div>
+                </template>
                 <div class="dropdown-divider"></div>
-                <a v-if="supports(contextMenu.file, 'trash')" class="dropdown-item text-danger" href="#" @click.prevent="cmAction('delete')">
+                <button type="button" v-if="supports(contextMenu.file, 'trash')" class="dropdown-item text-danger" @click="cmAction('delete')">
                     <i class="ri-delete-bin-line me-2"></i> {{ t('delete') }}
-                </a>
+                </button>
             </template>
             <template v-else>
-                <a class="dropdown-item text-success" href="#" @click.prevent="cmAction('restore')">
+                <button type="button" class="dropdown-item text-success" @click="cmAction('restore')">
                     <i class="ri-restart-line me-2"></i> {{ t('restore') || 'Restore' }}
-                </a>
-                <a class="dropdown-item" href="#" @click.prevent="cmAction('properties')">
+                </button>
+                <button type="button" class="dropdown-item" @click="cmAction('properties')">
                     <i class="ri-information-line me-2"></i> {{ t('properties') }}
-                </a>
+                </button>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item text-danger" href="#" @click.prevent="cmAction('delete_perm')">
+                <button type="button" class="dropdown-item text-danger" @click="cmAction('delete_perm')">
                     <i class="ri-delete-bin-2-line me-2"></i> {{ t('delete_perm') || 'Delete Permanently' }}
-                </a>
+                </button>
             </template>
         </div>
 

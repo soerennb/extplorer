@@ -1,0 +1,2 @@
+# Test fixture password in a frontend contract test (not a credential).
+76df85beb68402755ecb6f8b7e61409ee44fd1c5:tests/frontend/contracts.test.cjs:generic-api-key:209

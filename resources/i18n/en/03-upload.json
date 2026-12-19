@@ -35,5 +35,17 @@
     "allowed": "Allowed",
     "blocked_user": "Blocked (User)",
     "blocked_system": "Blocked (System)",
-    "upload_pending_scan": "Waiting for virus scan"
+    "upload_pending_scan": "Waiting for virus scan",
+    "upload_conflict_ask": "Ask each time",
+    "upload_conflict_ask_title": "File already exists",
+    "upload_conflict_ask_text": "\"{name}\" already exists in {path}. Choose what to do.",
+    "upload_conflict_replace_short": "Replace",
+    "upload_conflict_skip_short": "Skip",
+    "upload_conflict_keep_both_short": "Keep both",
+    "upload_target_folder": "Uploading to: {path}",
+    "upload_max_size": "Max file size: {size}",
+    "upload_max_size_unlimited": "No size limit configured",
+    "upload_php_limit_warning": "Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.",
+    "upload_exceeds_limit": "File exceeds the maximum upload size of {size}.",
+    "upload_limit_contact_admin": "Contact your administrator if you need to upload larger files."
 }

@@ -11,7 +11,7 @@ const AdminSettings = {
     },
     render: ((Vue) => {
 const _Vue = Vue
-const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
+const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = _Vue
 
 const _hoisted_1 = {
   key: 0,
@@ -22,219 +22,292 @@ const _hoisted_2 = {
   class: "text-center text-muted py-5"
 }
 const _hoisted_3 = { key: 2 }
-const _hoisted_4 = { class: "nav nav-pills mb-3 flex-wrap gap-1" }
-const _hoisted_5 = { class: "nav-item" }
-const _hoisted_6 = ["onClick"]
-const _hoisted_7 = { class: "nav-item" }
-const _hoisted_8 = ["onClick"]
-const _hoisted_9 = { class: "nav-item" }
-const _hoisted_10 = ["onClick"]
-const _hoisted_11 = { class: "nav-item" }
-const _hoisted_12 = ["onClick"]
-const _hoisted_13 = { class: "nav-item" }
-const _hoisted_14 = ["onClick"]
-const _hoisted_15 = { class: "nav-item" }
-const _hoisted_16 = ["onClick"]
-const _hoisted_17 = { class: "nav-item" }
-const _hoisted_18 = ["onClick"]
-const _hoisted_19 = ["onSubmit"]
-const _hoisted_20 = { key: 0 }
-const _hoisted_21 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_22 = {
-  key: 0,
-  class: "alert alert-success small"
+const _hoisted_4 = ["aria-label"]
+const _hoisted_5 = { class: "admin-settings-group-label" }
+const _hoisted_6 = {
+  class: "admin-settings-tablist",
+  role: "presentation"
 }
-const _hoisted_23 = {
-  key: 1,
+const _hoisted_7 = ["id", "aria-selected", "aria-controls", "tabindex", "onClick", "onKeydown"]
+const _hoisted_8 = ["onSubmit"]
+const _hoisted_9 = ["id", "aria-labelledby"]
+const _hoisted_10 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_11 = {
+  key: 0,
   class: "alert alert-warning small"
 }
-const _hoisted_24 = { class: "row g-3" }
-const _hoisted_25 = { class: "col-md-4" }
-const _hoisted_26 = { class: "form-label small fw-bold" }
-const _hoisted_27 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_28 = { value: "smtp" }
-const _hoisted_29 = { value: "sendmail" }
-const _hoisted_30 = { value: "mail" }
-const _hoisted_31 = {
+const _hoisted_12 = { class: "d-flex flex-wrap align-items-start gap-2" }
+const _hoisted_13 = { class: "flex-grow-1" }
+const _hoisted_14 = { class: "fw-semibold" }
+const _hoisted_15 = { class: "mt-1" }
+const _hoisted_16 = ["onClick"]
+const _hoisted_17 = {
+  key: 1,
+  class: "alert alert-success small"
+}
+const _hoisted_18 = {
+  key: 2,
+  class: "alert alert-warning small"
+}
+const _hoisted_19 = { class: "row g-3" }
+const _hoisted_20 = { class: "col-md-4" }
+const _hoisted_21 = {
+  class: "form-label small fw-bold",
+  for: "adminEmailProtocol"
+}
+const _hoisted_22 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_23 = { value: "smtp" }
+const _hoisted_24 = { value: "sendmail" }
+const _hoisted_25 = { value: "mail" }
+const _hoisted_26 = {
   key: 0,
   class: "col-md-8"
 }
-const _hoisted_32 = { class: "form-label small fw-bold" }
-const _hoisted_33 = { class: "form-control-plaintext small text-break" }
-const _hoisted_34 = { class: "form-text" }
-const _hoisted_35 = {
-  key: 0,
-  class: "alert alert-warning small mt-2"
-}
-const _hoisted_36 = {
-  key: 3,
-  class: "row g-3 mt-1"
-}
-const _hoisted_37 = { class: "col-md-8" }
-const _hoisted_38 = { class: "form-label small fw-bold" }
-const _hoisted_39 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_40 = { class: "col-md-4" }
-const _hoisted_41 = { class: "form-label small fw-bold" }
-const _hoisted_42 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_43 = { class: "col-md-6" }
-const _hoisted_44 = { class: "form-label small fw-bold" }
-const _hoisted_45 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_46 = { class: "col-md-6" }
-const _hoisted_47 = { class: "form-label small fw-bold" }
-const _hoisted_48 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_49 = { class: "form-text" }
-const _hoisted_50 = { class: "col-md-4" }
-const _hoisted_51 = { class: "form-label small fw-bold" }
-const _hoisted_52 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_53 = { value: "tls" }
-const _hoisted_54 = { value: "ssl" }
-const _hoisted_55 = { value: "" }
-const _hoisted_56 = { class: "col-md-4" }
-const _hoisted_57 = { class: "form-label small fw-bold" }
-const _hoisted_58 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_59 = { class: "col-md-4" }
-const _hoisted_60 = { class: "form-label small fw-bold" }
-const _hoisted_61 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_62 = {
+const _hoisted_27 = { class: "form-label small fw-bold" }
+const _hoisted_28 = { class: "form-control-plaintext small text-break" }
+const _hoisted_29 = { class: "form-text" }
+const _hoisted_30 = { class: "form-text" }
+const _hoisted_31 = {
   key: 4,
   class: "row g-3 mt-1"
 }
-const _hoisted_63 = { class: "col-md-6" }
-const _hoisted_64 = { class: "form-label small fw-bold" }
-const _hoisted_65 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_66 = { class: "col-md-6" }
-const _hoisted_67 = { class: "form-label small fw-bold" }
-const _hoisted_68 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_69 = { key: 1 }
-const _hoisted_70 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_71 = { class: "row g-3" }
-const _hoisted_72 = { class: "col-md-4" }
-const _hoisted_73 = { class: "form-label small fw-bold" }
-const _hoisted_74 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_75 = { class: "form-text" }
-const _hoisted_76 = { class: "col-md-4" }
-const _hoisted_77 = { class: "form-label small fw-bold" }
-const _hoisted_78 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_79 = { class: "form-text" }
-const _hoisted_80 = { class: "col-md-4 d-flex align-items-end" }
-const _hoisted_81 = { class: "form-check form-switch mb-1" }
-const _hoisted_82 = ["onUpdate:modelValue"]
-const _hoisted_83 = {
+const _hoisted_32 = { class: "col-md-8" }
+const _hoisted_33 = {
+  class: "form-label small fw-bold",
+  for: "adminSmtpHost"
+}
+const _hoisted_34 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_35 = { class: "col-md-4" }
+const _hoisted_36 = {
+  class: "form-label small fw-bold",
+  for: "adminSmtpPort"
+}
+const _hoisted_37 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_38 = { class: "col-md-6" }
+const _hoisted_39 = {
+  class: "form-label small fw-bold",
+  for: "adminSmtpUser"
+}
+const _hoisted_40 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_41 = { class: "col-md-6" }
+const _hoisted_42 = {
+  class: "form-label small fw-bold",
+  for: "adminSmtpPass"
+}
+const _hoisted_43 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_44 = { class: "form-text" }
+const _hoisted_45 = { class: "col-md-4" }
+const _hoisted_46 = {
+  class: "form-label small fw-bold",
+  for: "adminSmtpCrypto"
+}
+const _hoisted_47 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_48 = { value: "tls" }
+const _hoisted_49 = { value: "ssl" }
+const _hoisted_50 = { value: "" }
+const _hoisted_51 = { class: "col-md-4" }
+const _hoisted_52 = {
+  class: "form-label small fw-bold",
+  for: "adminEmailFromSmtp"
+}
+const _hoisted_53 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_54 = { class: "col-md-4" }
+const _hoisted_55 = {
+  class: "form-label small fw-bold",
+  for: "adminEmailFromNameSmtp"
+}
+const _hoisted_56 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_57 = {
+  key: 5,
+  class: "row g-3 mt-1"
+}
+const _hoisted_58 = { class: "col-md-6" }
+const _hoisted_59 = {
+  class: "form-label small fw-bold",
+  for: "adminEmailFromOther"
+}
+const _hoisted_60 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_61 = { class: "col-md-6" }
+const _hoisted_62 = {
+  class: "form-label small fw-bold",
+  for: "adminEmailFromNameOther"
+}
+const _hoisted_63 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_64 = ["id", "aria-labelledby"]
+const _hoisted_65 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_66 = { class: "row g-3" }
+const _hoisted_67 = { class: "col-md-4" }
+const _hoisted_68 = {
+  class: "form-label small fw-bold",
+  for: "adminTransferDefaultExpiry"
+}
+const _hoisted_69 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_70 = { class: "form-text" }
+const _hoisted_71 = { class: "col-md-4" }
+const _hoisted_72 = {
+  class: "form-label small fw-bold",
+  for: "adminTransferMaxExpiry"
+}
+const _hoisted_73 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_74 = { class: "form-text" }
+const _hoisted_75 = { class: "col-md-4 d-flex align-items-end" }
+const _hoisted_76 = { class: "form-check form-switch mb-1" }
+const _hoisted_77 = ["onUpdate:modelValue"]
+const _hoisted_78 = {
   class: "form-check-label small fw-bold",
   for: "adminTransferNotifyDownload"
 }
-const _hoisted_84 = { key: 2 }
-const _hoisted_85 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_86 = { class: "row g-3" }
-const _hoisted_87 = { class: "col-md-4" }
-const _hoisted_88 = { class: "form-label small fw-bold" }
-const _hoisted_89 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_90 = { class: "form-text" }
-const _hoisted_91 = { class: "col-md-4" }
-const _hoisted_92 = { class: "form-label small fw-bold" }
-const _hoisted_93 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_94 = { class: "form-text" }
-const _hoisted_95 = { class: "col-md-4 d-flex align-items-end" }
-const _hoisted_96 = { class: "form-check form-switch mb-1" }
-const _hoisted_97 = ["onUpdate:modelValue"]
-const _hoisted_98 = {
+const _hoisted_79 = ["id", "aria-labelledby"]
+const _hoisted_80 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_81 = { class: "row g-3" }
+const _hoisted_82 = { class: "col-md-4" }
+const _hoisted_83 = {
+  class: "form-label small fw-bold",
+  for: "adminShareDefaultExpiry"
+}
+const _hoisted_84 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_85 = { class: "form-text" }
+const _hoisted_86 = { class: "col-md-4" }
+const _hoisted_87 = {
+  class: "form-label small fw-bold",
+  for: "adminShareMaxExpiry"
+}
+const _hoisted_88 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_89 = { class: "form-text" }
+const _hoisted_90 = { class: "col-md-4 d-flex align-items-end" }
+const _hoisted_91 = { class: "form-check form-switch mb-1" }
+const _hoisted_92 = ["onUpdate:modelValue"]
+const _hoisted_93 = {
   class: "form-check-label small fw-bold",
   for: "adminShareRequireExpiry"
 }
-const _hoisted_99 = { class: "col-md-6 d-flex align-items-end" }
-const _hoisted_100 = { class: "form-check form-switch mb-1" }
-const _hoisted_101 = ["onUpdate:modelValue"]
-const _hoisted_102 = {
+const _hoisted_94 = { class: "col-md-6 d-flex align-items-end" }
+const _hoisted_95 = { class: "form-check form-switch mb-1" }
+const _hoisted_96 = ["onUpdate:modelValue"]
+const _hoisted_97 = {
   class: "form-check-label small fw-bold",
   for: "adminShareRequirePassword"
 }
-const _hoisted_103 = { class: "border-bottom pb-2 mb-3 mt-4" }
-const _hoisted_104 = { class: "row g-3" }
-const _hoisted_105 = { class: "col-md-6 d-flex align-items-end" }
-const _hoisted_106 = { class: "form-check form-switch mb-1" }
-const _hoisted_107 = ["onUpdate:modelValue"]
-const _hoisted_108 = {
+const _hoisted_98 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
+const _hoisted_99 = { class: "row g-3" }
+const _hoisted_100 = { class: "col-md-6 d-flex align-items-end" }
+const _hoisted_101 = { class: "form-check form-switch mb-1" }
+const _hoisted_102 = ["onUpdate:modelValue"]
+const _hoisted_103 = {
   class: "form-check-label small fw-bold",
   for: "adminAllowUploadMode"
 }
-const _hoisted_109 = { class: "col-md-6" }
-const _hoisted_110 = { class: "form-text" }
-const _hoisted_111 = { class: "col-md-6" }
-const _hoisted_112 = { class: "form-label small fw-bold" }
-const _hoisted_113 = ["aria-label", "onUpdate:modelValue", "placeholder"]
-const _hoisted_114 = { class: "form-text" }
-const _hoisted_115 = { class: "col-md-3" }
-const _hoisted_116 = { class: "form-label small fw-bold" }
-const _hoisted_117 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_118 = { class: "form-text" }
-const _hoisted_119 = { class: "col-md-3" }
-const _hoisted_120 = { class: "form-label small fw-bold" }
-const _hoisted_121 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_122 = { class: "form-text" }
-const _hoisted_123 = { key: 3 }
-const _hoisted_124 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_125 = { class: "row g-3" }
-const _hoisted_126 = { class: "col-md-4" }
-const _hoisted_127 = { class: "form-label small fw-bold" }
-const _hoisted_128 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_129 = { class: "form-text" }
-const _hoisted_130 = { class: "col-md-4" }
-const _hoisted_131 = { class: "form-label small fw-bold" }
-const _hoisted_132 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_133 = { class: "form-text" }
-const _hoisted_134 = { key: 4 }
-const _hoisted_135 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_136 = { class: "row g-3" }
+const _hoisted_104 = { class: "col-md-6" }
+const _hoisted_105 = { class: "form-text" }
+const _hoisted_106 = { class: "col-md-6" }
+const _hoisted_107 = {
+  class: "form-label small fw-bold",
+  for: "adminShareAllowedExtensions"
+}
+const _hoisted_108 = ["aria-label", "onUpdate:modelValue", "placeholder"]
+const _hoisted_109 = { class: "form-text" }
+const _hoisted_110 = { class: "col-md-3" }
+const _hoisted_111 = {
+  class: "form-label small fw-bold",
+  for: "adminShareQuotaMb"
+}
+const _hoisted_112 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_113 = { class: "form-text" }
+const _hoisted_114 = { class: "col-md-3" }
+const _hoisted_115 = {
+  class: "form-label small fw-bold",
+  for: "adminShareMaxFiles"
+}
+const _hoisted_116 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_117 = { class: "form-text" }
+const _hoisted_118 = ["id", "aria-labelledby"]
+const _hoisted_119 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_120 = { class: "row g-3" }
+const _hoisted_121 = { class: "col-md-4" }
+const _hoisted_122 = {
+  class: "form-label small fw-bold",
+  for: "adminUploadMaxFileMb"
+}
+const _hoisted_123 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_124 = { class: "form-text" }
+const _hoisted_125 = { class: "col-md-4" }
+const _hoisted_126 = {
+  class: "form-label small fw-bold",
+  for: "adminQuotaPerUserMb"
+}
+const _hoisted_127 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_128 = { class: "form-text" }
+const _hoisted_129 = {
+  key: 0,
+  class: "alert alert-warning small mt-2 mb-0"
+}
+const _hoisted_130 = ["id", "aria-labelledby"]
+const _hoisted_131 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_132 = { class: "row g-3" }
+const _hoisted_133 = { class: "col-md-6" }
+const _hoisted_134 = {
+  class: "form-label small fw-bold",
+  for: "adminMountAllowlist"
+}
+const _hoisted_135 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_136 = { class: "form-text" }
 const _hoisted_137 = { class: "col-md-6" }
-const _hoisted_138 = { class: "form-label small fw-bold" }
-const _hoisted_139 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_140 = { class: "form-text" }
-const _hoisted_141 = { class: "col-md-6" }
-const _hoisted_142 = { class: "form-check form-switch mb-2" }
-const _hoisted_143 = ["onUpdate:modelValue"]
-const _hoisted_144 = {
+const _hoisted_138 = { class: "form-check form-switch mb-2" }
+const _hoisted_139 = ["onUpdate:modelValue"]
+const _hoisted_140 = {
   class: "form-check-label small fw-bold",
   for: "remoteLoginEnabled"
 }
-const _hoisted_145 = { class: "form-label small fw-bold" }
-const _hoisted_146 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_147 = { class: "form-text" }
-const _hoisted_148 = { key: 5 }
-const _hoisted_149 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_150 = { class: "row g-3" }
-const _hoisted_151 = { class: "col-md-6" }
-const _hoisted_152 = { class: "form-label small fw-bold" }
-const _hoisted_153 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_154 = { class: "form-text" }
-const _hoisted_155 = { key: 6 }
-const _hoisted_156 = { class: "border-bottom pb-2 mb-3" }
-const _hoisted_157 = { class: "row g-3" }
-const _hoisted_158 = { class: "col-md-4" }
-const _hoisted_159 = { class: "form-label small fw-bold" }
-const _hoisted_160 = ["onUpdate:modelValue", "aria-label"]
-const _hoisted_161 = { class: "form-text" }
-const _hoisted_162 = { class: "border-bottom pb-2 mb-3 mt-4" }
-const _hoisted_163 = { class: "row g-3" }
-const _hoisted_164 = { class: "col-md-12" }
-const _hoisted_165 = { class: "form-check form-switch mb-0" }
-const _hoisted_166 = ["onUpdate:modelValue"]
-const _hoisted_167 = {
+const _hoisted_141 = {
+  class: "form-label small fw-bold",
+  for: "adminRemoteEndpointAllowlist"
+}
+const _hoisted_142 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_143 = { class: "form-text" }
+const _hoisted_144 = ["id", "aria-labelledby"]
+const _hoisted_145 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_146 = { class: "row g-3" }
+const _hoisted_147 = { class: "col-md-6" }
+const _hoisted_148 = {
+  class: "form-label small fw-bold",
+  for: "adminLogRetention"
+}
+const _hoisted_149 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_150 = { class: "form-text" }
+const _hoisted_151 = ["id", "aria-labelledby"]
+const _hoisted_152 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_153 = { class: "row g-3" }
+const _hoisted_154 = { class: "col-md-4" }
+const _hoisted_155 = {
+  class: "form-label small fw-bold",
+  for: "adminSessionIdleTimeout"
+}
+const _hoisted_156 = ["onUpdate:modelValue", "aria-label"]
+const _hoisted_157 = { class: "form-text" }
+const _hoisted_158 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
+const _hoisted_159 = { class: "row g-3" }
+const _hoisted_160 = { class: "col-md-12" }
+const _hoisted_161 = { class: "form-check form-switch mb-0" }
+const _hoisted_162 = ["onUpdate:modelValue"]
+const _hoisted_163 = {
   class: "form-check-label small fw-bold",
   for: "adminDavEnabled"
 }
-const _hoisted_168 = { class: "form-text mt-1" }
-const _hoisted_169 = { class: "mt-4 pt-3 border-top text-end" }
-const _hoisted_170 = {
+const _hoisted_164 = { class: "form-text mt-1" }
+const _hoisted_165 = { class: "mt-4 pt-3 border-top admin-settings-savebar" }
+const _hoisted_166 = { class: "d-flex flex-wrap align-items-center justify-content-end gap-2" }
+const _hoisted_167 = {
   key: 0,
-  class: "text-warning small mb-2 text-start"
+  class: "text-warning small me-auto",
+  role: "status"
 }
-const _hoisted_171 = ["onClick", "disabled"]
-const _hoisted_172 = ["onClick", "disabled"]
-const _hoisted_173 = ["disabled"]
+const _hoisted_168 = ["onClick", "disabled"]
+const _hoisted_169 = ["onClick", "disabled"]
+const _hoisted_170 = ["disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, withModifiers: _withModifiers, normalizeClass: _normalizeClass, createElementVNode: _createElementVNode, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, createElementVNode: _createElementVNode, withModifiers: _withModifiers, withKeys: _withKeys, normalizeClass: _normalizeClass, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, createTextVNode: _createTextVNode } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
       error
@@ -243,121 +316,134 @@ return function render(_ctx, _cache) {
       (!settings)
         ? (_openBlock(), _createElementBlock("div", _hoisted_2, _toDisplayString(t('admin_settings_loading', 'Loading settings…')), 1 /* TEXT */))
         : (_openBlock(), _createElementBlock("div", _hoisted_3, [
-            _createElementVNode("ul", _hoisted_4, [
-              _createElementVNode("li", _hoisted_5, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'email'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'email'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_email', 'Email')), 11 /* TEXT, CLASS, PROPS */, _hoisted_6)
-              ]),
-              _createElementVNode("li", _hoisted_7, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'transfers'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'transfers'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_transfers', 'Transfers')), 11 /* TEXT, CLASS, PROPS */, _hoisted_8)
-              ]),
-              _createElementVNode("li", _hoisted_9, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'sharing'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'sharing'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_sharing', 'Sharing')), 11 /* TEXT, CLASS, PROPS */, _hoisted_10)
-              ]),
-              _createElementVNode("li", _hoisted_11, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'governance'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'governance'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_governance', 'Governance')), 11 /* TEXT, CLASS, PROPS */, _hoisted_12)
-              ]),
-              _createElementVNode("li", _hoisted_13, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'mounts'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'mounts'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_mounts', 'Mounts')), 11 /* TEXT, CLASS, PROPS */, _hoisted_14)
-              ]),
-              _createElementVNode("li", _hoisted_15, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'logging'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'logging'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_logging', 'Logging')), 11 /* TEXT, CLASS, PROPS */, _hoisted_16)
-              ]),
-              _createElementVNode("li", _hoisted_17, [
-                _createElementVNode("a", {
-                  class: _normalizeClass(["nav-link", {active: settingsTab === 'security'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (settingsTab = 'security'), ["prevent"])
-                }, _toDisplayString(t('admin_settings_tab_security', 'Security')), 11 /* TEXT, CLASS, PROPS */, _hoisted_18)
-              ])
-            ]),
+            _createElementVNode("div", {
+              class: "admin-settings-tabs",
+              role: "tablist",
+              "aria-label": t('admin_settings_tabs_label', 'Settings sections')
+            }, [
+              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(settingsGroups, (group) => {
+                return (_openBlock(), _createElementBlock("div", {
+                  key: group.key,
+                  class: "admin-settings-group"
+                }, [
+                  _createElementVNode("div", _hoisted_5, _toDisplayString(t(group.labelKey, group.labelFallback)), 1 /* TEXT */),
+                  _createElementVNode("div", _hoisted_6, [
+                    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(group.tabs, (tab) => {
+                      return (_openBlock(), _createElementBlock("button", {
+                        key: tab.id,
+                        type: "button",
+                        class: _normalizeClass(["nav-link", { active: settingsTab === tab.id }]),
+                        role: "tab",
+                        id: 'adminSettingsTab-' + tab.id,
+                        "aria-selected": settingsTab === tab.id ? 'true' : 'false',
+                        "aria-controls": 'adminSettingsPanel-' + tab.id,
+                        tabindex: settingsTab === tab.id ? 0 : -1,
+                        onClick: $event => (selectTab(tab.id)),
+                        onKeydown: [
+                          _withKeys(_withModifiers($event => (focusTab(tab.id, 1)), ["prevent"]), ["right"]),
+                          _withKeys(_withModifiers($event => (focusTab(tab.id, -1)), ["prevent"]), ["left"]),
+                          _withKeys(_withModifiers($event => (focusTab(tab.id, -999)), ["prevent"]), ["home"]),
+                          _withKeys(_withModifiers($event => (focusTab(tab.id, 999)), ["prevent"]), ["end"])
+                        ]
+                      }, _toDisplayString(t(tab.labelKey, tab.labelFallback)), 43 /* TEXT, CLASS, PROPS, NEED_HYDRATION */, _hoisted_7))
+                    }), 128 /* KEYED_FRAGMENT */))
+                  ])
+                ]))
+              }), 128 /* KEYED_FRAGMENT */))
+            ], 8 /* PROPS */, _hoisted_4),
             _createElementVNode("form", {
               onSubmit: _withModifiers(saveSettings, ["prevent"])
             }, [
               (settingsTab === 'email')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_20, [
-                    _createElementVNode("h6", _hoisted_21, _toDisplayString(t('admin_settings_email_heading', 'Email Configuration')), 1 /* TEXT */),
-                    (settings.email_delivery_ready)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_22, _toDisplayString(t('admin_settings_email_ready', 'Email delivery is ready for file transfers.')), 1 /* TEXT */))
-                      : (_openBlock(), _createElementBlock("div", _hoisted_23, _toDisplayString(settingsDirty ? t('admin_settings_email_save_first', 'Save the email settings, then send a test email before sending files.') : t('admin_settings_email_test_required', 'Send a successful test email before sending files.')), 1 /* TEXT */)),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 0,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-email',
+                    "aria-labelledby": 'adminSettingsTab-email',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_10, _toDisplayString(t('admin_settings_email_heading', 'Email Configuration')), 1 /* TEXT */),
+                    emailProtocolUnavailable
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_11, [
+                          _createElementVNode("div", _hoisted_12, [
+                            _cache[0] || (_cache[0] = _createElementVNode("i", {
+                              class: "ri-alert-line mt-1",
+                              "aria-hidden": "true"
+                            }, null, -1 /* CACHED */)),
+                            _createElementVNode("div", _hoisted_13, [
+                              _createElementVNode("div", _hoisted_14, _toDisplayString(t('admin_settings_sendmail_unavailable_title', 'Sendmail is not available on this server.')), 1 /* TEXT */),
+                              _createElementVNode("div", null, _toDisplayString(t(settings.email_delivery_reason)), 1 /* TEXT */),
+                              _createElementVNode("div", _hoisted_15, _toDisplayString(t('admin_settings_sendmail_unavailable_hint', 'Switch to SMTP to configure outbound mail, or contact the server operator.')), 1 /* TEXT */)
+                            ]),
+                            _createElementVNode("button", {
+                              type: "button",
+                              class: "btn btn-sm btn-outline-primary",
+                              onClick: useSmtpInstead
+                            }, _toDisplayString(t('admin_settings_use_smtp', 'Switch to SMTP')), 9 /* TEXT, PROPS */, _hoisted_16)
+                          ])
+                        ]))
+                      : (settings.email_delivery_ready)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_17, _toDisplayString(t('admin_settings_email_ready', 'Email delivery is ready for file transfers.')), 1 /* TEXT */))
+                        : (_openBlock(), _createElementBlock("div", _hoisted_18, _toDisplayString(settingsDirty ? t('admin_settings_email_save_first', 'Save the email settings, then send a test email before sending files.') : t('admin_settings_email_test_required', 'Send a successful test email before sending files.')), 1 /* TEXT */)),
                     (emailValidation.message)
                       ? (_openBlock(), _createElementBlock("div", {
-                          key: 2,
+                          key: 3,
                           class: _normalizeClass(["alert small", emailValidation.ok ? 'alert-success' : 'alert-danger'])
                         }, _toDisplayString(emailValidation.message), 3 /* TEXT, CLASS */))
                       : _createCommentVNode("v-if", true),
-                    _createElementVNode("div", _hoisted_24, [
-                      _createElementVNode("div", _hoisted_25, [
-                        _createElementVNode("label", _hoisted_26, _toDisplayString(t('admin_settings_email_protocol', 'Protocol')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_19, [
+                      _createElementVNode("div", _hoisted_20, [
+                        _createElementVNode("label", _hoisted_21, _toDisplayString(t('admin_settings_email_protocol', 'Protocol')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("select", {
+                          id: "adminEmailProtocol",
+                          name: "email_protocol",
                           class: "form-select form-select-sm",
                           "onUpdate:modelValue": $event => ((settings.email_protocol) = $event),
                           "aria-label": t('admin_settings_email_protocol', 'Protocol')
                         }, [
-                          _createElementVNode("option", _hoisted_28, _toDisplayString(t('admin_settings_email_protocol_smtp', 'SMTP')), 1 /* TEXT */),
-                          _createElementVNode("option", _hoisted_29, _toDisplayString(t('admin_settings_email_protocol_sendmail', 'Sendmail')), 1 /* TEXT */),
-                          _createElementVNode("option", _hoisted_30, _toDisplayString(t('admin_settings_email_protocol_mail', 'PHP mail()')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_27), [
+                          _createElementVNode("option", _hoisted_23, _toDisplayString(t('admin_settings_email_protocol_smtp', 'SMTP')), 1 /* TEXT */),
+                          _createElementVNode("option", _hoisted_24, _toDisplayString(t('admin_settings_email_protocol_sendmail', 'Sendmail')), 1 /* TEXT */),
+                          _createElementVNode("option", _hoisted_25, _toDisplayString(t('admin_settings_email_protocol_mail', 'PHP mail()')), 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_22), [
                           [_vModelSelect, settings.email_protocol]
                         ])
                       ]),
                       (settings.email_protocol === 'sendmail')
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_31, [
-                            _createElementVNode("label", _hoisted_32, _toDisplayString(t('admin_settings_email_sendmail_path', 'Sendmail Path')), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_33, _toDisplayString(settings.sendmail_path), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_34, _toDisplayString(t('admin_settings_sendmail_managed', 'The server operator configures this program. It cannot be changed here.')), 1 /* TEXT */),
-                            (settings.email_delivery_reason === 'sendmail_migration_required' || settings.email_delivery_reason === 'sendmail_unavailable')
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_35, _toDisplayString(t(settings.email_delivery_reason)), 1 /* TEXT */))
-                              : _createCommentVNode("v-if", true)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_26, [
+                            _createElementVNode("div", _hoisted_27, _toDisplayString(t('admin_settings_email_sendmail_path', 'Sendmail Path')), 1 /* TEXT */),
+                            _createElementVNode("div", _hoisted_28, _toDisplayString(settings.sendmail_path), 1 /* TEXT */),
+                            _createElementVNode("div", _hoisted_29, _toDisplayString(t('admin_settings_sendmail_managed', 'The server operator configures this program. It cannot be changed here.')), 1 /* TEXT */),
+                            _createElementVNode("div", _hoisted_30, _toDisplayString(t('admin_settings_sendmail_switch_hint', 'Use SMTP if you control a mail server; otherwise ask the server operator to enable a trusted Sendmail binary.')), 1 /* TEXT */)
                           ]))
                         : _createCommentVNode("v-if", true)
                     ]),
                     (settings.email_protocol === 'smtp')
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_36, [
-                          _createElementVNode("div", _hoisted_37, [
-                            _createElementVNode("label", _hoisted_38, _toDisplayString(t('admin_settings_email_smtp_host', 'SMTP Host')), 1 /* TEXT */),
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_31, [
+                          _createElementVNode("div", _hoisted_32, [
+                            _createElementVNode("label", _hoisted_33, _toDisplayString(t('admin_settings_email_smtp_host', 'SMTP Host')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminSmtpHost",
+                              name: "smtp_host",
                               type: "text",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.smtp_host) = $event),
                               "aria-label": t('admin_settings_email_smtp_host', 'SMTP Host'),
                               placeholder: t('admin_settings_email_smtp_host_placeholder', 'smtp.example.com')
-                            }, null, 8 /* PROPS */, _hoisted_39), [
+                            }, null, 8 /* PROPS */, _hoisted_34), [
                               [_vModelText, settings.smtp_host]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_40, [
-                            _createElementVNode("label", _hoisted_41, _toDisplayString(t('admin_settings_email_port', 'Port')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_35, [
+                            _createElementVNode("label", _hoisted_36, _toDisplayString(t('admin_settings_email_port', 'Port')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminSmtpPort",
+                              name: "smtp_port",
                               type: "number",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.smtp_port) = $event),
                               "aria-label": t('admin_settings_email_port', 'Port'),
                               placeholder: t('admin_settings_email_port_placeholder', '587')
-                            }, null, 8 /* PROPS */, _hoisted_42), [
+                            }, null, 8 /* PROPS */, _hoisted_37), [
                               [
                                 _vModelText,
                                 settings.smtp_port,
@@ -366,111 +452,133 @@ return function render(_ctx, _cache) {
                               ]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_43, [
-                            _createElementVNode("label", _hoisted_44, _toDisplayString(t('admin_settings_email_username', 'Username')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_38, [
+                            _createElementVNode("label", _hoisted_39, _toDisplayString(t('admin_settings_email_username', 'Username')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminSmtpUser",
+                              name: "smtp_user",
                               type: "text",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.smtp_user) = $event),
                               "aria-label": t('admin_settings_email_username', 'Username'),
                               autocomplete: "username"
-                            }, null, 8 /* PROPS */, _hoisted_45), [
+                            }, null, 8 /* PROPS */, _hoisted_40), [
                               [_vModelText, settings.smtp_user]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_46, [
-                            _createElementVNode("label", _hoisted_47, _toDisplayString(t('admin_settings_email_password', 'Password')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_41, [
+                            _createElementVNode("label", _hoisted_42, _toDisplayString(t('admin_settings_email_password', 'Password')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminSmtpPass",
+                              name: "smtp_pass",
                               type: "password",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.smtp_pass) = $event),
                               "aria-label": t('admin_settings_email_password', 'Password'),
                               placeholder: t('admin_settings_email_password_placeholder', '********'),
                               autocomplete: "new-password"
-                            }, null, 8 /* PROPS */, _hoisted_48), [
+                            }, null, 8 /* PROPS */, _hoisted_43), [
                               [_vModelText, settings.smtp_pass]
                             ]),
-                            _createElementVNode("div", _hoisted_49, _toDisplayString(t('admin_settings_email_password_hint', 'Leave masked to keep the existing password.')), 1 /* TEXT */)
+                            _createElementVNode("div", _hoisted_44, _toDisplayString(t('admin_settings_email_password_hint', 'Leave masked to keep the existing password.')), 1 /* TEXT */)
                           ]),
-                          _createElementVNode("div", _hoisted_50, [
-                            _createElementVNode("label", _hoisted_51, _toDisplayString(t('admin_settings_email_encryption', 'Encryption')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_45, [
+                            _createElementVNode("label", _hoisted_46, _toDisplayString(t('admin_settings_email_encryption', 'Encryption')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("select", {
+                              id: "adminSmtpCrypto",
+                              name: "smtp_crypto",
                               class: "form-select form-select-sm",
                               "onUpdate:modelValue": $event => ((settings.smtp_crypto) = $event),
                               "aria-label": t('admin_settings_email_encryption', 'Encryption')
                             }, [
-                              _createElementVNode("option", _hoisted_53, _toDisplayString(t('admin_settings_email_encryption_tls', 'TLS')), 1 /* TEXT */),
-                              _createElementVNode("option", _hoisted_54, _toDisplayString(t('admin_settings_email_encryption_ssl', 'SSL')), 1 /* TEXT */),
-                              _createElementVNode("option", _hoisted_55, _toDisplayString(t('admin_settings_email_encryption_none', 'None')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_52), [
+                              _createElementVNode("option", _hoisted_48, _toDisplayString(t('admin_settings_email_encryption_tls', 'TLS')), 1 /* TEXT */),
+                              _createElementVNode("option", _hoisted_49, _toDisplayString(t('admin_settings_email_encryption_ssl', 'SSL')), 1 /* TEXT */),
+                              _createElementVNode("option", _hoisted_50, _toDisplayString(t('admin_settings_email_encryption_none', 'None')), 1 /* TEXT */)
+                            ], 8 /* PROPS */, _hoisted_47), [
                               [_vModelSelect, settings.smtp_crypto]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_56, [
-                            _createElementVNode("label", _hoisted_57, _toDisplayString(t('admin_settings_email_from_email', 'From Email')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_51, [
+                            _createElementVNode("label", _hoisted_52, _toDisplayString(t('admin_settings_email_from_email', 'From Email')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminEmailFromSmtp",
+                              name: "email_from",
                               type: "email",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.email_from) = $event),
                               "aria-label": t('admin_settings_email_from_email', 'From Email')
-                            }, null, 8 /* PROPS */, _hoisted_58), [
+                            }, null, 8 /* PROPS */, _hoisted_53), [
                               [_vModelText, settings.email_from]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_59, [
-                            _createElementVNode("label", _hoisted_60, _toDisplayString(t('admin_settings_email_from_name', 'From Name')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_54, [
+                            _createElementVNode("label", _hoisted_55, _toDisplayString(t('admin_settings_email_from_name', 'From Name')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminEmailFromNameSmtp",
+                              name: "email_from_name",
                               type: "text",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.email_from_name) = $event),
                               "aria-label": t('admin_settings_email_from_name', 'From Name')
-                            }, null, 8 /* PROPS */, _hoisted_61), [
+                            }, null, 8 /* PROPS */, _hoisted_56), [
                               [_vModelText, settings.email_from_name]
                             ])
                           ])
                         ]))
                       : _createCommentVNode("v-if", true),
                     (settings.email_protocol !== 'smtp')
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_62, [
-                          _createElementVNode("div", _hoisted_63, [
-                            _createElementVNode("label", _hoisted_64, _toDisplayString(t('admin_settings_email_from_email', 'From Email')), 1 /* TEXT */),
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_57, [
+                          _createElementVNode("div", _hoisted_58, [
+                            _createElementVNode("label", _hoisted_59, _toDisplayString(t('admin_settings_email_from_email', 'From Email')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminEmailFromOther",
+                              name: "email_from",
                               type: "email",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.email_from) = $event),
                               "aria-label": t('admin_settings_email_from_email', 'From Email')
-                            }, null, 8 /* PROPS */, _hoisted_65), [
+                            }, null, 8 /* PROPS */, _hoisted_60), [
                               [_vModelText, settings.email_from]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_66, [
-                            _createElementVNode("label", _hoisted_67, _toDisplayString(t('admin_settings_email_from_name', 'From Name')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_61, [
+                            _createElementVNode("label", _hoisted_62, _toDisplayString(t('admin_settings_email_from_name', 'From Name')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
+                              id: "adminEmailFromNameOther",
+                              name: "email_from_name",
                               type: "text",
                               class: "form-control form-control-sm",
                               "onUpdate:modelValue": $event => ((settings.email_from_name) = $event),
                               "aria-label": t('admin_settings_email_from_name', 'From Name')
-                            }, null, 8 /* PROPS */, _hoisted_68), [
+                            }, null, 8 /* PROPS */, _hoisted_63), [
                               [_vModelText, settings.email_from_name]
                             ])
                           ])
                         ]))
                       : _createCommentVNode("v-if", true)
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_9))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'transfers')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_69, [
-                    _createElementVNode("h6", _hoisted_70, _toDisplayString(t('admin_settings_transfers_heading', 'Transfers')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_71, [
-                      _createElementVNode("div", _hoisted_72, [
-                        _createElementVNode("label", _hoisted_73, _toDisplayString(t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 1,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-transfers',
+                    "aria-labelledby": 'adminSettingsTab-transfers',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_65, _toDisplayString(t('admin_settings_transfers_heading', 'Transfers')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_66, [
+                      _createElementVNode("div", _hoisted_67, [
+                        _createElementVNode("label", _hoisted_68, _toDisplayString(t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminTransferDefaultExpiry",
+                          name: "default_transfer_expiry",
                           type: "number",
                           min: "1",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.default_transfer_expiry) = $event),
                           "aria-label": t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')
-                        }, null, 8 /* PROPS */, _hoisted_74), [
+                        }, null, 8 /* PROPS */, _hoisted_69), [
                           [
                             _vModelText,
                             settings.default_transfer_expiry,
@@ -478,18 +586,20 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_75, _toDisplayString(t('admin_settings_transfers_default_expiry_hint', 'Used when no expiry is provided.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_70, _toDisplayString(t('admin_settings_transfers_default_expiry_hint', 'Used when no expiry is provided.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_76, [
-                        _createElementVNode("label", _hoisted_77, _toDisplayString(t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_71, [
+                        _createElementVNode("label", _hoisted_72, _toDisplayString(t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminTransferMaxExpiry",
+                          name: "transfer_max_expiry_days",
                           type: "number",
                           min: "1",
                           max: "365",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.transfer_max_expiry_days) = $event),
                           "aria-label": t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')
-                        }, null, 8 /* PROPS */, _hoisted_78), [
+                        }, null, 8 /* PROPS */, _hoisted_73), [
                           [
                             _vModelText,
                             settings.transfer_max_expiry_days,
@@ -497,38 +607,46 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_79, _toDisplayString(t('admin_settings_transfers_max_expiry_hint', 'Upper bound for all transfers.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_74, _toDisplayString(t('admin_settings_transfers_max_expiry_hint', 'Upper bound for all transfers.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_80, [
-                        _createElementVNode("div", _hoisted_81, [
+                      _createElementVNode("div", _hoisted_75, [
+                        _createElementVNode("div", _hoisted_76, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminTransferNotifyDownload",
                             "onUpdate:modelValue": $event => ((settings.transfer_default_notify_download) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_82), [
+                          }, null, 8 /* PROPS */, _hoisted_77), [
                             [_vModelCheckbox, settings.transfer_default_notify_download]
                           ]),
-                          _createElementVNode("label", _hoisted_83, _toDisplayString(t('admin_settings_transfers_notify_download', 'Notify On Download (Default)')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_78, _toDisplayString(t('admin_settings_transfers_notify_download', 'Notify On Download (Default)')), 1 /* TEXT */)
                         ])
                       ])
                     ])
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_64))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'sharing')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_84, [
-                    _createElementVNode("h6", _hoisted_85, _toDisplayString(t('admin_settings_sharing_heading', 'Share Links')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_86, [
-                      _createElementVNode("div", _hoisted_87, [
-                        _createElementVNode("label", _hoisted_88, _toDisplayString(t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 2,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-sharing',
+                    "aria-labelledby": 'adminSettingsTab-sharing',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_80, _toDisplayString(t('admin_settings_sharing_heading', 'Share Links')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_81, [
+                      _createElementVNode("div", _hoisted_82, [
+                        _createElementVNode("label", _hoisted_83, _toDisplayString(t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminShareDefaultExpiry",
+                          name: "share_default_expiry_days",
                           type: "number",
                           min: "1",
                           max: "365",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.share_default_expiry_days) = $event),
                           "aria-label": t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')
-                        }, null, 8 /* PROPS */, _hoisted_89), [
+                        }, null, 8 /* PROPS */, _hoisted_84), [
                           [
                             _vModelText,
                             settings.share_default_expiry_days,
@@ -536,18 +654,20 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_90, _toDisplayString(t('admin_settings_sharing_default_expiry_hint', 'Used when expiry is required but not provided.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_85, _toDisplayString(t('admin_settings_sharing_default_expiry_hint', 'Used when expiry is required but not provided.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_91, [
-                        _createElementVNode("label", _hoisted_92, _toDisplayString(t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_86, [
+                        _createElementVNode("label", _hoisted_87, _toDisplayString(t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminShareMaxExpiry",
+                          name: "share_max_expiry_days",
                           type: "number",
                           min: "1",
                           max: "365",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.share_max_expiry_days) = $event),
                           "aria-label": t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')
-                        }, null, 8 /* PROPS */, _hoisted_93), [
+                        }, null, 8 /* PROPS */, _hoisted_88), [
                           [
                             _vModelText,
                             settings.share_max_expiry_days,
@@ -555,76 +675,80 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_94, _toDisplayString(t('admin_settings_sharing_max_expiry_hint', 'Upper bound for all share links.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_89, _toDisplayString(t('admin_settings_sharing_max_expiry_hint', 'Upper bound for all share links.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_95, [
-                        _createElementVNode("div", _hoisted_96, [
+                      _createElementVNode("div", _hoisted_90, [
+                        _createElementVNode("div", _hoisted_91, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminShareRequireExpiry",
                             "onUpdate:modelValue": $event => ((settings.share_require_expiry) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_97), [
+                          }, null, 8 /* PROPS */, _hoisted_92), [
                             [_vModelCheckbox, settings.share_require_expiry]
                           ]),
-                          _createElementVNode("label", _hoisted_98, _toDisplayString(t('admin_settings_sharing_require_expiry', 'Require Expiry')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_93, _toDisplayString(t('admin_settings_sharing_require_expiry', 'Require Expiry')), 1 /* TEXT */)
                         ])
                       ]),
-                      _createElementVNode("div", _hoisted_99, [
-                        _createElementVNode("div", _hoisted_100, [
+                      _createElementVNode("div", _hoisted_94, [
+                        _createElementVNode("div", _hoisted_95, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminShareRequirePassword",
                             "onUpdate:modelValue": $event => ((settings.share_require_password) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_101), [
+                          }, null, 8 /* PROPS */, _hoisted_96), [
                             [_vModelCheckbox, settings.share_require_password]
                           ]),
-                          _createElementVNode("label", _hoisted_102, _toDisplayString(t('admin_settings_sharing_require_password', 'Require Password')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_97, _toDisplayString(t('admin_settings_sharing_require_password', 'Require Password')), 1 /* TEXT */)
                         ])
                       ])
                     ]),
-                    _createElementVNode("h6", _hoisted_103, _toDisplayString(t('admin_settings_sharing_upload_heading', 'Upload-Mode Policy')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_104, [
-                      _createElementVNode("div", _hoisted_105, [
-                        _createElementVNode("div", _hoisted_106, [
+                    _createElementVNode("h2", _hoisted_98, _toDisplayString(t('admin_settings_sharing_upload_heading', 'Upload-Mode Policy')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_99, [
+                      _createElementVNode("div", _hoisted_100, [
+                        _createElementVNode("div", _hoisted_101, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminAllowUploadMode",
                             "onUpdate:modelValue": $event => ((settings.allow_public_uploads) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_107), [
+                          }, null, 8 /* PROPS */, _hoisted_102), [
                             [_vModelCheckbox, settings.allow_public_uploads]
                           ]),
-                          _createElementVNode("label", _hoisted_108, _toDisplayString(t('admin_settings_sharing_allow_upload_mode', 'Allow upload-mode shares')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_103, _toDisplayString(t('admin_settings_sharing_allow_upload_mode', 'Allow upload-mode shares')), 1 /* TEXT */)
                         ])
                       ]),
-                      _createElementVNode("div", _hoisted_109, [
-                        _createElementVNode("div", _hoisted_110, _toDisplayString(t('admin_settings_sharing_allow_upload_mode_hint', 'Upload-mode shares are folder-only and block downloads.')), 1 /* TEXT */)
+                      _createElementVNode("div", _hoisted_104, [
+                        _createElementVNode("div", _hoisted_105, _toDisplayString(t('admin_settings_sharing_allow_upload_mode_hint', 'Upload-mode shares are folder-only and block downloads.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_111, [
-                        _createElementVNode("label", _hoisted_112, _toDisplayString(t('admin_settings_sharing_allowed_types', 'Allowed File Extensions')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_106, [
+                        _createElementVNode("label", _hoisted_107, _toDisplayString(t('admin_settings_sharing_allowed_types', 'Allowed File Extensions')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("textarea", {
+                          id: "adminShareAllowedExtensions",
+                          name: "share_upload_allowed_extensions_text",
                           class: "form-control form-control-sm",
                           "aria-label": t('admin_settings_sharing_allowed_types', 'Allowed File Extensions'),
                           rows: "3",
                           "onUpdate:modelValue": $event => ((settings.share_upload_allowed_extensions_text) = $event),
                           placeholder: t('admin_settings_sharing_allowed_types_placeholder', 'pdf\\njpg\\npng')
-                        }, null, 8 /* PROPS */, _hoisted_113), [
+                        }, null, 8 /* PROPS */, _hoisted_108), [
                           [_vModelText, settings.share_upload_allowed_extensions_text]
                         ]),
-                        _createElementVNode("div", _hoisted_114, _toDisplayString(t('admin_settings_sharing_allowed_types_hint', 'Leave empty to allow all types. One extension per line, without dots.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_109, _toDisplayString(t('admin_settings_sharing_allowed_types_hint', 'Leave empty to allow all types. One extension per line, without dots.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_115, [
-                        _createElementVNode("label", _hoisted_116, _toDisplayString(t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_110, [
+                        _createElementVNode("label", _hoisted_111, _toDisplayString(t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminShareQuotaMb",
+                          name: "share_upload_quota_mb",
                           type: "number",
                           min: "0",
                           max: "1024000",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.share_upload_quota_mb) = $event),
                           "aria-label": t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')
-                        }, null, 8 /* PROPS */, _hoisted_117), [
+                        }, null, 8 /* PROPS */, _hoisted_112), [
                           [
                             _vModelText,
                             settings.share_upload_quota_mb,
@@ -632,18 +756,20 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_118, _toDisplayString(t('admin_settings_sharing_quota_mb_hint', '0 disables the quota.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_113, _toDisplayString(t('admin_settings_sharing_quota_mb_hint', '0 disables the quota.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_119, [
-                        _createElementVNode("label", _hoisted_120, _toDisplayString(t('admin_settings_sharing_max_files', 'Max Files')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_114, [
+                        _createElementVNode("label", _hoisted_115, _toDisplayString(t('admin_settings_sharing_max_files', 'Max Files')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminShareMaxFiles",
+                          name: "share_upload_max_files",
                           type: "number",
                           min: "0",
                           max: "100000",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.share_upload_max_files) = $event),
                           "aria-label": t('admin_settings_sharing_max_files', 'Max Files')
-                        }, null, 8 /* PROPS */, _hoisted_121), [
+                        }, null, 8 /* PROPS */, _hoisted_116), [
                           [
                             _vModelText,
                             settings.share_upload_max_files,
@@ -651,25 +777,33 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_122, _toDisplayString(t('admin_settings_sharing_max_files_hint', '0 disables the file-count limit.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_117, _toDisplayString(t('admin_settings_sharing_max_files_hint', '0 disables the file-count limit.')), 1 /* TEXT */)
                       ])
                     ])
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_79))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'governance')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_123, [
-                    _createElementVNode("h6", _hoisted_124, _toDisplayString(t('admin_settings_governance_heading', 'Uploads & Quotas')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_125, [
-                      _createElementVNode("div", _hoisted_126, [
-                        _createElementVNode("label", _hoisted_127, _toDisplayString(t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 3,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-governance',
+                    "aria-labelledby": 'adminSettingsTab-governance',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_119, _toDisplayString(t('admin_settings_governance_heading', 'Uploads & Quotas')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_120, [
+                      _createElementVNode("div", _hoisted_121, [
+                        _createElementVNode("label", _hoisted_122, _toDisplayString(t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminUploadMaxFileMb",
+                          name: "upload_max_file_mb",
                           type: "number",
                           min: "0",
                           max: "10240",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.upload_max_file_mb) = $event),
                           "aria-label": t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')
-                        }, null, 8 /* PROPS */, _hoisted_128), [
+                        }, null, 8 /* PROPS */, _hoisted_123), [
                           [
                             _vModelText,
                             settings.upload_max_file_mb,
@@ -677,18 +811,20 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_129, _toDisplayString(t('admin_settings_governance_max_upload_hint', '0 disables the limit. Applies to single and chunked uploads.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_124, _toDisplayString(t('admin_settings_governance_max_upload_hint', '0 disables the limit. Applies to single and chunked uploads.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_130, [
-                        _createElementVNode("label", _hoisted_131, _toDisplayString(t('admin_settings_governance_quota', 'Per-User Quota (MB)')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_125, [
+                        _createElementVNode("label", _hoisted_126, _toDisplayString(t('admin_settings_governance_quota', 'Per-User Quota (MB)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminQuotaPerUserMb",
+                          name: "quota_per_user_mb",
                           type: "number",
                           min: "0",
                           max: "102400",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.quota_per_user_mb) = $event),
                           "aria-label": t('admin_settings_governance_quota', 'Per-User Quota (MB)')
-                        }, null, 8 /* PROPS */, _hoisted_132), [
+                        }, null, 8 /* PROPS */, _hoisted_127), [
                           [
                             _vModelText,
                             settings.quota_per_user_mb,
@@ -696,62 +832,89 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_133, _toDisplayString(t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.')), 1 /* TEXT */)
-                      ])
+                        _createElementVNode("div", _hoisted_128, _toDisplayString(t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.')), 1 /* TEXT */)
+                      ]),
+                      phpUploadLimitWarning
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_129, [
+                            _cache[1] || (_cache[1] = _createElementVNode("i", {
+                              class: "ri-alert-line me-1",
+                              "aria-hidden": "true"
+                            }, null, -1 /* CACHED */)),
+                            _createTextVNode(_toDisplayString(phpUploadLimitWarning), 1 /* TEXT */)
+                          ]))
+                        : _createCommentVNode("v-if", true)
                     ])
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_118))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'mounts')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_134, [
-                    _createElementVNode("h6", _hoisted_135, _toDisplayString(t('admin_settings_mounts_heading', 'External Mounts')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_136, [
-                      _createElementVNode("div", _hoisted_137, [
-                        _createElementVNode("label", _hoisted_138, _toDisplayString(t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 4,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-mounts',
+                    "aria-labelledby": 'adminSettingsTab-mounts',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_131, _toDisplayString(t('admin_settings_mounts_heading', 'External Mounts')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_132, [
+                      _createElementVNode("div", _hoisted_133, [
+                        _createElementVNode("label", _hoisted_134, _toDisplayString(t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("textarea", {
+                          id: "adminMountAllowlist",
+                          name: "mount_root_allowlist_text",
                           class: "form-control form-control-sm",
                           rows: "4",
                           "onUpdate:modelValue": $event => ((settings.mount_root_allowlist_text) = $event),
                           "aria-label": t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)'),
                           placeholder: t('admin_settings_mounts_allowlist_placeholder', '/srv/data\\n/mnt/storage')
-                        }, null, 8 /* PROPS */, _hoisted_139), [
+                        }, null, 8 /* PROPS */, _hoisted_135), [
                           [_vModelText, settings.mount_root_allowlist_text]
                         ]),
-                        _createElementVNode("div", _hoisted_140, _toDisplayString(t('admin_settings_mounts_allowlist_hint', 'Only paths under these roots can be mounted. Leave empty to disable external mounts.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_136, _toDisplayString(t('admin_settings_mounts_allowlist_hint', 'Only paths under these roots can be mounted. Leave empty to disable external mounts.')), 1 /* TEXT */)
                       ]),
-                      _createElementVNode("div", _hoisted_141, [
-                        _createElementVNode("div", _hoisted_142, [
+                      _createElementVNode("div", _hoisted_137, [
+                        _createElementVNode("div", _hoisted_138, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "remoteLoginEnabled",
                             "onUpdate:modelValue": $event => ((settings.remote_login_enabled) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_143), [
+                          }, null, 8 /* PROPS */, _hoisted_139), [
                             [_vModelCheckbox, settings.remote_login_enabled]
                           ]),
-                          _createElementVNode("label", _hoisted_144, _toDisplayString(t('admin_settings_remote_login_enabled', 'Enable direct remote login')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_140, _toDisplayString(t('admin_settings_remote_login_enabled', 'Enable direct remote login')), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("label", _hoisted_145, _toDisplayString(t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')), 1 /* TEXT */),
+                        _createElementVNode("label", _hoisted_141, _toDisplayString(t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("textarea", {
+                          id: "adminRemoteEndpointAllowlist",
+                          name: "remote_endpoint_allowlist_text",
                           class: "form-control form-control-sm",
                           rows: "4",
                           "onUpdate:modelValue": $event => ((settings.remote_endpoint_allowlist_text) = $event),
                           "aria-label": t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)'),
                           placeholder: t('admin_settings_remote_endpoint_allowlist_placeholder', 'sftp://files.example.com:22\\nftps://ftp.example.com:990')
-                        }, null, 8 /* PROPS */, _hoisted_146), [
+                        }, null, 8 /* PROPS */, _hoisted_142), [
                           [_vModelText, settings.remote_endpoint_allowlist_text]
                         ]),
-                        _createElementVNode("div", _hoisted_147, _toDisplayString(t('admin_settings_remote_endpoint_allowlist_hint', 'Use protocol://hostname:port. Empty means deny all remote connections; wildcards and open networks are not accepted.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_143, _toDisplayString(t('admin_settings_remote_endpoint_allowlist_hint', 'Use protocol://hostname:port. Empty means deny all remote connections; wildcards and open networks are not accepted.')), 1 /* TEXT */)
                       ])
                     ])
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_130))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'logging')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_148, [
-                    _createElementVNode("h6", _hoisted_149, _toDisplayString(t('admin_settings_logging_heading', 'Audit Logging')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_150, [
-                      _createElementVNode("div", _hoisted_151, [
-                        _createElementVNode("label", _hoisted_152, _toDisplayString(t('admin_settings_logging_retention', 'Retention Count')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 5,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-logging',
+                    "aria-labelledby": 'adminSettingsTab-logging',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_145, _toDisplayString(t('admin_settings_logging_heading', 'Audit Logging')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_146, [
+                      _createElementVNode("div", _hoisted_147, [
+                        _createElementVNode("label", _hoisted_148, _toDisplayString(t('admin_settings_logging_retention', 'Retention Count')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminLogRetention",
+                          name: "log_retention_count",
                           type: "number",
                           min: "100",
                           max: "20000",
@@ -759,7 +922,7 @@ return function render(_ctx, _cache) {
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.log_retention_count) = $event),
                           "aria-label": t('admin_settings_logging_retention', 'Retention Count')
-                        }, null, 8 /* PROPS */, _hoisted_153), [
+                        }, null, 8 /* PROPS */, _hoisted_149), [
                           [
                             _vModelText,
                             settings.log_retention_count,
@@ -767,25 +930,33 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_154, _toDisplayString(t('admin_settings_logging_retention_hint', 'How many recent audit log entries to keep (100-20000).')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_150, _toDisplayString(t('admin_settings_logging_retention_hint', 'How many recent audit log entries to keep (100-20000).')), 1 /* TEXT */)
                       ])
                     ])
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_144))
                 : _createCommentVNode("v-if", true),
               (settingsTab === 'security')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_155, [
-                    _createElementVNode("h6", _hoisted_156, _toDisplayString(t('admin_settings_security_heading', 'Session Security')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_157, [
-                      _createElementVNode("div", _hoisted_158, [
-                        _createElementVNode("label", _hoisted_159, _toDisplayString(t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", {
+                    key: 6,
+                    role: "tabpanel",
+                    id: 'adminSettingsPanel-security',
+                    "aria-labelledby": 'adminSettingsTab-security',
+                    tabindex: "0"
+                  }, [
+                    _createElementVNode("h2", _hoisted_152, _toDisplayString(t('admin_settings_security_heading', 'Session Security')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_153, [
+                      _createElementVNode("div", _hoisted_154, [
+                        _createElementVNode("label", _hoisted_155, _toDisplayString(t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')), 1 /* TEXT */),
                         _withDirectives(_createElementVNode("input", {
+                          id: "adminSessionIdleTimeout",
+                          name: "session_idle_timeout_minutes",
                           type: "number",
                           min: "0",
                           max: "1440",
                           class: "form-control form-control-sm",
                           "onUpdate:modelValue": $event => ((settings.session_idle_timeout_minutes) = $event),
                           "aria-label": t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')
-                        }, null, 8 /* PROPS */, _hoisted_160), [
+                        }, null, 8 /* PROPS */, _hoisted_156), [
                           [
                             _vModelText,
                             settings.session_idle_timeout_minutes,
@@ -793,57 +964,59 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_161, _toDisplayString(t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_157, _toDisplayString(t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.')), 1 /* TEXT */)
                       ])
                     ]),
-                    _createElementVNode("h6", _hoisted_162, _toDisplayString(t('admin_settings_dav_heading', 'WebDAV')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_163, [
-                      _createElementVNode("div", _hoisted_164, [
-                        _createElementVNode("div", _hoisted_165, [
+                    _createElementVNode("h2", _hoisted_158, _toDisplayString(t('admin_settings_dav_heading', 'WebDAV')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_159, [
+                      _createElementVNode("div", _hoisted_160, [
+                        _createElementVNode("div", _hoisted_161, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminDavEnabled",
                             "onUpdate:modelValue": $event => ((settings.webdav_enabled) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_166), [
+                          }, null, 8 /* PROPS */, _hoisted_162), [
                             [_vModelCheckbox, settings.webdav_enabled]
                           ]),
-                          _createElementVNode("label", _hoisted_167, _toDisplayString(t('admin_settings_dav_enabled', 'Enable WebDAV')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_163, _toDisplayString(t('admin_settings_dav_enabled', 'Enable WebDAV')), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("div", _hoisted_168, _toDisplayString(t('admin_settings_dav_enabled_hint', 'Allow users to access files via WebDAV.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_164, _toDisplayString(t('admin_settings_dav_enabled_hint', 'Allow users to access files via WebDAV.')), 1 /* TEXT */)
                       ])
                     ])
-                  ]))
+                  ], 8 /* PROPS */, _hoisted_151))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_169, [
-                settingsDirty
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_170, _toDisplayString(t('admin_settings_unsaved', 'You have unsaved settings changes.')), 1 /* TEXT */))
-                  : _createCommentVNode("v-if", true),
-                (settingsTab === 'email')
-                  ? (_openBlock(), _createElementBlock("button", {
-                      key: 1,
-                      type: "button",
-                      class: "btn btn-outline-secondary btn-sm me-2",
-                      onClick: validateEmailSettings,
-                      disabled: !settings || settingsDirty || isValidatingEmail
-                    }, _toDisplayString(isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate')), 9 /* TEXT, PROPS */, _hoisted_171))
-                  : _createCommentVNode("v-if", true),
-                (settingsTab === 'email')
-                  ? (_openBlock(), _createElementBlock("button", {
-                      key: 2,
-                      type: "button",
-                      class: "btn btn-outline-secondary btn-sm me-2",
-                      onClick: testEmail,
-                      disabled: !settings || settingsDirty || isTestingEmail
-                    }, _toDisplayString(isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email')), 9 /* TEXT, PROPS */, _hoisted_172))
-                  : _createCommentVNode("v-if", true),
-                _createElementVNode("button", {
-                  type: "submit",
-                  class: "btn btn-primary btn-sm",
-                  disabled: !settingsDirty || isSavingSettings
-                }, _toDisplayString(isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings')), 9 /* TEXT, PROPS */, _hoisted_173)
+              _createElementVNode("div", _hoisted_165, [
+                _createElementVNode("div", _hoisted_166, [
+                  settingsDirty
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_167, _toDisplayString(t('admin_settings_unsaved', 'You have unsaved settings changes.')), 1 /* TEXT */))
+                    : _createCommentVNode("v-if", true),
+                  (settingsTab === 'email')
+                    ? (_openBlock(), _createElementBlock("button", {
+                        key: 1,
+                        type: "button",
+                        class: "btn btn-outline-secondary btn-sm",
+                        onClick: validateEmailSettings,
+                        disabled: !settings || settingsDirty || emailProtocolUnavailable || isValidatingEmail
+                      }, _toDisplayString(isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate')), 9 /* TEXT, PROPS */, _hoisted_168))
+                    : _createCommentVNode("v-if", true),
+                  (settingsTab === 'email')
+                    ? (_openBlock(), _createElementBlock("button", {
+                        key: 2,
+                        type: "button",
+                        class: "btn btn-outline-secondary btn-sm",
+                        onClick: testEmail,
+                        disabled: !settings || settingsDirty || emailProtocolUnavailable || isTestingEmail
+                      }, _toDisplayString(isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email')), 9 /* TEXT, PROPS */, _hoisted_169))
+                    : _createCommentVNode("v-if", true),
+                  _createElementVNode("button", {
+                    type: "submit",
+                    class: "btn btn-primary btn-sm",
+                    disabled: !settingsDirty || isSavingSettings
+                  }, _toDisplayString(isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings')), 9 /* TEXT, PROPS */, _hoisted_170)
+                ])
               ])
-            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_19)
+            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_8)
           ]))
     ]))
   }
@@ -853,6 +1026,7 @@ return function render(_ctx, _cache) {
         return {
             settings: null,
             settingsOriginal: null,
+            systemInfo: null,
             settingsTab: this.initialTab || 'email',
             emailValidation: { ok: null, message: '', timeoutId: null },
             error: null,
@@ -862,6 +1036,42 @@ return function render(_ctx, _cache) {
         };
     },
     computed: {
+        settingsGroups() {
+            return [
+                {
+                    key: 'delivery',
+                    labelKey: 'admin_settings_group_delivery',
+                    labelFallback: 'Mail & Delivery',
+                    tabs: [
+                        { id: 'email', labelKey: 'admin_settings_tab_email', labelFallback: 'Email' },
+                        { id: 'transfers', labelKey: 'admin_settings_tab_transfers', labelFallback: 'Transfers' }
+                    ]
+                },
+                {
+                    key: 'sharing',
+                    labelKey: 'admin_settings_group_sharing',
+                    labelFallback: 'Sharing & Access',
+                    tabs: [
+                        { id: 'sharing', labelKey: 'admin_settings_tab_sharing', labelFallback: 'Sharing' },
+                        { id: 'governance', labelKey: 'admin_settings_tab_governance', labelFallback: 'Governance' },
+                        { id: 'mounts', labelKey: 'admin_settings_tab_mounts', labelFallback: 'Mounts' }
+                    ]
+                },
+                {
+                    key: 'security',
+                    labelKey: 'admin_settings_group_security',
+                    labelFallback: 'Security & Audit',
+                    tabs: [
+                        { id: 'security', labelKey: 'admin_settings_tab_security', labelFallback: 'Security' },
+                        { id: 'logging', labelKey: 'admin_settings_tab_logging', labelFallback: 'Logging' }
+                    ]
+                }
+            ];
+        },
+        emailProtocolUnavailable() {
+            return Boolean(this.settings && this.settings.email_protocol === 'sendmail' &&
+                ['sendmail_migration_required', 'sendmail_unavailable'].includes(this.settings.email_delivery_reason));
+        },
         settingsDirty() {
             if (!this.settings || !this.settingsOriginal) return false;
             try {
@@ -869,6 +1079,18 @@ return function render(_ctx, _cache) {
             } catch (e) {
                 return false;
             }
+        },
+        phpUploadLimitWarning() {
+            if (!this.settings || !this.systemInfo) return '';
+            const configured = Number(this.settings.upload_max_file_mb) || 0;
+            const phpBytes = this.parseIniSize(this.systemInfo.upload_max_filesize);
+            if (configured > 0 && phpBytes > 0 && phpBytes < configured * 1024 * 1024) {
+                return this.t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
+                    php: this.systemInfo.upload_max_filesize,
+                    configured: configured + ' MB'
+                });
+            }
+            return '';
         }
     },
     watch: {
@@ -884,20 +1106,67 @@ return function render(_ctx, _cache) {
         }
     },
     mounted() {
+        this._beforeUnloadHandler = (event) => {
+            if (!this.settingsDirty) return;
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', this._beforeUnloadHandler);
         this.loadSettings();
     },
+    beforeUnmount() {
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+        }
+        this.clearEmailValidation();
+    },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
+        selectTab(tabId) {
+            if (!tabId || tabId === this.settingsTab) return;
+            this.settingsTab = tabId;
+        },
+        focusTab(currentId, delta) {
+            const tabs = this.settingsGroups.flatMap((group) => group.tabs);
+            if (!tabs.length) return;
+            let index = tabs.findIndex((tab) => tab.id === currentId);
+            if (index < 0) index = 0;
+            let next = index + delta;
+            if (delta <= -999) next = 0;
+            else if (delta >= 999) next = tabs.length - 1;
+            else next = (next + tabs.length) % tabs.length;
+            const target = tabs[next];
+            this.selectTab(target.id);
+            this.$nextTick(() => {
+                const el = document.getElementById('adminSettingsTab-' + target.id);
+                if (el && typeof el.focus === 'function') el.focus();
+            });
+        },
+        useSmtpInstead() {
+            if (!this.settings) return;
+            this.settings.email_protocol = 'smtp';
+            this.$nextTick(() => {
+                const host = document.getElementById('adminSmtpHost');
+                if (host && typeof host.focus === 'function') host.focus();
+            });
+        },
+        t(key, fallback = '', params = {}) {
+            const value = i18n.t(key, params);
             if (value === key) {
                 return fallback || key;
             }
             return value;
         },
+        parseIniSize(value) {
+            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
+            if (!match) return 0;
+            const multipliers = { '': 1, k: 1024, m: 1024 * 1024, g: 1024 * 1024 * 1024, t: 1024 * 1024 * 1024 * 1024 };
+            return Math.round(Number(match[1]) * (multipliers[match[2].toLowerCase()] || 1));
+        },
         async loadSettings() {
             this.error = null;
             try {
                 this.settings = await Api.get('settings');
+                this.systemInfo = await Api.get('system').catch(() => null);
                 if (!this.settings.mount_root_allowlist_text && Array.isArray(this.settings.mount_root_allowlist)) {
                     this.settings.mount_root_allowlist_text = this.settings.mount_root_allowlist.join('\n');
                 }

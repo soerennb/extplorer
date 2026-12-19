@@ -68,5 +68,10 @@
     "external_logout_notice": "Vous serez déconnecté d’eXtplorer et du fournisseur d’identité. D’autres applications peuvent être concernées. Les mots de passe WebDAV et les partages publics restent actifs.",
     "external_logout_continue": "Continuer la déconnexion",
     "external_webdav_lifetime": "Les mots de passe expirent au plus tard après 30 jours, sans renouvellement automatique. La déconnexion du navigateur ne les révoque pas.",
-    "external_webdav_expires": "Expire le"
+    "external_webdav_expires": "Expire le",
+    "current_password_placeholder": "Saisissez le mot de passe actuel",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
+    "step_up_code_placeholder": "Code d’authentification (si activé)",
+    "step_up_cancelled": "Authentification annulée. Aucune modification n’a été enregistrée."
 }

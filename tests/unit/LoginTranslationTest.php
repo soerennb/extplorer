@@ -33,9 +33,9 @@ final class LoginTranslationTest extends CIUnitTestCase
     public static function loginLabels(): array
     {
         return [
-            'English' => ['en', ['Sign in', 'Username', 'Password', 'Login']],
+            'English' => ['en', ['Sign in', 'Username', 'Password', 'Sign in']],
             'German' => ['de', ['Anmelden', 'Benutzername', 'Passwort', 'Anmelden']],
-            'French' => ['fr', ['Se connecter', "Nom d'utilisateur", 'Mot de passe', 'Connexion']],
+            'French' => ['fr', ['Se connecter', "Nom d'utilisateur", 'Mot de passe', 'Se connecter']],
             'Slovak' => ['sk', ['Prihlásiť sa', 'Používateľské meno', 'Heslo', 'Prihlásiť sa']],
         ];
     }
@@ -75,7 +75,7 @@ final class LoginTranslationTest extends CIUnitTestCase
 
         $messages = $this->translations('de');
         $this->assertSame('Sign in', $messages['login_sign_in']);
-        $this->assertSame('Login', $messages['login_submit']);
+        $this->assertSame('Sign in', $messages['login_submit']);
     }
 
     public function testSelectedTranslationsOverrideEnglishWithFallbackForMissingKeys(): void

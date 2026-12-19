@@ -69,13 +69,14 @@ dependencies embedded in their bundles.
 | SweetAlert2 | 11.26.28 | `sweetalert2.min.js` and `sweetalert2.all.min.js`; use matching files from the [publisher release](https://github.com/sweetalert2/sweetalert2/releases). |
 | SweetAlert2, copied stylesheet | 11.26.28 | `sweetalert2.min.css` is byte-for-byte identical to the CSS shipped by `sweetalert2@11.26.28`. |
 | Remix Icon | 4.9.1 | `remixicon.css` and `remixicon.woff2`; icon rules match the upstream package, with the font-face narrowed to the shipped WOFF2 font and local path. |
+| Plus Jakarta Sans (`@fontsource-variable/plus-jakarta-sans`) | 5.3.1 | `public/assets/fonts/plus-jakarta-sans-latin*-wght-normal.woff2` and `public/assets/licenses/plus-jakarta-sans.txt` (OFL-1.1); byte-for-byte from the package. The `@font-face` rules are in `ui.css`. |
 | Ace | 1.45.2 | `public/assets/vendor/ace/`; `scripts/ensure-ace-assets.sh` verifies the pinned `ace-builds` tarball's SHA-512 SRI before copying modes, workers and themes. |
 | jsdiff (`diff` npm package) | 9.0.0 | `public/assets/js/diff.min.js`; byte-for-byte identical to the publisher's package bundle. |
 | diff2html | 3.8.17 | `diff2html-ui.min.js` and `diff2html.min.css`; byte-for-byte identical to the publisher's npm bundle. The UI bundle includes `diff@9.0.0`, `@profoundlogic/hogan@3.0.4` and `highlight.js@11.12.0`. |
 
 The machine-readable [vendor asset manifest](../scripts/vendor-assets.json)
 records the exact npm package version, registry tarball URL, publisher SRI and
-SHA-256 of all 45 copied browser vendor files and license notices. Package downloads were verified
+SHA-256 of all 48 copied browser vendor files and license notices. Package downloads were verified
 with `npm pack`, and shipped files were compared with their publisher artifact.
 Remix Icon's font is byte-for-byte upstream; its CSS only changes the font-face
 to use that WOFF2 file at the local path, while the icon rules match after
@@ -187,7 +188,7 @@ Fixable HIGH/CRITICAL findings or CVE-2026-58055 block publication.
 
 The release Compose bundle pins the two public manifests by digest. CI pulls
 both without registry credentials and uses the bundled configuration to test
-upgrade and rollback from 3.2.1 with existing volumes. A newly created GHCR
+upgrade and rollback from 3.2.2 with existing volumes. A newly created GHCR
 package must be made public before the anonymous pull succeeds. After enabling
 public visibility in GitHub Package settings, rerun the failed release jobs
 to reuse the verified architecture builds and manifests.

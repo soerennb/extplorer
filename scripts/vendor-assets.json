@@ -107,6 +107,18 @@
         "public/assets/vendor/ace/worker-php.js": "4edd3703e07e6ec3bdb4a8f68b82c61ae88d0b230dbfce3d4b4ea9980f292947",
         "public/assets/vendor/ace/worker-php.min.js": "4edd3703e07e6ec3bdb4a8f68b82c61ae88d0b230dbfce3d4b4ea9980f292947"
       }
+    },
+    {
+      "name": "@fontsource-variable/plus-jakarta-sans",
+      "version": "5.3.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/plus-jakarta-sans/-/plus-jakarta-sans-5.3.1.tgz",
+      "integrity": "sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==",
+      "notes": "Only the latin and latin-ext upright variable WOFF2 files are shipped; the @font-face rules live in public/assets/css/ui.css.",
+      "files": {
+        "public/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79",
+        "public/assets/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2": "38e3b8fd8045048eb311d90170a4429ed2c8f405852dc3d91b5af8452758703f",
+        "public/assets/licenses/plus-jakarta-sans.txt": "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af"
+      }
     }
   ]
 }

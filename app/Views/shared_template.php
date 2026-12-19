@@ -1,10 +1,11 @@
-    <div id="app" class="shared-container">
+    <div id="app" class="shared-container" role="main">
         <div class="shared-header">
             <div>
                 <div class="shared-brand">
-                    <img :src="baseUrl + 'logo-dark.svg'" height="32" alt="eXtplorer logo">
+                    <img :src="baseUrl + 'logo-compact.svg'" width="140" height="35" alt="eXtplorer 3" class="shared-logo shared-logo-light">
+                    <img :src="baseUrl + 'logo-compact-dark.svg'" width="140" height="35" alt="eXtplorer 3" class="shared-logo shared-logo-dark">
                     <div>
-                        <h5 class="shared-title">{{ shareTitle }}</h5>
+                        <h1 class="h5 shared-title">{{ shareTitle }}</h1>
                         <p class="shared-subtitle text-muted small">{{ t('shared_via', 'Shared via eXtplorer') }}</p>
                     </div>
                 </div>
@@ -29,11 +30,8 @@
                     </span>
                 </div>
             </div>
-            <div class="shared-actions">
-                <a v-if="isFile" :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary btn-sm">
-                    <i class="ri-download-line me-1"></i>{{ t('shared_download', 'Download') }}
-                </a>
-                <span v-else-if="uploadMode" class="badge bg-warning text-dark">{{ t('shared_upload_only', 'Upload Only') }}</span>
+            <div class="shared-actions" v-if="!isFile">
+                <span v-if="uploadMode" class="badge bg-warning text-dark">{{ t('shared_upload_only', 'Upload Only') }}</span>
                 <a v-else :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary btn-sm">
                         <i class="ri-download-2-line me-1"></i>{{ t('shared_download_all', 'Download All') }}
                     </a>
@@ -41,11 +39,35 @@
         </div>
 
         <div class="file-list">
-            <div v-if="isFile" class="preview-box">
-                    <i class="ri-file-text-line preview-icon"></i>
-                    <h4 class="mt-3">{{ filename }}</h4>
-                    <p class="text-muted">{{ formatSize(size) }}</p>
-                    <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">{{ t('shared_download_file', 'Download File') }}</a>
+            <div v-if="isFile" class="preview-box file-preview-box">
+                    <template v-if="filePreviewKind === 'image'">
+                        <img :src="filePreviewUrl" :alt="filename" class="file-preview-media">
+                    </template>
+                    <template v-else-if="filePreviewKind === 'video'">
+                        <video :src="filePreviewUrl" controls class="file-preview-media"></video>
+                    </template>
+                    <template v-else-if="filePreviewKind === 'audio'">
+                        <div class="file-preview-audio p-4 w-100">
+                            <i class="ri-music-2-line fs-1 text-primary d-block mb-3" aria-hidden="true"></i>
+                            <audio :src="filePreviewUrl" controls class="w-100"></audio>
+                        </div>
+                    </template>
+                    <template v-else-if="filePreviewKind === 'pdf'">
+                        <iframe :src="filePreviewUrl" class="file-preview-pdf" :title="filename"></iframe>
+                    </template>
+                    <template v-else-if="filePreviewKind === 'text'">
+                        <div v-if="textPreviewLoading" class="text-center py-4 w-100">
+                            <div class="spinner-border text-primary" role="status" :aria-label="t('loading', 'Loading')"></div>
+                        </div>
+                        <pre v-else-if="textPreviewLoaded" class="file-preview-text">{{ textPreview }}</pre>
+                        <i v-else class="ri-file-text-line preview-icon" aria-hidden="true"></i>
+                    </template>
+                    <i v-else class="ri-file-text-line preview-icon" aria-hidden="true"></i>
+                    <p class="fw-semibold fs-5 mt-3 mb-1 text-break">{{ filename }}</p>
+                    <p class="text-muted mb-0">{{ formatSize(size) }} · {{ fileExtLabel(filename) }}</p>
+                    <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">
+                        <i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ t('shared_download_file', 'Download File') }}
+                    </a>
                 </div>
             <template v-else>
                 <div v-if="loading" class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
@@ -169,18 +191,26 @@
                                 <option value="size_desc">{{ t('shared_sort_largest', 'Largest') }}</option>
                                 <option value="size_asc">{{ t('shared_sort_smallest', 'Smallest') }}</option>
                             </select>
-                            <span class="small text-muted">{{ t('shared_items_count', '{count} items', { count: filteredFiles.length }) }}</span>
+                            <span class="small text-muted">{{ filteredFiles.length === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count: filteredFiles.length }) }}</span>
                         </div>
                     </div>
 
-                    <div v-for="file in filteredFiles" :key="file.name" class="file-item" @click="open(file)">
-                        <i :class="getIcon(file)" class="file-icon"></i>
-                        <div class="file-item-name">
-                            <div class="file-name">{{ file.name }}</div>
-                            <div class="file-submeta">{{ file.type === 'dir' ? t('shared_folder', 'Folder') : fileExtLabel(file.name) }}</div>
-                        </div>
-                        <div class="file-meta me-3">{{ formatSize(file.size) }}</div>
-                        <div class="file-meta" :title="formatDate(file.mtime)">{{ formatRelativeDate(file.mtime) }}</div>
+                    <div v-for="file in filteredFiles" :key="file.name" class="file-item">
+                        <button
+                            type="button"
+                            class="shared-file-open"
+                            @click="open(file)"
+                            :title="file.name"
+                            :aria-label="(file.type === 'dir' ? t('shared_folder', 'Folder') + ': ' : '') + file.name"
+                        >
+                            <i :class="getIcon(file)" class="file-icon" aria-hidden="true"></i>
+                            <div class="file-item-name">
+                                <div class="file-name">{{ file.name }}</div>
+                                <div class="file-submeta">{{ file.type === 'dir' ? t('shared_folder', 'Folder') : fileExtLabel(file.name) }}</div>
+                            </div>
+                            <div class="file-meta me-3">{{ formatSize(file.size) }}</div>
+                            <div class="file-meta" :title="formatDate(file.mtime)">{{ formatRelativeDate(file.mtime) }}</div>
+                        </button>
                         <div class="file-actions">
                             <button
                                 v-if="!uploadMode && file.type !== 'dir' && isPreviewable(file)"
@@ -190,7 +220,7 @@
                                 :title="t('shared_preview', 'Preview')"
                                 :aria-label="t('shared_preview_file', 'Preview file')"
                             >
-                                <i class="ri-eye-line"></i>
+                                <i class="ri-eye-line" aria-hidden="true"></i>
                             </button>
                             <button
                                 v-if="!uploadMode && file.type !== 'dir'"
@@ -200,7 +230,7 @@
                                 :title="t('shared_download', 'Download')"
                                 :aria-label="t('shared_download_file', 'Download file')"
                             >
-                                <i class="ri-download-line"></i>
+                                <i class="ri-download-line" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -217,12 +247,12 @@
         </div>
 
         <!-- Preview Modal -->
-        <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="sharedPreviewModalTitle">
             <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content bg-dark border-0 shadow-lg">
                     <div class="modal-header border-0 py-2">
-                        <h6 class="modal-title text-white">{{ previewState.filename }}</h6>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <h2 class="h6 modal-title text-white" id="sharedPreviewModalTitle">{{ previewState.filename }}</h2>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
                         <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh">

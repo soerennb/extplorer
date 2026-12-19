@@ -1,7 +1,7 @@
 const AdminLogs = {
     template: `
     <div>
-        <div class="border rounded p-2 mb-2 bg-body-tertiary">
+        <div class="border rounded p-2 mb-2 bg-body-tertiary admin-log-filters">
             <div class="row g-2 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsUser">{{ t('admin_logs_filter_user', 'User') }}</label>
@@ -12,8 +12,8 @@ const AdminLogs = {
                     <input id="adminLogsAction" type="text" class="form-control form-control-sm" v-model.trim="logFilters.action" :placeholder="t('admin_logs_filter_action_placeholder', 'action')">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small mb-1" for="adminLogsPath">{{ t('admin_logs_filter_path', 'Path contains') }}</label>
-                    <input id="adminLogsPath" type="text" class="form-control form-control-sm" v-model.trim="logFilters.path_contains" :placeholder="t('admin_logs_filter_path_placeholder', '/path')">
+                    <label class="form-label small mb-1" for="adminLogsPath">{{ t('admin_logs_filter_path', 'Details contains') }}</label>
+                    <input id="adminLogsPath" type="text" class="form-control form-control-sm" v-model.trim="logFilters.path_contains" :placeholder="t('admin_logs_filter_path_placeholder', 'path or event detail')">
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsFrom">{{ t('admin_logs_filter_from', 'From') }}</label>
@@ -31,8 +31,9 @@ const AdminLogs = {
             </div>
             <div class="mt-2 d-flex flex-wrap gap-2">
                 <button class="btn btn-outline-secondary btn-sm" @click="resetLogFilters" :disabled="isLoadingLogs">{{ t('admin_logs_reset', 'Reset') }}</button>
-                <button class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || logs.length === 0">{{ t('admin_logs_export_json', 'Export JSON') }}</button>
-                <button class="btn btn-outline-secondary btn-sm" @click="exportLogs('csv')" :disabled="isLoadingLogs || logs.length === 0">{{ t('admin_logs_export_csv', 'Export CSV') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" @click="exportLogs('csv')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV') }}</button>
+                <span v-if="logsMeta.total > 0" class="align-self-center small text-muted">{{ t('admin_logs_export_scope', 'Exports all {count} matching entries.', { count: logsMeta.total }) }}</span>
             </div>
         </div>
 
@@ -40,25 +41,25 @@ const AdminLogs = {
         <div v-if="isLoadingLogs" class="text-muted small mb-2">{{ t('admin_logs_loading', 'Loading logs…') }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-sm table-striped table-hover small align-middle">
+            <table class="table table-sm table-striped table-hover small align-middle admin-stack-table">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_logs_col_date', 'Date') }}</th>
                         <th>{{ t('admin_logs_col_user', 'User') }}</th>
                         <th>{{ t('admin_logs_col_action', 'Action') }}</th>
-                        <th>{{ t('admin_logs_col_path', 'Path') }}</th>
+                        <th>{{ t('admin_logs_col_path', 'Details') }}</th>
                         <th>{{ t('admin_logs_col_ip', 'IP') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="log in logs" :key="log.timestamp + log.action">
-                        <td class="text-nowrap">{{ formatDate(log.timestamp) }}</td>
-                        <td>{{ log.user }}</td>
-                        <td><strong>{{ log.action }}</strong></td>
-                        <td class="text-truncate admin-log-path" :title="log.path">{{ log.path }}</td>
-                        <td>{{ log.ip }}</td>
+                        <td class="text-nowrap" :data-label="t('admin_logs_col_date', 'Date')">{{ formatDate(log.timestamp) }}</td>
+                        <td :data-label="t('admin_logs_col_user', 'User')">{{ log.user }}</td>
+                        <td :data-label="t('admin_logs_col_action', 'Action')"><strong>{{ log.action }}</strong></td>
+                        <td class="text-truncate admin-log-path" :data-label="t('admin_logs_col_path', 'Details')" :title="log.path">{{ log.path }}</td>
+                        <td :data-label="t('admin_logs_col_ip', 'IP')">{{ log.ip }}</td>
                     </tr>
-                    <tr v-if="logs.length === 0 && !isLoadingLogs">
+                    <tr v-if="logs.length === 0 && !isLoadingLogs" class="admin-stack-empty">
                         <td colspan="5" class="text-center text-muted py-5">
                             <i class="ri-inbox-line d-block fs-3 mb-2" aria-hidden="true"></i>
                             <div class="fw-semibold text-body">{{ hasActiveFilters ? t('admin_logs_empty', 'No log entries match your filters.') : t('admin_logs_empty_unfiltered', 'No audit activity has been recorded yet.') }}</div>
@@ -91,6 +92,7 @@ const AdminLogs = {
             logFilters: { user: '', action: '', path_contains: '', date_from: '', date_to: '' },
             logPageSizeOptions: [25, 50, 100, 200],
             isLoadingLogs: false,
+            exportingLogs: false,
             error: null
         };
     },
@@ -162,17 +164,41 @@ const AdminLogs = {
             this.logsMeta.page = 1;
             this.loadLogs();
         },
-        exportLogs(format) {
-            if (!this.logs || this.logs.length === 0) return;
-            const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-            if (format === 'json') {
-                const json = JSON.stringify(this.logs, null, 2);
-                this.downloadBlob(json, `audit-logs-${stamp}.json`, 'application/json');
-                return;
+        async fetchAllFilteredLogs() {
+            const pageSize = 200;
+            const first = await Api.get('logs/query', {
+                ...this.logFilters,
+                page: 1,
+                pageSize
+            });
+            const items = Array.isArray(first.items) ? [...first.items] : [];
+            const totalPages = Math.max(1, Number(first.totalPages) || 1);
+            for (let page = 2; page <= totalPages; page += 1) {
+                const res = await Api.get('logs/query', {
+                    ...this.logFilters,
+                    page,
+                    pageSize
+                });
+                if (Array.isArray(res.items)) items.push(...res.items);
             }
+            return items;
+        },
+        async exportLogs(format) {
+            if (!this.logsMeta || this.logsMeta.total === 0 || this.exportingLogs) return;
+            this.exportingLogs = true;
+            this.error = null;
+            try {
+                const allLogs = await this.fetchAllFilteredLogs();
+                if (!allLogs.length) return;
+                const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+                if (format === 'json') {
+                    const json = JSON.stringify(allLogs, null, 2);
+                    this.downloadBlob(json, `audit-logs-${stamp}.json`, 'application/json');
+                    return;
+                }
 
-            const header = ['timestamp', 'date', 'user', 'action', 'path', 'ip'];
-            const rows = this.logs.map((log) => {
+                const header = ['timestamp', 'date', 'user', 'action', 'details', 'ip'];
+                const rows = allLogs.map((log) => {
                 const ts = (log.timestamp ?? 0);
                 const date = this.formatDate(ts);
                 return [
@@ -184,8 +210,13 @@ const AdminLogs = {
                     log.ip ?? ''
                 ];
             });
-            const csvLines = [header.join(',')].concat(rows.map((row) => row.map(this.csvEscape).join(',')));
-            this.downloadBlob(csvLines.join('\n'), `audit-logs-${stamp}.csv`, 'text/csv;charset=utf-8;');
+                const csvLines = [header.join(',')].concat(rows.map((row) => row.map(this.csvEscape).join(',')));
+                this.downloadBlob(csvLines.join('\n'), `audit-logs-${stamp}.csv`, 'text/csv;charset=utf-8;');
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.exportingLogs = false;
+            }
         },
         csvEscape(value) {
             const str = String(value ?? '');
@@ -219,7 +250,7 @@ const AdminLogs = {
             this.toastBase().fire({ icon: 'success', title: message });
         },
         formatDate(timestamp) {
-            return new Date(timestamp * 1000).toLocaleString();
+            return i18n.formatDate(timestamp);
         }
     }
 };

@@ -1,38 +1,70 @@
 const AdminApp = {
     template: `
     <div class="admin-page">
-        <aside class="admin-sidebar border-end">
-            <div class="admin-sidebar-header">
+        <aside class="admin-sidebar border-end offcanvas-lg offcanvas-start" id="adminSidebarOffcanvas" tabindex="-1" :aria-label="t('admin_console', 'Admin Console')">
+            <div class="offcanvas-header d-lg-none">
                 <div class="fw-semibold">{{ t('admin_console', 'Admin Console') }}</div>
-                <div class="small text-muted">{{ t('app_name', 'eXtplorer 3') }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebarOffcanvas" :aria-label="t('close', 'Close')"></button>
             </div>
-            <nav class="nav flex-column admin-sidebar-nav">
-                <a v-for="item in navItems"
-                   :key="item.section"
-                   href="#"
-                   class="nav-link d-flex align-items-center gap-2"
-                   :class="{ active: activeSection === item.section }"
-                   @click.prevent="navigate(item.section, item.section === 'settings' ? activeSettingsTab : null)">
-                    <i :class="item.icon" aria-hidden="true"></i>
-                    <span>{{ t(item.labelKey, item.labelFallback) }}</span>
+            <div class="admin-sidebar-header d-none d-lg-block">
+                <a class="admin-sidebar-brand" :href="baseUrl" :aria-label="t('admin_back_to_file_manager', 'Back to File Manager')">
+                    <img :src="baseUrl + 'logo-compact-dark.svg'" class="admin-sidebar-brand-logo" width="136" height="34" alt="eXtplorer 3">
                 </a>
-            </nav>
-            <div class="admin-sidebar-footer small text-muted">
-                <div>{{ t('admin_signed_in_as', 'Signed in as') }}</div>
-                <div class="fw-semibold text-body">{{ currentUsername }}</div>
+                <div class="admin-sidebar-kicker mt-1">{{ t('admin_console', 'Admin Console') }}</div>
+            </div>
+            <div class="offcanvas-body admin-sidebar-body">
+                <nav class="nav flex-column admin-sidebar-nav" :aria-label="t('admin_navigation', 'Admin sections')">
+                    <a v-for="item in navItems"
+                       :key="item.section"
+                       :href="'#' + item.section"
+                       class="nav-link d-flex align-items-center gap-2"
+                       :class="{ active: activeSection === item.section }"
+                       :aria-current="activeSection === item.section ? 'page' : null"
+                       @click.prevent="navigate(item.section, item.section === 'settings' ? activeSettingsTab : null)">
+                        <i :class="item.icon" aria-hidden="true"></i>
+                        <span>{{ t(item.labelKey, item.labelFallback) }}</span>
+                    </a>
+                </nav>
+                <div class="admin-sidebar-footer small">
+                    <div>{{ t('admin_signed_in_as', 'Signed in as') }}</div>
+                    <div class="fw-semibold">{{ currentUsername }}</div>
+                </div>
             </div>
         </aside>
 
         <main class="admin-main">
+            <div class="admin-mobile-bar d-flex d-lg-none align-items-center gap-2 px-3 py-2 border-bottom bg-body">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#adminSidebarOffcanvas" :aria-label="t('menu', 'Menu')">
+                    <i class="ri-menu-line" aria-hidden="true"></i>
+                </button>
+                <img :src="baseUrl + 'logo-compact.svg'" class="admin-mobile-logo brand-logo-light" width="112" height="28" alt="eXtplorer 3">
+                <img :src="baseUrl + 'logo-compact-dark.svg'" class="admin-mobile-logo brand-logo-dark" width="112" height="28" alt="eXtplorer 3">
+                <span class="fw-semibold text-truncate ms-1 d-none d-sm-inline">{{ t('admin_console', 'Admin Console') }}</span>
+            </div>
             <div class="admin-main-header border-bottom">
-                <div>
+                <div class="min-w-0">
                     <h1 class="h5 mb-1">{{ activeLabel }}</h1>
                     <div class="small text-muted">{{ activeDescription }}</div>
                 </div>
-                <div class="d-flex gap-2">
-                    <a class="btn btn-outline-secondary btn-sm btn-icon-label" :href="baseUrl">
+                <div class="d-flex gap-2 align-items-center">
+                    <a class="btn btn-outline-secondary btn-sm btn-icon-label text-nowrap" :href="baseUrl">
                         <i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{ t('admin_back_to_file_manager', 'Back to File Manager') }}</span>
                     </a>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu', 'User menu')" data-testid="admin-user-menu">
+                            <i class="ri-user-line" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ currentUsername }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" :href="baseUrl + '?open=profile'"><i class="ri-user-settings-line me-2" aria-hidden="true"></i>{{ t('profile_settings', 'Profile & Settings') }}</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><div class="dropdown-header">{{ t('appearance', 'Appearance') }}</div></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'light'}" @click="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}</button></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'dark'}" @click="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}</button></li>
+                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'auto'}" @click="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}</button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button type="button" class="dropdown-item text-danger" @click="logout" data-testid="admin-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout', 'Logout') }}</button></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
@@ -58,6 +90,7 @@ const AdminApp = {
         return {
             baseUrl: Api.route(''),
             currentUsername: window.username || '',
+            theme: (() => { try { return localStorage.getItem('extplorer_theme') || 'auto'; } catch (e) { return 'auto'; } })(),
             activeSection: usersAllowed ? 'users' : 'settings',
             activeSettingsTab: 'email',
             navItems: [
@@ -135,7 +168,7 @@ const AdminApp = {
             }
             return value;
         },
-        applyHash() {
+        async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
                 this.navigate(this.navItems[0].section);
@@ -149,19 +182,56 @@ const AdminApp = {
             const validSections = this.navItems.map((i) => i.section);
             const nextSection = validSections.includes(section) ? section : this.navItems[0].section;
 
+            if (this.activeSection === 'settings' && nextSection !== 'settings' && this.hasUnsavedSettings()) {
+                const confirmed = await this.confirmDiscardSettings();
+                if (!confirmed) {
+                    this.updateHash();
+                    return;
+                }
+            }
+
             if (nextSection === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
 
             this.activeSection = nextSection;
         },
-        navigate(section, tab = null) {
+        hasUnsavedSettings() {
+            return Boolean(this.$refs.settings && this.$refs.settings.settingsDirty);
+        },
+        async confirmDiscardSettings() {
+            if (typeof window === 'undefined' || !window.Swal) return true;
+            const result = await window.Swal.fire({
+                icon: 'warning',
+                title: this.t('admin_settings_discard_title', 'Discard unsaved changes?'),
+                text: this.t('admin_settings_discard_text', 'Your settings changes have not been saved yet.'),
+                showCancelButton: true,
+                showCloseButton: true,
+                focusCancel: true,
+                confirmButtonText: this.t('admin_settings_discard_confirm', 'Discard changes'),
+                cancelButtonText: this.t('cancel', 'Cancel'),
+                confirmButtonColor: '#b4232f'
+            });
+            return Boolean(result.isConfirmed);
+        },
+        closeMobileNav() {
+            if (typeof window === 'undefined' || window.innerWidth >= 992) return;
+            const el = document.getElementById('adminSidebarOffcanvas');
+            const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
+            if (instance) instance.hide();
+        },
+        async navigate(section, tab = null) {
             if (!this.navItems.some((item) => item.section === section)) return;
+            if (this.activeSection === 'settings' && section !== 'settings' && this.hasUnsavedSettings()) {
+                const confirmed = await this.confirmDiscardSettings();
+                if (!confirmed) return;
+            }
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
             this.updateHash();
+            this.closeMobileNav();
         },
         handleSettingsTabChange(tab) {
             this.activeSettingsTab = tab || 'email';
@@ -175,6 +245,26 @@ const AdminApp = {
             if (window.location.hash !== nextHash) {
                 window.location.hash = nextHash;
             }
+        },
+        setTheme(mode) {
+            this.theme = mode;
+            try { localStorage.setItem('extplorer_theme', mode); } catch (e) { /* ignore */ }
+            const resolved = mode === 'auto'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : mode;
+            document.documentElement.setAttribute('data-bs-theme', resolved);
+        },
+        logout() {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = Api.route('logout');
+            const token = document.createElement('input');
+            token.type = 'hidden';
+            token.name = window.csrfTokenName;
+            token.value = window.csrfHash;
+            form.appendChild(token);
+            document.body.appendChild(form);
+            form.submit();
         }
     }
 };

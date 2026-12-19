@@ -106,5 +106,16 @@
     "email_delivery_failed": "Der E-Mail-Versand ist fehlgeschlagen. Prüfe die gespeicherte Konfiguration und versuche es erneut.",
     "email_validation_failed": "Die E-Mail-Prüfung ist fehlgeschlagen. Prüfe die gespeicherte Konfiguration und versuche es erneut.",
     "email_probe_rate_limited": "Zu viele E-Mail-Prüfungen. Versuche es in einer Minute erneut.",
-    "admin_settings_sendmail_managed": "Dieses Programm wird vom Serverbetreiber konfiguriert und kann hier nicht geändert werden."
+    "admin_settings_sendmail_managed": "Dieses Programm wird vom Serverbetreiber konfiguriert und kann hier nicht geändert werden.",
+    "admin_settings_tabs_label": "Einstellungsbereiche",
+    "admin_settings_group_delivery": "E-Mail & Versand",
+    "admin_settings_group_sharing": "Freigabe & Zugriff",
+    "admin_settings_group_security": "Sicherheit & Audit",
+    "admin_settings_discard_title": "Ungespeicherte Änderungen verwerfen?",
+    "admin_settings_discard_text": "Ihre Einstellungsänderungen wurden noch nicht gespeichert.",
+    "admin_settings_discard_confirm": "Änderungen verwerfen",
+    "admin_settings_sendmail_unavailable_title": "Sendmail ist auf diesem Server nicht verfügbar.",
+    "admin_settings_sendmail_unavailable_hint": "Wechseln Sie zu SMTP, um ausgehende E-Mails zu konfigurieren, oder kontaktieren Sie den Serverbetreiber.",
+    "admin_settings_use_smtp": "Zu SMTP wechseln",
+    "admin_settings_sendmail_switch_hint": "Nutzen Sie SMTP, wenn Sie einen Mailserver kontrollieren; andernfalls bitten Sie den Serverbetreiber, eine vertrauenswürdige Sendmail-Binary zu aktivieren."
 }

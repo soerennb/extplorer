@@ -29,6 +29,39 @@ test('latest navigation owns files and loading even when an older response arriv
     assert.equal(store.isLoading, false);
 });
 
+test('selection is keyed by path when basenames collide', () => {
+    const store = load('store.js', 'store');
+    const first = { name: 'report.txt', path: 'Home/alpha/report.txt' };
+    const second = { name: 'report.txt', path: 'Home/beta/report.txt' };
+    store.selectedItems = [];
+    store.toggleSelection(first);
+    assert.equal(store.isSelected(first), true);
+    assert.equal(store.isSelected(second), false);
+    store.toggleSelection(second);
+    assert.equal(store.selectedItems.length, 2);
+    store.toggleSelection(first);
+    assert.deepEqual(store.selectedItems, [second]);
+});
+
+test('folder colour labels follow renames and moves, including subfolders', () => {
+    const saved = {};
+    const localStorage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; }, removeItem() {} };
+    const store = load('store.js', 'store', { localStorage, window: { innerWidth: 1280, username: 'alice', addEventListener() {} } });
+    store.setFolderColor('Home/Projects', 'teal');
+    store.setFolderColor('Home/Projects/2026', 'red');
+    store.setFolderColor('Home/Projects-old', 'gray');
+    store.setFolderColor('Home/Other', 'not-a-colour');
+    assert.equal(store.folderColor('Home/Other'), '');
+    store.moveFolderColors('Home/Projects', 'Archive/Projects');
+    assert.equal(store.folderColor('Archive/Projects'), 'teal');
+    assert.equal(store.folderColor('Archive/Projects/2026'), 'red');
+    assert.equal(store.folderColor('Home/Projects'), '');
+    assert.equal(store.folderColor('Home/Projects-old'), 'gray');
+    assert.equal(saved['extplorer_folder_colors:alice'], JSON.stringify(store.folderColors));
+    store.setFolderColor('Archive/Projects', '');
+    assert.equal(store.folderColor('Archive/Projects'), '');
+});
+
 test('navigation after search discards the stale search result', async () => {
     const pending = [];
     const store = load('store.js', 'store', { Api: { get: () => new Promise((resolve) => pending.push(resolve)) } });
@@ -103,6 +136,21 @@ test('settings writes omit operator-only paths and computed readiness fields', (
     assert.equal(Object.hasOwn(payload, 'email_delivery_verified_fingerprint'), false);
 });
 
+test('admin settings translations forward interpolation parameters', () => {
+    const seen = [];
+    const component = load('components/AdminSettings.js', 'AdminSettings', {
+        i18n: {
+            t: (key, params) => {
+                seen.push([key, params]);
+                return key === 'upload_php_limit_warning' ? `Server ${params.php} / ${params.configured}` : key;
+            }
+        }
+    });
+    const value = component.methods.t('upload_php_limit_warning', 'fallback', { php: '2M', configured: '100 MB' });
+    assert.equal(value, 'Server 2M / 100 MB');
+    assert.deepEqual(seen[0], ['upload_php_limit_warning', { php: '2M', configured: '100 MB' }]);
+});
+
 test('mail checks send only a recipient or an empty body', async () => {
     const requests = [];
     const component = load('components/AdminSettings.js', 'AdminSettings', {
@@ -131,3 +179,89 @@ for (const [permissions, expected] of [
         assert.equal(data.activeSection, expected[0]);
     });
 }
+
+test('range selection covers the anchor-to-target span and selection mode toggles', () => {
+    const store = load('store.js', 'store');
+    const items = [
+        { name: 'a.txt', path: 'Home/a.txt' },
+        { name: 'b.txt', path: 'Home/b.txt' },
+        { name: 'c.txt', path: 'Home/c.txt' }
+    ];
+    store.selectionMode = false;
+    store.toggleSelectionMode();
+    assert.equal(store.selectionMode, true);
+    store.selectRange(items[0], items[2], items);
+    assert.deepEqual(store.selectedItems, items);
+    store.selectRange(items[2], items[1], items);
+    assert.deepEqual(store.selectedItems, [items[1], items[2]]);
+    store.toggleSelectionMode();
+    assert.equal(store.selectionMode, false);
+});
+
+test('admin add user requires an explicit home directory and validates inline', async () => {
+    const sent = [];
+    let focused = null;
+    const component = load('components/AdminUsers.js', 'AdminUsers', {
+        Api: { post: async (route, payload) => { sent.push([route, payload]); return { status: 'success' }; } },
+        document: { getElementById: (id) => ({ focus: () => { focused = id; } }) }
+    });
+    const context = {
+        ...component.methods,
+        isNew: true,
+        isSavingUser: false,
+        formError: null,
+        fieldErrors: { username: '', password: '', home_dir: '' },
+        editingUser: null,
+        $nextTick: (fn) => fn(),
+        loadUsers: async () => {},
+        toastSuccess() {},
+        toastError() {}
+    };
+    context.showAddForm();
+    assert.equal(context.editingUser.home_dir, '');
+    context.editingUser = { username: 'alice', password: 'short', home_dir: '', groups: [], role: 'user' };
+    await context.saveUser();
+    assert.equal(sent.length, 0);
+    assert.match(context.fieldErrors.password, /at least 12/);
+    assert.match(context.fieldErrors.home_dir, /required/i);
+    assert.equal(focused, 'adminUserPassword');
+    context.editingUser.password = 'x'.repeat(16);
+    context.editingUser.home_dir = 'Home/alice';
+    await context.saveUser();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0][1].home_dir, 'Home/alice');
+});
+
+test('audit log export fetches every matching page before downloading', async () => {
+    const pages = [];
+    const all = Array.from({ length: 250 }, (_, index) => ({
+        timestamp: 1700000000 + index, user: 'admin', action: 'Test', path: `item-${index}`, ip: '127.0.0.1'
+    }));
+    const component = load('components/AdminLogs.js', 'AdminLogs', {
+        Api: {
+            get: async (route, params) => {
+                pages.push(params.page);
+                const start = (params.page - 1) * params.pageSize;
+                const items = all.slice(start, start + params.pageSize);
+                return { items, total: all.length, totalPages: Math.ceil(all.length / params.pageSize) };
+            }
+        }
+    });
+    let downloaded = null;
+    const context = {
+        ...component.methods,
+        logFilters: { user: '', action: '', path_contains: '', date_from: '', date_to: '' },
+        logsMeta: { total: 250 },
+        exportingLogs: false,
+        error: null,
+        downloadBlob: (content, filename) => { downloaded = { content, filename }; },
+        toastSuccess() {}
+    };
+    const fetched = await context.fetchAllFilteredLogs();
+    assert.equal(fetched.length, 250);
+    assert.deepEqual(pages, [1, 2]);
+    downloaded = null;
+    await context.exportLogs('json');
+    assert.ok(downloaded.filename.endsWith('.json'));
+    assert.equal(JSON.parse(downloaded.content).length, 250);
+});

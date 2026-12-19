@@ -48,5 +48,6 @@
     "mount_private_key_passphrase": "Phrase secrète de la clé privée",
     "mount_tls_spki_pin": "Empreinte SPKI SHA-256 FTPS (facultative)",
     "mount_tls_spki_pin_hint": "Le magasin CA du système est vérifié en mode strict ; l’empreinte porte sur la clé publique.",
-    "mount_error_keys": "Les clés privée et publique sont requises."
+    "mount_error_keys": "Les clés privée et publique sont requises.",
+    "mounts_permission_hint": "La création de montages nécessite la permission mount_external et reste limitée par la liste blanche serveur de l’administrateur."
 }

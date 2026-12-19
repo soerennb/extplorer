@@ -75,6 +75,15 @@ class ProfileController extends BaseController
         return $this->respondDeleted(['status' => 'success']);
     }
 
+    private function uploadLimits(): array
+    {
+        return [
+            'upload_max_file_mb' => (int)(new \App\Services\SettingsService())->get('upload_max_file_mb', 0),
+            'php_upload_max_filesize' => (string)ini_get('upload_max_filesize'),
+            'php_post_max_size' => (string)ini_get('post_max_size'),
+        ];
+    }
+
     public function getDetails()
     {
         if (!SessionAccount::isLocal()) {
@@ -87,7 +96,7 @@ class ProfileController extends BaseController
                 'allowed_extensions' => '',
                 'blocked_extensions' => '',
                 'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd'],
-            ]);
+            ] + $this->uploadLimits());
         }
 
         $username = SessionAccount::localUsername();
@@ -95,7 +104,7 @@ class ProfileController extends BaseController
 
         $userModel = new UserModel();
         $user = $userModel->getUser($username);
-        
+
         if (!$user) return $this->failNotFound('User not found');
 
         // Filter sensitive data
@@ -112,7 +121,7 @@ class ProfileController extends BaseController
             'allowed_extensions' => $user['allowed_extensions'] ?? '',
             'blocked_extensions' => $user['blocked_extensions'] ?? '',
             'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd']
-        ]);
+        ] + $this->uploadLimits());
     }
 
     public function setup2fa()
@@ -157,7 +166,7 @@ class ProfileController extends BaseController
         if ($service->verifyCode($secret, $code)) {
             $userModel = new UserModel();
             $recoveryCodes = $service->generateRecoveryCodes();
-            
+
             if (!$userModel->updateUser($username, [
                 '2fa_secret' => $secret,
                 '2fa_enabled' => true,
@@ -175,7 +184,7 @@ class ProfileController extends BaseController
             (new AuthenticationService($userModel))->revokeUserTokens($username);
             (new WebDavCredentialService())->revokeUser($username);
             LogService::log('Enable 2FA', '', 'Authenticator enrollment completed');
-            
+
             return $this->respond([
                 'status' => 'success',
                 'recovery_codes' => $recoveryCodes

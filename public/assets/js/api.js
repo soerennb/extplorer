@@ -113,8 +113,8 @@ const Api = {
                 title: (window.i18n && i18n.t('step_up_title')) || 'Confirm your identity',
                 text: (window.i18n && i18n.t('step_up_description')) || 'Enter your current password and, when enabled, your authenticator code.',
                 html: `
-                    <input id="step-up-password" type="password" class="swal2-input" autocomplete="current-password" placeholder="${(window.i18n && i18n.t('current_password')) || 'Current password'}">
-                    <input id="step-up-code" type="text" inputmode="numeric" class="swal2-input" autocomplete="one-time-code" maxlength="8" placeholder="${(window.i18n && i18n.t('authenticator_code')) || 'Authenticator code (if enabled)'}">
+                    <input id="step-up-password" type="password" class="swal2-input" autocomplete="current-password" aria-label="${(window.i18n && i18n.t('current_password')) || 'Current password'}" placeholder="${(window.i18n && i18n.t('current_password')) || 'Current password'}">
+                    <input id="step-up-code" type="text" inputmode="numeric" class="swal2-input" autocomplete="one-time-code" maxlength="8" aria-label="${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}" placeholder="${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}">
                 `,
                 showCancelButton: true,
                 confirmButtonText: (window.i18n && i18n.t('step_up_confirm')) || 'Continue',
@@ -323,6 +323,7 @@ const Api = {
                     this.stepUpGrant = token;
                     return this.request(endpoint, method, data, token, true, options);
                 }
+                throw new Error((window.i18n && i18n.t('step_up_cancelled')) || 'Authentication was cancelled. No changes were saved.');
             }
             return this.handleNonOk(res, payload);
         }

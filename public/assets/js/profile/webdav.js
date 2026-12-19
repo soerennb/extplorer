@@ -58,6 +58,6 @@ function useProfileWebDav(t, copyText) {
 
     const copyWebDavSecret = () => copyText(webDavSecret.value, t('copy_code_success') || 'Password copied');
 
-    const formatCredentialDate = (timestamp) => new Date(Number(timestamp) * 1000).toLocaleString();
+    const formatCredentialDate = (timestamp) => i18n.formatDate(Number(timestamp));
     return { webDavCredentials, webDavLabel, webDavSecret, webDavLoading, webDavMessage, loadWebDavCredentials, createWebDavCredential, deleteWebDavCredential, copyWebDavSecret, formatCredentialDate };
 }

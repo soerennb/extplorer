@@ -1,10 +1,10 @@
 const FileHistoryModal = {
     template: `
-    <div class="modal fade" id="fileHistoryModal" tabindex="-1">
+    <div class="modal fade" id="fileHistoryModal" tabindex="-1" aria-labelledby="fileHistoryModalTitle">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}</h5>
+                    <h2 class="h5 modal-title" id="fileHistoryModalTitle"><i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="modal-body">

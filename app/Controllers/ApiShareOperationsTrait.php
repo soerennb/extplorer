@@ -89,6 +89,81 @@ trait ApiShareOperationsTrait
         }
     }
 
+    public function shareUpdate()
+    {
+        if (!can('read')) return $this->failForbidden();
+
+        $json = $this->request->getJSON();
+        $hash = isset($json->hash) && is_scalar($json->hash) ? (string)$json->hash : null;
+        if (!$hash) return $this->fail('Hash required');
+
+        try {
+            $service = new \App\Services\ShareService();
+            if (!$service->isValidHash($hash)) {
+                return $this->failNotFound();
+            }
+            $share = $service->getShare($hash);
+            if (!$share) {
+                return $this->fail('This share has expired or is no longer available.', 404);
+            }
+            if (!(new \App\Services\AdminDelegationPolicy())->mayActFor(
+                (string)\App\Services\SessionAccount::localUsername(),
+                (string)($share['created_by'] ?? '')
+            )) {
+                return $this->failForbidden();
+            }
+
+            $settings = (new \App\Services\SettingsService())->getSettings();
+            $policy = $this->buildSharePolicy($settings);
+            $allowedModes = $policy['available_modes'] ?? ['read'];
+            $mode = strtolower(trim((string)($json->mode ?? ($share['mode'] ?? 'read'))));
+            if (!in_array($mode, $allowedModes, true)) {
+                return $this->fail('Share mode is not allowed by policy.');
+            }
+            if ($mode === 'upload' && ($share['type'] ?? '') !== 'dir') {
+                return $this->fail('Upload mode is only available for folders.');
+            }
+            if ($mode === 'upload' && !can('upload')) {
+                return $this->failForbidden('Upload permission is required for upload shares.');
+            }
+
+            $expiresInput = property_exists($json, 'expires') ? $json->expires : ($share['expires_at'] ?? null);
+            $existingExpiresAt = isset($share['expires_at']) ? (int)$share['expires_at'] : null;
+            $unchangedExpiry = ($existingExpiresAt !== null && $expiresInput !== null && (int)$expiresInput === $existingExpiresAt);
+            $normalizedExpiresAt = $unchangedExpiry
+                ? $existingExpiresAt
+                : $this->normalizeShareExpiry($expiresInput, $settings);
+
+            $data = [
+                'mode' => $mode,
+                'expires_at' => $normalizedExpiresAt,
+            ];
+
+            $removePassword = !empty($json->remove_password);
+            $newPassword = $json->password ?? null;
+            if ($removePassword) {
+                if (!empty($settings['share_require_password'])) {
+                    return $this->fail('A password is required by policy for shared links.', 422);
+                }
+                $data['password_hash'] = null;
+            } elseif ($newPassword !== null && $newPassword !== '') {
+                if (!is_string($newPassword) || trim($newPassword) === '' || mb_strlen($newPassword) < ShareService::MIN_PASSWORD_LENGTH) {
+                    return $this->fail(lang('Files.share_password_too_short', [ShareService::MIN_PASSWORD_LENGTH]), 422);
+                }
+                $data['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
+            }
+
+            $service->updateShare($hash, $data);
+            LogService::log('Update Share', (string)($share['path'] ?? $hash));
+            return $this->respond([
+                'status' => 'success',
+                'share' => $service->ownerView((array)$service->getShareRaw($hash)),
+            ]);
+        } catch (\Throwable $e) {
+            return $this->fail($e->getMessage());
+        }
+    }
+
     public function shareDelete()
     {
         if (!can('read')) return $this->failForbidden();

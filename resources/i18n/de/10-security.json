@@ -68,5 +68,10 @@
     "external_logout_notice": "Du wirst aus eXtplorer und beim Anmeldeanbieter abgemeldet. Das kann weitere Anwendungen betreffen. WebDAV-App-Passwörter und öffentliche Freigaben bleiben aktiv.",
     "external_logout_continue": "Abmeldung fortsetzen",
     "external_webdav_lifetime": "App-Passwörter laufen nach spätestens 30 Tagen ab und werden nicht automatisch verlängert. Eine Browser-Abmeldung widerruft sie nicht.",
-    "external_webdav_expires": "Gültig bis"
+    "external_webdav_expires": "Gültig bis",
+    "current_password_placeholder": "Aktuelles Passwort eingeben",
+    "show_password": "Passwort anzeigen",
+    "hide_password": "Passwort ausblenden",
+    "step_up_code_placeholder": "Authenticator-Code (falls aktiviert)",
+    "step_up_cancelled": "Authentifizierung abgebrochen. Es wurden keine Änderungen gespeichert."
 }

@@ -7,5 +7,6 @@
     "language_english": "English",
     "language_german": "Deutsch",
     "language_french": "Français",
-    "language_slovak": "Slovak"
+    "language_slovak": "Slovenčina",
+    "webdav_device_label": "Device name"
 }

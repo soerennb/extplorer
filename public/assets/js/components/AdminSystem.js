@@ -18,7 +18,7 @@ const AdminSystem = {
                 </tbody>
             </table>
 
-            <h6>{{ t('admin_system_extensions_heading', 'Loaded Extensions') }}</h6>
+            <h2 class="h6">{{ t('admin_system_extensions_heading', 'Loaded Extensions') }}</h2>
             <div class="small text-muted p-2 bg-light border rounded admin-config-box">
                 {{ system.extensions }}
             </div>

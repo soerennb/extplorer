@@ -115,8 +115,7 @@ async function uploadTextFile(page, name, content) {
     buffer: Buffer.from(content),
   });
   await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
   await page.getByTestId("upload-close").click();
   await expect(fileItem(page, name)).toBeVisible();
 }
@@ -315,8 +314,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
   await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
   await page.getByTestId("upload-close").click();
   await expect(fileItem(page, originalName)).toBeVisible();
 
@@ -343,8 +341,8 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await confirmDialog(page);
 
   await fileItem(page, originalName).click();
-  await page.getByTestId("selection-more").click();
-  await page.getByRole("link", { name: "Version History" }).click();
+  await page.getByTestId("toolbar-more-actions").click();
+  await page.getByRole("button", { name: "Version History" }).click();
   await expect(page.locator("#fileHistoryModal")).toBeVisible();
   await expect(page.locator("#fileHistoryModal tbody tr")).toHaveCount(1);
   const historyIcon = await page
@@ -362,8 +360,8 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   );
   await fileItem(page, originalName).click();
   await fileItem(page, comparisonName).click({ modifiers: ["Control"] });
-  await page.getByTestId("selection-more").click();
-  await page.getByRole("link", { name: "Diff" }).click();
+  await page.getByTestId("toolbar-more-actions").click();
+  await page.getByRole("button", { name: "Compare" }).click();
   await expect(page.locator("#diffModal")).toBeVisible();
   await expect(page.locator("#diffViewer .d2h-file-wrapper")).toBeVisible();
   await expect(page.locator("#diffViewer")).toContainText(
@@ -388,8 +386,8 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   expect(downloadedPath).not.toBeNull();
   expect(await fs.readFile(downloadedPath, "utf8")).toBe(updatedContent);
 
-  await page.getByTestId("selection-more").click();
-  await page.getByTestId("selection-rename").click();
+  await page.getByTestId("toolbar-more-actions").click();
+  await page.getByTestId("toolbar-rename").click();
   await page.locator(".swal2-input").fill(renamedName);
   await confirmDialog(page);
   await expect(fileItem(page, renamedName)).toBeVisible();
@@ -446,15 +444,14 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
   await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
   await page.getByTestId("upload-close").click();
   await expect(fileItem(page, nestedFileName)).toBeVisible();
 
   await page.getByTestId("go-up").click();
   await expect(fileItem(page, sourceName)).toBeVisible();
   await fileItem(page, sourceName).click();
-  await page.locator('button[title="Copy"]').click();
+  await page.getByTestId("selection-copy").click();
 
   await page.getByTestId("create-folder").click();
   await page.locator(".swal2-input").fill(targetName);

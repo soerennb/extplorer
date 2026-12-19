@@ -106,5 +106,16 @@
     "email_delivery_failed": "Email delivery failed. Check the saved configuration and try again.",
     "email_validation_failed": "Email validation failed. Check the saved configuration and try again.",
     "email_probe_rate_limited": "Too many email checks. Try again in a minute.",
-    "admin_settings_sendmail_managed": "The server operator configures this program. It cannot be changed here."
+    "admin_settings_sendmail_managed": "The server operator configures this program. It cannot be changed here.",
+    "admin_settings_tabs_label": "Sekcie nastavení",
+    "admin_settings_group_delivery": "E-mail a doručovanie",
+    "admin_settings_group_sharing": "Zdieľanie a prístup",
+    "admin_settings_group_security": "Bezpečnosť a audit",
+    "admin_settings_discard_title": "Zahodiť neuložené zmeny?",
+    "admin_settings_discard_text": "Vaše zmeny nastavení ešte neboli uložené.",
+    "admin_settings_discard_confirm": "Zahodiť zmeny",
+    "admin_settings_sendmail_unavailable_title": "Sendmail nie je na tomto serveri dostupný.",
+    "admin_settings_sendmail_unavailable_hint": "Prepnete na SMTP na konfiguráciu odchádzajúcej pošty alebo kontaktujte správcu servera.",
+    "admin_settings_use_smtp": "Prepnúť na SMTP",
+    "admin_settings_sendmail_switch_hint": "Použite SMTP, ak spravujete poštový server; inak požiadajte správcu servera o povolenie dôveryhodného programu Sendmail."
 }

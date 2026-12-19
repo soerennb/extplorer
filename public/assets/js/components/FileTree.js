@@ -17,10 +17,14 @@ const FileTree = {
     },
     computed: {
         isSelected() {
-            return this.store.cwd === this.path;
+            return !this.store.isTrashMode && this.store.cwd === this.path;
         }
     },
     methods: {
+        t(key, fallback = '') {
+            const value = i18n.t(key);
+            return value === key ? (fallback || key) : value;
+        },
         async toggle() {
             if (this.root) return;
             this.isOpen = !this.isOpen;
@@ -42,11 +46,13 @@ const FileTree = {
             }
         },
         getIcon(item) {
+            if (this.root) return 'ri-hard-drive-2-line';
             if (item.is_mount && item.is_external) {
-                if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill text-info';
-                return 'ri-hard-drive-2-fill text-primary';
+                if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill ft ft-mount-remote';
+                return 'ri-hard-drive-2-fill ft ft-mount';
             }
-            return this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder';
+            const color = this.store.folderColor(this.path);
+            return (this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder') + (color ? ' folder-c-' + color : '');
         },
         select() {
             this.store.loadPath(this.path);
@@ -90,30 +96,34 @@ const FileTree = {
     },
     template: `
         <div class="file-tree-item" :class="{'tree-indent': !root}">
-            <div class="d-flex align-items-center py-1 px-2 rounded tree-item-interactive" 
+            <div class="d-flex align-items-center rounded tree-item-interactive"
                  :class="{'bg-primary text-white': isSelected, 'bg-info-subtle': isDragOver}"
-                 @click="select"
                  @dragover="onDragOver"
                  @dragleave="onDragLeave"
                  @drop.stop="onDrop">
-                
-                <i v-if="!root" 
-                   class="ri-arrow-right-s-line me-1 tree-toggle" 
-                   :class="{'rotate-90': isOpen}"
-                   @click.stop="toggle"></i>
-                
-                <i class="me-2"
-                   :class="[getIcon(item || {type: 'dir'}), isSelected ? 'text-white' : '']"></i>
-                
-                <span class="text-truncate">{{ name }}</span>
+                <button v-if="!root"
+                        type="button"
+                        class="tree-toggle-btn me-1"
+                        :aria-label="isOpen ? t('collapse', 'Collapse') : t('expand', 'Expand')"
+                        :aria-expanded="isOpen ? 'true' : 'false'"
+                        @click.stop="toggle">
+                    <i class="ri-arrow-right-s-line tree-toggle" :class="{'rotate-90': isOpen}" aria-hidden="true"></i>
+                </button>
+                <button type="button"
+                        class="tree-select-btn flex-grow-1 d-flex align-items-center"
+                        :aria-current="isSelected ? 'location' : null"
+                        @click="select">
+                    <i class="me-2" :class="getIcon(item || {type: 'dir'})" aria-hidden="true"></i>
+                    <span class="text-truncate">{{ name }}</span>
+                </button>
             </div>
 
             <div v-if="isOpen" class="ms-2 border-start border-secondary-subtle ps-1">
-                <div v-if="isLoading" class="ps-3 py-1 small text-muted">Loading...</div>
-                <file-tree 
-                    v-for="child in children" 
-                    :key="child.path" 
-                    :path="child.path" 
+                <div v-if="isLoading" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
+                <file-tree
+                    v-for="child in children"
+                    :key="child.path"
+                    :path="child.path"
                     :name="child.name"
                     :item="child"
                 ></file-tree>

@@ -22,7 +22,7 @@ const AdminUsers = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle">
+            <table class="table table-striped table-hover small align-middle admin-stack-table">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_users_col_username', 'Username') }}</th>
@@ -33,12 +33,12 @@ const AdminUsers = {
                 </thead>
                 <tbody>
                     <tr v-for="user in filteredUsers" :key="user.username">
-                        <td class="fw-semibold">{{ user.display_name || user.username }}<span v-if="user.auth_source === 'external'" class="d-block small text-muted">{{ t('external_auth_managed') }}</span></td>
-                        <td>
+                        <td class="fw-semibold" :data-label="t('admin_users_col_username', 'Username')">{{ user.display_name || user.username }}<span v-if="user.auth_source === 'external'" class="d-block small text-muted">{{ t('external_auth_managed') }}</span></td>
+                        <td :data-label="t('admin_users_col_groups', 'Groups')">
                             <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary me-1">{{ g }}</span>
                         </td>
-                        <td class="text-muted small">{{ user.home_dir }}</td>
-                        <td class="text-end">
+                        <td class="text-muted small" :data-label="t('admin_users_col_home', 'Home Dir')">{{ user.home_dir }}</td>
+                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editUser(user)" :title="t('admin_users_edit_prefix', 'Edit User: ') + user.username" :aria-label="t('admin_users_edit_prefix', 'Edit User: ') + user.username">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
@@ -47,7 +47,7 @@ const AdminUsers = {
                             </button>
                         </td>
                     </tr>
-                    <tr v-if="filteredUsers.length === 0">
+                    <tr v-if="filteredUsers.length === 0" class="admin-stack-empty">
                         <td colspan="4" class="text-center text-muted py-4">{{ t('admin_users_empty', 'No users match your filter.') }}</td>
                     </tr>
                 </tbody>
@@ -57,27 +57,103 @@ const AdminUsers = {
         <div v-if="editingUser" class="card mt-3 bg-body-tertiary border">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h6 class="mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h6>
+                    <h2 class="h6 mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h2>
                     <div class="small text-muted">{{ t('admin_users_changes_apply', 'Changes apply immediately on save.') }}</div>
                 </div>
+                <div v-if="formError" class="alert alert-danger small py-2" role="alert">{{ formError }}</div>
                 <div class="row g-2">
                     <div class="col-md-6" v-if="isNew">
-                        <label class="form-label small" for="adminUserUsername">{{ t('admin_users_field_username', 'Username') }}</label>
-                        <input id="adminUserUsername" type="text" class="form-control form-control-sm" v-model="editingUser.username" autocomplete="username">
+                        <label class="form-label small" for="adminUserUsername">
+                            {{ t('admin_users_field_username', 'Username') }} <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            id="adminUserUsername"
+                            type="text"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': fieldErrors.username }"
+                            :aria-invalid="fieldErrors.username ? 'true' : 'false'"
+                            :aria-describedby="fieldErrors.username ? 'adminUserUsernameError' : 'adminUserUsernameHint'"
+                            v-model="editingUser.username"
+                            autocomplete="username"
+                            required
+                            @input="clearFieldError('username')"
+                        >
+                        <div v-if="fieldErrors.username" id="adminUserUsernameError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.username }}</div>
+                        <div v-else id="adminUserUsernameHint" class="form-text">{{ t('admin_users_username_hint', 'Letters, numbers, dots, dashes and underscores.') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small" for="adminUserPassword">
                             {{ t('admin_users_field_password', 'Password') }}
+                            <span v-if="isNew" class="text-danger" aria-hidden="true">*</span>
                             {{ !isNew ? t('admin_users_leave_blank', '(Leave blank to keep)') : '' }}
                         </label>
-                        <input id="adminUserPassword" type="password" class="form-control form-control-sm" v-model="editingUser.password" :disabled="editingUser.auth_source === 'external'" autocomplete="new-password">
+                        <div class="input-group input-group-sm">
+                            <input
+                                id="adminUserPassword"
+                                :type="passwordVisible ? 'text' : 'password'"
+                                class="form-control form-control-sm"
+                                :class="{ 'is-invalid': fieldErrors.password }"
+                                :aria-invalid="fieldErrors.password ? 'true' : 'false'"
+                                :aria-describedby="fieldErrors.password ? 'adminUserPasswordError' : 'adminUserPasswordHint'"
+                                v-model="editingUser.password"
+                                :disabled="editingUser.auth_source === 'external'"
+                                autocomplete="new-password"
+                                :required="isNew"
+                                @input="onPasswordInput"
+                            >
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary btn-sm"
+                                :disabled="editingUser.auth_source === 'external'"
+                                @click="passwordVisible = !passwordVisible"
+                                :aria-label="passwordVisible ? t('hide_password', 'Hide password') : t('show_password', 'Show password')"
+                                :aria-pressed="passwordVisible ? 'true' : 'false'"
+                            >
+                                <i :class="passwordVisible ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div v-if="fieldErrors.password" id="adminUserPasswordError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.password }}</div>
+                        <div v-else id="adminUserPasswordHint" class="form-text">{{ t('admin_users_password_hint', 'At least 12 characters. Leave blank when editing to keep the current password.') }}</div>
+                        <div v-if="editingUser.password && editingUser.auth_source !== 'external'" class="mt-2" aria-live="polite">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress admin-pw-bar flex-grow-1" role="progressbar" :aria-valuenow="passwordStrength.score" aria-valuemin="0" aria-valuemax="3">
+                                    <div class="progress-bar" :class="'admin-pw-score-' + passwordStrength.score + ' ' + passwordStrength.colorClass"></div>
+                                </div>
+                                <span class="small fw-semibold" :class="passwordStrength.textClass">{{ passwordStrength.label }}</span>
+                            </div>
+                            <ul class="admin-pw-rules mt-1 mb-0">
+                                <li :class="passwordChecks.length ? 'text-success' : 'text-muted'">{{ t('password_rule_length', 'At least 12 characters') }}</li>
+                                <li :class="passwordChecks.nonWhitespace ? 'text-success' : 'text-muted'">{{ t('admin_users_password_rule_non_whitespace', 'Contains a non-whitespace character') }}</li>
+                                <li :class="passwordChecks.maxBytes ? 'text-success' : 'text-muted'">{{ t('admin_users_password_rule_max', 'At most 72 characters') }}</li>
+                            </ul>
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small" for="adminUserHome">{{ t('admin_users_field_home', 'Home Dir') }}</label>
-                        <input id="adminUserHome" type="text" class="form-control form-control-sm" v-model="editingUser.home_dir">
+                        <label class="form-label small" for="adminUserHome">
+                            {{ t('admin_users_field_home', 'Home Dir') }} <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            id="adminUserHome"
+                            type="text"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': fieldErrors.home_dir }"
+                            :aria-invalid="fieldErrors.home_dir ? 'true' : 'false'"
+                            :aria-describedby="fieldErrors.home_dir ? 'adminUserHomeError' : 'adminUserHomeHint'"
+                            v-model="editingUser.home_dir"
+                            :placeholder="t('admin_users_home_placeholder', 'e.g. /Home/alice')"
+                            required
+                            @input="clearFieldError('home_dir')"
+                        >
+                        <div v-if="fieldErrors.home_dir" id="adminUserHomeError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.home_dir }}</div>
+                        <template v-else>
+                            <div id="adminUserHomeHint" class="form-text">{{ t('admin_users_home_hint', 'Relative to the storage root. Pick a scoped folder such as /Home/alice unless this user needs the whole root.') }}</div>
+                            <div v-if="String(editingUser.home_dir || '').trim() === '/'" class="form-text text-warning-emphasis">
+                                <i class="ri-alert-line me-1" aria-hidden="true"></i>{{ t('admin_users_home_root_warning', 'This grants access to the entire storage root. Use only when intended.') }}
+                            </div>
+                        </template>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small" for="adminUserAllowedExt">{{ t('admin_users_field_allowed_ext', 'Allowed Extensions (csv)') }}</label>
+                        <label class="form-label small" for="adminUserAllowedExt">{{ t('admin_users_field_allowed_ext', 'Allowed extensions (comma-separated)') }}</label>
                         <input
                             type="text"
                             id="adminUserAllowedExt"
@@ -87,7 +163,7 @@ const AdminUsers = {
                         >
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small" for="adminUserBlockedExt">{{ t('admin_users_field_blocked_ext', 'Blocked Extensions (csv)') }}</label>
+                        <label class="form-label small" for="adminUserBlockedExt">{{ t('admin_users_field_blocked_ext', 'Blocked extensions (comma-separated)') }}</label>
                         <input
                             type="text"
                             id="adminUserBlockedExt"
@@ -97,12 +173,16 @@ const AdminUsers = {
                         >
                         <div v-if="systemBlocklist.length" class="mt-1">
                             <span class="small text-muted d-block admin-note">{{ t('admin_users_system_blocklist', 'System Blocklist (Always Applied):') }}</span>
-                            <span v-for="ext in systemBlocklist" :key="ext" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle me-1 admin-badge">{{ ext }}</span>
+                            <span v-for="ext in systemBlocklist" :key="ext" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1 admin-badge">{{ ext }}</span>
                         </div>
                     </div>
                     <div class="col-md-12">
                         <label class="form-label small d-block">{{ t('admin_users_field_groups', 'Groups') }}</label>
-                        <div class="d-flex flex-wrap gap-2">
+                        <div v-if="Object.keys(groupsList).length === 0" class="small text-muted">
+                            {{ t('admin_users_no_groups', 'No groups defined yet.') }}
+                            <a href="#groups" class="ms-1" @click.prevent="goToGroups">{{ t('admin_users_manage_groups', 'Manage groups') }}</a>
+                        </div>
+                        <div v-else class="d-flex flex-wrap gap-2">
                             <div v-for="(roles, gname) in groupsList" :key="gname" class="form-check small">
                                 <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external'">
                                 <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ gname }}</label>
@@ -116,16 +196,18 @@ const AdminUsers = {
                                 {{ effectivePermissions.loading ? '…' : t('admin_users_refresh', 'Refresh') }}
                             </button>
                         </div>
+                        <div class="form-text mb-1">{{ t('admin_users_effective_hint', 'Permissions inherited from the user’s role and groups.') }}</div>
                         <div v-if="effectivePermissions.loading" class="text-muted small">{{ t('admin_users_loading_perms', 'Loading permissions…') }}</div>
                         <div v-else-if="effectivePermissions.perms.length === 0" class="text-muted small">{{ t('admin_users_no_perms', 'No permissions resolved.') }}</div>
                         <div v-else class="d-flex flex-wrap gap-1">
-                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary border border-primary-subtle admin-badge">{{ perm }}</span>
+                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
                         </div>
                     </div>
                 </div>
                 <div v-if="!isNew" class="form-check mt-3">
-                    <input id="adminUserDisabled" type="checkbox" class="form-check-input" v-model="editingUser.disabled" :disabled="editingUser.username === currentUsername">
+                    <input id="adminUserDisabled" type="checkbox" class="form-check-input" v-model="editingUser.disabled" :disabled="editingUser.username === currentUsername" :aria-describedby="editingUser.username === currentUsername ? 'adminUserDisabledHint' : null">
                     <label class="form-check-label small" for="adminUserDisabled">{{ t('external_auth_block_account') }}</label>
+                    <div v-if="editingUser.username === currentUsername" id="adminUserDisabledHint" class="form-text">{{ t('admin_users_block_self', 'You cannot block your own account.') }}</div>
                 </div>
                 <div class="mt-3 text-end">
                     <button class="btn btn-secondary btn-sm me-2" @click="cancelEdit" :disabled="isSavingUser">{{ t('cancel', 'Cancel') }}</button>
@@ -148,11 +230,38 @@ const AdminUsers = {
             editingUser: null,
             isNew: false,
             isSavingUser: false,
+            formError: null,
+            fieldErrors: { username: '', password: '', home_dir: '' },
+            passwordVisible: false,
             effectivePermissions: { username: null, perms: [], loading: false },
             currentUsername: window.username
         };
     },
     computed: {
+        passwordChecks() {
+            const password = String((this.editingUser && this.editingUser.password) || '');
+            return {
+                length: password.length >= 12,
+                nonWhitespace: password.trim().length > 0,
+                maxBytes: password.length <= 72
+            };
+        },
+        passwordStrength() {
+            const p = String((this.editingUser && this.editingUser.password) || '');
+            let score = 0;
+            if (p.length >= 12) score += 1;
+            if (p.length >= 16 || /[^A-Za-z0-9]/.test(p)) score += 1;
+            if (/[A-Za-z]/.test(p) && /[0-9]/.test(p)) score += 1;
+            const labels = [
+                this.t('admin_users_password_strength_weak', 'Weak'),
+                this.t('admin_users_password_strength_fair', 'Fair'),
+                this.t('admin_users_password_strength_good', 'Good'),
+                this.t('admin_users_password_strength_strong', 'Strong')
+            ];
+            const classes = ['bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
+            const textClasses = ['text-danger', 'text-warning-emphasis', 'text-info-emphasis', 'text-success'];
+            return { score, label: labels[score] || labels[0], colorClass: classes[score] || classes[0], textClass: textClasses[score] || textClasses[0] };
+        },
         filteredUsers() {
             const q = this.searchQuery.toLowerCase();
             if (!q) return this.users;
@@ -210,13 +319,33 @@ const AdminUsers = {
                 // Non-blocking
             }
         },
+        goToGroups() {
+            window.location.hash = '#groups';
+        },
+        permissionLabel(permission) {
+            return permission === '*' ? this.t('admin_users_effective_all', 'All permissions (administrator)') : permission;
+        },
+        clearFieldError(field) {
+            if (!this.fieldErrors) return;
+            this.fieldErrors = { ...this.fieldErrors, [field]: '' };
+            if (this.formError) this.formError = null;
+        },
+        onPasswordInput() {
+            if (this.editingUser && this.editingUser.passwordTouched !== undefined) {
+                this.editingUser.passwordTouched = true;
+            }
+            this.clearFieldError('password');
+        },
         showAddForm() {
             this.isNew = true;
+            this.formError = null;
+            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.passwordVisible = false;
             this.editingUser = {
                 username: '',
                 password: '',
                 role: 'user',
-                home_dir: '/',
+                home_dir: '',
                 groups: [],
                 allowed_extensions: '',
                 blocked_extensions: ''
@@ -225,6 +354,9 @@ const AdminUsers = {
         },
         editUser(user) {
             this.isNew = false;
+            this.formError = null;
+            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.passwordVisible = false;
             this.editingUser = {
                 ...user,
                 password: '',
@@ -236,10 +368,45 @@ const AdminUsers = {
         },
         cancelEdit() {
             this.editingUser = null;
+            this.formError = null;
+            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.passwordVisible = false;
             this.effectivePermissions = { username: null, perms: [], loading: false };
         },
         async saveUser() {
             if (!this.editingUser) return;
+            this.formError = null;
+            const errors = { username: '', password: '', home_dir: '' };
+            const username = String(this.editingUser.username || '').trim();
+            const password = String(this.editingUser.password || '');
+            const homeDir = String(this.editingUser.home_dir ?? '').trim();
+            if (this.isNew && !username) {
+                errors.username = this.t('admin_users_username_required', 'Username is required.');
+            }
+            if (this.isNew && !password.trim()) {
+                errors.password = this.t('admin_users_password_required', 'Password is required for a new user.');
+            } else if (password !== '' && password.length < 12) {
+                errors.password = this.t('admin_users_password_too_short', 'Password must be at least 12 characters long.');
+            } else if (password.length > 72) {
+                errors.password = this.t('admin_users_password_too_long', 'Password must not be longer than 72 characters.');
+            }
+            if ((this.isNew || this.editingUser.home_dir !== undefined) && !homeDir) {
+                errors.home_dir = this.t('admin_users_home_required', 'Home directory is required.');
+            }
+            this.fieldErrors = errors;
+            if (errors.username || errors.password || errors.home_dir) {
+                this.formError = null;
+                const firstInvalid = errors.username ? 'adminUserUsername' : (errors.password ? 'adminUserPassword' : 'adminUserHome');
+                this.$nextTick(() => {
+                    const el = document.getElementById(firstInvalid);
+                    if (el && typeof el.focus === 'function') el.focus();
+                });
+                return;
+            }
+            if (this.isNew) this.editingUser.username = username;
+            if (this.editingUser.home_dir !== undefined) {
+                this.editingUser.home_dir = homeDir;
+            }
             this.isSavingUser = true;
             try {
                 if (this.isNew) {
@@ -257,7 +424,10 @@ const AdminUsers = {
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_saved', 'User saved.'));
                 this.editingUser = null;
+                this.formError = null;
+                this.fieldErrors = { username: '', password: '', home_dir: '' };
             } catch (e) {
+                this.formError = e.message;
                 this.error = e.message;
                 this.toastError(this.t('admin_users_save_failed', 'Failed to save user.'));
             } finally {

@@ -68,5 +68,10 @@
     "external_logout_notice": "This signs you out of eXtplorer and your identity provider. Other applications may also be signed out. WebDAV app passwords and public shares remain active.",
     "external_logout_continue": "Continue sign-out",
     "external_webdav_lifetime": "App passwords expire after at most 30 days and are not renewed automatically. Browser sign-out does not revoke them.",
-    "external_webdav_expires": "Expires"
+    "external_webdav_expires": "Expires",
+    "current_password_placeholder": "Enter current password",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "step_up_code_placeholder": "Authenticator code (if enabled)",
+    "step_up_cancelled": "Authentication was cancelled. No changes were saved."
 }

@@ -1,14 +1,24 @@
+const FOLDER_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'purple', 'pink', 'gray'];
+
 const store = Vue.reactive({
     cwd: '',
     files: [],
     capabilities: {},
     selectedItems: [],
+    selectionMode: false,
     searchQuery: '',
     sortBy: 'name',
     sortDesc: false,
     clipboard: { items: [], mode: null },
     bookmarks: JSON.parse(localStorage.getItem('extplorer_bookmarks') || '[]'),
     recentFiles: JSON.parse(localStorage.getItem('extplorer_recent_files') || '[]'),
+    // Folder colour labels are a per-user, per-browser preference, like bookmarks.
+    folderColors: (() => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem('extplorer_folder_colors:' + (window.username || '')) || '{}');
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) { return {}; }
+    })(),
     showHidden: localStorage.getItem('extplorer_show_hidden') === 'true',
     viewMode: localStorage.getItem('extplorer_view_mode') || 'grid',
     isMobile: window.innerWidth < 992,
@@ -71,6 +81,8 @@ const store = Vue.reactive({
         this.error = null;
         this.isTrashMode = true;
         this.selectedItems = [];
+        this.selectionMode = false;
+        this.searchQuery = '';
         try {
             const res = await Api.get('trash/list');
             if (generation !== this.navigationGeneration) return;
@@ -101,6 +113,47 @@ const store = Vue.reactive({
     clearRecent() {
         this.recentFiles = [];
         localStorage.removeItem('extplorer_recent_files');
+    },
+
+    folderColor(path) {
+        const color = this.folderColors[String(path || '')];
+        return FOLDER_COLORS.includes(color) ? color : '';
+    },
+
+    setFolderColor(path, color) {
+        const key = String(path || '');
+        if (!key) return;
+        const next = { ...this.folderColors };
+        if (color && FOLDER_COLORS.includes(color)) next[key] = color;
+        else delete next[key];
+        this.folderColors = next;
+        this.saveFolderColors();
+    },
+
+    // Keep labels attached when a folder (or one of its ancestors) is renamed or moved.
+    moveFolderColors(from, to) {
+        const source = String(from || '');
+        const target = String(to || '');
+        if (!source || !target || source === target) return;
+        let changed = false;
+        const next = {};
+        for (const [path, color] of Object.entries(this.folderColors)) {
+            if (path === source || path.startsWith(source + '/')) {
+                next[target + path.slice(source.length)] = color;
+                changed = true;
+            } else if (!(path in next)) {
+                next[path] = color;
+            }
+        }
+        if (!changed) return;
+        this.folderColors = next;
+        this.saveFolderColors();
+    },
+
+    saveFolderColors() {
+        try {
+            localStorage.setItem('extplorer_folder_colors:' + (window.username || ''), JSON.stringify(this.folderColors));
+        } catch (e) { /* storage full or disabled: keep the in-memory labels */ }
     },
 
     saveBookmarks() {
@@ -146,6 +199,7 @@ const store = Vue.reactive({
         this.isTrashMode = false; // Always exit trash mode when navigating
         this.error = null;
         this.selectedItems = []; // Clear selection on navigate
+        this.selectionMode = false;
         this.searchQuery = ''; // Clear search query when navigating
         
         try {
@@ -177,6 +231,10 @@ const store = Vue.reactive({
     },
 
     async performSearch(query) {
+        if (this.isTrashMode) {
+            this.searchQuery = '';
+            return this.loadTrash();
+        }
         const generation = ++this.navigationGeneration;
         if (!query) {
             return this.loadPath(this.cwd);
@@ -184,6 +242,7 @@ const store = Vue.reactive({
         this.isLoading = true;
         this.error = null;
         this.selectedItems = [];
+        this.selectionMode = false;
         try {
             const res = await Api.get('search', { q: query });
             if (generation !== this.navigationGeneration) return;
@@ -197,8 +256,17 @@ const store = Vue.reactive({
         }
     },
 
+    itemKey(file) {
+        return String(file?.path ?? file?.originalPath ?? file?.name ?? '');
+    },
+
+    toggleSelectionMode() {
+        this.selectionMode = !this.selectionMode;
+    },
+
     toggleSelection(file) {
-        const index = this.selectedItems.findIndex(f => f.name === file.name);
+        const key = this.itemKey(file);
+        const index = this.selectedItems.findIndex(f => this.itemKey(f) === key);
         if (index === -1) {
             this.selectedItems.push(file);
         } else {
@@ -206,8 +274,27 @@ const store = Vue.reactive({
         }
     },
 
+    selectRange(anchor, target, items = []) {
+        if (!Array.isArray(items) || items.length === 0) {
+            this.selectedItems = target ? [target] : [];
+            return;
+        }
+        const anchorKey = this.itemKey(anchor);
+        const targetKey = this.itemKey(target);
+        const anchorIndex = items.findIndex((item) => this.itemKey(item) === anchorKey);
+        const targetIndex = items.findIndex((item) => this.itemKey(item) === targetKey);
+        if (anchorIndex < 0 || targetIndex < 0) {
+            this.selectedItems = target ? [target] : [];
+            return;
+        }
+        const start = Math.min(anchorIndex, targetIndex);
+        const end = Math.max(anchorIndex, targetIndex);
+        this.selectedItems = items.slice(start, end + 1);
+    },
+
     isSelected(file) {
-        return this.selectedItems.some(f => f.name === file.name);
+        const key = this.itemKey(file);
+        return this.selectedItems.some(f => this.itemKey(f) === key);
     },
 
     clearSelection() {

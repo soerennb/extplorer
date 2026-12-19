@@ -117,6 +117,7 @@ function useFileDragDrop(performUpload, resetUploadProgress, reload) {
             for (let item of list) {
                 if (item.path === target.path) continue;
                 await Api.post(operation === 'copy' ? 'cp' : 'mv', { from: item.path, to: target.path + '/' + item.name });
+                if (operation !== 'copy') store.moveFolderColors(item.path, target.path + '/' + item.name);
             }
             reload();
             store.refreshTree();

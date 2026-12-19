@@ -106,5 +106,16 @@
     "email_delivery_failed": "L’envoi a échoué. Vérifiez la configuration enregistrée et réessayez.",
     "email_validation_failed": "La vérification a échoué. Vérifiez la configuration enregistrée et réessayez.",
     "email_probe_rate_limited": "Trop de vérifications. Réessayez dans une minute.",
-    "admin_settings_sendmail_managed": "Ce programme est configuré par l’administrateur du serveur et ne peut pas être modifié ici."
+    "admin_settings_sendmail_managed": "Ce programme est configuré par l’administrateur du serveur et ne peut pas être modifié ici.",
+    "admin_settings_tabs_label": "Sections de réglages",
+    "admin_settings_group_delivery": "E-mail et envoi",
+    "admin_settings_group_sharing": "Partage et accès",
+    "admin_settings_group_security": "Sécurité et audit",
+    "admin_settings_discard_title": "Abandonner les modifications non enregistrées ?",
+    "admin_settings_discard_text": "Vos modifications de réglages ne sont pas encore enregistrées.",
+    "admin_settings_discard_confirm": "Abandonner",
+    "admin_settings_sendmail_unavailable_title": "Sendmail n’est pas disponible sur ce serveur.",
+    "admin_settings_sendmail_unavailable_hint": "Passez à SMTP pour configurer l’envoi d’e-mails ou contactez l’administrateur serveur.",
+    "admin_settings_use_smtp": "Passer à SMTP",
+    "admin_settings_sendmail_switch_hint": "Utilisez SMTP si vous contrôlez un serveur mail ; sinon demandez à l’administrateur d’activer un binaire Sendmail de confiance."
 }

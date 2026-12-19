@@ -18,10 +18,6 @@ class ShareController extends BaseController
     public function index(string $hash)
     {
         $service = new ShareService();
-        if (!$service->isValidHash($hash)) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
-        }
-        $share = $service->getShare($hash);
         $supportedLocales = config('I18n')->supportedLocales();
         $locale = $this->detectLocale($supportedLocales);
         $translations = $this->loadTranslations($locale);
@@ -29,8 +25,14 @@ class ShareController extends BaseController
         $settings = $settingsService->getSettings();
         $uploadMaxFileMb = (int)($settings['upload_max_file_mb'] ?? 0);
 
+        if (!$service->isValidHash($hash)) {
+            return $this->renderShareUnavailable('invalid', $locale, $translations);
+        }
+        $share = $service->getShare($hash);
         if (!$share) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Link expired or invalid.");
+            $rawShare = $service->getShareRaw($hash);
+            $reason = $rawShare ? 'expired' : 'removed';
+            return $this->renderShareUnavailable($reason, $locale, $translations);
         }
 
         // Password Protection Check
@@ -87,6 +89,16 @@ class ShareController extends BaseController
             'uploadMaxFileMb' => $uploadMaxFileMb,
             'uploadPolicy' => $uploadPolicy,
         ]);
+    }
+
+    private function renderShareUnavailable(string $reason, string $locale, array $translations)
+    {
+        $html = view('shared_invalid', [
+            'reason' => $reason,
+            'locale' => $locale,
+            'translations' => $translations,
+        ]);
+        return $this->response->setStatusCode(404)->setBody($html);
     }
 
     /**

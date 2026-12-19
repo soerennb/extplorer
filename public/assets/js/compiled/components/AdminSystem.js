@@ -15,7 +15,8 @@ const _hoisted_3 = { key: 2 }
 const _hoisted_4 = { class: "table table-sm table-bordered align-middle" }
 const _hoisted_5 = { class: "admin-meta-label" }
 const _hoisted_6 = { class: "badge bg-success" }
-const _hoisted_7 = { class: "small text-muted p-2 bg-light border rounded admin-config-box" }
+const _hoisted_7 = { class: "h6" }
+const _hoisted_8 = { class: "small text-muted p-2 bg-light border rounded admin-config-box" }
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -70,8 +71,8 @@ return function render(_ctx, _cache) {
                 ])
               ])
             ]),
-            _createElementVNode("h6", null, _toDisplayString(t('admin_system_extensions_heading', 'Loaded Extensions')), 1 /* TEXT */),
-            _createElementVNode("div", _hoisted_7, _toDisplayString(system.extensions), 1 /* TEXT */)
+            _createElementVNode("h2", _hoisted_7, _toDisplayString(t('admin_system_extensions_heading', 'Loaded Extensions')), 1 /* TEXT */),
+            _createElementVNode("div", _hoisted_8, _toDisplayString(system.extensions), 1 /* TEXT */)
           ]))
     ]))
   }

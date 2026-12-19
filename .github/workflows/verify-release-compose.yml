@@ -73,7 +73,7 @@ jobs:
             echo "::error::Anonymous pull failed. For a new GHCR package, verify its public visibility in Package settings before retrying." >&2
             exit 1
           fi
-      - name: Verify 3.2.1 upgrade and rollback with the released Compose bundle
+      - name: Verify 3.2.2 upgrade and rollback with the released Compose bundle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release_tag }}
@@ -81,10 +81,10 @@ jobs:
         run: |
           npm ci
           npm run e2e:install
-          gh release download v3.2.1 --repo "$GITHUB_REPOSITORY" --pattern eXtplorer-3.2.1-release.zip --dir baseline
-          node tests/e2e/release-upgrade.cjs baseline/eXtplorer-3.2.1-release.zip \
+          gh release download v3.2.2 --repo "$GITHUB_REPOSITORY" --pattern eXtplorer-3.2.2-release.zip --dir baseline
+          node tests/e2e/release-upgrade.cjs baseline/eXtplorer-3.2.2-release.zip \
             "release-artifacts/eXtplorer-${RELEASE_TAG#v}-release.zip" "$VERIFIED_IMAGE" \
-            --baseline tests/release/baseline-3.2.1.json --compose-file compose-bundle/docker-compose.yml \
+            --baseline tests/release/baseline-3.2.2.json --compose-file compose-bundle/docker-compose.yml \
             --output build/release-compose-upgrade-results.json
       - name: Retain verified Compose bundle and evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

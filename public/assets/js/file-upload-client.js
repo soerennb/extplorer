@@ -1,6 +1,6 @@
 const FileUploadClient = {
     chunkSize: 1024 * 1024,
-    async upload(file, { path, relativePath = '', conflict = 'replace', signal, onProgress = () => {} }) {
+    async upload(file, { path, relativePath = '', conflict = 'keep_both', signal, onProgress = () => {} }) {
         if (file.size <= this.chunkSize) {
             const form = new FormData();
             form.append('file', file);

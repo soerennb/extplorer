@@ -35,5 +35,17 @@
     "allowed": "Povolené",
     "blocked_user": "Blokované (používateľ)",
     "blocked_system": "Blokované (systém)",
-    "upload_pending_scan": "Čaká na antivírusovú kontrolu"
+    "upload_pending_scan": "Čaká na antivírusovú kontrolu",
+    "upload_conflict_ask": "Vždy sa spýtať",
+    "upload_conflict_ask_title": "Súbor už existuje",
+    "upload_conflict_ask_text": "„{name}“ už existuje v {path}. Vyberte, čo urobiť.",
+    "upload_conflict_replace_short": "Nahradiť",
+    "upload_conflict_skip_short": "Preskočiť",
+    "upload_conflict_keep_both_short": "Ponechať obe",
+    "upload_target_folder": "Nahrávanie do: {path}",
+    "upload_max_size": "Maximálna veľkosť súboru: {size}",
+    "upload_max_size_unlimited": "Nie je nastavený limit veľkosti",
+    "upload_php_limit_warning": "Limit servera ({php}) je nižší ako nastavený limit ({configured}). Väčšie súbory zlyhajú.",
+    "upload_exceeds_limit": "Súbor prekračuje maximálnu veľkosť {size}.",
+    "upload_limit_contact_admin": "Ak potrebujete nahrať väčšie súbory, kontaktujte správcu."
 }

@@ -96,6 +96,10 @@ trait ApiFileOperationsTrait
                     fclose($stream);
                 }
             }
+            // Binary data cannot round-trip through JSON or the text editor.
+            if (str_contains($content, "\0") || !mb_check_encoding($content, 'UTF-8')) {
+                return $this->fail(lang('Files.not_a_text_file'), 415, 'not_a_text_file');
+            }
             return $this->respond(['content' => $content]);
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());
@@ -198,10 +202,10 @@ trait ApiFileOperationsTrait
             $fullPath = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path);
             if ($fullPath === null) return $this->fail('Recycle bin is unavailable for this storage.', 422, 'unsupported_operation');
 
-            (new \App\Services\TrashService($username))->moveToTrash($fullPath, $path);
+            $trashId = (new \App\Services\TrashService($username))->moveToTrash($fullPath, $path);
 
             LogService::log('Move to Trash', $path);
-            return $this->respond(['status' => 'success']);
+            return $this->respond(['status' => 'success', 'trash_id' => $trashId]);
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());
         }

@@ -4,8 +4,9 @@
     "language": "Jazyk",
     "language_desc": "Vyberte jazyk rozhrania pre tento prehliadač.",
     "language_updated": "Jazyk aktualizovaný",
-    "language_english": "Angličtina",
-    "language_german": "Nemčina",
-    "language_french": "Francúzština",
-    "language_slovak": "Slovenčina"
+    "language_english": "English",
+    "language_german": "Deutsch",
+    "language_french": "Français",
+    "language_slovak": "Slovenčina",
+    "webdav_device_label": "Názov zariadenia"
 }

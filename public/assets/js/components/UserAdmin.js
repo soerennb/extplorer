@@ -1,11 +1,11 @@
 const UserAdmin = {
     template: `
-    <div class="modal fade" id="userAdminModal" tabindex="-1">
+    <div class="modal fade" id="userAdminModal" tabindex="-1" aria-labelledby="userAdminModalTitle">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ t('admin_panel', 'Admin Panel') }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h2 class="h5 modal-title" id="userAdminModalTitle">{{ t('admin_panel', 'Admin Panel') }}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-light border small d-flex align-items-center justify-content-between">
@@ -76,7 +76,7 @@ const UserAdmin = {
                                             <th>{{ t('admin_logs_col_date', 'Date') }}</th>
                                             <th>{{ t('admin_logs_col_user', 'User') }}</th>
                                             <th>{{ t('admin_logs_col_action', 'Action') }}</th>
-                                            <th>{{ t('admin_logs_col_path', 'Path') }}</th>
+                                            <th>{{ t('admin_logs_col_path', 'Details') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -130,6 +130,6 @@ const UserAdmin = {
             catch (error) { this.error = error.message; }
             finally { this.isLoadingLogs = false; }
         },
-        formatDate(timestamp) { return new Date(Number(timestamp) * 1000).toLocaleString(); }
+        formatDate(timestamp) { return i18n.formatDate(Number(timestamp)); }
     }
 };
