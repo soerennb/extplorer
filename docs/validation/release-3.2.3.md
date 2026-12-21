@@ -1,7 +1,7 @@
 # Release 3.2.3 validation
 
 Tracking issue `ex3-fq9`. The update includes Symfony HTTP Client 7.4.27,
-PHP-FPM 8.5.14 and Nginx 1.31.11 with the Alpine security fixes, Composer 2.11.4,
+phpseclib 4.0.5, PHP-FPM 8.5.14 and Nginx 1.31.11 with the Alpine security fixes, Composer 2.11.4,
 Node.js 24.24.0, Vue 3.5.48, Playwright 1.66.1 and the updated SweetAlert2
 11.26.28 and diff2html 3.8.17 browser assets.
 

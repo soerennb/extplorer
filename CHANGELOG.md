@@ -23,6 +23,7 @@ All notable changes to eXtplorer 3 are documented here.
 ### Security
 
 - Update Symfony HTTP Client to 7.4.27, resolving eight advisories including CVE-2026-149652 and CVE-2026-151737.
+- Update the bundled SFTP library phpseclib to 4.0.5, resolving 13 advisories, four of them rated high, including GHSA-r4vx-8c4x-f5m8 and GHSA-5hm9-gccv-p9qx.
 - Update PHP-FPM to 8.5.14, including fixes for CVE-2024-8928, CVE-2026-150690 and CVE-2026-151083. Native installations should also update the PHP interpreter on the host.
 - Update Nginx to 1.31.11, including fixes for CVE-2026-137663 and CVE-2026-141133.
 - Require Alpine sqlite-libs 3.54.1-r1 or later in both PHP build stages for CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379.
