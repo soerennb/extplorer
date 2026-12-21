@@ -4,12 +4,17 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
-### Fixed
+## [3.2.3] - 2026-12-21
 
-- Opening a binary file in the editor now shows a clear message instead of a JSON parse error.
-- In the dark theme, round close buttons in dialogs and sheets showed a blank white circle.
-- The share dialog showed the raw key "expiration" instead of a translated label.
-- On phones, the navbar logo no longer squeezes the current folder name.
+### Security
+
+- Update Symfony HTTP Client to 7.4.27, resolving eight advisories including CVE-2026-149652 and CVE-2026-151737.
+- Update the bundled SFTP library phpseclib to 4.0.5, resolving 13 advisories, four of them rated high, including GHSA-r4vx-8c4x-f5m8 and GHSA-5hm9-gccv-p9qx.
+- Update PHP-FPM to 8.5.14, including fixes for CVE-2024-8928, CVE-2026-150690 and CVE-2026-151083. Native installations should also update the PHP interpreter on the host.
+- Update Nginx to 1.31.11, including fixes for CVE-2026-137663 and CVE-2026-141133.
+- Require Alpine sqlite-libs 3.54.1-r1 or later in both PHP build stages for CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379.
+- Require Alpine BusyBox 1.37.0-r35 or later in the PHP and Nginx images for CVE-2026-38754.
+- Update the Composer build tool to 2.11.4 and the Node.js build toolchain to 24.24.0.
 
 ### Added
 
@@ -18,21 +23,17 @@ All notable changes to eXtplorer 3 are documented here.
 - App-like look and feel: self-hosted Plus Jakarta Sans, tonal buttons, calmer spacing and a selection state that keeps icons legible. Dialogs were redesigned and open as swipe-to-dismiss bottom sheets on phones. Menus, dialogs, folder contents and panes now animate with reduced-motion fallbacks. Folders use the brand blue.
 - Animated logo: the navbar logo greets each page load, and the sign-in page uses an interactive variant that tucks its sheet away while a password is typed, turns its X while signing in and shakes once after a failed sign-in. All motion respects reduced-motion settings. See [DESIGN.md](DESIGN.md).
 
-## [3.2.3] - 2026-12-18
-
-### Security
-
-- Update Symfony HTTP Client to 7.4.27, resolving eight advisories including CVE-2026-149652 and CVE-2026-151737.
-- Update PHP-FPM to 8.5.14, including fixes for CVE-2024-8928, CVE-2026-150690 and CVE-2026-151083. Native installations should also update the PHP interpreter on the host.
-- Update Nginx to 1.31.11, including fixes for CVE-2026-137663 and CVE-2026-141133.
-- Require Alpine sqlite-libs 3.54.1-r1 or later in both PHP build stages for CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379.
-- Require Alpine BusyBox 1.37.0-r35 or later in the PHP and Nginx images for CVE-2026-38754.
-- Update the Composer build tool to 2.11.4 and the Node.js build toolchain to 24.24.0.
-
 ### Changed
 
 - Update Playwright and vfsStream.
 - Update Vue to 3.5.48 and the bundled SweetAlert2 and diff2html browser assets.
+
+### Fixed
+
+- Opening a binary file in the editor now shows a clear message instead of a JSON parse error.
+- In the dark theme, round close buttons in dialogs and sheets showed a blank white circle.
+- The share dialog showed the raw key "expiration" instead of a translated label.
+- On phones, the navbar logo no longer squeezes the current folder name.
 
 ## [3.2.2] - 2026-12-07
 
