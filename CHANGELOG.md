@@ -4,7 +4,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
-## [3.2.3] - 2026-12-18
+## [3.2.3] - 2026-12-21
 
 ### Security
 
