@@ -4,7 +4,9 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
-## [3.2.3] - 2026-12-21
+## [3.2.4] - 2026-12-22
+
+This release contains all changes prepared for 3.2.3, which was tagged but not published.
 
 ### Security
 
@@ -34,6 +36,10 @@ All notable changes to eXtplorer 3 are documented here.
 - In the dark theme, round close buttons in dialogs and sheets showed a blank white circle.
 - The share dialog showed the raw key "expiration" instead of a translated label.
 - On phones, the navbar logo no longer squeezes the current folder name.
+
+## [3.2.3] - Not published
+
+The release checks stopped on an outdated browser test before publication. Use 3.2.4 instead.
 
 ## [3.2.2] - 2026-12-07
 
