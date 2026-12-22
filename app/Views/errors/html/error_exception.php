@@ -2,6 +2,14 @@
 use CodeIgniter\HTTP\Header;
 use CodeIgniter\CodeIgniter;
 
+/**
+ * @var Throwable $exception
+ * @var string $title
+ * @var string $file
+ * @var int $line
+ * @var list<array<string, mixed>> $trace
+ */
+helper('number');
 $errorId = uniqid('error', true);
 ?>
 <!doctype html>
@@ -41,7 +49,7 @@ $errorId = uniqid('error', true);
 
     <!-- Source -->
     <div class="container">
-        <p><b><?= esc(clean_path($file)) ?></b> at line <b><?= esc($line) ?></b></p>
+        <p><b><?= esc(clean_path($file)) ?></b> at line <b><?= esc((string) $line) ?></b></p>
 
         <?php if (is_file($file)) : ?>
             <div class="source">
@@ -121,7 +129,7 @@ $errorId = uniqid('error', true);
                                         $params = null;
                                         // Reflection by name is not available for closure function
                                         if (! str_ends_with($row['function'], '}')) {
-                                            $mirror = isset($row['class']) ? new ReflectionMethod($row['class'], $row['function']) : new ReflectionFunction($row['function']);
+                                            $mirror = new ReflectionMethod($row['class'], $row['function']);
                                             $params = $mirror->getParameters();
                                         }
 
@@ -137,9 +145,7 @@ $errorId = uniqid('error', true);
                                 <?php else : ?>
                                     ()
                                 <?php endif; ?>
-                            <?php endif; ?>
-
-                            <?php if (! isset($row['class']) && isset($row['function'])) : ?>
+                            <?php elseif (isset($row['function'])) : ?>
                                 &nbsp;&nbsp;&mdash;&nbsp;&nbsp;    <?= esc($row['function']) ?>()
                             <?php endif; ?>
                         </p>
@@ -405,11 +411,11 @@ $errorId = uniqid('error', true);
                     <tbody>
                         <tr>
                             <td>Memory Usage</td>
-                            <td><?= esc(static::describeMemory(memory_get_usage(true))) ?></td>
+                            <td><?= esc(number_to_size(memory_get_usage(true), 2)) ?></td>
                         </tr>
                         <tr>
                             <td class="debug-col-12">Peak Memory Usage:</td>
-                            <td><?= esc(static::describeMemory(memory_get_peak_usage(true))) ?></td>
+                            <td><?= esc(number_to_size(memory_get_peak_usage(true), 2)) ?></td>
                         </tr>
                         <tr>
                             <td>Memory Limit:</td>

@@ -5,9 +5,11 @@ parameters:
     level: 5
     stubFiles:
         - scripts/phpstan-stubs/oidc.stub
+        - scripts/phpstan-stubs/framework.stub
     dynamicConstantNames:
         - ENVIRONMENT
         - CI_DEBUG
+        - SHOW_DEBUG_BACKTRACE
     bootstrapFiles:
         - scripts/phpstan-bootstrap.php
     paths:
@@ -15,8 +17,14 @@ parameters:
     scanFiles:
         - public/index.php
         - vendor/codeigniter4/framework/system/Common.php
+        - vendor/codeigniter4/framework/system/ThirdParty/Kint/Parser/PluginInterface.php
+        - vendor/codeigniter4/framework/system/ThirdParty/Kint/Parser/ConstructablePluginInterface.php
+        - vendor/codeigniter4/framework/system/ThirdParty/Kint/Renderer/Rich/PluginInterface.php
+        - vendor/codeigniter4/framework/system/ThirdParty/Kint/Renderer/Rich/TabPluginInterface.php
+        - vendor/codeigniter4/framework/system/ThirdParty/Kint/Renderer/Rich/ValuePluginInterface.php
         - app/Helpers/auth_helper.php
         - vendor/codeigniter4/framework/system/Helpers/url_helper.php
+        - vendor/codeigniter4/framework/system/Helpers/number_helper.php
     excludePaths:
         - app/Database/Migrations/*
     tmpDir: writable/cache/phpstan

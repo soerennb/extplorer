@@ -1,0 +1,13 @@
+<?php
+
+// Upstream documents only string keys, but respond() also encodes plain lists.
+namespace CodeIgniter\API;
+
+trait ResponseTrait
+{
+    /**
+     * @param array<array-key, mixed>|string|null $data
+     * @return \CodeIgniter\HTTP\ResponseInterface
+     */
+    protected function respond($data = null, ?int $status = null, string $message = '') {}
+}
