@@ -14,6 +14,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Changed
 
+- The file manager loads the profile, sharing, upload, transfer and version history dialogs when they are first opened, which makes the first page load smaller.
 - The bundled Nginx and Apache configurations compress scripts, styles and translations and let browsers cache versioned assets for a year. Update your own Nginx configuration from `nginx.conf.example`; it now contains a `map` block that belongs in the `http` context.
 
 ### Fixed

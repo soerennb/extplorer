@@ -962,12 +962,12 @@
         </div>
 
         <!-- Components -->
-        <user-profile ref="userProfile"></user-profile>
-        <share-modal ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile"></share-modal>
-        <shared-links-modal ref="sharedLinksModal" @edit-share="openShareFromRecord"></shared-links-modal>
-        <upload-modal ref="uploadModal"></upload-modal>
-        <file-history-modal ref="fileHistoryModal"></file-history-modal>
-        <transfer-modal ref="transferModal"></transfer-modal>
+        <component :is="dialogComponents.userProfile" v-if="dialogComponents.userProfile" ref="userProfile"></component>
+        <component :is="dialogComponents.shareModal" v-if="dialogComponents.shareModal" ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile"></component>
+        <component :is="dialogComponents.sharedLinksModal" v-if="dialogComponents.sharedLinksModal" ref="sharedLinksModal" @edit-share="openShareFromRecord"></component>
+        <component :is="dialogComponents.uploadModal" v-if="dialogComponents.uploadModal" ref="uploadModal"></component>
+        <component :is="dialogComponents.fileHistoryModal" v-if="dialogComponents.fileHistoryModal" ref="fileHistoryModal"></component>
+        <component :is="dialogComponents.transferModal" v-if="dialogComponents.transferModal" ref="transferModal"></component>
 
         <!-- Mobile action sheet -->
         <div v-if="mobileActionsOpen" class="mobile-actions-backdrop d-sm-none" @click.self="closeMobileActions">
