@@ -27,6 +27,9 @@ All notable changes to eXtplorer 3 are documented here.
 - FTP folders list entries with owners such as `www-data`, with setuid, setgid or sticky permissions, and from servers that use the Windows format. Such entries were missing from listings and copies.
 - Error messages that name the problem, such as a required password or a missing remote host, are shown instead of a general server error. A remote sign-in with an invalid SFTP key says so.
 - `Ctrl+S` saves while the cursor is in the editor.
+- Pressing Enter on a button, menu or dialog no longer opens the selected file instead. Shortcuts rest while a dialog or menu covers the file list.
+- The context menu can be used with the keyboard, keeps a multiple selection, and returns the focus to the file. Scrolling on a touch screen no longer opens it, and lifting the finger no longer triggers one of its entries.
+- Questions above an open dialog, such as an upload conflict or unsaved changes, can be answered with the keyboard.
 - After a failed FTPS transfer, the next command no longer takes a late reply of the server for its own result. A refused data connection is always reported as a failed certificate check.
 - Settings changed while the settings page is still loading system information can be saved.
 

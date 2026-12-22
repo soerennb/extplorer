@@ -40,7 +40,6 @@ const app = createApp({
             formatSize, formatDate, mobileMetaLine, getIcon
         } = FileTypes;
         const reload = () => store.reload();
-        const { contextMenu, showContextMenu, hideContextMenu, handleTouchStart, handleTouchEnd } = useContextMenu();
         const { editorFile, editorLoading, editorDirty, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
         const { propFile, propertiesTargetSummary, showProperties, saveChown, calcDirSize } = useFileProperties(reload);
         const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch();
@@ -93,6 +92,10 @@ const app = createApp({
             return store.files;
         });
 
+        const { focusItem, isTabStop, moveItemFocus } = useListNavigation(filteredFiles);
+        const {
+            contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress
+        } = useContextMenu(focusItem);
         const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value);
 
         const totalPages = computed(() => Math.max(1, Math.ceil(store.pagination.total / store.pagination.pageSize)));
@@ -237,7 +240,7 @@ const app = createApp({
         const folderColorOf = (f) => (f && f.type === 'dir' ? store.folderColor(f.path) : '');
         const setFolderColor = (f, color) => {
             if (!f || f.type !== 'dir' || !f.path) return;
-            hideContextMenu();
+            hideContextMenu(true);
             store.updateFolderColor(f.path, color).catch((e) => Swal.fire(i18n.t('error'), e.message, 'error'));
         };
 
@@ -298,27 +301,6 @@ const app = createApp({
             hideContextMenu();
         };
 
-        // Roving tab stop: only one file item is in the tab order, arrow keys move between items.
-        const isTabStop = (file, index) => {
-            const selected = store.selectedItems[0];
-            if (selected && filteredFiles.value.includes(selected)) return selected === file;
-            return index === 0;
-        };
-        const moveItemFocus = (event, direction) => {
-            const container = event.currentTarget.closest('.grid-view, .list-view');
-            const items = [...container.querySelectorAll('[data-testid="file-item"]')];
-            let step = direction === 'next' || direction === 'down' ? 1 : -1;
-            if (store.viewMode === 'grid' && (direction === 'down' || direction === 'up')) {
-                step *= getComputedStyle(container).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-            }
-            const target = items[items.indexOf(event.currentTarget) + step];
-            if (!target) return;
-            const targetKey = target.dataset.filePath || target.dataset.fileName || '';
-            const file = filteredFiles.value.find((item) => (item.path || item.originalPath || item.name) === targetKey);
-            if (file) store.selectedItems = [file];
-            target.focus();
-        };
-
         const changePage = (d) => { const n = store.pagination.page + d; if (n > 0 && n <= totalPages.value) store.loadPath(store.cwd, n); };
         const goToPage = (n) => { if (n > 0 && n <= totalPages.value) store.loadPath(store.cwd, n); };
         const setPageSize = (event) => {
@@ -377,12 +359,20 @@ const app = createApp({
             diff: operations.diffSelected,
             restore: restoreSelected,
             'delete-permanent': deletePermanent
-        }, () => { hideContextMenu(); closeMobileActions(); });
+        }, () => { hideContextMenu(true); closeMobileActions(); });
         const {
             commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, commandPaletteActiveId,
             filteredCommandActions, commandPaletteHiddenUnavailable, openCommandPalette, closeCommandPalette,
             moveCommandSelection, runCommand, runSelectedCommand, handlePaletteKey
         } = useCommandPalette(commandActions);
+
+        const handleShortcut = useKeyboardShortcuts({
+            can, run, openHelp, focusSearch, files: filteredFiles,
+            editor: { isOpen: () => Boolean(editorFile.value), save: saveChangedFile },
+            palette: { isOpen: () => commandPaletteOpen.value, open: openCommandPalette, handleKey: handlePaletteKey },
+            menu: { handleKey: handleMenuKey },
+            sheet: { isOpen: () => mobileActionsOpen.value, close: closeMobileActions }
+        });
 
         // --- Remote/Auth ---
         const { transferCapabilityLoading, transferAvailable, transferSettingsUrl, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
@@ -492,41 +482,7 @@ const app = createApp({
                 }
             });
 
-            window.addEventListener('keydown', (e) => {
-                const t = e.target, isI = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable;
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                    e.preventDefault();
-                    openCommandPalette();
-                    return;
-                }
-                if (handlePaletteKey(e)) return;
-                if (mobileActionsOpen.value && e.key === 'Escape') {
-                    e.preventDefault();
-                    closeMobileActions();
-                    return;
-                }
-                if (editorFile.value) {
-                    // The editor's own text field has the focus while typing.
-                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-                        e.preventDefault();
-                        saveChangedFile();
-                        return;
-                    }
-                    if (!isI) return;
-                }
-                if (isI) return;
-                if (e.key === 'Delete') { e.preventDefault(); run('delete'); }
-                else if (e.key === 'F2') { e.preventDefault(); run('rename'); }
-                else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey && can('edit')) { e.preventDefault(); run('edit'); }
-                else if (e.key === 'Enter' && can('open')) { e.preventDefault(); run('open'); }
-                else if (e.key === 'Escape') {
-                    if (document.querySelector('.modal.show, .swal2-container')) return;
-                    store.clearSelection(); hideContextMenu();
-                }
-                else if (e.key === '?') { e.preventDefault(); openHelp(); }
-                else if (e.key === '/' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); focusSearch(); }
-                else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); store.selectedItems = [...filteredFiles.value]; }
-            }, true);
+            window.addEventListener('keydown', handleShortcut, true);
         });
 
         return {
@@ -536,7 +492,7 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, openMobileActions, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchEnd, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

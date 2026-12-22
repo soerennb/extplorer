@@ -17,7 +17,7 @@ function loadApp({ permissions = ['*'] } = {}) {
         // Without a mounted component there is nothing to call the lifecycle hooks.
         Vue: { ...Vue, onMounted() {}, createApp: (value) => { options = value; return { mount() {}, component() {} }; } },
         window, baseUrl: window.baseUrl, console, setTimeout, clearTimeout, URL, URLSearchParams, navigator: { platform: 'Linux' },
-        document: { title: '', getElementById: () => element, querySelector: () => null, addEventListener() {}, documentElement: { getAttribute: () => 'light', setAttribute() {} } },
+        document: { title: '', getElementById: () => element, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { getAttribute: () => 'light', setAttribute() {} } },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
         fetch: async () => ({ ok: true, json: async () => ({}) }), bootstrap: {}, Swal: { fire: async () => ({}) }
     });
@@ -27,7 +27,7 @@ function loadApp({ permissions = ['*'] } = {}) {
     for (const file of own) vm.runInContext(fs.readFileSync(`public/assets/js/${file}`, 'utf8'), context, { filename: file });
     return {
         bindings: options.setup(), store: vm.runInContext('store', context), rules: vm.runInContext('FILE_ACTION_RULES', context),
-        Api: vm.runInContext('Api', context), Swal: context.Swal
+        Api: vm.runInContext('Api', context), Swal: context.Swal, context
     };
 }
 
@@ -164,4 +164,61 @@ test('replacing is only offered with the delete permission', async () => {
         await act(app, 'rename');
         assert.equal(dialogs[0].showDenyButton, offered);
     }
+});
+
+/** Shortcuts with a page that only knows what covers the file list. */
+function shortcuts(app, { cover = false, editing = false } = {}) {
+    const calls = [];
+    app.context.document.querySelector = (selector) => (cover && selector.includes('.modal.show') ? {} : null);
+    const body = app.context.document.body = { tagName: 'BODY' };
+    const none = { isOpen: () => false, handleKey: () => false, close() {} };
+    const handle = vm.runInContext('useKeyboardShortcuts', app.context)({
+        can: () => true, run: (id) => calls.push(id), files: { value: [] }, openHelp: () => calls.push('help'), focusSearch: () => calls.push('search'),
+        editor: { isOpen: () => editing, save: () => calls.push('save') }, palette: { ...none, open: () => calls.push('palette') }, menu: none, sheet: none
+    });
+    const press = (key, extra = {}) => handle({ key, target: body, preventDefault() {}, ...extra });
+    return { press, calls };
+}
+
+test('Enter on a control never opens the selected file', () => {
+    const { press, calls } = shortcuts(loadApp());
+    press('Enter', { target: { tagName: 'BUTTON' } });
+    assert.deepEqual(calls, []);
+    press('Enter');
+    assert.deepEqual(calls, ['open']);
+});
+
+test('shortcuts rest while a dialog or menu covers the files', () => {
+    const { press, calls } = shortcuts(loadApp(), { cover: true, editing: true });
+    for (const key of ['Delete', 'F2', 'e', 'Enter', '?', '/']) press(key);
+    press('k', { ctrlKey: true });
+    assert.deepEqual(calls, []);
+    press('s', { ctrlKey: true });
+    assert.deepEqual(calls, ['save']);
+});
+
+test('the context menu keeps a selection that contains the entry', () => {
+    const { bindings, store } = loadApp();
+    const [a, b, c] = [file('a.txt'), file('b.txt'), file('c.txt')];
+    store.selectedItems = [a, b];
+    bindings.showContextMenu({ clientX: 0, clientY: 0 }, b);
+    assert.equal(store.selectedItems.length, 2);
+    bindings.showContextMenu({ clientX: 0, clientY: 0 }, c);
+    assert.deepEqual(Array.from(store.selectedItems, (item) => item.name), ['c.txt']);
+});
+
+test('moving the finger cancels the long press', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { bindings } = loadApp();
+    const touch = (x) => ({ touches: [{ clientX: x, clientY: 0 }] });
+    bindings.handleTouchStart(touch(0), file('a.txt'));
+    bindings.handleTouchMove(touch(30));
+    t.mock.timers.tick(700);
+    assert.equal(bindings.contextMenu.visible, false);
+    bindings.handleTouchStart(touch(0), file('a.txt'));
+    t.mock.timers.tick(700);
+    assert.equal(bindings.contextMenu.visible, true);
+    let swallowed = false;
+    bindings.handleTouchEnd({ cancelable: true, preventDefault() { swallowed = true; } });
+    assert.equal(swallowed, true);
 });

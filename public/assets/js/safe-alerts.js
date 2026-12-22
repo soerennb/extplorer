@@ -22,4 +22,10 @@
         return fire.apply(this, args);
     };
     Object.defineProperty(Swal, '__extplorerTextAlerts', { value: true });
+
+    // The focus trap of an open Bootstrap dialog listens on the document and would pull the focus
+    // out of a message shown above it.
+    document.addEventListener('focusin', (event) => {
+        if (event.target instanceof Element && event.target.closest('.swal2-container')) event.stopImmediatePropagation();
+    }, true);
 })();

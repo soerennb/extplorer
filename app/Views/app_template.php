@@ -512,8 +512,10 @@
                              @dragleave="file.type === 'dir' ? onDragLeave(file) : null"
                              @drop.prevent="file.type === 'dir' ? onDrop($event, file) : null"
                              @click.stop="handleItemClick($event, file)"
-                             @touchstart="handleTouchStart($event, file)"
+                             @touchstart.passive="handleTouchStart($event, file)"
+                             @touchmove.passive="handleTouchMove"
                              @touchend="handleTouchEnd"
+                             @touchcancel="cancelPress"
                              @dblclick.stop="open(file)"
                              @contextmenu.prevent.stop="showContextMenu($event, file)"
                              @keydown.enter.stop.prevent="open(file)"
@@ -1063,71 +1065,72 @@
 
         <!-- Context Menu -->
         <div v-if="contextMenu.visible"
-             class="dropdown-menu show context-menu">
+             class="dropdown-menu show context-menu"
+             role="menu" tabindex="-1" :aria-label="t('more_actions')" @contextmenu.prevent>
             <template v-if="!store.isTrashMode">
-                <button type="button" class="dropdown-item" @click="run('open')">
-                    <i class="ri-folder-open-line me-2"></i> {{ t('open') || 'Open' }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('open')">
+                    <i class="ri-folder-open-line me-2" aria-hidden="true"></i> {{ t('open') || 'Open' }}
                 </button>
-                <button type="button" v-if="can('edit')" class="dropdown-item d-flex align-items-center" @click="run('edit')" data-testid="context-edit">
-                    <i class="ri-file-edit-line me-2"></i> <span class="flex-grow-1 ms-1">{{ t('edit') || 'Edit' }}</span><kbd class="ms-3">E</kbd>
+                <button type="button" role="menuitem" tabindex="-1" v-if="can('edit')" class="dropdown-item d-flex align-items-center" @click="run('edit')" data-testid="context-edit">
+                    <i class="ri-file-edit-line me-2" aria-hidden="true"></i> <span class="flex-grow-1 ms-1">{{ t('edit') || 'Edit' }}</span><kbd class="ms-3">E</kbd>
                 </button>
-                <button type="button" class="dropdown-item" @click="run('download')">
-                    <i class="ri-download-line me-2"></i> {{ t('download') }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('download')">
+                    <i class="ri-download-line me-2" aria-hidden="true"></i> {{ t('download') }}
                 </button>
-                <button type="button" v-if="can('share')" class="dropdown-item" @click="run('share')">
-                    <i class="ri-share-line me-2"></i> {{ t('share_title') || 'Share' }}
+                <button type="button" role="menuitem" tabindex="-1" v-if="can('share')" class="dropdown-item" @click="run('share')">
+                    <i class="ri-share-line me-2" aria-hidden="true"></i> {{ t('share_title') || 'Share' }}
                 </button>
-                <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item" @click="run('copy')">
-                    <i class="ri-file-copy-line me-2"></i> {{ t('copy') }}
+                <div class="dropdown-divider" role="separator"></div>
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('copy')">
+                    <i class="ri-file-copy-line me-2" aria-hidden="true"></i> {{ t('copy') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="run('cut')">
-                    <i class="ri-scissors-cut-line me-2"></i> {{ t('cut') }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('cut')">
+                    <i class="ri-scissors-cut-line me-2" aria-hidden="true"></i> {{ t('cut') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="run('paste')" :disabled="!can('paste')">
-                    <i class="ri-clipboard-line me-2"></i> {{ t('paste') }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('paste')" :disabled="!can('paste')">
+                    <i class="ri-clipboard-line me-2" aria-hidden="true"></i> {{ t('paste') }}
                 </button>
-                <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item" @click="run('rename')">
-                    <i class="ri-edit-line me-2"></i> {{ t('rename') }}
+                <div class="dropdown-divider" role="separator"></div>
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('rename')">
+                    <i class="ri-edit-line me-2" aria-hidden="true"></i> {{ t('rename') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="run('perms')">
-                    <i class="ri-lock-2-line me-2"></i> {{ t('perms') }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('perms')">
+                    <i class="ri-lock-2-line me-2" aria-hidden="true"></i> {{ t('perms') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="run('properties')">
-                    <i class="ri-information-line me-2"></i> {{ t('properties') }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('properties')">
+                    <i class="ri-information-line me-2" aria-hidden="true"></i> {{ t('properties') }}
                 </button>
-                <button type="button" v-if="can('history')" class="dropdown-item" @click="run('history')">
-                    <i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}
+                <button type="button" role="menuitem" tabindex="-1" v-if="can('history')" class="dropdown-item" @click="run('history')">
+                    <i class="ri-history-line me-2" aria-hidden="true"></i> {{ t('version_history') || 'Version History' }}
                 </button>
                 <template v-if="contextMenu.file && contextMenu.file.type === 'dir' && contextMenu.file.path">
-                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-divider" role="separator"></div>
                     <div class="dropdown-header">{{ t('folder_color') || 'Folder colour' }}</div>
                     <div class="folder-color-picker px-2 pb-1" role="group" :aria-label="t('folder_color') || 'Folder colour'">
-                    <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button"
+                    <button v-for="c in folderColorOptions" :key="c.key || 'default'" type="button" role="menuitemradio" tabindex="-1"
                             class="folder-swatch" :class="c.key ? 'folder-c-' + c.key : 'folder-c-default'"
-                            :aria-pressed="folderColorOf(contextMenu.file) === c.key ? 'true' : 'false'"
+                            :aria-checked="folderColorOf(contextMenu.file) === c.key ? 'true' : 'false'"
                             :aria-label="c.label" :title="c.label"
                             @click.stop="setFolderColor(contextMenu.file, c.key)">
                         <i v-if="folderColorOf(contextMenu.file) === c.key" class="ri-check-line" aria-hidden="true"></i>
                     </button>
                 </div>
                 </template>
-                <div class="dropdown-divider"></div>
-                <button type="button" v-if="can('delete')" class="dropdown-item text-danger" @click="run('delete')">
-                    <i class="ri-delete-bin-line me-2"></i> {{ t('delete') }}
+                <div class="dropdown-divider" role="separator"></div>
+                <button type="button" role="menuitem" tabindex="-1" v-if="can('delete')" class="dropdown-item text-danger" @click="run('delete')">
+                    <i class="ri-delete-bin-line me-2" aria-hidden="true"></i> {{ t('delete') }}
                 </button>
             </template>
             <template v-else>
-                <button type="button" class="dropdown-item text-success" @click="run('restore')">
-                    <i class="ri-restart-line me-2"></i> {{ t('restore') || 'Restore' }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item text-success" @click="run('restore')">
+                    <i class="ri-restart-line me-2" aria-hidden="true"></i> {{ t('restore') || 'Restore' }}
                 </button>
-                <button type="button" class="dropdown-item" @click="run('properties')">
-                    <i class="ri-information-line me-2"></i> {{ t('properties') }}
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item" @click="run('properties')">
+                    <i class="ri-information-line me-2" aria-hidden="true"></i> {{ t('properties') }}
                 </button>
-                <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item text-danger" @click="run('delete-permanent')">
-                    <i class="ri-delete-bin-2-line me-2"></i> {{ t('delete_perm') || 'Delete Permanently' }}
+                <div class="dropdown-divider" role="separator"></div>
+                <button type="button" role="menuitem" tabindex="-1" class="dropdown-item text-danger" @click="run('delete-permanent')">
+                    <i class="ri-delete-bin-2-line me-2" aria-hidden="true"></i> {{ t('delete_perm') || 'Delete Permanently' }}
                 </button>
             </template>
         </div>
