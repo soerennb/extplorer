@@ -182,10 +182,10 @@
         <!-- Toolbar -->
         <div class="bg-body-tertiary border-bottom p-2 d-flex gap-1 gap-md-2 align-items-center flex-wrap app-toolbar">
             <template v-if="!store.isTrashMode">
-                <button class="btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="createFolder" :disabled="store.isLoading" :title="t('new_folder')" data-testid="create-folder">
+                <button class="btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="run('new-folder')" :disabled="!can('new-folder')" :title="t('new_folder')" data-testid="create-folder">
                     <i class="ri-folder-add-line" aria-hidden="true"></i><span class="d-none d-md-inline">{{ t('new_folder') }}</span>
                 </button>
-                <button class="btn btn-primary btn-sm btn-icon-label app-toolbar-primary" @click="uploadFile" :disabled="store.isLoading || !canUploadHere" :title="canUploadHere ? t('upload') : t('upload_select_target_folder')" data-testid="upload">
+                <button class="btn btn-primary btn-sm btn-icon-label app-toolbar-primary" @click="run('upload')" :disabled="!can('upload')" :title="canUploadHere ? t('upload') : t('upload_select_target_folder')" data-testid="upload">
                     <i class="ri-upload-cloud-2-line" aria-hidden="true"></i><span>{{ t('upload') }}</span>
                 </button>
                 <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label selection-mode-toggle" :class="{ active: store.selectionMode }" @click="store.toggleSelectionMode()" :aria-pressed="store.selectionMode ? 'true' : 'false'" :title="store.selectionMode ? (t('done_selecting') || 'Done') : (t('select_multiple') || 'Select')" data-testid="selection-mode-toggle">
@@ -194,7 +194,7 @@
 
                 <div class="vr mx-1 d-none d-sm-block"></div>
 
-                <button class="btn btn-outline-success btn-sm btn-icon-label d-none d-sm-inline-flex" @click="paste" :disabled="store.isLoading || store.clipboard.items.length === 0" :title="t('paste')">
+                <button class="btn btn-outline-success btn-sm btn-icon-label d-none d-sm-inline-flex" @click="run('paste')" :disabled="!can('paste')" :title="t('paste')">
                     <i class="ri-clipboard-line" aria-hidden="true"></i>
                     <span class="d-none d-md-inline">{{ t('paste') }}</span>
                     <span v-if="store.clipboard.items.length > 0" class="badge bg-success">{{ store.clipboard.items.length }}</span>
@@ -213,41 +213,41 @@
                         <span class="d-none">{{ t('more_actions') }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li class="d-sm-none"><button type="button" class="dropdown-item" @click="createFolder" :disabled="store.isLoading">
+                        <li class="d-sm-none"><button type="button" class="dropdown-item" @click="run('new-folder')" :disabled="!can('new-folder')">
                             <i class="ri-folder-add-line me-2" aria-hidden="true"></i> {{ t('new_folder') }}
                         </button></li>
-                        <li class="d-sm-none"><button type="button" class="dropdown-item" @click="paste" :disabled="store.isLoading || store.clipboard.items.length === 0">
+                        <li class="d-sm-none"><button type="button" class="dropdown-item" @click="run('paste')" :disabled="!can('paste')">
                             <i class="ri-clipboard-line me-2" aria-hidden="true"></i> {{ t('paste') }}
                         </button></li>
                         <li class="d-sm-none"><hr class="dropdown-divider"></li>
                         <li><div class="dropdown-header">{{ t('section_file') || 'File' }}</div></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1" @click="downloadSelected">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('download')" @click="run('download')">
                             <i class="ri-download-line me-2" aria-hidden="true"></i> {{ t('download') }}
                         </button></li>
-                        <li><button type="button" class="dropdown-item d-flex align-items-center" :disabled="store.selectedItems.length !== 1" @click="renameSelected" data-testid="toolbar-rename">
+                        <li><button type="button" class="dropdown-item d-flex align-items-center" :disabled="!can('rename')" @click="run('rename')" data-testid="toolbar-rename">
                             <i class="ri-edit-line me-2" aria-hidden="true"></i><span class="flex-grow-1">{{ t('rename') }}</span><kbd class="d-none d-sm-inline">F2</kbd>
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1 || !supports(store.selectedItems[0], 'share')" @click="openShare">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('share')" @click="run('share')">
                             <i class="ri-share-line me-2" aria-hidden="true"></i> {{ t('share') }}
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length === 0" @click="chmodSelected">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('perms')" @click="run('perms')">
                             <i class="ri-lock-2-line me-2" aria-hidden="true"></i> {{ t('perms') }}
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length === 0" @click="showProperties">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('properties')" @click="run('properties')">
                             <i class="ri-information-line me-2" aria-hidden="true"></i> {{ t('properties') }}
                         </button></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><div class="dropdown-header">{{ t('section_archive') || 'Archive' }}</div></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 2" @click="diffSelected">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('diff')" @click="run('diff')">
                             <i class="ri-git-merge-line me-2" aria-hidden="true"></i> {{ t('compare') || 'Compare' }}
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length === 0" @click="createArchive">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('archive')" @click="run('archive')">
                             <i class="ri-file-zip-line me-2" aria-hidden="true"></i> {{ t('archive') }}
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1 || !isArchive(store.selectedItems[0])" @click="extractArchive">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('extract')" @click="run('extract')">
                             <i class="ri-folder-zip-line me-2" aria-hidden="true"></i> {{ t('extract') }}
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="store.selectedItems.length !== 1 || store.selectedItems[0].type === 'dir' || !supports(store.selectedItems[0], 'versions')" @click="openHistory">
+                        <li><button type="button" class="dropdown-item" :disabled="!can('history')" @click="run('history')">
                             <i class="ri-history-line me-2" aria-hidden="true"></i> {{ t('version_history') }}
                         </button></li>
                         <li><hr class="dropdown-divider"></li>
@@ -453,10 +453,10 @@
                             <i class="ri-close-circle-line me-1"></i> {{ t('clear_search') || 'Clear search' }}
                         </button>
                         <div v-else-if="!store.isTrashMode" class="d-flex flex-wrap justify-content-center gap-2">
-                            <button v-if="canUploadHere" type="button" class="btn btn-primary btn-sm btn-icon-label" @click="uploadFile" data-testid="empty-upload">
+                            <button v-if="can('upload')" type="button" class="btn btn-primary btn-sm btn-icon-label" @click="run('upload')" data-testid="empty-upload">
                                 <i class="ri-upload-cloud-2-line" aria-hidden="true"></i><span>{{ t('upload_files') || 'Upload files' }}</span>
                             </button>
-                            <button type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="createFolder" :disabled="store.isLoading" data-testid="empty-create-folder">
+                            <button type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="run('new-folder')" :disabled="!can('new-folder')" data-testid="empty-create-folder">
                                 <i class="ri-folder-add-line" aria-hidden="true"></i><span>{{ t('new_folder') || 'New folder' }}</span>
                             </button>
                         </div>
@@ -627,13 +627,13 @@
                 </div>
                     </template>
                     <div class="d-grid gap-2">
-                        <button v-if="!detailsItem.isBulk && isEditable(detailsItem)" class="btn btn-primary btn-sm" @click="editSelected" data-testid="details-edit">
+                        <button v-if="can('edit')" class="btn btn-primary btn-sm" @click="run('edit')" data-testid="details-edit">
                             <i class="ri-file-edit-line me-1" aria-hidden="true"></i>{{ t('edit') }}
                         </button>
-                        <button class="btn btn-outline-primary btn-sm" @click="showProperties" :disabled="store.selectedItems.length === 0">
+                        <button class="btn btn-outline-primary btn-sm" @click="run('properties')" :disabled="!can('properties')">
                             <i class="ri-information-line me-1" aria-hidden="true"></i>{{ t('properties') }}
                         </button>
-                        <button v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share')" class="btn btn-outline-primary btn-sm" @click="openShare" :disabled="store.isTrashMode">
+                        <button v-if="can('share')" class="btn btn-outline-primary btn-sm" @click="run('share')">
                             <i class="ri-share-line me-1" aria-hidden="true"></i>{{ t('share') }}
                         </button>
                     </div>
@@ -665,44 +665,44 @@
 
             <div class="selection-dock-actions">
                 <template v-if="store.isTrashMode">
-                    <button type="button" class="btn btn-success btn-sm btn-icon-label" @click="restoreSelected" data-testid="selection-restore" :aria-label="t('restore')">
+                    <button type="button" class="btn btn-success btn-sm btn-icon-label" @click="run('restore')" data-testid="selection-restore" :aria-label="t('restore')">
                         <i class="ri-restart-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('restore') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="deletePermanent" :aria-label="t('delete_perm')" data-testid="selection-delete-permanent">
+                    <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="run('delete-permanent')" :aria-label="t('delete_perm')" data-testid="selection-delete-permanent">
                         <i class="ri-delete-bin-2-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('delete_perm') }}</span>
                     </button>
                 </template>
 
                 <template v-else>
-                    <button v-if="store.selectedItems.length === 1"
+                    <button v-if="can('download')"
                             type="button"
                             class="btn btn-primary btn-sm btn-icon-label"
-                            @click="downloadSelected"
+                            @click="run('download')"
                             :aria-label="t('download')"
                             data-testid="selection-download">
                         <i class="ri-download-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('download') }}</span>
                     </button>
-                    <button v-if="store.selectedItems.length === 1 && isEditable(store.selectedItems[0])"
+                    <button v-if="can('edit')"
                             type="button"
                             class="btn btn-outline-secondary btn-sm btn-icon-label selection-dock-edit"
-                            @click="editSelected"
+                            @click="run('edit')"
                             :aria-label="t('edit')"
                             data-testid="selection-edit">
                         <i class="ri-file-edit-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('edit') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="copySelected" :aria-label="t('copy')" data-testid="selection-copy">
+                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('copy')" :aria-label="t('copy')" data-testid="selection-copy">
                         <i class="ri-file-copy-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('copy') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="cutSelected" :aria-label="t('cut')">
+                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('cut')" :aria-label="t('cut')">
                         <i class="ri-scissors-cut-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('cut') }}</span>
                     </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="deleteSelected" :disabled="!store.selectedItems.every(f => supports(f, 'trash'))" :aria-label="t('delete')" data-testid="selection-delete">
+                    <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="run('delete')" :disabled="!can('delete')" :aria-label="t('delete')" data-testid="selection-delete">
                         <i class="ri-delete-bin-line" aria-hidden="true"></i>
                         <span class="selection-dock-label">{{ t('delete') }}</span>
                     </button>
@@ -979,25 +979,25 @@
                 <div class="mobile-actions-body">
                     <template v-if="!store.isTrashMode">
                         <div class="mobile-actions-grid mobile-actions-quick">
-                            <button v-if="store.selectedItems.length === 1" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="closeMobileActions(); downloadSelected()">
+                            <button v-if="can('download')" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="run('download')">
                                 <i class="ri-download-line act-ic act-ic--blue" aria-hidden="true"></i>{{ t('download') }}
                             </button>
-                            <button v-if="store.selectedItems.length === 1 && isEditable(store.selectedItems[0])" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); editSelected()" data-testid="mobile-edit">
+                            <button v-if="can('edit')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('edit')" data-testid="mobile-edit">
                                 <i class="ri-file-edit-line act-ic act-ic--purple" aria-hidden="true"></i>{{ t('edit') }}
                             </button>
-                            <button v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share')" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="closeMobileActions(); openShare()">
+                            <button v-if="can('share')" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="run('share')">
                                 <i class="ri-share-line act-ic act-ic--teal" aria-hidden="true"></i>{{ t('share') }}
                             </button>
-                            <button v-if="store.selectedItems.length === 1" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); renameSelected()">
+                            <button v-if="can('rename')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('rename')">
                                 <i class="ri-edit-line act-ic act-ic--orange" aria-hidden="true"></i>{{ t('rename') }}
                             </button>
-                            <button v-if="store.selectedItems.length > 0 && store.selectedItems.every(f => supports(f, 'trash'))" type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="closeMobileActions(); deleteSelected()">
+                            <button v-if="can('delete')" type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="run('delete')">
                                 <i class="ri-delete-bin-line" aria-hidden="true"></i>{{ t('delete') }}
                             </button>
-                            <button v-if="!store.isLoading" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); createFolder()">
+                            <button v-if="can('new-folder')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('new-folder')">
                                 <i class="ri-folder-add-line act-ic act-ic--blue" aria-hidden="true"></i>{{ t('new_folder') }}
                             </button>
-                            <button v-if="store.clipboard.items.length > 0 && !store.isLoading" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); paste()">
+                            <button v-if="can('paste')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('paste')">
                                 <i class="ri-clipboard-line act-ic act-ic--green" aria-hidden="true"></i>{{ t('paste') }}
                             </button>
                         </div>
@@ -1017,16 +1017,16 @@
                         <details class="mobile-actions-group">
                             <summary>{{ t('section_file') || 'File' }}</summary>
                             <div class="mobile-actions-grid">
-                                <button v-if="store.selectedItems.length > 0" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); showProperties()">
+                                <button v-if="can('properties')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('properties')">
                                     <i class="ri-information-line" aria-hidden="true"></i>{{ t('properties') }}
                                 </button>
-                                <button v-if="store.selectedItems.length > 0" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); chmodSelected()">
+                                <button v-if="can('perms')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('perms')">
                                     <i class="ri-lock-2-line" aria-hidden="true"></i>{{ t('perms') }}
                                 </button>
-                                <button v-if="store.selectedItems.length === 2" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); diffSelected()">
+                                <button v-if="can('diff')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('diff')">
                                     <i class="ri-git-merge-line" aria-hidden="true"></i>{{ t('compare') || 'Compare' }}
                                 </button>
-                                <button v-if="store.selectedItems.length === 1 && supports(store.selectedItems[0], 'versions')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); openHistory()">
+                                <button v-if="can('history')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('history')">
                                     <i class="ri-history-line" aria-hidden="true"></i>{{ t('version_history') }}
                                 </button>
                             </div>
@@ -1034,10 +1034,10 @@
                         <details class="mobile-actions-group">
                             <summary>{{ t('section_archive') || 'Archive' }}</summary>
                             <div class="mobile-actions-grid">
-                                <button v-if="store.selectedItems.length > 0" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); createArchive()">
+                                <button v-if="can('archive')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('archive')">
                                     <i class="ri-file-zip-line" aria-hidden="true"></i>{{ t('archive') }}
                                 </button>
-                                <button v-if="store.selectedItems.length === 1 && isArchive(store.selectedItems[0])" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="closeMobileActions(); extractArchive()">
+                                <button v-if="can('extract')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('extract')">
                                     <i class="ri-folder-zip-line" aria-hidden="true"></i>{{ t('extract') }}
                                 </button>
                             </div>
@@ -1065,39 +1065,39 @@
         <div v-if="contextMenu.visible"
              class="dropdown-menu show context-menu">
             <template v-if="!store.isTrashMode">
-                <button type="button" class="dropdown-item" @click="cmAction('open')">
+                <button type="button" class="dropdown-item" @click="run('open')">
                     <i class="ri-folder-open-line me-2"></i> {{ t('open') || 'Open' }}
                 </button>
-                <button type="button" v-if="isEditable(contextMenu.file)" class="dropdown-item d-flex align-items-center" @click="cmAction('edit')" data-testid="context-edit">
+                <button type="button" v-if="can('edit')" class="dropdown-item d-flex align-items-center" @click="run('edit')" data-testid="context-edit">
                     <i class="ri-file-edit-line me-2"></i> <span class="flex-grow-1 ms-1">{{ t('edit') || 'Edit' }}</span><kbd class="ms-3">E</kbd>
                 </button>
-                <button type="button" class="dropdown-item" @click="cmAction('download')">
+                <button type="button" class="dropdown-item" @click="run('download')">
                     <i class="ri-download-line me-2"></i> {{ t('download') }}
                 </button>
-                <button type="button" v-if="supports(contextMenu.file, 'share')" class="dropdown-item" @click="cmAction('share')">
+                <button type="button" v-if="can('share')" class="dropdown-item" @click="run('share')">
                     <i class="ri-share-line me-2"></i> {{ t('share_title') || 'Share' }}
                 </button>
                 <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item" @click="cmAction('copy')">
+                <button type="button" class="dropdown-item" @click="run('copy')">
                     <i class="ri-file-copy-line me-2"></i> {{ t('copy') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="cmAction('cut')">
+                <button type="button" class="dropdown-item" @click="run('cut')">
                     <i class="ri-scissors-cut-line me-2"></i> {{ t('cut') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="cmAction('paste')" :disabled="store.isLoading || store.clipboard.items.length === 0">
+                <button type="button" class="dropdown-item" @click="run('paste')" :disabled="!can('paste')">
                     <i class="ri-clipboard-line me-2"></i> {{ t('paste') }}
                 </button>
                 <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item" @click="cmAction('rename')">
+                <button type="button" class="dropdown-item" @click="run('rename')">
                     <i class="ri-edit-line me-2"></i> {{ t('rename') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="cmAction('perms')">
+                <button type="button" class="dropdown-item" @click="run('perms')">
                     <i class="ri-lock-2-line me-2"></i> {{ t('perms') }}
                 </button>
-                <button type="button" class="dropdown-item" @click="cmAction('properties')">
+                <button type="button" class="dropdown-item" @click="run('properties')">
                     <i class="ri-information-line me-2"></i> {{ t('properties') }}
                 </button>
-                <button type="button" v-if="contextMenu.file && contextMenu.file.type !== 'dir' && supports(contextMenu.file, 'versions')" class="dropdown-item" @click="cmAction('history')">
+                <button type="button" v-if="can('history')" class="dropdown-item" @click="run('history')">
                     <i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}
                 </button>
                 <template v-if="contextMenu.file && contextMenu.file.type === 'dir' && contextMenu.file.path">
@@ -1114,19 +1114,19 @@
                 </div>
                 </template>
                 <div class="dropdown-divider"></div>
-                <button type="button" v-if="supports(contextMenu.file, 'trash')" class="dropdown-item text-danger" @click="cmAction('delete')">
+                <button type="button" v-if="can('delete')" class="dropdown-item text-danger" @click="run('delete')">
                     <i class="ri-delete-bin-line me-2"></i> {{ t('delete') }}
                 </button>
             </template>
             <template v-else>
-                <button type="button" class="dropdown-item text-success" @click="cmAction('restore')">
+                <button type="button" class="dropdown-item text-success" @click="run('restore')">
                     <i class="ri-restart-line me-2"></i> {{ t('restore') || 'Restore' }}
                 </button>
-                <button type="button" class="dropdown-item" @click="cmAction('properties')">
+                <button type="button" class="dropdown-item" @click="run('properties')">
                     <i class="ri-information-line me-2"></i> {{ t('properties') }}
                 </button>
                 <div class="dropdown-divider"></div>
-                <button type="button" class="dropdown-item text-danger" @click="cmAction('delete_perm')">
+                <button type="button" class="dropdown-item text-danger" @click="run('delete-permanent')">
                     <i class="ri-delete-bin-2-line me-2"></i> {{ t('delete_perm') || 'Delete Permanently' }}
                 </button>
             </template>

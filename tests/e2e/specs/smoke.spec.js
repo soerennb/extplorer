@@ -423,6 +423,48 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await assertCleanBrowser();
 });
 
+/** Context menu, command palette and shortcuts start the same actions on the selected folder. */
+async function verifyActionMenus(page, folderName) {
+  const dialog = page.locator(".swal2-popup");
+  const contextMenu = page.locator(".context-menu");
+  await fileItem(page, folderName).click({ button: "right" });
+  await expect(contextMenu).toBeVisible();
+  await expect(contextMenu.getByTestId("context-edit")).toHaveCount(0);
+  await contextMenu.getByRole("button", { name: "Permissions" }).click();
+  await expect(contextMenu).toHaveCount(0);
+  await dialog.locator('[data-perm-preset="700"]').click();
+  await expect(dialog.locator("#swal-perms-mode")).toHaveValue("700");
+  await expect(dialog.locator("#swal-perms-preview")).toContainText("rwx");
+  await dialog.locator(".swal2-cancel").click();
+  await expect(dialog).toHaveCount(0);
+
+  const runCommand = async (label) => {
+    await page.keyboard.press("Control+k");
+    await page.locator("#commandPaletteSearch").fill(label);
+    await expect(page.locator(".command-palette-item").first()).toContainText(label);
+    await page.locator("#commandPaletteSearch").press("Enter");
+    await expect(page.locator(".command-palette")).toHaveCount(0);
+  };
+  await runCommand("Properties");
+  await expect(page.locator("#propModal")).toBeVisible();
+  await page.locator("#propModal .btn-close").click();
+  await expect(page.locator("#propModal")).toBeHidden();
+
+  await runCommand("Rename");
+  await expect(dialog.locator(".swal2-input")).toHaveValue(folderName);
+  await dialog.locator(".swal2-cancel").click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.keyboard.press("F2");
+  await expect(dialog.locator(".swal2-input")).toHaveValue(folderName);
+  await dialog.locator(".swal2-cancel").click();
+  await expect(dialog).toHaveCount(0);
+  await page.keyboard.press("?");
+  await expect(dialog).toContainText("Ctrl+K");
+  await confirmDialog(page);
+  await expect(dialog).toHaveCount(0);
+}
+
 test("local user can copy a folder with nested contents", async ({ page }) => {
   const assertCleanBrowser = await monitorPage(page);
   const suffix = Date.now().toString(36);
@@ -450,6 +492,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
   await page.getByTestId("go-up").click();
   await expect(fileItem(page, sourceName)).toBeVisible();
+  await verifyActionMenus(page, sourceName);
   await fileItem(page, sourceName).click();
   await page.getByTestId("selection-copy").click();
 

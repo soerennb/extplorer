@@ -1034,6 +1034,19 @@
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/FileTree.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/app-render.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/app-dialogs.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-types.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/permissions-dialog.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/help-dialog.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-operations.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-properties.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-editor.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-search.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-actions.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/command-palette.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/context-menu.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/trash.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/transfer-access.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-preview.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-drag-drop.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/app.js?v=' . config('App')->version) ?>"></script>

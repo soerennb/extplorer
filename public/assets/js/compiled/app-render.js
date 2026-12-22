@@ -339,7 +339,7 @@ const _hoisted_224 = {
 const _hoisted_225 = { class: "d-grid gap-2" }
 const _hoisted_226 = ["onClick"]
 const _hoisted_227 = ["onClick", "disabled"]
-const _hoisted_228 = ["onClick", "disabled"]
+const _hoisted_228 = ["onClick"]
 const _hoisted_229 = { class: "app-footer" }
 const _hoisted_230 = ["aria-label"]
 const _hoisted_231 = {
@@ -1133,8 +1133,8 @@ return function render(_ctx, _cache) {
           ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
               _createElementVNode("button", {
                 class: "btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex",
-                onClick: createFolder,
-                disabled: store.isLoading,
+                onClick: $event => (run('new-folder')),
+                disabled: !can('new-folder'),
                 title: t('new_folder'),
                 "data-testid": "create-folder"
               }, [
@@ -1146,8 +1146,8 @@ return function render(_ctx, _cache) {
               ], 8 /* PROPS */, _hoisted_65),
               _createElementVNode("button", {
                 class: "btn btn-primary btn-sm btn-icon-label app-toolbar-primary",
-                onClick: uploadFile,
-                disabled: store.isLoading || !canUploadHere,
+                onClick: $event => (run('upload')),
+                disabled: !can('upload'),
                 title: canUploadHere ? t('upload') : t('upload_select_target_folder'),
                 "data-testid": "upload"
               }, [
@@ -1174,8 +1174,8 @@ return function render(_ctx, _cache) {
               _cache[50] || (_cache[50] = _createElementVNode("div", { class: "vr mx-1 d-none d-sm-block" }, null, -1 /* CACHED */)),
               _createElementVNode("button", {
                 class: "btn btn-outline-success btn-sm btn-icon-label d-none d-sm-inline-flex",
-                onClick: paste,
-                disabled: store.isLoading || store.clipboard.items.length === 0,
+                onClick: $event => (run('paste')),
+                disabled: !can('paste'),
                 title: t('paste')
               }, [
                 _cache[30] || (_cache[30] = _createElementVNode("i", {
@@ -1221,8 +1221,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      onClick: createFolder,
-                      disabled: store.isLoading
+                      onClick: $event => (run('new-folder')),
+                      disabled: !can('new-folder')
                     }, [
                       _cache[34] || (_cache[34] = _createElementVNode("i", {
                         class: "ri-folder-add-line me-2",
@@ -1235,8 +1235,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      onClick: paste,
-                      disabled: store.isLoading || store.clipboard.items.length === 0
+                      onClick: $event => (run('paste')),
+                      disabled: !can('paste')
                     }, [
                       _cache[35] || (_cache[35] = _createElementVNode("i", {
                         class: "ri-clipboard-line me-2",
@@ -1255,8 +1255,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length !== 1,
-                      onClick: downloadSelected
+                      disabled: !can('download'),
+                      onClick: $event => (run('download'))
                     }, [
                       _cache[36] || (_cache[36] = _createElementVNode("i", {
                         class: "ri-download-line me-2",
@@ -1269,8 +1269,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item d-flex align-items-center",
-                      disabled: store.selectedItems.length !== 1,
-                      onClick: renameSelected,
+                      disabled: !can('rename'),
+                      onClick: $event => (run('rename')),
                       "data-testid": "toolbar-rename"
                     }, [
                       _cache[37] || (_cache[37] = _createElementVNode("i", {
@@ -1285,8 +1285,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length !== 1 || !supports(store.selectedItems[0], 'share'),
-                      onClick: openShare
+                      disabled: !can('share'),
+                      onClick: $event => (run('share'))
                     }, [
                       _cache[39] || (_cache[39] = _createElementVNode("i", {
                         class: "ri-share-line me-2",
@@ -1299,8 +1299,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length === 0,
-                      onClick: chmodSelected
+                      disabled: !can('perms'),
+                      onClick: $event => (run('perms'))
                     }, [
                       _cache[40] || (_cache[40] = _createElementVNode("i", {
                         class: "ri-lock-2-line me-2",
@@ -1313,8 +1313,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length === 0,
-                      onClick: showProperties
+                      disabled: !can('properties'),
+                      onClick: $event => (run('properties'))
                     }, [
                       _cache[41] || (_cache[41] = _createElementVNode("i", {
                         class: "ri-information-line me-2",
@@ -1333,8 +1333,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length !== 2,
-                      onClick: diffSelected
+                      disabled: !can('diff'),
+                      onClick: $event => (run('diff'))
                     }, [
                       _cache[42] || (_cache[42] = _createElementVNode("i", {
                         class: "ri-git-merge-line me-2",
@@ -1347,8 +1347,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length === 0,
-                      onClick: createArchive
+                      disabled: !can('archive'),
+                      onClick: $event => (run('archive'))
                     }, [
                       _cache[43] || (_cache[43] = _createElementVNode("i", {
                         class: "ri-file-zip-line me-2",
@@ -1361,8 +1361,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length !== 1 || !isArchive(store.selectedItems[0]),
-                      onClick: extractArchive
+                      disabled: !can('extract'),
+                      onClick: $event => (run('extract'))
                     }, [
                       _cache[44] || (_cache[44] = _createElementVNode("i", {
                         class: "ri-folder-zip-line me-2",
@@ -1375,8 +1375,8 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "button",
                       class: "dropdown-item",
-                      disabled: store.selectedItems.length !== 1 || store.selectedItems[0].type === 'dir' || !supports(store.selectedItems[0], 'versions'),
-                      onClick: openHistory
+                      disabled: !can('history'),
+                      onClick: $event => (run('history'))
                     }, [
                       _cache[45] || (_cache[45] = _createElementVNode("i", {
                         class: "ri-history-line me-2",
@@ -1823,12 +1823,12 @@ return function render(_ctx, _cache) {
                             ], 8 /* PROPS */, _hoisted_159))
                           : (!store.isTrashMode)
                             ? (_openBlock(), _createElementBlock("div", _hoisted_160, [
-                                canUploadHere
+                                (can('upload'))
                                   ? (_openBlock(), _createElementBlock("button", {
                                       key: 0,
                                       type: "button",
                                       class: "btn btn-primary btn-sm btn-icon-label",
-                                      onClick: uploadFile,
+                                      onClick: $event => (run('upload')),
                                       "data-testid": "empty-upload"
                                     }, [
                                       _cache[72] || (_cache[72] = _createElementVNode("i", {
@@ -1841,8 +1841,8 @@ return function render(_ctx, _cache) {
                                 _createElementVNode("button", {
                                   type: "button",
                                   class: "btn btn-outline-primary btn-sm btn-icon-label",
-                                  onClick: createFolder,
-                                  disabled: store.isLoading,
+                                  onClick: $event => (run('new-folder')),
+                                  disabled: !can('new-folder'),
                                   "data-testid": "empty-create-folder"
                                 }, [
                                   _cache[73] || (_cache[73] = _createElementVNode("i", {
@@ -2238,11 +2238,11 @@ return function render(_ctx, _cache) {
                         ], 64 /* STABLE_FRAGMENT */))
                       : _createCommentVNode("v-if", true),
                     _createElementVNode("div", _hoisted_225, [
-                      (!detailsItem.isBulk && isEditable(detailsItem))
+                      (can('edit'))
                         ? (_openBlock(), _createElementBlock("button", {
                             key: 0,
                             class: "btn btn-primary btn-sm",
-                            onClick: editSelected,
+                            onClick: $event => (run('edit')),
                             "data-testid": "details-edit"
                           }, [
                             _cache[80] || (_cache[80] = _createElementVNode("i", {
@@ -2254,8 +2254,8 @@ return function render(_ctx, _cache) {
                         : _createCommentVNode("v-if", true),
                       _createElementVNode("button", {
                         class: "btn btn-outline-primary btn-sm",
-                        onClick: showProperties,
-                        disabled: store.selectedItems.length === 0
+                        onClick: $event => (run('properties')),
+                        disabled: !can('properties')
                       }, [
                         _cache[81] || (_cache[81] = _createElementVNode("i", {
                           class: "ri-information-line me-1",
@@ -2263,12 +2263,11 @@ return function render(_ctx, _cache) {
                         }, null, -1 /* CACHED */)),
                         _createTextVNode(_toDisplayString(t('properties')), 1 /* TEXT */)
                       ], 8 /* PROPS */, _hoisted_227),
-                      (store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share'))
+                      (can('share'))
                         ? (_openBlock(), _createElementBlock("button", {
                             key: 1,
                             class: "btn btn-outline-primary btn-sm",
-                            onClick: openShare,
-                            disabled: store.isTrashMode
+                            onClick: $event => (run('share'))
                           }, [
                             _cache[82] || (_cache[82] = _createElementVNode("i", {
                               class: "ri-share-line me-1",
@@ -2322,7 +2321,7 @@ return function render(_ctx, _cache) {
                       _createElementVNode("button", {
                         type: "button",
                         class: "btn btn-success btn-sm btn-icon-label",
-                        onClick: restoreSelected,
+                        onClick: $event => (run('restore')),
                         "data-testid": "selection-restore",
                         "aria-label": t('restore')
                       }, [
@@ -2335,7 +2334,7 @@ return function render(_ctx, _cache) {
                       _createElementVNode("button", {
                         type: "button",
                         class: "btn btn-outline-danger btn-sm btn-icon-label",
-                        onClick: deletePermanent,
+                        onClick: $event => (run('delete-permanent')),
                         "aria-label": t('delete_perm'),
                         "data-testid": "selection-delete-permanent"
                       }, [
@@ -2347,12 +2346,12 @@ return function render(_ctx, _cache) {
                       ], 8 /* PROPS */, _hoisted_237)
                     ], 64 /* STABLE_FRAGMENT */))
                   : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                      (store.selectedItems.length === 1)
+                      (can('download'))
                         ? (_openBlock(), _createElementBlock("button", {
                             key: 0,
                             type: "button",
                             class: "btn btn-primary btn-sm btn-icon-label",
-                            onClick: downloadSelected,
+                            onClick: $event => (run('download')),
                             "aria-label": t('download'),
                             "data-testid": "selection-download"
                           }, [
@@ -2363,12 +2362,12 @@ return function render(_ctx, _cache) {
                             _createElementVNode("span", _hoisted_240, _toDisplayString(t('download')), 1 /* TEXT */)
                           ], 8 /* PROPS */, _hoisted_239))
                         : _createCommentVNode("v-if", true),
-                      (store.selectedItems.length === 1 && isEditable(store.selectedItems[0]))
+                      (can('edit'))
                         ? (_openBlock(), _createElementBlock("button", {
                             key: 1,
                             type: "button",
                             class: "btn btn-outline-secondary btn-sm btn-icon-label selection-dock-edit",
-                            onClick: editSelected,
+                            onClick: $event => (run('edit')),
                             "aria-label": t('edit'),
                             "data-testid": "selection-edit"
                           }, [
@@ -2382,7 +2381,7 @@ return function render(_ctx, _cache) {
                       _createElementVNode("button", {
                         type: "button",
                         class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                        onClick: copySelected,
+                        onClick: $event => (run('copy')),
                         "aria-label": t('copy'),
                         "data-testid": "selection-copy"
                       }, [
@@ -2395,7 +2394,7 @@ return function render(_ctx, _cache) {
                       _createElementVNode("button", {
                         type: "button",
                         class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                        onClick: cutSelected,
+                        onClick: $event => (run('cut')),
                         "aria-label": t('cut')
                       }, [
                         _cache[90] || (_cache[90] = _createElementVNode("i", {
@@ -2407,8 +2406,8 @@ return function render(_ctx, _cache) {
                       _createElementVNode("button", {
                         type: "button",
                         class: "btn btn-outline-danger btn-sm btn-icon-label",
-                        onClick: deleteSelected,
-                        disabled: !store.selectedItems.every(f => supports(f, 'trash')),
+                        onClick: $event => (run('delete')),
+                        disabled: !can('delete'),
                         "aria-label": t('delete'),
                         "data-testid": "selection-delete"
                       }, [
@@ -2970,12 +2969,12 @@ return function render(_ctx, _cache) {
                 (!store.isTrashMode)
                   ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
                       _createElementVNode("div", _hoisted_367, [
-                        (store.selectedItems.length === 1)
+                        (can('download'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 0,
                               type: "button",
                               class: "btn btn-outline-primary btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); downloadSelected()}
+                              onClick: $event => (run('download'))
                             }, [
                               _cache[113] || (_cache[113] = _createElementVNode("i", {
                                 class: "ri-download-line act-ic act-ic--blue",
@@ -2984,12 +2983,12 @@ return function render(_ctx, _cache) {
                               _createTextVNode(_toDisplayString(t('download')), 1 /* TEXT */)
                             ], 8 /* PROPS */, _hoisted_368))
                           : _createCommentVNode("v-if", true),
-                        (store.selectedItems.length === 1 && isEditable(store.selectedItems[0]))
+                        (can('edit'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 1,
                               type: "button",
                               class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); editSelected()},
+                              onClick: $event => (run('edit')),
                               "data-testid": "mobile-edit"
                             }, [
                               _cache[114] || (_cache[114] = _createElementVNode("i", {
@@ -2999,12 +2998,12 @@ return function render(_ctx, _cache) {
                               _createTextVNode(_toDisplayString(t('edit')), 1 /* TEXT */)
                             ], 8 /* PROPS */, _hoisted_369))
                           : _createCommentVNode("v-if", true),
-                        (store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share'))
+                        (can('share'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 2,
                               type: "button",
                               class: "btn btn-outline-primary btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); openShare()}
+                              onClick: $event => (run('share'))
                             }, [
                               _cache[115] || (_cache[115] = _createElementVNode("i", {
                                 class: "ri-share-line act-ic act-ic--teal",
@@ -3013,12 +3012,12 @@ return function render(_ctx, _cache) {
                               _createTextVNode(_toDisplayString(t('share')), 1 /* TEXT */)
                             ], 8 /* PROPS */, _hoisted_370))
                           : _createCommentVNode("v-if", true),
-                        (store.selectedItems.length === 1)
+                        (can('rename'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 3,
                               type: "button",
                               class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); renameSelected()}
+                              onClick: $event => (run('rename'))
                             }, [
                               _cache[116] || (_cache[116] = _createElementVNode("i", {
                                 class: "ri-edit-line act-ic act-ic--orange",
@@ -3027,12 +3026,12 @@ return function render(_ctx, _cache) {
                               _createTextVNode(_toDisplayString(t('rename')), 1 /* TEXT */)
                             ], 8 /* PROPS */, _hoisted_371))
                           : _createCommentVNode("v-if", true),
-                        (store.selectedItems.length > 0 && store.selectedItems.every(f => supports(f, 'trash')))
+                        (can('delete'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 4,
                               type: "button",
                               class: "btn btn-outline-danger btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); deleteSelected()}
+                              onClick: $event => (run('delete'))
                             }, [
                               _cache[117] || (_cache[117] = _createElementVNode("i", {
                                 class: "ri-delete-bin-line",
@@ -3041,12 +3040,12 @@ return function render(_ctx, _cache) {
                               _createTextVNode(_toDisplayString(t('delete')), 1 /* TEXT */)
                             ], 8 /* PROPS */, _hoisted_372))
                           : _createCommentVNode("v-if", true),
-                        (!store.isLoading)
+                        (can('new-folder'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 5,
                               type: "button",
                               class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); createFolder()}
+                              onClick: $event => (run('new-folder'))
                             }, [
                               _cache[118] || (_cache[118] = _createElementVNode("i", {
                                 class: "ri-folder-add-line act-ic act-ic--blue",
@@ -3055,12 +3054,12 @@ return function render(_ctx, _cache) {
                               _createTextVNode(_toDisplayString(t('new_folder')), 1 /* TEXT */)
                             ], 8 /* PROPS */, _hoisted_373))
                           : _createCommentVNode("v-if", true),
-                        (store.clipboard.items.length > 0 && !store.isLoading)
+                        (can('paste'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 6,
                               type: "button",
                               class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                              onClick: $event => {closeMobileActions(); paste()}
+                              onClick: $event => (run('paste'))
                             }, [
                               _cache[119] || (_cache[119] = _createElementVNode("i", {
                                 class: "ri-clipboard-line act-ic act-ic--green",
@@ -3102,12 +3101,12 @@ return function render(_ctx, _cache) {
                       _createElementVNode("details", _hoisted_381, [
                         _createElementVNode("summary", null, _toDisplayString(t('section_file') || 'File'), 1 /* TEXT */),
                         _createElementVNode("div", _hoisted_382, [
-                          (store.selectedItems.length > 0)
+                          (can('properties'))
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 0,
                                 type: "button",
                                 class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                                onClick: $event => {closeMobileActions(); showProperties()}
+                                onClick: $event => (run('properties'))
                               }, [
                                 _cache[120] || (_cache[120] = _createElementVNode("i", {
                                   class: "ri-information-line",
@@ -3116,12 +3115,12 @@ return function render(_ctx, _cache) {
                                 _createTextVNode(_toDisplayString(t('properties')), 1 /* TEXT */)
                               ], 8 /* PROPS */, _hoisted_383))
                             : _createCommentVNode("v-if", true),
-                          (store.selectedItems.length > 0)
+                          (can('perms'))
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 1,
                                 type: "button",
                                 class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                                onClick: $event => {closeMobileActions(); chmodSelected()}
+                                onClick: $event => (run('perms'))
                               }, [
                                 _cache[121] || (_cache[121] = _createElementVNode("i", {
                                   class: "ri-lock-2-line",
@@ -3130,12 +3129,12 @@ return function render(_ctx, _cache) {
                                 _createTextVNode(_toDisplayString(t('perms')), 1 /* TEXT */)
                               ], 8 /* PROPS */, _hoisted_384))
                             : _createCommentVNode("v-if", true),
-                          (store.selectedItems.length === 2)
+                          (can('diff'))
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 2,
                                 type: "button",
                                 class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                                onClick: $event => {closeMobileActions(); diffSelected()}
+                                onClick: $event => (run('diff'))
                               }, [
                                 _cache[122] || (_cache[122] = _createElementVNode("i", {
                                   class: "ri-git-merge-line",
@@ -3144,12 +3143,12 @@ return function render(_ctx, _cache) {
                                 _createTextVNode(_toDisplayString(t('compare') || 'Compare'), 1 /* TEXT */)
                               ], 8 /* PROPS */, _hoisted_385))
                             : _createCommentVNode("v-if", true),
-                          (store.selectedItems.length === 1 && supports(store.selectedItems[0], 'versions'))
+                          (can('history'))
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 3,
                                 type: "button",
                                 class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                                onClick: $event => {closeMobileActions(); openHistory()}
+                                onClick: $event => (run('history'))
                               }, [
                                 _cache[123] || (_cache[123] = _createElementVNode("i", {
                                   class: "ri-history-line",
@@ -3163,12 +3162,12 @@ return function render(_ctx, _cache) {
                       _createElementVNode("details", _hoisted_387, [
                         _createElementVNode("summary", null, _toDisplayString(t('section_archive') || 'Archive'), 1 /* TEXT */),
                         _createElementVNode("div", _hoisted_388, [
-                          (store.selectedItems.length > 0)
+                          (can('archive'))
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 0,
                                 type: "button",
                                 class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                                onClick: $event => {closeMobileActions(); createArchive()}
+                                onClick: $event => (run('archive'))
                               }, [
                                 _cache[124] || (_cache[124] = _createElementVNode("i", {
                                   class: "ri-file-zip-line",
@@ -3177,12 +3176,12 @@ return function render(_ctx, _cache) {
                                 _createTextVNode(_toDisplayString(t('archive')), 1 /* TEXT */)
                               ], 8 /* PROPS */, _hoisted_389))
                             : _createCommentVNode("v-if", true),
-                          (store.selectedItems.length === 1 && isArchive(store.selectedItems[0]))
+                          (can('extract'))
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 1,
                                 type: "button",
                                 class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                                onClick: $event => {closeMobileActions(); extractArchive()}
+                                onClick: $event => (run('extract'))
                               }, [
                                 _cache[125] || (_cache[125] = _createElementVNode("i", {
                                   class: "ri-folder-zip-line",
@@ -3248,17 +3247,17 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('open'))
+                    onClick: $event => (run('open'))
                   }, [
                     _cache[128] || (_cache[128] = _createElementVNode("i", { class: "ri-folder-open-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('open') || 'Open'), 1 /* TEXT */)
                   ], 8 /* PROPS */, _hoisted_397),
-                  (isEditable(contextMenu.file))
+                  (can('edit'))
                     ? (_openBlock(), _createElementBlock("button", {
                         key: 0,
                         type: "button",
                         class: "dropdown-item d-flex align-items-center",
-                        onClick: $event => (cmAction('edit')),
+                        onClick: $event => (run('edit')),
                         "data-testid": "context-edit"
                       }, [
                         _cache[129] || (_cache[129] = _createElementVNode("i", { class: "ri-file-edit-line me-2" }, null, -1 /* CACHED */)),
@@ -3270,17 +3269,17 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('download'))
+                    onClick: $event => (run('download'))
                   }, [
                     _cache[132] || (_cache[132] = _createElementVNode("i", { class: "ri-download-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('download')), 1 /* TEXT */)
                   ], 8 /* PROPS */, _hoisted_400),
-                  (supports(contextMenu.file, 'share'))
+                  (can('share'))
                     ? (_openBlock(), _createElementBlock("button", {
                         key: 1,
                         type: "button",
                         class: "dropdown-item",
-                        onClick: $event => (cmAction('share'))
+                        onClick: $event => (run('share'))
                       }, [
                         _cache[133] || (_cache[133] = _createElementVNode("i", { class: "ri-share-line me-2" }, null, -1 /* CACHED */)),
                         _createTextVNode(" " + _toDisplayString(t('share_title') || 'Share'), 1 /* TEXT */)
@@ -3290,7 +3289,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('copy'))
+                    onClick: $event => (run('copy'))
                   }, [
                     _cache[134] || (_cache[134] = _createElementVNode("i", { class: "ri-file-copy-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('copy')), 1 /* TEXT */)
@@ -3298,7 +3297,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('cut'))
+                    onClick: $event => (run('cut'))
                   }, [
                     _cache[135] || (_cache[135] = _createElementVNode("i", { class: "ri-scissors-cut-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('cut')), 1 /* TEXT */)
@@ -3306,8 +3305,8 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('paste')),
-                    disabled: store.isLoading || store.clipboard.items.length === 0
+                    onClick: $event => (run('paste')),
+                    disabled: !can('paste')
                   }, [
                     _cache[136] || (_cache[136] = _createElementVNode("i", { class: "ri-clipboard-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('paste')), 1 /* TEXT */)
@@ -3316,7 +3315,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('rename'))
+                    onClick: $event => (run('rename'))
                   }, [
                     _cache[137] || (_cache[137] = _createElementVNode("i", { class: "ri-edit-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('rename')), 1 /* TEXT */)
@@ -3324,7 +3323,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('perms'))
+                    onClick: $event => (run('perms'))
                   }, [
                     _cache[138] || (_cache[138] = _createElementVNode("i", { class: "ri-lock-2-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('perms')), 1 /* TEXT */)
@@ -3332,17 +3331,17 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('properties'))
+                    onClick: $event => (run('properties'))
                   }, [
                     _cache[139] || (_cache[139] = _createElementVNode("i", { class: "ri-information-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('properties')), 1 /* TEXT */)
                   ], 8 /* PROPS */, _hoisted_407),
-                  (contextMenu.file && contextMenu.file.type !== 'dir' && supports(contextMenu.file, 'versions'))
+                  (can('history'))
                     ? (_openBlock(), _createElementBlock("button", {
                         key: 2,
                         type: "button",
                         class: "dropdown-item",
-                        onClick: $event => (cmAction('history'))
+                        onClick: $event => (run('history'))
                       }, [
                         _cache[140] || (_cache[140] = _createElementVNode("i", { class: "ri-history-line me-2" }, null, -1 /* CACHED */)),
                         _createTextVNode(" " + _toDisplayString(t('version_history') || 'Version History'), 1 /* TEXT */)
@@ -3376,12 +3375,12 @@ return function render(_ctx, _cache) {
                       ], 64 /* STABLE_FRAGMENT */))
                     : _createCommentVNode("v-if", true),
                   _cache[145] || (_cache[145] = _createElementVNode("div", { class: "dropdown-divider" }, null, -1 /* CACHED */)),
-                  (supports(contextMenu.file, 'trash'))
+                  (can('delete'))
                     ? (_openBlock(), _createElementBlock("button", {
                         key: 4,
                         type: "button",
                         class: "dropdown-item text-danger",
-                        onClick: $event => (cmAction('delete'))
+                        onClick: $event => (run('delete'))
                       }, [
                         _cache[142] || (_cache[142] = _createElementVNode("i", { class: "ri-delete-bin-line me-2" }, null, -1 /* CACHED */)),
                         _createTextVNode(" " + _toDisplayString(t('delete')), 1 /* TEXT */)
@@ -3392,7 +3391,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item text-success",
-                    onClick: $event => (cmAction('restore'))
+                    onClick: $event => (run('restore'))
                   }, [
                     _cache[146] || (_cache[146] = _createElementVNode("i", { class: "ri-restart-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('restore') || 'Restore'), 1 /* TEXT */)
@@ -3400,7 +3399,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item",
-                    onClick: $event => (cmAction('properties'))
+                    onClick: $event => (run('properties'))
                   }, [
                     _cache[147] || (_cache[147] = _createElementVNode("i", { class: "ri-information-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('properties')), 1 /* TEXT */)
@@ -3409,7 +3408,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "dropdown-item text-danger",
-                    onClick: $event => (cmAction('delete_perm'))
+                    onClick: $event => (run('delete-permanent'))
                   }, [
                     _cache[148] || (_cache[148] = _createElementVNode("i", { class: "ri-delete-bin-2-line me-2" }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t('delete_perm') || 'Delete Permanently'), 1 /* TEXT */)

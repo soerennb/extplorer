@@ -1,0 +1,71 @@
+async function showHelpDialog(shortcutModifier) {
+    const rows = [
+        [i18n.t('shortcut_command_palette'), `${shortcutModifier}+K`],
+        [i18n.t('shortcut_search'), '/'],
+        [i18n.t('shortcut_rename'), 'F2'],
+        [i18n.t('shortcut_edit'), 'E'],
+        [i18n.t('shortcut_delete'), 'Delete'],
+        [i18n.t('shortcut_select_all'), `${shortcutModifier}+A`],
+        [i18n.t('shortcut_open'), 'Enter'],
+        [i18n.t('shortcut_escape'), 'Esc'],
+        [i18n.t('shortcut_save'), `${shortcutModifier}+S`],
+        [i18n.t('shortcut_help'), '?']
+    ];
+    const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    };
+    const quickStart = [
+        [i18n.t('help_quick_upload_title'), i18n.t('help_quick_upload_desc')],
+        [i18n.t('help_quick_share_title'), i18n.t('help_quick_share_desc')],
+        [i18n.t('help_quick_trash_title'), i18n.t('help_quick_trash_desc')],
+        [i18n.t('help_quick_shortcuts_title'), i18n.t('help_quick_shortcuts_desc')]
+    ];
+    const concepts = [
+        i18n.t('help_concept_permissions'),
+        i18n.t('help_concept_share'),
+        i18n.t('help_concept_webdav'),
+        i18n.t('help_concept_trash')
+    ];
+    const content = el('div', 'text-start small');
+    content.append(el('h3', 'h6 mb-2', i18n.t('help_quick_start', 'Quick start')));
+    const quickList = el('ol', 'ps-3 mb-3');
+    quickStart.forEach(([title, desc]) => {
+        const item = el('li', 'mb-2');
+        item.append(el('strong', '', title), el('br'), el('span', 'text-muted', desc));
+        quickList.append(item);
+    });
+    content.append(quickList, el('h3', 'h6 mb-2', i18n.t('help_concepts_title', 'Good to know')));
+    const conceptList = el('ul', 'ps-3 mb-3');
+    concepts.forEach((line) => conceptList.append(el('li', '', line)));
+    content.append(
+        conceptList,
+        el('h3', 'h6 mb-2', i18n.t('keyboard_shortcuts')),
+        el('p', 'small text-muted mb-2', i18n.t('help_shortcuts_desc'))
+    );
+    const table = el('table', 'table table-sm small mb-3');
+    const tbody = el('tbody');
+    rows.forEach(([label, key]) => {
+        const row = el('tr');
+        const keyCell = el('td', 'text-end');
+        keyCell.append(el('kbd', '', key));
+        row.append(el('td', 'text-start', label), keyCell);
+        tbody.append(row);
+    });
+    table.append(tbody);
+    const docs = el('a', '', i18n.t('open_documentation'));
+    docs.href = 'https://github.com/soerennb/extplorer/blob/main/docs/user-guide.md';
+    docs.target = '_blank';
+    docs.rel = 'noopener noreferrer';
+    const docsLine = el('p', 'small mb-0');
+    docsLine.append(docs);
+    content.append(table, docsLine);
+    await Swal.fire({
+        title: i18n.t('help_title') || i18n.t('keyboard_shortcuts'),
+        showCloseButton: true,
+        html: content,
+        confirmButtonText: i18n.t('close')
+    });
+}

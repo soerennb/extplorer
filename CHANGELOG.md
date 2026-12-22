@@ -15,6 +15,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Toolbar, context menu, mobile menu and command palette offer the same actions. The palette no longer lists deleting on storage without a recycle bin, and the mobile menu no longer offers the version history of folders.
 - SFTP mounts and sign-ins set to password authentication no longer use a key that was saved earlier.
 - An administrator who tests a mount of another account no longer gets a name conflict with an own mount.
 - The sharing dialog and the public upload page apply the same list of allowed file types. The settings reject an entry that is not a plain extension; if a list held only such entries, every type was allowed.

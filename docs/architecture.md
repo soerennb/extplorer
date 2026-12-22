@@ -47,6 +47,8 @@ The VFS abstraction decouples the UI from physical storage.
   VFS adapters share one exact `protocol://host:port` allowlist. DNS results
   are pinned for the connection and reserved/private targets are denied by
   default.
+* **File actions in the browser:** `file-actions.js` decides when an action is
+  available. Menus, the command palette and shortcuts call `can(id)` and `run(id)`.
 * **Remote connections:** `RemoteFileSystem` adapters connect on first use and
   report the outcome as mount health. Call `connect()` to test credentials.
 * **WebDAV:** The endpoint has an explicit method allowlist and rejects
