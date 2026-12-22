@@ -42,6 +42,8 @@ async function verifyArchive(archive) {
             const server = spawn('php', ['-d', 'error_log=/dev/stderr', '-S', `127.0.0.1:${port}`, path.resolve('tests/e2e/native-router.php')], { cwd: install, env });
             server.stderr.on('data', (value) => { output += value; });
             const context = await browser.newContext({ locale: 'en-US' });
+            // A stuck click must end in the error handler below, which records the diagnostics.
+            context.setDefaultTimeout(20000);
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', (error) => errors.push(error.message));
@@ -113,5 +115,7 @@ async function verifyArchive(archive) {
         await fs.rm(root, { recursive: true, force: true });
     }
 }
+// A response that is awaited later may time out first; the pending action then reports the failure.
+process.on('unhandledRejection', (error) => console.error('Unanswered request:', error.message));
 if (!process.argv[2]) throw new Error('Usage: node tests/e2e/native-routing.cjs <final.zip>');
 verifyArchive(path.resolve(process.argv[2])).catch((error) => { console.error(error); process.exitCode = 1; });
