@@ -4,6 +4,7 @@ namespace App\Services;
 
 use RuntimeException;
 use App\Services\VFS\UploadTarget;
+use App\Services\VFS\DirectoryAnchor;
 use App\Services\VFS\FileCapabilities;
 
 /**
@@ -207,7 +208,7 @@ final class UploadQuarantineService
                         // Public uploads add files; they never replace content,
                         // including manifests staged by older releases.
                         $conflict = $shareHash !== '' ? 'keep_both' : (string)$manifest['conflict'];
-                        $manifest['activated_path'] = $this->promote($payload, $path, $id, $conflict);
+                        $manifest['activated_path'] = $this->promote($payload, $path, $conflict);
                     }
                 }
                 if ($status === 'clean') $manifest['promoted_at'] = time();
@@ -272,7 +273,7 @@ final class UploadQuarantineService
         }
     }
 
-    private function promote(string $payload, string $target, string $id, string $conflict = 'replace'): string
+    private function promote(string $payload, string $target, string $conflict = 'replace'): string
     {
         if ($conflict !== 'replace') {
             $target = $this->unusedTarget($target);
@@ -281,25 +282,21 @@ final class UploadQuarantineService
             throw new RuntimeException('Upload target is not a regular file.');
         }
 
-        $old = null;
         if ($conflict !== 'replace' && file_exists($target)) {
             throw new RuntimeException('Upload target appeared during activation.');
         }
-        if (is_file($target)) {
-            $old = $target . '.pre-scan-' . $id;
-            if (!rename($target, $old)) {
-                throw new RuntimeException('Unable to protect the previous upload target.');
-            }
+        $input = fopen($payload, 'rb');
+        if ($input === false) throw new RuntimeException('Unable to activate scanned upload.');
+        try {
+            // The previous file stays in place until the complete upload replaces it.
+            $activated = DirectoryAnchor::replace($target, static function ($output) use ($input): void {
+                if (stream_copy_to_stream($input, $output) !== fstat($input)['size']) throw new RuntimeException('Unable to activate scanned upload.');
+            });
+        } finally {
+            fclose($input);
         }
-        if (!rename($payload, $target)) {
-            if ($old !== null) {
-                @rename($old, $target);
-            }
-            throw new RuntimeException('Unable to activate scanned upload.');
-        }
-        if ($old !== null) {
-            @unlink($old);
-        }
+        if (!$activated) throw new RuntimeException('Unable to activate scanned upload.');
+        unlink($payload);
 
         return $target;
     }

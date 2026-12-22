@@ -72,6 +72,26 @@ final class PublicShareQuarantineTest extends CIUnitTestCase
         $this->assertFileDoesNotExist($staged['payload_path']);
     }
 
+    public function testApprovedUploadDoesNotFollowAFolderReplacedAfterTheChecks(): void
+    {
+        $payload = $this->incoming('scanned content');
+        $outside = $this->sandbox->root . '/outside';
+        mkdir($outside);
+        rename($this->inbox, $this->inbox . '-moved');
+        symlink($outside, $this->inbox);
+
+        // markResult() already refuses links that exist when it checks the target.
+        $promote = new \ReflectionMethod(UploadQuarantineService::class, 'promote');
+        try {
+            $promote->invoke(new UploadQuarantineService(), $payload, $this->inbox . '/new.pdf');
+            $this->fail('A replaced folder must not receive the upload.');
+        } catch (\RuntimeException $error) {
+            $this->assertStringContainsString('changed during the operation', $error->getMessage());
+        }
+        $this->assertSame([], array_diff(scandir($outside), ['.', '..']));
+        $this->assertSame('scanned content', file_get_contents($payload));
+    }
+
     private function incoming(string $content): string
     {
         $service = new UploadQuarantineService();

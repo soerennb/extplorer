@@ -6,7 +6,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Security
 
-- Downloads, thumbnails, public shares, archives, the recycle bin, version history and permission changes also detect when another process replaces a folder with a symbolic link while they run.
+- Downloads, thumbnails, public shares, archives, the recycle bin, version history, approved uploads and permission changes also detect when another process replaces a folder with a symbolic link while they run.
 
 ### Changed
 
