@@ -112,7 +112,8 @@
         .file-actions .btn:hover { opacity: 1; }
         .preview-box { display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column; }
         .preview-icon { font-size: 5rem; color: var(--bs-border-color); }
-        .max-h-80vh { max-height: 80vh; }
+        .max-h-80vh { max-height: calc(100vh - 8rem); }
+        .preview-audio { padding-inline: 5.5rem; }
         .preview-modal-body { min-height: 400px; background: #000; }
         .preview-pdf-frame { height: 70vh; border: none; }
         .shared-empty { text-align: center; color: var(--bs-secondary-color); padding: 3rem 1rem; }
@@ -267,6 +268,7 @@
     <script src="<?= base_url('assets/js/compiled/shared-render.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/format.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/file-preview.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/shared.js?v=' . config('App')->version) ?>"></script>
     <script <?= csp_script_nonce() ?>>
         createSharedApp({

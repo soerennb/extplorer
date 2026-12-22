@@ -50,6 +50,7 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
             const { failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/delete', { id: item.id }));
             await store.loadTrash();
             if (failed) report();
+            else showToast(i18n.t('deleted_permanently'));
         } catch(e) { showError(e); }
         finally { store.isLoading = false; }
     };
@@ -65,7 +66,8 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         if (!confirmed) return;
         try {
             await Api.post('trash/empty', {});
-            store.loadTrash();
+            await store.loadTrash();
+            showToast(i18n.t('trash_emptied'));
         } catch(e) { showError(e); }
     };
     return { toggleTrash, restoreSelected, restoreTrashItem, deletePermanent, emptyTrash };

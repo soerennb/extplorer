@@ -224,14 +224,16 @@ const _hoisted_105 = {
 }
 const _hoisted_106 = ["aria-label"]
 const _hoisted_107 = { class: "modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" }
-const _hoisted_108 = ["src"]
+const _hoisted_108 = ["src", "alt"]
 const _hoisted_109 = ["src"]
 const _hoisted_110 = {
   key: 2,
-  class: "p-5 w-100"
+  class: "preview-audio py-5 w-100"
 }
 const _hoisted_111 = ["src"]
-const _hoisted_112 = ["src"]
+const _hoisted_112 = ["src", "title"]
+const _hoisted_113 = ["onClick", "disabled", "aria-label"]
+const _hoisted_114 = ["onClick", "disabled", "aria-label"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -679,7 +681,8 @@ return function render(_ctx, _cache) {
                 ? (_openBlock(), _createElementBlock("img", {
                     key: 0,
                     src: previewState.src,
-                    class: "img-fluid rounded max-h-80vh"
+                    class: "img-fluid rounded max-h-80vh",
+                    alt: previewState.filename
                   }, null, 8 /* PROPS */, _hoisted_108))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'video')
@@ -706,8 +709,39 @@ return function render(_ctx, _cache) {
                 ? (_openBlock(), _createElementBlock("iframe", {
                     key: 3,
                     src: previewState.src,
+                    title: previewState.filename,
                     class: "w-100 preview-pdf-frame"
                   }, null, 8 /* PROPS */, _hoisted_112))
+                : _createCommentVNode("v-if", true),
+              (previewState.list.length > 1)
+                ? (_openBlock(), _createElementBlock("button", {
+                    key: 4,
+                    type: "button",
+                    class: "btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle",
+                    onClick: prevPreview,
+                    disabled: previewState.index <= 0,
+                    "aria-label": t('prev', 'Previous')
+                  }, [...(_cache[17] || (_cache[17] = [
+                    _createElementVNode("i", {
+                      class: "ri-arrow-left-s-line fs-4",
+                      "aria-hidden": "true"
+                    }, null, -1 /* CACHED */)
+                  ]))], 8 /* PROPS */, _hoisted_113))
+                : _createCommentVNode("v-if", true),
+              (previewState.list.length > 1)
+                ? (_openBlock(), _createElementBlock("button", {
+                    key: 5,
+                    type: "button",
+                    class: "btn btn-dark bg-opacity-50 position-absolute end-0 m-3 rounded-circle",
+                    onClick: nextPreview,
+                    disabled: previewState.index >= previewState.list.length - 1,
+                    "aria-label": t('next', 'Next')
+                  }, [...(_cache[18] || (_cache[18] = [
+                    _createElementVNode("i", {
+                      class: "ri-arrow-right-s-line fs-4",
+                      "aria-hidden": "true"
+                    }, null, -1 /* CACHED */)
+                  ]))], 8 /* PROPS */, _hoisted_114))
                 : _createCommentVNode("v-if", true)
             ])
           ])

@@ -99,14 +99,19 @@ final class ApiFileController extends ApiBaseController
                     fclose($stream);
                 }
             }
-            // Binary data cannot round-trip through JSON or the text editor.
-            if (str_contains($content, "\0") || !mb_check_encoding($content, 'UTF-8')) {
-                return $this->fail(lang('Files.not_a_text_file'), 415, 'not_a_text_file');
-            }
-            return $this->respond(['content' => $content]);
+            return $this->respondText($content);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
+    }
+
+    /** Binary data cannot round-trip through JSON or the text editor. */
+    private function respondText(string $content)
+    {
+        if (str_contains($content, "\0") || !mb_check_encoding($content, 'UTF-8')) {
+            return $this->fail(lang('Files.not_a_text_file'), 415, 'not_a_text_file');
+        }
+        return $this->respond(['content' => $content]);
     }
 
     public function save()
@@ -154,6 +159,21 @@ final class ApiFileController extends ApiBaseController
             $username = session('username');
             $versionService = new \App\Services\VersionService($username);
             return $this->respond(['versions' => $versionService->listVersions($path)]);
+        } catch (\Throwable $e) {
+            return $this->failWith($e);
+        }
+    }
+
+    public function versionContent()
+    {
+        if (!can('read')) return $this->failForbidden();
+        $path = $this->request->getGet('path');
+        $versionId = $this->request->getGet('version_id');
+        if (!is_string($path) || $path === '' || !is_string($versionId) || $versionId === '') return $this->fail('Path and Version ID required');
+
+        try {
+            if (\App\Services\VFS\FileCapabilities::localPath($this->fs, $path) === null) return $this->fail('Version history is unavailable for this storage.', 422, 'unsupported_operation');
+            return $this->respondText((new \App\Services\VersionService(session('username')))->readVersion($path, $versionId));
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

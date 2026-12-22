@@ -1,7 +1,7 @@
 /** The text editor dialog, including the question about unsaved changes. */
 function useFileEditor(reload) {
     const { onMounted, ref } = Vue;
-    const { showError } = AppDialogs;
+    const { showError, showToast } = AppDialogs;
     const editorFile = ref(null);
     const editorLoading = ref(false);
     const editorDirty = ref(false);
@@ -55,21 +55,24 @@ function useFileEditor(reload) {
         if (!element.getAttribute('name')) element.setAttribute('name', 'file_content');
     };
     const saveFile = async () => {
-        if (!editorFile.value || !aceEditor || editorReadOnly.value) return;
+        if (!editorFile.value || !aceEditor || editorReadOnly.value) return false;
+        const content = aceEditor.getValue();
         try {
-            await Api.post('save', { path: editorFile.value.path, content: aceEditor.getValue() });
-            editorLoadedValue = aceEditor.getValue();
-            editorDirty.value = false;
-            editorAllowClose = true;
-            editorSaveStatus.value = i18n.t('saved');
-            editorModal.hide();
-            Swal.fire(i18n.t('saved'), '', 'success');
+            await Api.post('save', { path: editorFile.value.path, content });
+            // The user may have typed on while the request was running.
+            editorLoadedValue = content;
+            editorDirty.value = aceEditor.getValue() !== content;
+            editorSaveStatus.value = i18n.t('editor_saved');
             reload();
-        } catch(e) { editorSaveStatus.value = e.message || i18n.t('error'); showError(e); }
+            return true;
+        } catch (e) { editorSaveStatus.value = ''; showError(e); return false; }
     };
     const saveChangedFile = () => { if (editorDirty.value && !editorLoading.value) saveFile(); };
 
     onMounted(() => {
+        window.addEventListener('beforeunload', (event) => {
+            if (editorDirty.value) event.preventDefault();
+        });
         editorModal = new bootstrap.Modal(document.getElementById('editorModal'));
         const editorModalEl = document.getElementById('editorModal');
         editorModalEl.addEventListener('shown.bs.modal', () => {
@@ -90,12 +93,16 @@ function useFileEditor(reload) {
                 title: i18n.t('editor_unsaved_title'),
                 text: i18n.t('editor_unsaved_text'),
                 showCancelButton: true,
+                showDenyButton: true,
                 showCloseButton: true,
-                confirmButtonText: i18n.t('editor_discard'),
-                cancelButtonText: i18n.t('editor_keep_editing'),
-                focusCancel: true
+                confirmButtonText: i18n.t('save'),
+                denyButtonText: i18n.t('editor_discard'),
+                denyButtonColor: '#b02a37',
+                cancelButtonText: i18n.t('editor_keep_editing')
             });
-            if (result.isConfirmed) {
+            const saved = result.isConfirmed && await saveFile();
+            if (saved) showToast(i18n.t('saved'));
+            if (saved || result.isDenied) {
                 editorAllowClose = true;
                 editorDirty.value = false;
                 editorModal.hide();

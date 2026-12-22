@@ -42,9 +42,8 @@
     "upload_target_folder": "Hochladen nach: {path}",
     "upload_max_size": "Maximale Dateigröße: {size}",
     "upload_max_size_unlimited": "Kein Größenlimit konfiguriert",
-    "upload_php_limit_warning": "Das Server-Upload-Limit ({php}) liegt unter dem konfigurierten Limit ({configured}). Größere Dateien schlagen fehl.",
+    "upload_php_limit_warning": "Der Server nimmt höchstens {php} pro Anfrage an. Das begrenzt Uploads über Links; im Dateimanager gilt das konfigurierte Limit von {configured}.",
     "upload_exceeds_limit": "Die Datei überschreitet die maximale Upload-Größe von {size}.",
-    "upload_limit_contact_admin": "Wenden Sie sich an den Administrator, wenn Sie größere Dateien hochladen müssen.",
     "upload_summary": "{done} hochgeladen, {failed} fehlgeschlagen",
     "upload_blocked_notice": "Als blockiert markierte Dateien werden nicht hochgeladen."
 }

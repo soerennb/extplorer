@@ -1,5 +1,5 @@
 function createSharedApp(config) {
-    const { createApp, ref, reactive, computed, onMounted } = Vue;
+    const { createApp, ref, computed, onMounted } = Vue;
     const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareCreatedBy, filename, size } = config;
     window.routeBaseUrl = baseUrl;
     window.csrfTokenName = csrfTokenName;
@@ -29,7 +29,6 @@ function createSharedApp(config) {
             const currentPath = ref('');
             const searchQuery = ref('');
             const sortKey = ref('type_name');
-            const previewState = reactive({ src: '', type: '', filename: '' });
             const textPreview = ref('');
             const textPreviewLoading = ref(false);
             const textPreviewLoaded = ref(false);
@@ -42,7 +41,6 @@ function createSharedApp(config) {
             const uploadPolicyState = ref(uploadPolicy && typeof uploadPolicy === 'object' ? uploadPolicy : {});
             const uploadQueue = ref([]);
             const uploadProcessing = ref(false);
-            let previewModal = null;
 
             const pathInAddress = () => (new URLSearchParams(window.location.search).get('path') || '').replace(/^\/+|\/+$/g, '');
             /** Open a folder. `record` adds it to the browser history. */
@@ -401,13 +399,7 @@ function createSharedApp(config) {
                 uploadQueue.value = uploadQueue.value.filter((item) => item.status !== 'done' && item.status !== 'skipped');
             };
 
-            const previewableExts = new Set(['jpg','jpeg','png','gif','webp','svg','mp4','webm','ogv','mp3','wav','ogg','pdf']);
             const getExt = (name) => (name.split('.').pop() || '').toLowerCase();
-
-            const isPreviewable = (file) => {
-                if (!file || file.type === 'dir') return false;
-                return previewableExts.has(getExt(file.name || ''));
-            };
 
             const buildPath = (file) => currentPath.value ? `${currentPath.value}/${file.name}` : file.name;
 
@@ -417,39 +409,16 @@ function createSharedApp(config) {
                 window.location.href = Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(path);
             };
 
-            const previewItem = (file) => {
-                open(file);
-            };
+            const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value, {
+                source: (file) => Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(buildPath(file)) + '&inline=1'
+            });
+            const previewItem = (file) => openPreview(file);
 
             const open = (file) => {
-                if (file.type === 'dir') {
-                    const newPath = buildPath(file);
-                    loadPath(newPath);
-                } else {
-                    if (uploadMode) {
-                        return;
-                    }
-                    const ext = getExt(file.name || '');
-                    const imgExts = ['jpg','jpeg','png','gif','webp','svg'];
-                    const vidExts = ['mp4','webm','ogv'];
-                    const audExts = ['mp3','wav','ogg'];
-
-                    if (imgExts.includes(ext) || vidExts.includes(ext) || audExts.includes(ext) || ext === 'pdf') {
-                        previewState.filename = file.name;
-                        const path = buildPath(file);
-                        previewState.src = Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(path) + '&inline=1';
-
-                        if (imgExts.includes(ext)) previewState.type = 'image';
-                        else if (vidExts.includes(ext)) previewState.type = 'video';
-                        else if (audExts.includes(ext)) previewState.type = 'audio';
-                        else if (ext === 'pdf') previewState.type = 'pdf';
-
-                        previewModal.show();
-                    } else {
-                        // Download file
-                        downloadItem(file);
-                    }
-                }
+                if (file.type === 'dir') loadPath(buildPath(file));
+                else if (uploadMode) return;
+                else if (isPreviewable(file)) openPreview(file);
+                else downloadItem(file);
             };
 
             const goUp = () => {
@@ -626,10 +595,6 @@ function createSharedApp(config) {
                     window.addEventListener('popstate', () => loadPath(pathInAddress(), false));
                 }
                 loadFilePreview();
-                const previewEl = document.getElementById('previewModal');
-                if (previewEl) {
-                    previewModal = new bootstrap.Modal(previewEl);
-                }
             });
 
             return {
@@ -694,6 +659,8 @@ function createSharedApp(config) {
                 isPreviewable,
                 downloadItem,
                 previewItem,
+                nextPreview,
+                prevPreview,
                 formatSize,
                 formatDate,
                 formatRelativeDate,

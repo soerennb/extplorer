@@ -94,24 +94,40 @@ class VersionService
         return $versions;
     }
 
+    /** The text of a version, for comparison with the current file. */
+    public function readVersion(string $relativePath, string $versionId): string
+    {
+        $stream = fopen($this->versionPath($relativePath, $versionId), 'rb');
+        if ($stream === false) throw new Exception('Version not found.');
+        try {
+            return (new ResourcePolicy())->readStream($stream);
+        } finally {
+            fclose($stream);
+        }
+    }
+
+    /** The real path of a stored version; anything outside the version folder of this file is refused. */
+    private function versionPath(string $relativePath, string $versionId): string
+    {
+        if (!$this->isSafeVersionId($versionId)) throw new Exception('Version not found.');
+        $versionDir = $this->versionRoot . DIRECTORY_SEPARATOR . $this->getPathHash($relativePath);
+        $backupPath = $versionDir . DIRECTORY_SEPARATOR . $versionId;
+        $versionRoot = realpath($versionDir);
+        $backupRealPath = realpath($backupPath);
+        if ($versionRoot === false || $backupRealPath === false || !is_file($backupRealPath) || is_link($backupPath)
+            || !$this->isWithinDirectory($versionRoot, $backupRealPath)) {
+            throw new Exception('Version not found.');
+        }
+        return $backupRealPath;
+    }
+
     /**
      * Restores a specific version.
      */
     public function restoreVersion(string $relativePath, string $versionId, \App\Services\VFS\IFileSystem $fs): void
     {
         $this->assertRestorableName($relativePath);
-        $versionDir = $this->versionRoot . DIRECTORY_SEPARATOR . $this->getPathHash($relativePath);
-        if (!$this->isSafeVersionId($versionId)) {
-            throw new Exception('Version not found.');
-        }
-        $backupPath = $versionDir . DIRECTORY_SEPARATOR . $versionId;
-
-        $versionRoot = realpath($versionDir);
-        $backupRealPath = realpath($backupPath);
-        if ($versionRoot === false || $backupRealPath === false || !is_file($backupRealPath) || is_link($backupPath)
-            || !$this->isWithinDirectory($versionRoot, $backupRealPath)) {
-            throw new Exception("Version not found.");
-        }
+        $backupRealPath = $this->versionPath($relativePath, $versionId);
 
         $targetPath = \App\Services\VFS\FileCapabilities::localPath($fs, $relativePath) ?? throw new Exception('Version history is unavailable for this storage.');
         

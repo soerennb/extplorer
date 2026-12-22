@@ -1,6 +1,6 @@
 function useFileProperties(reload) {
     const { computed, onMounted, ref } = Vue;
-    const { confirmDialog, showError } = AppDialogs;
+    const { confirmDialog, showError, showToast } = AppDialogs;
     const propFile = ref(null);
     let propModal = null;
     onMounted(() => { propModal = new bootstrap.Modal(document.getElementById('propModal')); });
@@ -43,7 +43,7 @@ function useFileProperties(reload) {
         );
         if (!confirmed) return;
         try {
-            await Api.post('chown', data); reload(); Swal.fire(i18n.t('saved'), '', 'success');
+            await Api.post('chown', data); reload(); showToast(i18n.t('saved'));
         } catch (e) { showError(e); }
     };
 

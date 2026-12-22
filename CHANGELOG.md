@@ -16,11 +16,17 @@ All notable changes to eXtplorer 3 are documented here.
 
 - New share links preselect the default expiry from the settings instead of "No expiry". The settings explain that the maximum only applies to links with an expiry date.
 - API errors carry the additional fields `message_key` and `message_params`, which name a translation. The English message and the existing codes are unchanged.
+- `versions/content` returns the text of a stored version.
 - `search` accepts `path` to search below one folder.
 - The audit log records sign-ins, failed sign-ins and sign-outs. `logs/query` accepts `action_is` for an exact action, and `path_contains` also searches the details.
 
 ### Fixed
 
+- The editor stays open after saving, offers to save when it is closed with changes, and warns before the page is left.
+- The upload dialog no longer refuses files that are larger than PHP accepts in one request. Such files were always sent in parts.
+- Version dates use the time zone and format of the user. A version can be compared with the current file before it is restored.
+- Sound no longer continues after the preview is closed. The arrow keys and swiping change the file, also on public pages.
+- Deleting permanently names the file. Successful actions no longer need to be confirmed with "OK", and a new folder is selected.
 - On phones and tablets a tap opens files and folders; a long press or "Select" selects them.
 - On phones the selection bar shows every action in all languages, no longer covers the details, and is followed by a bar to paste after "Copy" or "Cut". Cut entries are shown faded.
 - Long file names use several lines instead of ending in "…", also in search results on phones.

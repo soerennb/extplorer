@@ -1,34 +1,77 @@
-function useFilePreview(files) {
+/**
+ * The preview dialog of the file manager and of public pages.
+ * @param files Function that returns the entries to page through
+ * @param source Function that returns the address of a file
+ * @param onOpen Called with the file a visitor opened
+ */
+function useFilePreview(files, { source, onOpen = () => {} }) {
     const { reactive, onMounted } = Vue;
     const types = { image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], video: ['mp4', 'webm', 'ogv'],
         audio: ['mp3', 'wav', 'ogg'], pdf: ['pdf'] };
-    const mediaType = (file) => Object.keys(types).find((type) => types[type].includes(file.extension?.toLowerCase()));
+    const mediaType = (file) => {
+        const extension = file.type === 'dir' ? '' : String(file.name || '').split('.').pop().toLowerCase();
+        return Object.keys(types).find((type) => types[type].includes(extension));
+    };
     const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '' });
     let modal;
-    onMounted(() => { modal = new bootstrap.Modal(document.getElementById('previewModal')); });
+    let element;
+    /** A player that leaves the page keeps playing unless it is stopped first. */
+    const stopMedia = () => element?.querySelectorAll('audio, video').forEach((media) => media.pause());
     const update = () => {
         const file = previewState.list[previewState.index];
         if (!file) return;
+        stopMedia();
         previewState.filename = file.name;
-        previewState.src = Api.route('api/download') + '?path=' + encodeURIComponent(file.path) + '&inline=1';
+        previewState.src = source(file);
         previewState.type = mediaType(file);
     };
     const openPreview = (file) => {
         previewState.list = files().filter(mediaType);
-        previewState.index = previewState.list.findIndex((item) => item.path === file.path);
+        previewState.index = previewState.list.findIndex((item) => item.path === file.path && item.name === file.name);
         if (previewState.index < 0) {
             previewState.list = [file];
             previewState.index = 0;
         }
-        store.addToRecent(file);
+        onOpen(file);
         update();
         modal.show();
     };
-    const nextPreview = () => {
-        if (previewState.index < previewState.list.length - 1) { previewState.index++; update(); }
+    const step = (distance) => {
+        const next = previewState.index + distance;
+        if (next < 0 || next >= previewState.list.length) return;
+        previewState.index = next;
+        update();
     };
-    const prevPreview = () => {
-        if (previewState.index > 0) { previewState.index--; update(); }
-    };
+    const nextPreview = () => step(1);
+    const prevPreview = () => step(-1);
+
+    onMounted(() => {
+        element = document.getElementById('previewModal');
+        if (!element) return;
+        modal = new bootstrap.Modal(element);
+        element.addEventListener('hide.bs.modal', stopMedia);
+        element.addEventListener('hidden.bs.modal', () => {
+            stopMedia();
+            Object.assign(previewState, { src: '', type: '', list: [] });
+        });
+        element.addEventListener('keydown', (event) => {
+            // The player uses the arrow keys itself.
+            if (event.target.closest('audio, video') || event.ctrlKey || event.metaKey || event.altKey) return;
+            const distance = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+            if (!distance) return;
+            event.preventDefault();
+            step(distance);
+        });
+        let start = null;
+        element.addEventListener('touchstart', (event) => {
+            start = event.touches.length === 1 && !event.target.closest('audio, video') ? event.touches[0] : null;
+        }, { passive: true });
+        element.addEventListener('touchend', (event) => {
+            const end = event.changedTouches[0];
+            const [x, y] = start ? [end.clientX - start.clientX, end.clientY - start.clientY] : [0, 0];
+            start = null;
+            if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) step(x < 0 ? 1 : -1);
+        });
+    });
     return { previewState, openPreview, nextPreview, prevPreview, isPreviewable: (file) => Boolean(mediaType(file)) };
 }

@@ -15,7 +15,7 @@ function openShare(api, config = {}) {
         Vue, Api: api, console, Intl, URLSearchParams, FormData: class { append() {} }, sharedAppTemplateRender: null,
         window: { location: { search: '', pathname: '/s/x' }, history: { pushState() {} } }
     });
-    for (const file of ['format.js', 'shared.js']) vm.runInContext(fs.readFileSync(`public/assets/js/${file}`, 'utf8'), context);
+    for (const file of ['format.js', 'file-preview.js', 'shared.js']) vm.runInContext(fs.readFileSync(`public/assets/js/${file}`, 'utf8'), context);
     context.createSharedApp({ hash: 'x', baseUrl: '/', translations: {}, locale: 'en', isFile: false, uploadPolicy: {}, ...config });
     return setup();
 }

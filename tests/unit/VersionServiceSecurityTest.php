@@ -47,4 +47,23 @@ class VersionServiceSecurityTest extends CIUnitTestCase
         $service->restoreVersion('restorable.txt', $versions[0]['id'], $fs);
         $this->assertSame('before', file_get_contents($path));
     }
+
+    public function testAVersionCanBeReadForComparisonButNothingOutsideItsFolder(): void
+    {
+        $path = $this->root . '/compared.txt';
+        file_put_contents($path, 'before');
+        $service = new VersionService('version-read-user-' . bin2hex(random_bytes(6)));
+        $service->createVersion($path, 'compared.txt');
+        $id = $service->listVersions('compared.txt')[0]['id'];
+        $this->assertSame('before', $service->readVersion('compared.txt', $id));
+
+        foreach ([['compared.txt', '../../etc/passwd'], ['other.txt', $id]] as [$file, $version]) {
+            try {
+                $service->readVersion($file, $version);
+                $this->fail('A version of another file was read.');
+            } catch (Exception $e) {
+                $this->assertSame('Version not found.', $e->getMessage());
+            }
+        }
+    }
 }

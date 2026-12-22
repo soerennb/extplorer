@@ -412,7 +412,7 @@ const AdminSettings = {
             const configured = Number(this.settings.upload_max_file_mb) || 0;
             const phpBytes = this.parseIniSize(this.systemInfo.upload_max_filesize);
             if (configured > 0 && phpBytes > 0 && phpBytes < configured * 1024 * 1024) {
-                return this.t('upload_php_limit_warning', 'Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.', {
+                return this.t('upload_php_limit_warning', 'The server accepts at most {php} per request.', {
                     php: this.systemInfo.upload_max_filesize,
                     configured: configured + ' MB'
                 });

@@ -1,13 +1,14 @@
 /** Changes to files and folders. Operations work on the current selection. */
 function useFileOperations(reload) {
-    const { onMounted } = Vue;
+    const { onMounted, nextTick, reactive } = Vue;
     const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError, forEachEntry, conflictHandler } = AppDialogs;
     let diffModal = null;
     onMounted(() => { diffModal = new bootstrap.Modal(document.getElementById('diffModal')); });
 
     const selectedTargetSummary = () => {
         if (store.selectedItems.length === 1) {
-            return '/' + (store.selectedItems[0].path || '');
+            const [item] = store.selectedItems;
+            return '/' + (item.path || item.originalPath || item.name);
         }
         return i18n.t('target_selected_items', { count: store.selectedItems.length });
     };
@@ -61,6 +62,16 @@ function useFileOperations(reload) {
         return pending;
     };
 
+    /** Select an entry after a change and bring it into view. False when it is not on this page. */
+    const reveal = async (path) => {
+        const file = store.files.find((item) => item.path === path);
+        if (!file) return false;
+        store.selectedItems = [file];
+        await nextTick();
+        [...document.querySelectorAll('[data-file-path]')].find((element) => element.dataset.filePath === path)?.scrollIntoView({ block: 'nearest' });
+        return true;
+    };
+
     const createFolder = async () => {
         if (store.isLoading) return;
         const target = store.cwd;
@@ -70,8 +81,14 @@ function useFileOperations(reload) {
             context: i18n.t('destination_folder', { path: '/' + (target || '') })
         });
         if (name) {
-            try { await Api.post('mkdir', { path: target ? target + '/' + name : name }); reload(); store.refreshTree(); }
-            catch (e) { showError(e); }
+            const path = target ? target + '/' + name : name;
+            try {
+                await Api.post('mkdir', { path });
+                await reload();
+                store.refreshTree();
+                await reveal(path);
+                showToast(i18n.t('folder_created', { name }));
+            } catch (e) { showError(e); }
         }
     };
 
@@ -122,9 +139,9 @@ function useFileOperations(reload) {
                 if (result.status === 'canceled') return;
                 const renamedPath = result.path || targetPath;
                 store.moveFolderColors(file.path, renamedPath);
-                reload();
+                await reload();
                 store.refreshTree();
-                store.selectedItems = [];
+                if (!await reveal(renamedPath)) store.selectedItems = [];
                 showUndoToast(i18n.t('renamed'), async () => {
                     await Api.post('mv', { from: renamedPath, to: file.path });
                     store.moveFolderColors(renamedPath, file.path);
@@ -291,26 +308,40 @@ function useFileOperations(reload) {
                         await reload();
                     });
                 } else {
-                    Swal.fire(i18n.t('saved'), '', 'success');
+                    showToast(i18n.t('saved'));
                 }
             } catch (e) { showError(e); }
         }
     };
 
-    const diffSelected = async () => {
-        if (store.selectedItems.length !== 2) return;
+    const diffNames = reactive({ left: '', right: '', identical: false });
+    /** Show two texts side by side. `load` returns the requests for both. */
+    const showDiff = async (left, right, load) => {
         try {
             store.isLoading = true;
-            const [r1, r2] = await Promise.all([Api.get('content', { path: store.selectedItems[0].path }), Api.get('content', { path: store.selectedItems[1].path }), LazyAssets.diff()]);
-            const udiff = Diff.createPatch(store.selectedItems[0].name, r1.content, r2.content);
-            new Diff2HtmlUI(document.getElementById('diffViewer'), udiff, { drawFileList: true, matching: 'lines', outputFormat: 'side-by-side' }).draw();
+            const [[r1, r2]] = await Promise.all([Promise.all(load()), LazyAssets.diff()]);
+            Object.assign(diffNames, { left, right, identical: r1.content === r2.content });
+            const patch = diffNames.identical ? '' : Diff.createTwoFilesPatch(left, right, r1.content, r2.content);
+            new Diff2HtmlUI(document.getElementById('diffViewer'), patch, { drawFileList: false, matching: 'lines', outputFormat: 'side-by-side' }).draw();
             diffModal.show();
-        } catch (e) { showError(e); }
+            return true;
+        } catch (e) { showError(e); return false; }
         finally { store.isLoading = false; }
     };
+    const diffSelected = () => {
+        if (store.selectedItems.length !== 2) return;
+        const [first, second] = store.selectedItems;
+        // Entries of the same name come from different folders in search results.
+        const label = (item) => (first.name === second.name ? '/' + item.path : item.name);
+        return showDiff(label(first), label(second), () => [first, second].map((item) => Api.get('content', { path: item.path })));
+    };
+    const compareVersion = (file, version) => showDiff(
+        i18n.t('version_from', { date: i18n.formatDate(version.timestamp) }), i18n.t('version_current'),
+        () => [Api.get('versions/content', { path: file.path, version_id: version.id }), Api.get('content', { path: file.path })]
+    );
 
     return {
         selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, performUpload, resetUploadProgress, copySelected, cutSelected, clearClipboard,
-        paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected
+        paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected, compareVersion, diffNames
     };
 }

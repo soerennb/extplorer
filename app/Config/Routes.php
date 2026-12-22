@@ -70,6 +70,7 @@ $routes->group('api', function($routes) {
 
     // Versions
     $routes->get('versions/list', 'ApiFileController::versionList');
+    $routes->get('versions/content', 'ApiFileController::versionContent');
     $routes->post('versions/restore', 'ApiFileController::versionRestore');
 
     // Mounts

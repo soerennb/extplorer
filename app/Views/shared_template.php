@@ -263,13 +263,19 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
-                        <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh">
+                        <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh" :alt="previewState.filename">
                         <video v-if="previewState.type === 'video'" :src="previewState.src" controls autoplay class="w-100 max-h-80vh"></video>
-                        <div v-if="previewState.type === 'audio'" class="p-5 w-100">
+                        <div v-if="previewState.type === 'audio'" class="preview-audio py-5 w-100">
                             <i class="ri-music-2-line fs-1 text-white-50 d-block mb-3"></i>
                             <audio :src="previewState.src" controls autoplay class="w-100"></audio>
                         </div>
-                        <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" class="w-100 preview-pdf-frame"></iframe>
+                        <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" :title="previewState.filename" class="w-100 preview-pdf-frame"></iframe>
+                        <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click="prevPreview" :disabled="previewState.index <= 0" :aria-label="t('prev', 'Previous')">
+                            <i class="ri-arrow-left-s-line fs-4" aria-hidden="true"></i>
+                        </button>
+                        <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute end-0 m-3 rounded-circle" @click="nextPreview" :disabled="previewState.index >= previewState.list.length - 1" :aria-label="t('next', 'Next')">
+                            <i class="ri-arrow-right-s-line fs-4" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             </div>

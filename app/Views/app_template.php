@@ -803,7 +803,7 @@
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
-                        <h2 class="h5 modal-title fs-6" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate">{{ t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name}) }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span></h2>
+                        <h2 class="h5 modal-title fs-6" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate">{{ t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name}) }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span><span v-else-if="editorSaveStatus" class="badge text-bg-success ms-2" data-testid="editor-saved">{{ editorSaveStatus }}</span></h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body p-0 overflow-hidden position-relative">
@@ -830,6 +830,11 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body overflow-auto">
+                        <div class="row small fw-semibold text-break mb-2" data-testid="diff-names">
+                            <div class="col-6"><i class="ri-file-text-line me-1" aria-hidden="true"></i>{{ diffNames.left }}</div>
+                            <div class="col-6"><i class="ri-file-text-line me-1" aria-hidden="true"></i>{{ diffNames.right }}</div>
+                        </div>
+                        <p v-if="diffNames.identical" class="text-muted text-center py-4 mb-0">{{ t('diff_identical') }}</p>
                         <div id="diffViewer"></div>
                     </div>
                 </div>
@@ -847,19 +852,19 @@
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
 
                         <!-- Image -->
-                        <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-90vh">
+                        <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-90vh" :alt="previewState.filename">
 
                         <!-- Video -->
                         <video v-if="previewState.type === 'video'" :src="previewState.src" controls autoplay class="w-100 max-h-90vh"></video>
 
                         <!-- Audio -->
-                        <div v-if="previewState.type === 'audio'" class="p-5 w-100">
+                        <div v-if="previewState.type === 'audio'" class="preview-audio py-5 w-100">
                             <i class="ri-music-2-line fs-1 text-white-50 d-block mb-3"></i>
                             <audio :src="previewState.src" controls autoplay class="w-100"></audio>
                         </div>
 
                         <!-- PDF -->
-                        <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" class="w-100 preview-pdf-frame"></iframe>
+                        <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" :title="previewState.filename" class="w-100 preview-pdf-frame"></iframe>
 
                         <!-- Controls -->
                         <button v-if="previewState.list.length > 1" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click.stop="prevPreview" :disabled="previewState.index <= 0" :aria-label="t('prev') || 'Previous'">
@@ -891,7 +896,7 @@
                             <table class="table table-sm small mb-0">
                                 <tbody>
                                     <tr><th>{{ t('name') }}</th><td>{{ propFile.name }}</td></tr>
-                                    <tr><th>{{ t('location') }}</th><td>/{{ propFile.path }}</td></tr>
+                                    <tr><th>{{ t('location') }}</th><td>/{{ propFile.path || propFile.originalPath || '' }}</td></tr>
                                     <tr><th>{{ t('size') }}</th><td>
                                         {{ formatSize(propFile.size) }}
                                         <button v-if="propFile.type === 'dir'" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" @click="calcDirSize">
@@ -1006,7 +1011,7 @@
         <component :is="dialogComponents.shareModal" v-if="dialogComponents.shareModal" ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile"></component>
         <component :is="dialogComponents.sharedLinksModal" v-if="dialogComponents.sharedLinksModal" ref="sharedLinksModal" @edit-share="openShareFromRecord"></component>
         <component :is="dialogComponents.uploadModal" v-if="dialogComponents.uploadModal" ref="uploadModal"></component>
-        <component :is="dialogComponents.fileHistoryModal" v-if="dialogComponents.fileHistoryModal" ref="fileHistoryModal"></component>
+        <component :is="dialogComponents.fileHistoryModal" v-if="dialogComponents.fileHistoryModal" ref="fileHistoryModal" :compare="compareVersion"></component>
         <component :is="dialogComponents.transferModal" v-if="dialogComponents.transferModal" ref="transferModal"></component>
 
         <!-- Mobile action sheet -->

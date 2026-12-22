@@ -96,7 +96,10 @@ const app = createApp({
         const {
             contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, isTap
         } = useContextMenu(focusItem);
-        const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value);
+        const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value, {
+            source: (file) => Api.route('api/download') + '?path=' + encodeURIComponent(file.path) + '&inline=1',
+            onOpen: (file) => store.addToRecent(file)
+        });
 
         const totalPages = computed(() => Math.max(1, Math.ceil(store.pagination.total / store.pagination.pageSize)));
         const commandActions = computed(() => {
@@ -541,7 +544,7 @@ const app = createApp({
             commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions, commandPaletteHiddenUnavailable, commandPaletteActiveId,
             detailsPaneOpen, detailsItem, detailsShareLabel, detailsTypeLabel, detailsPermissionsLabel, currentFolderBookmark,
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
-            mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
+            mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, compareVersion: operations.compareVersion, diffNames: operations.diffNames, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
             goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, rowState, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,

@@ -552,6 +552,9 @@ body, html { height: 100%; overflow: hidden; }
 .h-90vh { height: 90vh; }
 .h-100 { height: 100%; }
 .w-100 { width: 100%; }
+/* Both names stand above the comparison; the header of the library is English. */
+#diffViewer .d2h-file-header { display: none; }
+.preview-audio { padding-inline: 5.5rem; }
 .max-h-90vh { max-height: calc(100vh - 8rem); max-height: calc(100dvh - 8rem); }
 .z-1060 { z-index: 1060; }
 .progress-thin { height: 5px; }

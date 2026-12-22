@@ -41,9 +41,6 @@ const UploadModal = {
                         <span><i class="ri-folder-line me-1" aria-hidden="true"></i>{{ t('upload_target_folder', 'Uploading to: {path}', { path: '/' + (store.cwd || '') }) }}</span>
                         <span class="ms-md-auto"><i class="ri-database-2-line me-1" aria-hidden="true"></i>{{ maxSizeLabel }}</span>
                     </div>
-                    <div v-if="serverLimitConstrains" class="form-text small mb-3">
-                        <i class="ri-information-line me-1" aria-hidden="true"></i>{{ t('upload_limit_contact_admin', 'Contact your administrator if you need to upload larger files.') }}
-                    </div>
 
                     <div v-if="canUploadHere" class="row g-3 mb-3">
                         <div class="col-md-7">
@@ -139,7 +136,7 @@ const UploadModal = {
         const body = ref(null);
         const configLoading = ref(false);
         const conflictMode = ref('ask');
-        const config = reactive({ allowed: [], blocked: [], system: [], uploadMaxFileMb: 0, phpUploadMax: '' });
+        const config = reactive({ allowed: [], blocked: [], system: [], uploadMaxFileMb: 0 });
         let modalInstance = null;
         let modalEl = null;
         let lastFocus = null;
@@ -153,7 +150,6 @@ const UploadModal = {
                 config.blocked = res.blocked_extensions ? res.blocked_extensions.split(',').map(s => s.trim().toLowerCase()) : [];
                 config.system = res.system_blocklist || [];
                 config.uploadMaxFileMb = Number(res.upload_max_file_mb) || 0;
-                config.phpUploadMax = String(res.php_upload_max_filesize || '');
             } catch(e) { console.error(e); }
             finally { configLoading.value = false; }
         };
@@ -245,29 +241,12 @@ const UploadModal = {
         }, 0));
         const totalProgress = computed(() => totalBytes.value > 0 ? Math.round((totalUploadedBytes.value / totalBytes.value) * 100) : 0);
 
-        const parseIniSize = (value) => {
-            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
-            if (!match) return 0;
-            const multipliers = { '': 1, k: 1024, m: 1024 * 1024, g: 1024 * 1024 * 1024, t: 1024 * 1024 * 1024 * 1024 };
-            return Math.round(Number(match[1]) * (multipliers[match[2].toLowerCase()] || 1));
-        };
-
-        const configuredMaxBytes = computed(() => config.uploadMaxFileMb > 0 ? config.uploadMaxFileMb * 1024 * 1024 : 0);
-        const phpMaxBytes = computed(() => parseIniSize(config.phpUploadMax));
-        const effectiveMaxBytes = computed(() => {
-            const configured = configuredMaxBytes.value;
-            const php = phpMaxBytes.value;
-            if (configured > 0 && php > 0) return Math.min(configured, php);
-            return configured || php || 0;
-        });
+        // Larger files are sent in parts, so the limits of PHP for one request do not apply.
+        const effectiveMaxBytes = computed(() => config.uploadMaxFileMb * 1024 * 1024);
         const maxSizeLabel = computed(() => {
             if (!effectiveMaxBytes.value) return t('upload_max_size_unlimited', 'No size limit configured');
             return t('upload_max_size', 'Max file size: {size}', { size: formatSize(effectiveMaxBytes.value) });
         });
-        const serverLimitConstrains = computed(() => {
-            return configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value;
-        });
-
         const startUpload = async () => {
             if (!canUploadHere.value) {
                 Swal.fire(i18n.t('upload_files'), t('upload_select_target_folder', 'Open a writable folder before uploading files.'), 'info');
@@ -402,7 +381,7 @@ const UploadModal = {
             completedCount, failedCount, hasRun, body, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
             triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
-            maxSizeLabel, serverLimitConstrains
+            maxSizeLabel
         };
     }
 };

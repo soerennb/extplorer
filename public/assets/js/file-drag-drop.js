@@ -105,7 +105,7 @@ function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, 
                     const entry = items[i].webkitGetAsEntry();
                     if (entry) await traverseFileTree(entry, targetPath);
                 }
-                Swal.fire(i18n.t('uploaded'), '', 'success');
+                AppDialogs.showToast(i18n.t('uploaded'));
             } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
