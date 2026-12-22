@@ -20,12 +20,16 @@
     *   **Archive:** Zip/Tar selected files.
     *   **Extract archive:** Unpacks into the current folder.
     *   **Permissions:** Change chmod (e.g., 0755).
+    *   With several items, boxes with a dash mark permissions that differ. They stay as they are unless you change them.
 *   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. When you rename, paste, drag or create an archive on local storage, the replaced item moves to the Recycle Bin. Files replaced by an upload or an extraction, or on remote storage, cannot be restored. Extraction can use a new folder instead.
+*   **Uploading:** Choose files in the upload dialog or drop files and folders on the file list. You can close the dialog during an upload; a bar above the list shows the progress and lets you cancel.
+*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them.
 
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).
 *   **Syntax Highlighting:** Automatically detects file type.
 *   **Save:** `Ctrl+S` (Cmd+S). The editor stays open and shows "Saved"; closing it with unsaved changes asks first.
+*   **Changed in the meantime:** If someone else changed the file after you opened it, you can save your text as a copy or overwrite the file.
 *   **Search:** `Ctrl+F` (Cmd+F).
 
 ## 4. User Management (Admin Only)
