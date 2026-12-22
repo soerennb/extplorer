@@ -6,7 +6,7 @@
 *   **Signed-in devices:** **Profile → Security** lists where you are signed in and signs out single devices or all others. "Stay signed in" works on up to ten browsers at a time. WebDAV app passwords are not affected; revoke them in the same place.
 
 ## 2. File Operations
-*   **Navigation:** Click folders to enter. Use the breadcrumb bar to jump back.
+*   **Navigation:** Click folders to enter. Use the breadcrumb bar to jump back. The storages Home and Shared have translated names in other languages; addresses, links and the API keep `Home` and `Shared`.
 *   **Selection:**
     *   Click to select a file, double-click to open it. On phones and tablets a tap opens; a long press or **Select** selects.
     *   `Ctrl+Click` (Cmd+Click) for multiple selection.

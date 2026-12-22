@@ -32,6 +32,7 @@
         window.externalAuthentication = <?= json_encode(\App\Services\SessionAccount::isExternal()) ?>;
         window.externalLogoutEnabled = <?= json_encode(\App\Services\ExternalAuth\ExternalLogoutService::available()) ?>;
         window.userRole = <?= json_encode(session('role') ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        window.remoteSession = <?= json_encode(!\App\Services\SessionAccount::isLocal()) ?>;
         window.username = <?= json_encode(session('username') ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         window.userPermissions = <?= json_encode(session('permissions') ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         window.connectionMode = <?= json_encode(session('connection')['mode'] ?? 'local', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -63,6 +64,7 @@
     <script src="<?= base_url('assets/js/file-search.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-actions.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/command-palette.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/storage-names.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/list-navigation.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/context-menu.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/keyboard-shortcuts.js?v=' . config('App')->version) ?>"></script>

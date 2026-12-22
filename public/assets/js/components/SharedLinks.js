@@ -34,7 +34,7 @@ const SharedLinksModal = {
                                 <div class="min-w-0">
                                     <h3 class="fs-6 fw-semibold text-break mb-0" :id="'shared-link-' + share.hash">{{ shareName(share) }}</h3>
                                     <div v-if="share.is_transfer" class="small text-muted">{{ t('shared_links_transfer', 'File transfer') }} · {{ share.file_count === 1 ? t('shared_links_transfer_file', '1 file') : t('shared_links_transfer_files', '{count} files', { count: share.file_count }) }}</div>
-                                    <div v-else class="small text-muted text-break">/{{ share.path }}</div>
+                                    <div v-else class="small text-muted text-break">{{ displayPath(share.path) }}</div>
                                 </div>
                                 <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{{ modeLabel(share.mode) }}</span>
                             </div>
@@ -112,10 +112,10 @@ const SharedLinksModal = {
             if (modalInstance) modalInstance.hide();
         };
 
+        const displayPath = (path) => StorageNames.path(path);
         const shareName = (share) => {
             if (share.is_transfer) return share.subject || t('shared_links_transfer', 'File transfer');
-            const parts = String(share.path || '').split('/').filter(Boolean);
-            return parts[parts.length - 1] || share.path || t('shared_item', 'Shared Item');
+            return displayPath(share.path).split('/').filter(Boolean).pop() || t('shared_item', 'Shared Item');
         };
 
         const shareUrl = (share) => Api.route('s/' + share.hash);
@@ -168,7 +168,7 @@ const SharedLinksModal = {
         };
 
         const stopShare = async (share) => {
-            const target = share.is_transfer ? shareName(share) : '/' + (share.path || '');
+            const target = share.is_transfer ? shareName(share) : displayPath(share.path);
             const confirmed = await Swal.fire({
                 icon: 'warning',
                 title: t('share_stop_confirm_title', 'Stop sharing this link?'),
@@ -242,7 +242,7 @@ const SharedLinksModal = {
         });
 
         return {
-            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, shareName, shareUrl, modeLabel, expiryLabel,
+            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

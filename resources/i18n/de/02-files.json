@@ -197,7 +197,7 @@
     "extract_conflict_new_folder": "In neuen Ordner entpacken",
     "extracted_to": "Entpackt nach {path}",
     "viewing": "Nur Ansicht: {name}",
-    "new_folder_select_target": "Öffnen Sie zuerst einen Speicher wie Home, um einen Ordner anzulegen.",
+    "new_folder_select_target": "Öffnen Sie zuerst einen Speicher wie „Eigene Dateien“, um einen Ordner anzulegen.",
     "search_scope": "Suchbereich",
     "search_scope_all": "Überall",
     "search_scope_folder": "Nur in „{name}“",
@@ -240,7 +240,7 @@
     "archive_formats": "Mögliche Endungen: .zip, .tar und .tar.gz. Ohne Endung wird .zip ergänzt.",
     "trash_open_restore": "Dieses Element liegt im Papierkorb. Stellen Sie es unter {path} wieder her, um es zu öffnen.",
     "back_to_folder": "Zurück zu {name}",
-    "root_actions_hint": "Öffnen Sie einen Speicherort wie Home, um Dateien hochzuladen oder Ordner anzulegen.",
+    "root_actions_hint": "Öffnen Sie einen Speicherort wie „Eigene Dateien“, um Dateien hochzuladen oder Ordner anzulegen.",
     "entry_is_cut": "ausgeschnitten",
     "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt den Editor.",
     "preview_position": "{current} von {total}",
@@ -256,5 +256,7 @@
     "show": "Anzeigen",
     "size_without_folders": "ohne Ordnerinhalte",
     "compare_versions_title": "Versionen vergleichen: {name}",
-    "diff_newline_only": "Die Texte unterscheiden sich nur im Zeilenumbruch am Ende."
+    "diff_newline_only": "Die Texte unterscheiden sich nur im Zeilenumbruch am Ende.",
+    "storage_home": "Eigene Dateien",
+    "storage_shared": "Gemeinsame Dateien"
 }

@@ -58,7 +58,7 @@ function useListNavigation(files, open) {
         const text = typed.toLocaleLowerCase();
         // One letter goes on to the next match, more letters refine the current one.
         const start = index + (typed.length === 1 ? 1 : 0);
-        return [...files.value.slice(start), ...files.value.slice(0, start)].find((file) => file.name.toLocaleLowerCase().startsWith(text));
+        return [...files.value.slice(start), ...files.value.slice(0, start)].find((file) => StorageNames.name(file).toLocaleLowerCase().startsWith(text));
     };
 
     const handleItemKey = (event, file) => {

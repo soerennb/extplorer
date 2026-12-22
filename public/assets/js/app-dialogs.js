@@ -176,7 +176,7 @@ const AppDialogs = (() => {
             let choice = remembered;
             if (!choice) {
                 const answer = await askConflict({
-                    text: i18n.t('conflict_text', { name, path: '/' + (path || '') }),
+                    text: i18n.t('conflict_text', { name, path: StorageNames.path(path) }),
                     replaceNote: i18n.t(permanent ? 'conflict_replace_permanent' : 'conflict_replace_trash'),
                     existing,
                     incoming,

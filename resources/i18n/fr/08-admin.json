@@ -181,7 +181,7 @@
     "admin_users_password_rule_non_whitespace": "Contient un caractère non blanc",
     "admin_users_password_rule_max": "Au maximum 72 caractères",
     "admin_users_home_placeholder": "p. ex. /alice",
-    "admin_users_home_hint": "Dossier de la racine de stockage que l’utilisateur voit comme Home. Utilisez un dossier dédié comme /alice, sauf si l’utilisateur a besoin de toute la racine.",
+    "admin_users_home_hint": "Dossier de la racine de stockage que l’utilisateur voit comme « Mes fichiers ». Utilisez un dossier dédié comme /alice, sauf si l’utilisateur a besoin de toute la racine.",
     "admin_users_home_root_warning": "Cela accorde l’accès à toute la racine de stockage. À utiliser uniquement si c’est voulu.",
     "admin_users_password_too_short": "Le mot de passe doit contenir au moins 12 caractères.",
     "admin_users_password_too_long": "Le mot de passe ne doit pas dépasser 72 caractères.",

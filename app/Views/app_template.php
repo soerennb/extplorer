@@ -31,7 +31,7 @@
                                 <button type="button" class="link-light text-decoration-none breadcrumb-btn" @click="goToPath('')" :aria-label="t('root_folder')" :title="t('root_folder')"><i class="ri-hard-drive-2-line" aria-hidden="true"></i></button>
                             </li>
                             <li v-for="(crumb, idx) in pathCrumbs" :key="crumb.path" class="breadcrumb-item" :class="{active: idx === pathCrumbs.length - 1}">
-                                <button type="button" class="link-light text-decoration-none breadcrumb-btn" :aria-current="idx === pathCrumbs.length - 1 ? 'location' : null" :aria-label="crumb.hidden ? '/' + crumb.path : null" :title="crumb.hidden ? '/' + crumb.path : crumb.name" @click="goToPath(crumb.path)">{{ crumb.name }}</button>
+                                <button type="button" class="link-light text-decoration-none breadcrumb-btn" :aria-current="idx === pathCrumbs.length - 1 ? 'location' : null" :aria-label="crumb.hidden ? displayPath(crumb.path) : null" :title="crumb.hidden ? displayPath(crumb.path) : crumb.name" @click="goToPath(crumb.path)">{{ crumb.name }}</button>
                             </li>
                         </ol>
                     </nav>
@@ -369,9 +369,9 @@
                               class="d-flex align-items-center py-1 px-2 rounded small file-item">
                              <button type="button" class="btn btn-link btn-sm p-0 text-start flex-grow-1 d-flex align-items-center text-decoration-none text-body min-w-0" @click="open(bookmark)">
                                  <i :class="getIcon(bookmark)" class="me-2"></i>
-                                 <span class="text-truncate">{{ bookmark.name }}</span>
+                                 <span class="text-truncate">{{ displayName(bookmark) }}</span>
                              </button>
-                             <button class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="store.removeBookmark(bookmark.path)" :aria-label="t('remove_bookmark') + ': ' + bookmark.name" :title="t('remove_bookmark')">
+                             <button class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="store.removeBookmark(bookmark.path)" :aria-label="t('remove_bookmark') + ': ' + displayName(bookmark)" :title="t('remove_bookmark')">
                                  <i class="ri-close-line" aria-hidden="true"></i>
                              </button>
                          </div>
@@ -389,9 +389,9 @@
                               class="d-flex align-items-center py-1 px-2 rounded small file-item">
                              <button type="button" class="btn btn-link btn-sm p-0 text-start flex-grow-1 d-flex align-items-center text-decoration-none text-body min-w-0" @click="open(file)">
                                  <i :class="getIcon(file)" class="me-2"></i>
-                                 <span class="text-truncate">{{ file.name }}</span>
+                                 <span class="text-truncate">{{ displayName(file) }}</span>
                              </button>
-                             <button type="button" class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="store.removeRecent(file.path)" :aria-label="t('remove_recent') + ': ' + file.name" :title="t('remove_recent')">
+                             <button type="button" class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="store.removeRecent(file.path)" :aria-label="t('remove_recent') + ': ' + displayName(file)" :title="t('remove_recent')">
                                  <i class="ri-close-line" aria-hidden="true"></i>
                              </button>
                          </div>
@@ -581,25 +581,25 @@
                                 </span>
                             </div>
 
-                            <div class="file-name" role="gridcell" :title="file.name">
+                            <div class="file-name" role="gridcell" :title="displayName(file)">
                                 <span v-if="file.type === 'dir'" class="visually-hidden">{{ t('folder_type') }}: </span>
-                                <span class="file-name-text">{{ file.name }}</span>
+                                <span class="file-name-text">{{ displayName(file) }}</span>
                                 <span v-if="isCut(file)" class="visually-hidden">, {{ t('entry_is_cut') }}</span>
                                 <span v-if="file.is_shared" class="shared-pill" :title="t('share_status_shared') || 'Shared'">
                                     <i class="ri-share-forward-line" aria-hidden="true"></i><span class="shared-pill-label">{{ t('shared_badge_label') || 'Shared' }}</span>
                                 </span>
                                 <span v-if="file.is_mount && file.is_external" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle ms-1 mount-badge">{{ t('mount') || 'Mount' }}</span>
-                                <button v-if="file.type === 'dir' && !store.isTrashMode" type="button" tabindex="-1" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + file.name" :title="t('open') || 'Open'">
+                                <button v-if="file.type === 'dir' && !store.isTrashMode" type="button" tabindex="-1" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + displayName(file)" :title="t('open') || 'Open'">
                                     <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                 </button>
                                 <div v-if="store.viewMode === 'list' && !store.isTrashMode" class="file-meta-line d-md-none tabular-nums">{{ mobileMetaLine(file) }}</div>
-                                <button v-if="store.activeQuery && file.path" type="button" tabindex="-1" class="file-result-path text-muted text-truncate" :title="t('show_in_folder') + ': /' + file.path" @click.stop="showInFolder(file)" @dblclick.stop data-testid="show-in-folder">/{{ file.path }}</button>
+                                <button v-if="store.activeQuery && file.path" type="button" tabindex="-1" class="file-result-path text-muted text-truncate" :title="t('show_in_folder') + ': ' + displayPath(file.path)" @click.stop="showInFolder(file)" @dblclick.stop data-testid="show-in-folder">{{ displayPath(file.path) }}</button>
                                 <div v-if="store.isTrashMode" class="trash-item-meta small text-muted">
                                     <div class="fw-semibold">{{ trashExpiryLabel(file) }}</div>
-                                    <div class="text-truncate" :title="'/' + (file.originalPath || file.name)">/{{ file.originalPath || file.name }}</div>
+                                    <div class="text-truncate" :title="displayPath(file.originalPath || file.name)">{{ displayPath(file.originalPath || file.name) }}</div>
                                     <div v-if="file.deletedAt" :title="formatDateExact(file.deletedAt)">{{ formatDate(file.deletedAt) }}</div>
                                 </div>
-                                <button v-if="store.isTrashMode && !store.selectionMode && permitted('restore')" type="button" class="btn btn-link btn-sm p-0 text-success trash-restore-btn" @click.stop="restoreTrashItem(file)" :aria-label="(t('restore') || 'Restore') + ': ' + file.name" :title="t('restore') || 'Restore'">
+                                <button v-if="store.isTrashMode && !store.selectionMode && permitted('restore')" type="button" class="btn btn-link btn-sm p-0 text-success trash-restore-btn" @click.stop="restoreTrashItem(file)" :aria-label="(t('restore') || 'Restore') + ': ' + displayName(file)" :title="t('restore') || 'Restore'">
                                     <i class="ri-restart-line me-1" aria-hidden="true"></i><span class="trash-restore-label">{{ t('restore') || 'Restore' }}</span>
                                 </button>
                             </div>
@@ -633,8 +633,8 @@
                     </div>
                     <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
                         <div class="min-w-0">
-                            <div class="fw-semibold text-break">{{ detailsItem.name }}</div>
-                            <div class="small text-muted text-break">/{{ detailsItem.path }}</div>
+                            <div class="fw-semibold text-break">{{ displayName(detailsItem) }}</div>
+                            <div class="small text-muted text-break">{{ displayPath(detailsItem.path) }}</div>
                         </div>
                         <button v-if="!detailsItem.isBulk" class="btn btn-outline-secondary btn-sm" @click="toggleBookmark(detailsItem)" :aria-label="store.isBookmarked(detailsItem) ? t('remove_bookmark') : t('add_bookmark')" :title="store.isBookmarked(detailsItem) ? t('remove_bookmark') : t('add_bookmark')">
                             <i :class="store.isBookmarked(detailsItem) ? 'ri-star-fill' : 'ri-star-line'" aria-hidden="true"></i>
@@ -930,14 +930,14 @@
                     <div v-if="propFile" class="modal-body">
                         <div class="text-center mb-3">
                             <i :class="getIcon(propFile)" class="icon-large"></i>
-                            <h3 class="h6 mt-2">{{ propFile.name }}</h3>
+                            <h3 class="h6 mt-2">{{ displayName(propFile) }}</h3>
                         </div>
                         <section aria-labelledby="propertiesMetadataHeading">
                             <h3 id="propertiesMetadataHeading" class="text-uppercase text-muted small fw-bold mb-2">{{ t('properties_metadata') }}</h3>
                             <table class="table table-sm small mb-0">
                                 <tbody>
-                                    <tr><th>{{ t('name') }}</th><td>{{ propFile.name }}</td></tr>
-                                    <tr><th>{{ t('location') }}</th><td>/{{ propFile.path || propFile.originalPath || '' }}</td></tr>
+                                    <tr><th>{{ t('name') }}</th><td>{{ displayName(propFile) }}</td></tr>
+                                    <tr><th>{{ t('location') }}</th><td>{{ displayPath(propFile.path || propFile.originalPath) }}</td></tr>
                                     <tr><th>{{ t('size') }}</th><td>
                                         {{ formatSize(propFile.size) }}<span v-if="propFile.withoutFolders" class="text-muted"> ({{ t('size_without_folders') }})</span>
                                         <button v-if="propFile.type === 'dir'" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" @click="calcDirSize">
@@ -1153,7 +1153,7 @@
         <!-- Context Menu -->
         <div v-if="contextMenu.visible"
              class="dropdown-menu show context-menu"
-             role="menu" tabindex="-1" :aria-label="t('more_actions') + ': ' + (contextMenu.file ? targetSummary() : '/' + store.cwd)" @contextmenu.prevent>
+             role="menu" tabindex="-1" :aria-label="t('more_actions') + ': ' + (contextMenu.file ? targetSummary() : displayPath(store.cwd))" @contextmenu.prevent>
             <template v-if="!contextMenu.file">
                 <div class="dropdown-header text-truncate" aria-hidden="true">{{ breadcrumbs[breadcrumbs.length - 1]?.name || t('root_folder') }}</div>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('new-folder')" class="dropdown-item" @click="run('new-folder')">
@@ -1176,7 +1176,7 @@
                 </button>
             </template>
             <template v-else-if="!store.isTrashMode">
-                <div class="dropdown-header text-truncate" aria-hidden="true">{{ store.selectedItems.length === 1 ? contextMenu.file.name : targetSummary() }}</div>
+                <div class="dropdown-header text-truncate" aria-hidden="true">{{ store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary() }}</div>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('open')" class="dropdown-item" @click="run('open')">
                     <i class="ri-folder-open-line me-2" aria-hidden="true"></i> {{ t('open') || 'Open' }}
                 </button>
@@ -1243,7 +1243,7 @@
                 </button>
             </template>
             <template v-else>
-                <div class="dropdown-header text-truncate" aria-hidden="true">{{ store.selectedItems.length === 1 ? contextMenu.file.name : targetSummary() }}</div>
+                <div class="dropdown-header text-truncate" aria-hidden="true">{{ store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary() }}</div>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('restore')" class="dropdown-item text-success" @click="run('restore')">
                     <i class="ri-restart-line me-2" aria-hidden="true"></i> {{ t('restore') || 'Restore' }}
                 </button>

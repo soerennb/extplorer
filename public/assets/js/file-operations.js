@@ -8,7 +8,7 @@ function useFileOperations(reload, openEditor) {
     const selectedTargetSummary = () => {
         if (store.selectedItems.length === 1) {
             const [item] = store.selectedItems;
-            return '/' + (item.path || item.originalPath || item.name);
+            return StorageNames.path(item.path || item.originalPath || item.name);
         }
         return i18n.t('target_selected_items', { count: store.selectedItems.length });
     };
@@ -105,7 +105,7 @@ function useFileOperations(reload, openEditor) {
         const name = await promptName({
             title: i18n.t('new_folder'),
             label: i18n.t('input_folder_name'),
-            context: i18n.t('destination_folder', { path: '/' + (target || '') }),
+            context: i18n.t('destination_folder', { path: StorageNames.path(target) }),
             submit: async (value) => { await Api.post('mkdir', { path: target ? target + '/' + value : value }); return value; }
         });
         if (!name) return;
@@ -124,7 +124,7 @@ function useFileOperations(reload, openEditor) {
             title: i18n.t('new_text_file'),
             label: i18n.t('input_file_name'),
             inputValue: i18n.t('new_text_file_name') + '.txt',
-            context: i18n.t('destination_folder', { path: '/' + (target || '') }),
+            context: i18n.t('destination_folder', { path: StorageNames.path(target) }),
             submit: async (value) => {
                 const created = (target ? target + '/' : '') + (/\.[^.]+$/.test(value) ? value : value + '.txt');
                 try { await Api.post('save', { path: created, content: '', revision: '' }); }
@@ -193,7 +193,7 @@ function useFileOperations(reload, openEditor) {
             inputValue: file.name,
             confirmText: i18n.t('rename'),
             keepExtension: file.type !== 'dir',
-            context: i18n.t('destination_folder', { path: '/' + parent })
+            context: i18n.t('destination_folder', { path: StorageNames.path(parent) })
         });
         if (newName && newName !== file.name) {
             const targetPath = (parent ? parent + '/' : '') + newName;
@@ -273,7 +273,7 @@ function useFileOperations(reload, openEditor) {
             title: i18n.t('archive'),
             label: i18n.t('input_archive_name'),
             inputValue: suggestedArchiveName(),
-            context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') }) + '. ' + i18n.t('archive_formats')
+            context: i18n.t('destination_folder', { path: StorageNames.path(store.cwd) }) + '. ' + i18n.t('archive_formats')
         });
         if (entered) {
             const name = /\.(zip|tar|tar\.gz)$/i.test(entered) ? entered : entered + '.zip';
@@ -305,14 +305,14 @@ function useFileOperations(reload, openEditor) {
             const result = await conflictHandler({
                 single: true,
                 title: i18n.t('extract_conflict_title'),
-                text: i18n.t('extract_conflict_text', { path: '/' + (cwd || '') }),
+                text: i18n.t('extract_conflict_text', { path: StorageNames.path(cwd) }),
                 replaceNote: i18n.t('extract_conflict_replace'),
                 keepBothText: i18n.t('extract_conflict_new_folder')
             })({}, (conflict) => Api.post('extract', { path, cwd, conflict }));
             if (result.status === 'canceled') return;
             reload();
             store.refreshTree();
-            showToast(i18n.t('extracted_to', { path: '/' + String(result.path || cwd || '').replace(/^\/+/, '') }));
+            showToast(i18n.t('extracted_to', { path: StorageNames.path(result.path || cwd) }));
         } catch (e) { showError(e); }
     };
 
@@ -388,7 +388,7 @@ function useFileOperations(reload, openEditor) {
         if (store.selectedItems.length !== 2) return;
         const [first, second] = store.selectedItems;
         // Entries of the same name come from different folders in search results.
-        const label = (item) => (first.name === second.name ? '/' + item.path : item.name);
+        const label = (item) => (first.name === second.name ? StorageNames.path(item.path) : item.name);
         return showDiff(i18n.t('compare_files_title'), label(first), label(second), () => [first, second].map((item) => Api.get('content', { path: item.path })));
     };
     const compareVersion = (file, version) => showDiff(

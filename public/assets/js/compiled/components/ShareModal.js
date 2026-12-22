@@ -250,8 +250,8 @@ return function render(_ctx, _cache) {
                   }, null, -1 /* CACHED */)),
                   _createElementVNode("div", _hoisted_9, [
                     _createElementVNode("div", _hoisted_10, _toDisplayString(t('share_target_label', 'Sharing')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_11, _toDisplayString(currentFile.name), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_12, "/" + _toDisplayString(targetPath), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_11, _toDisplayString(displayName(currentFile)), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_12, _toDisplayString(displayPath(targetPath)), 1 /* TEXT */)
                   ])
                 ]))
               : _createCommentVNode("v-if", true),
@@ -676,6 +676,8 @@ return function render(_ctx, _cache) {
             return value;
         };
         const loading = ref(false);
+        const displayName = (entry) => StorageNames.name(entry);
+        const displayPath = (path) => StorageNames.path(path);
         const currentFile = ref(null);
         const currentShare = ref(null);
         const targetPath = ref('');
@@ -1010,7 +1012,7 @@ return function render(_ctx, _cache) {
             if (!currentShare.value) return;
             const share = { ...currentShare.value };
             const passwordAtStop = knownPassword.value;
-            const target = '/' + (targetPath.value || share.path || '');
+            const target = displayPath(targetPath.value || share.path);
             const confirmed = await Swal.fire({
                 icon: 'warning',
                 title: t('share_stop_confirm_title', 'Stop sharing this link?'),
@@ -1154,7 +1156,7 @@ return function render(_ctx, _cache) {
         });
 
         return {
-            formatSize,
+            formatSize, displayName, displayPath,
             open, loading, shareExpired, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
             createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,

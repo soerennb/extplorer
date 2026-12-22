@@ -14,7 +14,7 @@ function page({ fetch = async () => ({}) } = {}) {
     const window = { Swal, i18n, baseUrl: 'https://files.test/', location: { pathname: '/', search: '', href: '' }, open: () => ({}),
         addEventListener: (name, listener) => { listeners[name] = listener; }, removeEventListener: (name) => { delete listeners[name]; } };
     const context = vm.createContext({ window, Swal, i18n, fetch, URL, console, Intl, document: { addEventListener() {} } });
-    for (const file of ['safe-alerts.js', 'api.js', 'format.js', 'app-dialogs.js']) vm.runInContext(read(file), context);
+    for (const file of ['safe-alerts.js', 'api.js', 'format.js', 'storage-names.js', 'app-dialogs.js']) vm.runInContext(read(file), context);
     return { fired, listeners, Swal, Api: vm.runInContext('Api', context), AppDialogs: vm.runInContext('AppDialogs', context), formatBytes: vm.runInContext('formatBytes', context) };
 }
 

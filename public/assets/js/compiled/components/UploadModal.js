@@ -208,7 +208,7 @@ return function render(_ctx, _cache) {
                   class: "ri-folder-line me-1",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
-                _createTextVNode(_toDisplayString(t('upload_target_folder', 'Uploading to: {path}', { path: '/' + (store.cwd || '') })), 1 /* TEXT */)
+                _createTextVNode(_toDisplayString(t('upload_target_folder', 'Uploading to: {path}', { path: displayPath(store.cwd) })), 1 /* TEXT */)
               ]),
               _createElementVNode("span", _hoisted_19, [
                 _cache[6] || (_cache[6] = _createElementVNode("i", {
@@ -306,7 +306,7 @@ return function render(_ctx, _cache) {
                                 _createTextVNode(_toDisplayString(formatSize(item.file.size)), 1 /* TEXT */),
                                 (item.target !== store.cwd)
                                   ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                                      _createTextVNode(" · " + _toDisplayString(t('upload_target_folder', 'Uploading to: {path}', { path: '/' + item.target })), 1 /* TEXT */)
+                                      _createTextVNode(" · " + _toDisplayString(t('upload_target_folder', 'Uploading to: {path}', { path: displayPath(item.target) })), 1 /* TEXT */)
                                     ], 64 /* STABLE_FRAGMENT */))
                                   : _createCommentVNode("v-if", true)
                               ])
@@ -412,6 +412,7 @@ return function render(_ctx, _cache) {
 })(Vue),
     setup() {
         const { ref, reactive, computed, onMounted, watchEffect } = Vue;
+        const displayPath = (path) => StorageNames.path(path);
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
@@ -714,7 +715,7 @@ return function render(_ctx, _cache) {
             store,
             dragOver, files, fileInput, folderInput, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
             completedCount, failedCount, hasRun, body, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
-            triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll, browseFromArea,
+            displayPath, triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll, browseFromArea,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
             maxSizeLabel
         };

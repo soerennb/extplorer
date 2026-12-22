@@ -46,7 +46,7 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         const result = await Swal.fire({
             icon: 'info',
             title: item.name,
-            text: i18n.t('trash_open_restore', { path: '/' + (item.originalPath || item.name) }),
+            text: i18n.t('trash_open_restore', { path: StorageNames.path(item.originalPath || item.name) }),
             showConfirmButton: hasPermission('delete'),
             confirmButtonText: i18n.t('restore'),
             showCancelButton: true,

@@ -29,7 +29,7 @@
     "error_share_uploads_disabled": "Uploads über Links sind abgeschaltet.",
     "error_share_upload_folder": "Nur ein Ordner kann Uploads empfangen.",
     "error_share_upload_permission": "Für eine Upload-Freigabe benötigen Sie das Recht zum Hochladen.",
-    "error_share_scope": "Nur Dateien in „Home“ und „Shared“ können per Link freigegeben werden.",
+    "error_share_scope": "Nur „Eigene Dateien“ und „Gemeinsame Dateien“ können per Link geteilt werden.",
     "error_share_gone": "Diese Freigabe ist abgelaufen oder wurde entfernt.",
     "error_share_password_required": "Freigabelinks benötigen auf diesem Server ein Passwort.",
     "error_share_password_short": "Verwenden Sie für das Passwort mindestens {count} Zeichen.",

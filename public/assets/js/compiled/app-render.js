@@ -933,8 +933,8 @@ return function render(_ctx, _cache) {
                       type: "button",
                       class: "link-light text-decoration-none breadcrumb-btn",
                       "aria-current": idx === pathCrumbs.length - 1 ? 'location' : null,
-                      "aria-label": crumb.hidden ? '/' + crumb.path : null,
-                      title: crumb.hidden ? '/' + crumb.path : crumb.name,
+                      "aria-label": crumb.hidden ? displayPath(crumb.path) : null,
+                      title: crumb.hidden ? displayPath(crumb.path) : crumb.name,
                       onClick: $event => (goToPath(crumb.path))
                     }, _toDisplayString(crumb.name), 9 /* TEXT, PROPS */, _hoisted_17)
                   ], 2 /* CLASS */))
@@ -1976,12 +1976,12 @@ return function render(_ctx, _cache) {
                     _createElementVNode("i", {
                       class: _normalizeClass([getIcon(bookmark), "me-2"])
                     }, null, 2 /* CLASS */),
-                    _createElementVNode("span", _hoisted_158, _toDisplayString(bookmark.name), 1 /* TEXT */)
+                    _createElementVNode("span", _hoisted_158, _toDisplayString(displayName(bookmark)), 1 /* TEXT */)
                   ], 8 /* PROPS */, _hoisted_157),
                   _createElementVNode("button", {
                     class: "btn btn-link btn-sm p-0 text-muted bookmark-item-action",
                     onClick: _withModifiers($event => (store.removeBookmark(bookmark.path)), ["stop"]),
-                    "aria-label": t('remove_bookmark') + ': ' + bookmark.name,
+                    "aria-label": t('remove_bookmark') + ': ' + displayName(bookmark),
                     title: t('remove_bookmark')
                   }, [...(_cache[63] || (_cache[63] = [
                     _createElementVNode("i", {
@@ -2022,13 +2022,13 @@ return function render(_ctx, _cache) {
                         _createElementVNode("i", {
                           class: _normalizeClass([getIcon(file), "me-2"])
                         }, null, 2 /* CLASS */),
-                        _createElementVNode("span", _hoisted_165, _toDisplayString(file.name), 1 /* TEXT */)
+                        _createElementVNode("span", _hoisted_165, _toDisplayString(displayName(file)), 1 /* TEXT */)
                       ], 8 /* PROPS */, _hoisted_164),
                       _createElementVNode("button", {
                         type: "button",
                         class: "btn btn-link btn-sm p-0 text-muted bookmark-item-action",
                         onClick: _withModifiers($event => (store.removeRecent(file.path)), ["stop"]),
-                        "aria-label": t('remove_recent') + ': ' + file.name,
+                        "aria-label": t('remove_recent') + ': ' + displayName(file),
                         title: t('remove_recent')
                       }, [...(_cache[65] || (_cache[65] = [
                         _createElementVNode("i", {
@@ -2464,12 +2464,12 @@ return function render(_ctx, _cache) {
                                 _createElementVNode("div", {
                                   class: "file-name",
                                   role: "gridcell",
-                                  title: file.name
+                                  title: displayName(file)
                                 }, [
                                   (file.type === 'dir')
                                     ? (_openBlock(), _createElementBlock("span", _hoisted_221, _toDisplayString(t('folder_type')) + ": ", 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true),
-                                  _createElementVNode("span", _hoisted_222, _toDisplayString(file.name), 1 /* TEXT */),
+                                  _createElementVNode("span", _hoisted_222, _toDisplayString(displayName(file)), 1 /* TEXT */),
                                   (isCut(file))
                                     ? (_openBlock(), _createElementBlock("span", _hoisted_223, ", " + _toDisplayString(t('entry_is_cut')), 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true),
@@ -2496,7 +2496,7 @@ return function render(_ctx, _cache) {
                                         tabindex: "-1",
                                         class: "folder-open-btn d-md-none",
                                         onClick: _withModifiers($event => (open(file)), ["stop"]),
-                                        "aria-label": (t('open') || 'Open') + ': ' + file.name,
+                                        "aria-label": (t('open') || 'Open') + ': ' + displayName(file),
                                         title: t('open') || 'Open'
                                       }, [...(_cache[83] || (_cache[83] = [
                                         _createElementVNode("i", {
@@ -2514,19 +2514,19 @@ return function render(_ctx, _cache) {
                                         type: "button",
                                         tabindex: "-1",
                                         class: "file-result-path text-muted text-truncate",
-                                        title: t('show_in_folder') + ': /' + file.path,
+                                        title: t('show_in_folder') + ': ' + displayPath(file.path),
                                         onClick: _withModifiers($event => (showInFolder(file)), ["stop"]),
                                         onDblclick: _withModifiers(() => {}, ["stop"]),
                                         "data-testid": "show-in-folder"
-                                      }, "/" + _toDisplayString(file.path), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_229))
+                                      }, _toDisplayString(displayPath(file.path)), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_229))
                                     : _createCommentVNode("v-if", true),
                                   (store.isTrashMode)
                                     ? (_openBlock(), _createElementBlock("div", _hoisted_230, [
                                         _createElementVNode("div", _hoisted_231, _toDisplayString(trashExpiryLabel(file)), 1 /* TEXT */),
                                         _createElementVNode("div", {
                                           class: "text-truncate",
-                                          title: '/' + (file.originalPath || file.name)
-                                        }, "/" + _toDisplayString(file.originalPath || file.name), 9 /* TEXT, PROPS */, _hoisted_232),
+                                          title: displayPath(file.originalPath || file.name)
+                                        }, _toDisplayString(displayPath(file.originalPath || file.name)), 9 /* TEXT, PROPS */, _hoisted_232),
                                         (file.deletedAt)
                                           ? (_openBlock(), _createElementBlock("div", {
                                               key: 0,
@@ -2541,7 +2541,7 @@ return function render(_ctx, _cache) {
                                         type: "button",
                                         class: "btn btn-link btn-sm p-0 text-success trash-restore-btn",
                                         onClick: _withModifiers($event => (restoreTrashItem(file)), ["stop"]),
-                                        "aria-label": (t('restore') || 'Restore') + ': ' + file.name,
+                                        "aria-label": (t('restore') || 'Restore') + ': ' + displayName(file),
                                         title: t('restore') || 'Restore'
                                       }, [
                                         _cache[84] || (_cache[84] = _createElementVNode("i", {
@@ -2627,8 +2627,8 @@ return function render(_ctx, _cache) {
                     ]),
                     _createElementVNode("div", _hoisted_248, [
                       _createElementVNode("div", _hoisted_249, [
-                        _createElementVNode("div", _hoisted_250, _toDisplayString(detailsItem.name), 1 /* TEXT */),
-                        _createElementVNode("div", _hoisted_251, "/" + _toDisplayString(detailsItem.path), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_250, _toDisplayString(displayName(detailsItem)), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_251, _toDisplayString(displayPath(detailsItem.path)), 1 /* TEXT */)
                       ]),
                       (!detailsItem.isBulk)
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3319,7 +3319,7 @@ return function render(_ctx, _cache) {
                     _createElementVNode("i", {
                       class: _normalizeClass([getIcon(propFile), "icon-large"])
                     }, null, 2 /* CLASS */),
-                    _createElementVNode("h3", _hoisted_374, _toDisplayString(propFile.name), 1 /* TEXT */)
+                    _createElementVNode("h3", _hoisted_374, _toDisplayString(displayName(propFile)), 1 /* TEXT */)
                   ]),
                   _createElementVNode("section", _hoisted_375, [
                     _createElementVNode("h3", _hoisted_376, _toDisplayString(t('properties_metadata')), 1 /* TEXT */),
@@ -3327,11 +3327,11 @@ return function render(_ctx, _cache) {
                       _createElementVNode("tbody", null, [
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('name')), 1 /* TEXT */),
-                          _createElementVNode("td", null, _toDisplayString(propFile.name), 1 /* TEXT */)
+                          _createElementVNode("td", null, _toDisplayString(displayName(propFile)), 1 /* TEXT */)
                         ]),
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('location')), 1 /* TEXT */),
-                          _createElementVNode("td", null, "/" + _toDisplayString(propFile.path || propFile.originalPath || ''), 1 /* TEXT */)
+                          _createElementVNode("td", null, _toDisplayString(displayPath(propFile.path || propFile.originalPath)), 1 /* TEXT */)
                         ]),
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('size')), 1 /* TEXT */),
@@ -3936,7 +3936,7 @@ return function render(_ctx, _cache) {
             class: "dropdown-menu show context-menu",
             role: "menu",
             tabindex: "-1",
-            "aria-label": t('more_actions') + ': ' + (contextMenu.file ? targetSummary() : '/' + store.cwd),
+            "aria-label": t('more_actions') + ': ' + (contextMenu.file ? targetSummary() : displayPath(store.cwd)),
             onContextmenu: _withModifiers(() => {}, ["prevent"])
           }, [
             (!contextMenu.file)
@@ -4042,7 +4042,7 @@ return function render(_ctx, _cache) {
                 ], 64 /* STABLE_FRAGMENT */))
               : (!store.isTrashMode)
                 ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                    _createElementVNode("div", _hoisted_480, _toDisplayString(store.selectedItems.length === 1 ? contextMenu.file.name : targetSummary()), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_480, _toDisplayString(store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary()), 1 /* TEXT */),
                     (can('open'))
                       ? (_openBlock(), _createElementBlock("button", {
                           key: 0,
@@ -4356,7 +4356,7 @@ return function render(_ctx, _cache) {
                       : _createCommentVNode("v-if", true)
                   ], 64 /* STABLE_FRAGMENT */))
                 : (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
-                    _createElementVNode("div", _hoisted_509, _toDisplayString(store.selectedItems.length === 1 ? contextMenu.file.name : targetSummary()), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_509, _toDisplayString(store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary()), 1 /* TEXT */),
                     (can('restore'))
                       ? (_openBlock(), _createElementBlock("button", {
                           key: 0,

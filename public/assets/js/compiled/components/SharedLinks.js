@@ -154,7 +154,7 @@ return function render(_ctx, _cache) {
                               }, _toDisplayString(shareName(share)), 9 /* TEXT, PROPS */, _hoisted_24),
                               (share.is_transfer)
                                 ? (_openBlock(), _createElementBlock("div", _hoisted_25, _toDisplayString(t('shared_links_transfer', 'File transfer')) + " · " + _toDisplayString(share.file_count === 1 ? t('shared_links_transfer_file', '1 file') : t('shared_links_transfer_files', '{count} files', { count: share.file_count })), 1 /* TEXT */))
-                                : (_openBlock(), _createElementBlock("div", _hoisted_26, "/" + _toDisplayString(share.path), 1 /* TEXT */))
+                                : (_openBlock(), _createElementBlock("div", _hoisted_26, _toDisplayString(displayPath(share.path)), 1 /* TEXT */))
                             ]),
                             _createElementVNode("span", _hoisted_27, _toDisplayString(modeLabel(share.mode)), 1 /* TEXT */)
                           ]),
@@ -302,10 +302,10 @@ return function render(_ctx, _cache) {
             if (modalInstance) modalInstance.hide();
         };
 
+        const displayPath = (path) => StorageNames.path(path);
         const shareName = (share) => {
             if (share.is_transfer) return share.subject || t('shared_links_transfer', 'File transfer');
-            const parts = String(share.path || '').split('/').filter(Boolean);
-            return parts[parts.length - 1] || share.path || t('shared_item', 'Shared Item');
+            return displayPath(share.path).split('/').filter(Boolean).pop() || t('shared_item', 'Shared Item');
         };
 
         const shareUrl = (share) => Api.route('s/' + share.hash);
@@ -358,7 +358,7 @@ return function render(_ctx, _cache) {
         };
 
         const stopShare = async (share) => {
-            const target = share.is_transfer ? shareName(share) : '/' + (share.path || '');
+            const target = share.is_transfer ? shareName(share) : displayPath(share.path);
             const confirmed = await Swal.fire({
                 icon: 'warning',
                 title: t('share_stop_confirm_title', 'Stop sharing this link?'),
@@ -432,7 +432,7 @@ return function render(_ctx, _cache) {
         });
 
         return {
-            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, shareName, shareUrl, modeLabel, expiryLabel,
+            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

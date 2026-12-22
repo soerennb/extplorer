@@ -455,5 +455,5 @@ test('deep paths keep their start and end in the header', () => {
     const { bindings, store } = loadApp();
     store.isTrashMode = false;
     store.cwd = 'Home/a/b/c/d/e';
-    assert.deepEqual(Array.from(bindings.pathCrumbs.value, ({ name, path }) => name + ' ' + path), ['Home Home', '… Home/a/b/c', 'd Home/a/b/c/d', 'e Home/a/b/c/d/e']);
+    assert.deepEqual(Array.from(bindings.pathCrumbs.value, ({ name, path }) => name + ' ' + path), ['storage_home Home', '… Home/a/b/c', 'd Home/a/b/c/d', 'e Home/a/b/c/d/e']);
 });

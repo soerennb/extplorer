@@ -197,7 +197,7 @@
     "extract_conflict_new_folder": "Extraire dans un nouveau dossier",
     "extracted_to": "Extrait dans {path}",
     "viewing": "Lecture seule : {name}",
-    "new_folder_select_target": "Ouvrez d’abord un emplacement comme Home pour créer un dossier.",
+    "new_folder_select_target": "Ouvrez d’abord un emplacement comme « Mes fichiers » pour créer un dossier.",
     "search_scope": "Où chercher",
     "search_scope_all": "Partout",
     "search_scope_folder": "Seulement dans « {name} »",
@@ -240,7 +240,7 @@
     "archive_formats": "Extensions possibles : .zip, .tar et .tar.gz. Sans extension, .zip est ajouté.",
     "trash_open_restore": "Cet élément est dans la corbeille. Restaurez-le vers {path} pour l'ouvrir.",
     "back_to_folder": "Retour à {name}",
-    "root_actions_hint": "Ouvrez un espace de stockage comme Home pour téléverser des fichiers ou créer des dossiers.",
+    "root_actions_hint": "Ouvrez un espace de stockage comme « Mes fichiers » pour téléverser des fichiers ou créer des dossiers.",
     "entry_is_cut": "coupé",
     "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme l'éditeur.",
     "preview_position": "{current} sur {total}",
@@ -256,5 +256,7 @@
     "show": "Afficher",
     "size_without_folders": "sans le contenu des dossiers",
     "compare_versions_title": "Comparer les versions : {name}",
-    "diff_newline_only": "Les textes ne diffèrent que par le saut de ligne final."
+    "diff_newline_only": "Les textes ne diffèrent que par le saut de ligne final.",
+    "storage_home": "Mes fichiers",
+    "storage_shared": "Fichiers communs"
 }

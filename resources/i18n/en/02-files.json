@@ -256,5 +256,7 @@
     "show": "Show",
     "size_without_folders": "without folder contents",
     "compare_versions_title": "Compare versions: {name}",
-    "diff_newline_only": "The texts only differ in the line break at the end."
+    "diff_newline_only": "The texts only differ in the line break at the end.",
+    "storage_home": "Home",
+    "storage_shared": "Shared"
 }

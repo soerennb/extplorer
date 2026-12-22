@@ -21,11 +21,15 @@ const FileTree = {
         isTabStop() {
             return (this.store.treeFocus ?? this.store.cwd) === this.path;
         },
+        displayPath() {
+            return StorageNames.path(this.path);
+        },
         isSelected() {
             return !this.store.isTrashMode && this.store.cwd === this.path;
         }
     },
     methods: {
+        displayName: (entry) => StorageNames.name(entry),
         holdsCurrentFolder() {
             const trim = (path) => String(path || '').replace(/^\/+|\/+$/g, '');
             const own = trim(this.path);
@@ -48,7 +52,7 @@ const FileTree = {
             try {
                 const res = await Api.get('ls', { path: this.path, type: 'dir', showHidden: this.store.showHidden });
                 this.children = res.items;
-                this.children.sort((a, b) => a.name.localeCompare(b.name));
+                this.children.sort((a, b) => this.displayName(a).localeCompare(this.displayName(b)));
             } catch (e) {
                 console.error("Tree load error:", e);
             } finally {
@@ -152,7 +156,7 @@ const FileTree = {
                 </button>
                 <button type="button"
                         class="tree-select-btn flex-grow-1 d-flex align-items-center"
-                        :title="path ? '/' + path : null"
+                        :title="path ? displayPath : null"
                         tabindex="-1"
                         @click="select">
                     <i class="me-2" :class="getIcon(item || {type: 'dir'})" aria-hidden="true"></i>
@@ -167,7 +171,7 @@ const FileTree = {
                     v-for="child in children"
                     :key="child.path"
                     :path="child.path"
-                    :name="child.name"
+                    :name="displayName(child)"
                     :item="child"
                     :depth="depth + 1"
                 ></file-tree>

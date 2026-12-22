@@ -181,7 +181,7 @@
     "admin_users_password_rule_non_whitespace": "Enthält ein Nicht-Leerzeichen",
     "admin_users_password_rule_max": "Höchstens 72 Zeichen",
     "admin_users_home_placeholder": "z. B. /alice",
-    "admin_users_home_hint": "Ordner im Speicher, den der Benutzer als Home sieht. Verwenden Sie einen eigenen Ordner wie /alice, außer der Benutzer benötigt den gesamten Speicher.",
+    "admin_users_home_hint": "Ordner im Speicher, den der Benutzer als „Eigene Dateien“ sieht. Verwenden Sie einen eigenen Ordner wie /alice, außer der Benutzer benötigt den gesamten Speicher.",
     "admin_users_home_root_warning": "Dies gewährt Zugriff auf den gesamten Speicher. Nur verwenden, wenn beabsichtigt.",
     "admin_users_password_too_short": "Das Passwort muss mindestens 12 Zeichen lang sein.",
     "admin_users_password_too_long": "Das Passwort darf höchstens 72 Zeichen lang sein.",

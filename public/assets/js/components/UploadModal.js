@@ -39,7 +39,7 @@ const UploadModal = {
                     </div>
 
                     <div class="d-flex flex-wrap gap-2 small text-muted mb-3">
-                        <span><i class="ri-folder-line me-1" aria-hidden="true"></i>{{ t('upload_target_folder', 'Uploading to: {path}', { path: '/' + (store.cwd || '') }) }}</span>
+                        <span><i class="ri-folder-line me-1" aria-hidden="true"></i>{{ t('upload_target_folder', 'Uploading to: {path}', { path: displayPath(store.cwd) }) }}</span>
                         <span class="ms-md-auto"><i class="ri-database-2-line me-1" aria-hidden="true"></i>{{ maxSizeLabel }}</span>
                     </div>
 
@@ -84,7 +84,7 @@ const UploadModal = {
                                     <div class="min-w-0">
                                         <div class="text-truncate fw-semibold" :title="item.displayPath">{{ item.file.name }}</div>
                                         <div v-if="item.relativePath" class="small text-muted text-truncate" :title="item.relativePath">{{ item.relativePath }}</div>
-                                        <div class="small text-muted">{{ formatSize(item.file.size) }}<template v-if="item.target !== store.cwd"> · {{ t('upload_target_folder', 'Uploading to: {path}', { path: '/' + item.target }) }}</template></div>
+                                        <div class="small text-muted">{{ formatSize(item.file.size) }}<template v-if="item.target !== store.cwd"> · {{ t('upload_target_folder', 'Uploading to: {path}', { path: displayPath(item.target) }) }}</template></div>
                                     </div>
                                 </div>
 
@@ -124,6 +124,7 @@ const UploadModal = {
     `,
     setup() {
         const { ref, reactive, computed, onMounted, watchEffect } = Vue;
+        const displayPath = (path) => StorageNames.path(path);
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
@@ -426,7 +427,7 @@ const UploadModal = {
             store,
             dragOver, files, fileInput, folderInput, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
             completedCount, failedCount, hasRun, body, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
-            triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll, browseFromArea,
+            displayPath, triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll, browseFromArea,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
             maxSizeLabel
         };

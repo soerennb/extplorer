@@ -53,7 +53,7 @@ const app = createApp({
                 document.title = 'eXtplorer - ' + (i18n.t('trash') === 'trash' ? 'Recycle Bin' : i18n.t('trash'));
                 return;
             }
-            document.title = 'eXtplorer' + (newCwd ? ' - /' + newCwd : '');
+            document.title = 'eXtplorer' + (newCwd ? ' - ' + StorageNames.path(newCwd) : '');
         }, { immediate: true });
 
         // --- Computed ---
@@ -88,7 +88,7 @@ const app = createApp({
             // The server has already compared the names of its results.
             if (searchPending.value) {
                 const lower = store.searchQuery.toLowerCase();
-                const result = store.files.filter(f => f.name.toLowerCase().includes(lower));
+                const result = store.files.filter(f => StorageNames.name(f).toLowerCase().includes(lower));
                 return sortItems(result);
             }
 
@@ -178,6 +178,9 @@ const app = createApp({
         });
 
         const containerClass = computed(() => store.viewMode === 'grid' ? 'grid-view' : 'list-view');
+        const displayName = (entry) => StorageNames.name(entry);
+        const displayPath = (path) => StorageNames.path(path);
+        const currentFolderName = () => displayPath(store.cwd).split('/').pop();
         const breadcrumbs = computed(() => {
             if (store.isTrashMode) {
                 const label = i18n.t('trash');
@@ -189,7 +192,7 @@ const app = createApp({
             let current = '';
             for (const part of parts) {
                 current = current ? `${current}/${part}` : part;
-                crumbs.push({ name: part, path: current });
+                crumbs.push({ name: StorageNames.name({ name: part, path: current }), path: current });
             }
             return crumbs;
         });
@@ -235,7 +238,7 @@ const app = createApp({
             return count === 1 ? i18n.t('items_count_one') : i18n.t('items_count', { count });
         });
         const { announcement, announce, focusList, settle } = useFocusKeeper(() => {
-            const place = store.isTrashMode ? i18n.t('trash') : store.activeQuery ? i18n.t('search_files') : store.cwd.split('/').pop() || i18n.t('root_folder');
+            const place = store.isTrashMode ? i18n.t('trash') : store.activeQuery ? i18n.t('search_files') : currentFolderName() || i18n.t('root_folder');
             return `${place}: ${itemsCountLabel.value}`;
         });
         const commandPaletteTooltip = computed(() => `${i18n.t('command_palette')} (${shortcutModifier.value}+K)`);
@@ -367,7 +370,7 @@ const app = createApp({
             settle();
         };
         const setViewMode = (mode) => { store.toggleViewMode(mode); settle(); };
-        const trashReturnLabel = computed(() => i18n.t('back_to_folder', { name: store.cwd.split('/').pop() || i18n.t('root_folder') }));
+        const trashReturnLabel = computed(() => i18n.t('back_to_folder', { name: currentFolderName() || i18n.t('root_folder') }));
 
         // The offer to undo stays while someone is on it or a dialog covers it.
         let undoSeconds = 0;
@@ -599,7 +602,7 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, compareVersion: operations.compareVersion, diffNames: operations.diffNames, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, formatDateExact, mobileMetaLine, containerClass, filteredFiles, breadcrumbs, pathCrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, formatDateExact, mobileMetaLine, containerClass, filteredFiles, displayName, displayPath, breadcrumbs, pathCrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

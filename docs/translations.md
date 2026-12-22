@@ -86,6 +86,7 @@ Use one word for each thing:
 | transfer, send files | Versand, Dateien senden |
 | root folder | Start |
 | home directory | Home-Verzeichnis |
+| Home, Shared (storages) | Eigene Dateien, Gemeinsame Dateien |
 | Recycle Bin | Papierkorb |
 
 Address people as "Sie". Avoid terms such as allowlist, endpoint or chunk; describe what is allowed or done instead.

@@ -29,7 +29,7 @@
     "error_share_uploads_disabled": "Nahrávanie cez odkazy je vypnuté.",
     "error_share_upload_folder": "Nahrané súbory môže prijímať iba priečinok.",
     "error_share_upload_permission": "Na zdieľanie priečinka na nahrávanie potrebujete oprávnenie nahrávať.",
-    "error_share_scope": "Odkazom možno zdieľať iba súbory v priečinkoch Home a Shared.",
+    "error_share_scope": "Odkazom možno zdieľať iba súbory v priečinkoch „Moje súbory“ a „Spoločné súbory“.",
     "error_share_gone": "Toto zdieľanie vypršalo alebo bolo odstránené.",
     "error_share_password_required": "Zdieľané odkazy na tomto serveri vyžadujú heslo.",
     "error_share_password_short": "Heslo musí mať aspoň {count} znakov.",

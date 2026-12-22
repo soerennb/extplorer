@@ -12,8 +12,8 @@ const ShareModal = {
                         <i class="ri-share-line mt-1" aria-hidden="true"></i>
                         <div class="min-w-0">
                             <div class="text-muted">{{ t('share_target_label', 'Sharing') }}</div>
-                            <div class="fw-semibold text-break">{{ currentFile.name }}</div>
-                            <div class="text-muted text-break">/{{ targetPath }}</div>
+                            <div class="fw-semibold text-break">{{ displayName(currentFile) }}</div>
+                            <div class="text-muted text-break">{{ displayPath(targetPath) }}</div>
                         </div>
                     </div>
                     <div v-if="loading" class="text-center py-3"><div class="spinner-border" role="status" :aria-label="t('loading') || 'Loading'"></div></div>
@@ -246,6 +246,8 @@ const ShareModal = {
             return value;
         };
         const loading = ref(false);
+        const displayName = (entry) => StorageNames.name(entry);
+        const displayPath = (path) => StorageNames.path(path);
         const currentFile = ref(null);
         const currentShare = ref(null);
         const targetPath = ref('');
@@ -580,7 +582,7 @@ const ShareModal = {
             if (!currentShare.value) return;
             const share = { ...currentShare.value };
             const passwordAtStop = knownPassword.value;
-            const target = '/' + (targetPath.value || share.path || '');
+            const target = displayPath(targetPath.value || share.path);
             const confirmed = await Swal.fire({
                 icon: 'warning',
                 title: t('share_stop_confirm_title', 'Stop sharing this link?'),
@@ -724,7 +726,7 @@ const ShareModal = {
         });
 
         return {
-            formatSize,
+            formatSize, displayName, displayPath,
             open, loading, shareExpired, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
             createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,

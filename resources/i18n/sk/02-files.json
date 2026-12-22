@@ -197,7 +197,7 @@
     "extract_conflict_new_folder": "Rozbaliť do nového priečinka",
     "extracted_to": "Rozbalené do {path}",
     "viewing": "Iba na čítanie: {name}",
-    "new_folder_select_target": "Najprv otvorte úložisko, napríklad Home, a potom vytvorte priečinok.",
+    "new_folder_select_target": "Najprv otvorte úložisko, napríklad „Moje súbory“, a potom vytvorte priečinok.",
     "search_scope": "Kde hľadať",
     "search_scope_all": "Všade",
     "search_scope_folder": "Iba v „{name}“",
@@ -240,7 +240,7 @@
     "archive_formats": "Možné prípony: .zip, .tar a .tar.gz. Bez prípony sa doplní .zip.",
     "trash_open_restore": "Táto položka je v koši. Ak ju chcete otvoriť, obnovte ju do {path}.",
     "back_to_folder": "Späť do {name}",
-    "root_actions_hint": "Ak chcete nahrávať súbory alebo vytvárať priečinky, otvorte úložisko, napríklad Home.",
+    "root_actions_hint": "Ak chcete nahrávať súbory alebo vytvárať priečinky, otvorte úložisko, napríklad „Moje súbory“.",
     "entry_is_cut": "vystrihnuté",
     "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí editor.",
     "preview_position": "{current} z {total}",
@@ -256,5 +256,7 @@
     "show": "Zobraziť",
     "size_without_folders": "bez obsahu priečinkov",
     "compare_versions_title": "Porovnať verzie: {name}",
-    "diff_newline_only": "Texty sa líšia iba zalomením riadka na konci."
+    "diff_newline_only": "Texty sa líšia iba zalomením riadka na konci.",
+    "storage_home": "Moje súbory",
+    "storage_shared": "Spoločné súbory"
 }

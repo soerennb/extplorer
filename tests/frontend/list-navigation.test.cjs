@@ -22,9 +22,10 @@ function openList(names, viewMode = 'list') {
     };
     const context = vm.createContext({
         Vue: { ref: (value) => ({ value }), computed: (get) => ({ get value() { return get(); } }) },
-        store, i18n: {}, FileTypes: { isEditable: (file) => file.name.endsWith('.txt') },
+        store, window: {}, i18n: {}, FileTypes: { isEditable: (file) => file.name.endsWith('.txt') },
         document: { querySelectorAll: () => elements }, getComputedStyle: () => ({ gridTemplateColumns: '1px 1px' })
     });
+    vm.runInContext(fs.readFileSync('public/assets/js/storage-names.js', 'utf8'), context);
     vm.runInContext(fs.readFileSync('public/assets/js/list-navigation.js', 'utf8'), context);
     const opened = [];
     const list = context.useListNavigation({ value: files }, (file) => opened.push(file.name));

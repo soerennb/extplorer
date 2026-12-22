@@ -181,7 +181,7 @@
     "admin_users_password_rule_non_whitespace": "Obsahuje neprázdny znak",
     "admin_users_password_rule_max": "Najviac 72 znakov",
     "admin_users_home_placeholder": "napr. /alice",
-    "admin_users_home_hint": "Priečinok v koreni úložiska, ktorý používateľ vidí ako Home. Použite samostatný priečinok ako /alice, pokiaľ používateľ nepotrebuje celý koreň.",
+    "admin_users_home_hint": "Priečinok v koreni úložiska, ktorý používateľ vidí ako „Moje súbory“. Použite samostatný priečinok ako /alice, pokiaľ používateľ nepotrebuje celý koreň.",
     "admin_users_home_root_warning": "Toto poskytuje prístup ku celému koreňu úložiska. Použite len ak je to zámer.",
     "admin_users_password_too_short": "Heslo musí mať aspoň 12 znakov.",
     "admin_users_password_too_long": "Heslo nesmie byť dlhšie ako 72 znakov.",

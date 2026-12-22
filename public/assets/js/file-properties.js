@@ -11,7 +11,7 @@ function useFileProperties(reload) {
             const count = Array.isArray(propFile.value.paths) ? propFile.value.paths.length : 0;
             return i18n.t('target_selected_items', { count });
         }
-        return '/' + (propFile.value.path || '');
+        return StorageNames.path(propFile.value.path);
     });
 
     const showProperties = () => {
