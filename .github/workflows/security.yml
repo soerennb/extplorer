@@ -122,7 +122,17 @@ jobs:
           tests/unit/VirtualVfsTest.php
           tests/unit/VfsFactoryMountTest.php
           tests/unit/LocalAdapterSecurityTest.php
+          tests/unit/LocalAdapterRaceTest.php
+          tests/unit/CurlFtpsTransportTest.php
           tests/unit/InstallStateServiceTest.php
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Fuzz the HTTP API of a disposable instance
+        run: node tests/security/http-fuzz.cjs 120
 
   workflow-policy:
     name: Workflow policy
