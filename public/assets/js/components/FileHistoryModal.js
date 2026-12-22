@@ -20,7 +20,7 @@ const FileHistoryModal = {
                                 <tr>
                                     <th>{{ t('date') }}</th>
                                     <th>{{ t('size') }}</th>
-                                    <th class="text-end">Action</th>
+                                    <th class="text-end">{{ t('action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>

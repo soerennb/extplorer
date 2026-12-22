@@ -315,6 +315,15 @@
 .file-item.selected:focus-visible { outline-color: var(--bs-primary); }
 .file-select-mark { top: -6px; left: -8px; box-shadow: 0 0 0 2px var(--ext-card-bg); }
 
+/* Phones: list rows show size and date below the name and keep the folder arrow at the right edge. */
+.file-meta-line { flex-basis: 100%; font-size: 0.75rem; line-height: 1.3; color: var(--bs-secondary-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 767.98px) {
+    .list-view .file-item { position: relative; }
+    .list-view .file-name { row-gap: 0.1rem; }
+    .list-view .file-name:has(.folder-open-btn) { padding-right: 2.75rem; }
+    .list-view .folder-open-btn { position: absolute; top: 50%; right: 0.5rem; margin: 0; transform: translateY(-50%); }
+}
+
 /* Phones: the "open folder" arrow sits in the card corner instead of wrapping under the name. */
 @media (max-width: 767.98px) {
     .grid-view .file-item .folder-open-btn {

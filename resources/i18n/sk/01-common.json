@@ -188,5 +188,8 @@
     "help_concept_permissions": "Oprávnenia ako 755 určujú, kto môže súbor čítať, zapisovať alebo spúšťať. Dialóg oprávnení zobrazí zrozumiteľný náhľad.",
     "help_concept_share": "Odkazy na zdieľanie si zachovajú rovnakú adresu pri zmene platnosti, hesla alebo režimu. Zastavenie zdieľania okamžite zruší prístup.",
     "help_concept_webdav": "WebDAV vám umožní pripojiť eXtplorer k správcovi súborov alebo počítaču pomocou hesla aplikácie z vášho profilu.",
-    "help_concept_trash": "Kôš uchováva položky 30 dní. Obnovenie ich vráti do pôvodného priečinka, ak je to možné."
+    "help_concept_trash": "Kôš uchováva položky 30 dní. Obnovenie ich vráti do pôvodného priečinka, ak je to možné.",
+    "warning": "Upozornenie",
+    "saving": "Ukladá sa…",
+    "action": "Akcia"
 }

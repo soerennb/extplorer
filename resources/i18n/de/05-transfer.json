@@ -69,5 +69,10 @@
     "transfer_email_configure": "E-Mail-Versand konfigurieren",
     "transfer_email_unavailable": "Der Dateiversand ist nicht verfügbar, bevor der E-Mail-Versand konfiguriert und getestet wurde.",
     "transfer_email_admin_required": "Bitte einen Administrator, den E-Mail-Versand vor dem Dateiversand zu konfigurieren und zu testen.",
-    "transfer_email_test_required": "Speichern Sie die E-Mail-Einstellungen und senden Sie eine erfolgreiche Test-E-Mail, bevor Sie Dateien versenden."
+    "transfer_email_test_required": "Speichern Sie die E-Mail-Einstellungen und senden Sie eine erfolgreiche Test-E-Mail, bevor Sie Dateien versenden.",
+    "transfer_require_recipient": "Bitte mindestens eine gültige E-Mail-Adresse eingeben.",
+    "transfer_email_failures_prefix": "Der Transfer-Link wurde erstellt, aber einige E-Mails konnten nicht gesendet werden: ",
+    "transfer_from_server": "Vom Server",
+    "transfer_internal_file": "Intern",
+    "transfer_remove_file": "Datei entfernen: {name}"
 }

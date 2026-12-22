@@ -188,5 +188,8 @@
     "help_concept_permissions": "Permissions like 755 control who may read, write, or execute a file. The permissions dialog shows a plain-language preview.",
     "help_concept_share": "Share links keep the same address when you change expiry, password, or mode. Stop sharing revokes access immediately.",
     "help_concept_webdav": "WebDAV lets you connect eXtplorer to your file manager or desktop using an app password from your profile.",
-    "help_concept_trash": "The Recycle Bin keeps items for 30 days. Restoring returns them to their original folder when possible."
+    "help_concept_trash": "The Recycle Bin keeps items for 30 days. Restoring returns them to their original folder when possible.",
+    "warning": "Warning",
+    "saving": "Saving…",
+    "action": "Action"
 }

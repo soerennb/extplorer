@@ -548,6 +548,7 @@
                                 <button v-if="file.type === 'dir'" type="button" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + file.name" :title="t('open') || 'Open'">
                                     <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                 </button>
+                                <div v-if="store.viewMode === 'list' && !store.isTrashMode" class="file-meta-line d-md-none tabular-nums">{{ mobileMetaLine(file) }}</div>
                                 <div v-if="store.searchQuery && file.path" class="file-result-path text-muted text-truncate" :title="'/' + file.path">/{{ file.path }}</div>
                                 <div v-if="store.isTrashMode" class="trash-item-meta small text-muted">
                                     <span class="text-truncate" :title="'/' + (file.originalPath || file.name)">/{{ file.originalPath || file.name }}</span>

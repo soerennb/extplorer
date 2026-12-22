@@ -340,6 +340,11 @@ const app = createApp({
             return parseFloat((b / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         };
         const formatDate = (t) => t ? i18n.formatDate(t) : '-';
+        // Phones hide the size and date columns, so rows carry both in a second line.
+        const mobileMetaLine = (file) => [
+            file.type === 'dir' ? '' : formatSize(file.size),
+            file.mtime ? i18n.formatDate(file.mtime, { timeStyle: 'short' }) : '',
+        ].filter(Boolean).join(' · ');
         const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         // Icon + colour family per file kind. `ft-*` classes map to the categorical palette in app-experience.css.
         const FILE_KINDS = [
@@ -1609,7 +1614,7 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, openMobileActions, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem, showToast,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchEnd, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, containerClass, filteredFiles, breadcrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchEnd, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

@@ -89,10 +89,10 @@ const TransferModal = {
                                                 <div v-for="(f, idx) in allFiles" :key="idx" class="list-group-item d-flex justify-content-between align-items-center p-2 small">
                                                     <div class="text-truncate me-2" :title="f.name">
                                                         <i :class="getIcon(f.name)" class="me-1"></i>
-                                                        <span v-if="f.path" class="badge bg-info-subtle text-info-emphasis me-1" title="From Server">Internal</span>
+                                                        <span v-if="f.path" class="badge bg-info-subtle text-info-emphasis me-1" :title="t('transfer_from_server', 'From server')">{{ t('transfer_internal_file', 'Internal') }}</span>
                                                         {{ f.name }}
                                                     </div>
-                                                    <button type="button" class="btn btn-link btn-sm p-0 text-danger" @click="removeFile(idx)" :aria-label="'Remove file: ' + f.name">
+                                                    <button type="button" class="btn btn-link btn-sm p-0 text-danger" @click="removeFile(idx)" :aria-label="t('transfer_remove_file', 'Remove file: {name}', { name: f.name })">
                                                         <i class="ri-close-line" aria-hidden="true"></i>
                                                     </button>
                                                 </div>

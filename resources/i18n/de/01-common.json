@@ -188,5 +188,8 @@
     "help_concept_permissions": "Berechtigungen wie 755 steuern, wer eine Datei lesen, schreiben oder ausführen darf. Der Berechtigungsdialog zeigt eine verständliche Vorschau.",
     "help_concept_share": "Share-Links behalten dieselbe Adresse, wenn Sie Ablauf, Passwort oder Modus ändern. Teilen beenden widerruft den Zugriff sofort.",
     "help_concept_webdav": "Mit WebDAV verbinden Sie eXtplorer über ein App-Passwort aus Ihrem Profil mit Dateimanager oder Desktop.",
-    "help_concept_trash": "Der Papierkorb behält Elemente 30 Tage. Wiederherstellen legt sie nach Möglichkeit im ursprünglichen Ordner ab."
+    "help_concept_trash": "Der Papierkorb behält Elemente 30 Tage. Wiederherstellen legt sie nach Möglichkeit im ursprünglichen Ordner ab.",
+    "warning": "Warnung",
+    "saving": "Wird gespeichert…",
+    "action": "Aktion"
 }
