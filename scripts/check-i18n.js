@@ -11,7 +11,7 @@ const fallbackLocale = 'en';
 // Names and sample values that read the same in every language.
 const sameInEveryLanguage = new Set(['app_name', 'login_tag_mounts_webdav', 'admin_settings_email_protocol_mail',
     'admin_settings_mounts_remote_allowlist_placeholder', 'admin_settings_mounts_allowlist_placeholder',
-    'admin_settings_remote_endpoint_allowlist_placeholder']);
+    'admin_settings_remote_endpoint_allowlist_placeholder', 'admin_settings_sharing_allowed_types_placeholder']);
 const placeholderPattern = /\{[A-Za-z0-9_]+\}/g;
 
 let failed = false;
