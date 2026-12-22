@@ -3,11 +3,11 @@
 namespace Tests\Unit;
 
 use App\Services\ApiErrorResponder;
-use App\Controllers\ApiController;
+use App\Controllers\ApiBaseController;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 
-class ApiControllerErrorHarness extends ApiController
+class ApiControllerErrorHarness extends ApiBaseController
 {
     public function exposeFailure(string $message, int $status = 400, ?string $code = null)
     {
