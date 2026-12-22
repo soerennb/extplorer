@@ -91,7 +91,13 @@ const i18n = Vue.reactive({
         } catch (e) {
             // Ignore storage failures
         }
-        return 'en';
+        // Without a choice of the user, take the first language of the browser that is available.
+        const languages = typeof navigator === 'undefined' ? [] : (navigator.languages || [navigator.language]);
+        for (const language of languages) {
+            const code = String(language || '').toLowerCase().split('-')[0];
+            if (this.availableLocales.includes(code)) return code;
+        }
+        return this.fallbackLocale;
     },
     async init() {
         await this.loadManifest();

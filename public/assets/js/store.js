@@ -13,8 +13,8 @@ const store = Vue.reactive({
     selectedItems: [],
     selectionMode: false,
     searchQuery: '',
-    sortBy: 'name',
-    sortDesc: false,
+    sortBy: ['name', 'size', 'mtime'].includes(localStorage.getItem('extplorer_sort_by')) ? localStorage.getItem('extplorer_sort_by') : 'name',
+    sortDesc: localStorage.getItem('extplorer_sort_desc') === 'true',
     clipboard: { items: [], mode: null },
     bookmarks: JSON.parse(localStorage.getItem('extplorer_bookmarks') || '[]'),
     recentFiles: JSON.parse(localStorage.getItem('extplorer_recent_files') || '[]'),
@@ -46,8 +46,31 @@ const store = Vue.reactive({
         this.treeVersion++;
     },
 
+    // Called with every place the user goes to; the browser history registers here.
+    onNavigate: null,
+    // Search whose results are shown, as opposed to the text being typed.
+    activeQuery: '',
+    searchScope: 'all',
+
+    location() {
+        return { path: this.cwd, page: this.pagination.page, query: this.activeQuery, scope: this.searchScope, trash: this.isTrashMode };
+    },
+
+    async show({ path = '', page = 1, query = '', scope = 'all', trash = false }) {
+        if (trash) {
+            this.cwd = path;
+            return this.loadTrash();
+        }
+        if (!query) return this.loadPath(path, page);
+        this.cwd = path;
+        this.isTrashMode = false;
+        this.searchScope = scope;
+        this.searchQuery = query;
+        return this.performSearch(query);
+    },
+
     async reload() {
-        await this.loadPath(this.cwd);
+        await this.show(this.location());
         this.refreshTree();
     },
 
@@ -89,6 +112,9 @@ const store = Vue.reactive({
         this.selectedItems = [];
         this.selectionMode = false;
         this.searchQuery = '';
+        this.activeQuery = '';
+        this.pagination.page = 1;
+        this.onNavigate?.(this.location());
         try {
             const res = await Api.get('trash/list');
             if (generation !== this.navigationGeneration) return;
@@ -233,7 +259,10 @@ const store = Vue.reactive({
         this.selectedItems = []; // Clear selection on navigate
         this.selectionMode = false;
         this.searchQuery = ''; // Clear search query when navigating
-        
+        this.activeQuery = '';
+        this.pagination.page = page;
+        this.onNavigate?.(this.location());
+
         try {
             const offset = (page - 1) * this.pagination.pageSize;
             const res = await Api.get('ls', { 
@@ -249,7 +278,9 @@ const store = Vue.reactive({
             this.capabilities = res.capabilities || {};
             const items = res.items;
             this.pagination.total = res.total;
-            this.pagination.page = page;
+            // The last entry of the last page may be gone.
+            const lastPage = Math.max(1, Math.ceil(res.total / this.pagination.pageSize));
+            if (page > lastPage) return this.loadPath(path, lastPage);
             this.files = items;
             
             // Persist Last Path
@@ -275,17 +306,26 @@ const store = Vue.reactive({
         this.error = null;
         this.selectedItems = [];
         this.selectionMode = false;
+        this.activeQuery = query;
+        this.pagination.page = 1;
+        this.onNavigate?.(this.location());
         try {
-            const res = await Api.get('search', { q: query });
+            const res = await Api.get('search', { q: query, ...(this.searchScope === 'folder' && this.cwd ? { path: this.cwd } : {}) });
             if (generation !== this.navigationGeneration) return;
             this.files = res.items;
             this.pagination.total = res.total;
-            this.pagination.page = 1;
         } catch (e) {
             if (generation === this.navigationGeneration) this.error = e.message;
         } finally {
             if (generation === this.navigationGeneration) this.isLoading = false;
         }
+    },
+
+    /** Search everywhere or only below the open folder. */
+    setSearchScope(scope) {
+        if (scope === this.searchScope) return;
+        this.searchScope = scope;
+        if (this.activeQuery) return this.performSearch(this.activeQuery);
     },
 
     itemKey(file) {

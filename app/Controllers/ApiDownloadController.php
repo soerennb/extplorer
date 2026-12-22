@@ -145,9 +145,11 @@ final class ApiDownloadController extends ApiBaseController
         $query = $this->request->getGet('q');
         if (!$query) return $this->fail('Query required');
         if (!is_string($query) || mb_strlen($query) > 128) return $this->fail('Query is too long.');
+        $path = $this->request->getGet('path') ?? '';
+        if (!is_string($path)) return $this->fail('Invalid value for: path', 422);
 
         try {
-            $results = $this->fs->search($query);
+            $results = $this->fs->search($query, $path);
             return $this->respond([
                 'items' => $results,
                 'total' => count($results)

@@ -327,8 +327,17 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
         return $archAdapter->extract($archPath, $destPath, $policy, $overwrite);
     }
 
-    public function search(string $query): array
+    public function search(string $query, string $path = ''): array
     {
+        $path = trim($path, '/\\');
+        if ($path !== '') {
+            [$adapter, $relative] = $this->resolveMount($path);
+            if (!$adapter) throw new Exception("Path not found: $path");
+            $alias = explode('/', $path, 2)[0];
+            return array_map(static fn(array $item): array => ['path' => $alias . '/' . ltrim($item['path'], '/')] + $item,
+                $adapter->search($query, $relative));
+        }
+
         $budget = (new ResourcePolicy())->startOperation();
         $allResults = [];
         foreach ($this->mounts as $alias => $adapter) {

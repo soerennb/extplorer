@@ -145,5 +145,5 @@ interface IFileSystem
      * @param string $query Search term
      * @return array List of matching files with metadata
      */
-    public function search(string $query): array;
+    public function search(string $query, string $path = ''): array;
 }

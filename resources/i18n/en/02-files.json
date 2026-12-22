@@ -198,5 +198,11 @@
     "extract_conflict_new_folder": "Extract to new folder",
     "extracted_to": "Extracted to {path}",
     "viewing": "Read-only: {name}",
-    "new_folder_select_target": "Open a storage such as Home first to create a folder."
+    "new_folder_select_target": "Open a storage such as Home first to create a folder.",
+    "search_scope": "Where to search",
+    "search_scope_all": "Everywhere",
+    "search_scope_folder": "Only in {name}",
+    "sort_by": "Sort by",
+    "sort_ascending": "ascending",
+    "sort_descending": "descending"
 }

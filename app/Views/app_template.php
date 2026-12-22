@@ -202,6 +202,21 @@
 
                 <div class="vr mx-1 d-none d-sm-block"></div>
 
+                <div class="dropdown">
+                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label dropdown-toggle" data-bs-toggle="dropdown" :aria-label="t('sort_by')" :title="t('sort_by')" data-testid="toolbar-sort">
+                        <i :class="store.sortDesc ? 'ri-sort-desc' : 'ri-sort-asc'" aria-hidden="true"></i><span class="d-none d-xl-inline">{{ t('sort_by') }}</span>
+                    </button>
+                    <ul class="dropdown-menu shadow">
+                        <li v-for="option in sortOptions" :key="option.key">
+                            <button type="button" class="dropdown-item d-flex align-items-center" :aria-current="store.sortBy === option.key ? 'true' : null" @click="setSort(option.key)">
+                                <span class="flex-grow-1">{{ t(option.label) }}</span>
+                                <i v-if="store.sortBy === option.key" class="ms-3" :class="store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'" aria-hidden="true"></i>
+                                <span v-if="store.sortBy === option.key" class="visually-hidden">{{ t(store.sortDesc ? 'sort_descending' : 'sort_ascending') }}</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
                 <button class="btn btn-outline-secondary btn-sm btn-icon-label" @click="toggleDetailsPane" :class="{active: detailsPaneOpen}" :aria-pressed="detailsPaneOpen" :title="t('details_pane')">
                     <i class="ri-layout-right-line" aria-hidden="true"></i> <span class="d-none d-xl-inline">{{ t('details') }}</span>
                 </button>
@@ -406,9 +421,13 @@
                         </button>
                     </div>
                 </div>
-                <div v-if="store.searchQuery && !store.isTrashMode && filteredFiles.length > 0" class="d-flex align-items-center gap-2 px-3 pt-2 small text-muted">
+                <div v-if="store.activeQuery && !store.isTrashMode" class="d-flex flex-wrap align-items-center gap-2 px-3 pt-2 small text-muted">
                     <i class="ri-search-line" aria-hidden="true"></i>
-                    <span>{{ t('search_results_count', { query: store.searchQuery, count: store.pagination.total }) }}</span>
+                    <span role="status">{{ t('search_results_count', { query: store.activeQuery, count: store.isLoading ? '…' : store.pagination.total }) }}</span>
+                    <div v-if="store.cwd" class="btn-group btn-group-sm" role="group" :aria-label="t('search_scope')">
+                        <button type="button" class="btn btn-outline-secondary" :class="{ active: store.searchScope === 'all' }" :aria-pressed="store.searchScope === 'all' ? 'true' : 'false'" @click="store.setSearchScope('all')">{{ t('search_scope_all') }}</button>
+                        <button type="button" class="btn btn-outline-secondary" :class="{ active: store.searchScope === 'folder' }" :aria-pressed="store.searchScope === 'folder' ? 'true' : 'false'" @click="store.setSearchScope('folder')">{{ t('search_scope_folder', { name: breadcrumbs[breadcrumbs.length - 1]?.name }) }}</button>
+                    </div>
                     <button type="button" class="btn btn-link btn-sm p-0" @click="clearSearch">{{ t('clear_search') || 'Clear search' }}</button>
                 </div>
                 <div v-if="store.uploadProgress > 0" class="mb-3">
@@ -724,7 +743,7 @@
                 <span class="ms-2 connection-label">({{ connectionMode === 'local' ? t('local_fs') : connectionMode.toUpperCase() }})</span>
             </div>
 
-            <div v-if="store.pagination.total > store.pagination.pageSize" class="d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination">
+            <div v-if="!store.isTrashMode && !store.activeQuery && store.pagination.total > store.pagination.pageSize" class="d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination">
                 <nav :aria-label="t('file_list_pagination') || 'File list pagination'">
                     <ul class="pagination pagination-lg mb-0 flex-wrap gap-1">
                         <li class="page-item" :class="{disabled: store.pagination.page <= 1}">

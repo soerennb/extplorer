@@ -95,7 +95,7 @@ final class DeniedFileSystem implements IFileSystem
         return $this->deny();
     }
 
-    public function search(string $query): array
+    public function search(string $query, string $path = ''): array
     {
         return $this->deny();
     }

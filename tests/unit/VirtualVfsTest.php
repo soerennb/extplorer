@@ -65,7 +65,7 @@ class VirtualVfsTest extends CIUnitTestCase
         // So passed 'sub', returns 'sub/file.txt'.
         // VirtualAdapter prefixes 'Test/' -> 'Test/sub/file.txt'.
         $this->assertEquals('Test/sub/file.txt', $items[0]['path']);
-        
+
         // Test Read
         $content = $vfs->readFile('Test/sub/file.txt');
         $this->assertEquals('hello', $content);
@@ -91,6 +91,26 @@ class VirtualVfsTest extends CIUnitTestCase
             $this->expectException(RuntimeException::class);
             $this->expectExceptionMessage('already exists');
             $vfs->mount('files', new LocalAdapter($root));
+        } finally {
+            $this->deleteTree($root);
+        }
+    }
+
+    public function testSearchCanBeLimitedToAFolder(): void
+    {
+        $root = sys_get_temp_dir() . '/test_vfs_search_' . uniqid('', true);
+        mkdir($root . '/projects/deep', 0755, true);
+        foreach (['contacts.txt', 'projects/contacts.csv', 'projects/deep/contacts.md'] as $file) file_put_contents("$root/$file", 'x');
+
+        try {
+            $vfs = new VirtualAdapter();
+            $vfs->mount('Home', new LocalAdapter($root));
+            $paths = static function (array $items): array { $list = array_column($items, 'path'); sort($list); return $list; };
+            $this->assertCount(3, $vfs->search('contacts'));
+            $this->assertSame(['Home/projects/contacts.csv', 'Home/projects/deep/contacts.md'], $paths($vfs->search('contacts', 'Home/projects')));
+            $this->assertCount(3, $vfs->search('contacts', 'Home'));
+            $this->expectException(\Exception::class);
+            $vfs->search('contacts', 'Home/../..');
         } finally {
             $this->deleteTree($root);
         }

@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function page(address, { lastPath = '', total = 1, languages = ['sk-SK'] } = {}) {
+    const entries = [{ state: null, url: address }];
+    let position = 0;
+    let onPopstate = null;
+    const requests = [];
+    const location = { pathname: '/files/', get search() { return new URL(entries[position].url, 'https://x.test').search; } };
+    const history = {
+        get state() { return entries[position].state; },
+        pushState(state, _, url) { entries.splice(position + 1); entries.push({ state: structuredClone(state), url }); position++; },
+        replaceState(state, _, url) { entries[position] = { state: structuredClone(state), url }; }
+    };
+    const window = { innerWidth: 1200, location, history, addEventListener: (name, listener) => { if (name === 'popstate') onPopstate = listener; } };
+    const context = vm.createContext({
+        window, history, URLSearchParams, console, navigator: { languages },
+        document: { querySelectorAll: () => [], querySelector: () => null }, Swal: { isVisible: () => false }, bootstrap: {},
+        Vue: { reactive: (value) => value }, localStorage: { getItem: (key) => (key === 'extplorer_last_path' ? lastPath : null), setItem() {} },
+        Api: { get: async (endpoint, params) => { requests.push([endpoint, { ...params }]); return { items: [], total }; } }
+    });
+    for (const file of ['store.js', 'browser-history.js', 'i18n.js']) vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), context);
+    const store = vm.runInContext('store', context);
+    return { store, requests, i18n: vm.runInContext('i18n', context), start: () => vm.runInContext('useBrowserHistory().start()', context),
+        address: () => entries[position].url, count: () => entries.length, back: async () => { position--; onPopstate({}); await new Promise(setImmediate); } };
+}
+
+test('Back returns to the previous folder and folders have an address', async () => {
+    const app = page('/files/');
+    await app.start();
+    await app.store.loadPath('Home');
+    await app.store.loadPath('Home/Größe & Co');
+    assert.equal(app.address(), '/files/?path=Home/Gr%C3%B6%C3%9Fe+%26+Co');
+    await app.back();
+    assert.equal(app.store.cwd, 'Home');
+    await app.back();
+    assert.equal(app.store.cwd, '');
+});
+
+test('an address opens its folder and page instead of the last folder', async () => {
+    const app = page('/files/?path=Home/Projekte&page=3', { lastPath: 'Home/alt', total: 500 });
+    await app.start();
+    assert.deepEqual([app.store.cwd, app.store.pagination.page, app.count()], ['Home/Projekte', 3, 1]);
+    assert.equal(app.requests[0][1].offset, 200);
+});
+
+test('reloading keeps the page and moves to the last page when entries are gone', async () => {
+    const app = page('/files/?path=Home&page=3', { total: 250 });
+    await app.start();
+    await app.store.reload();
+    assert.equal(app.store.pagination.page, 3);
+    const shorter = page('/files/?path=Home&page=3', { total: 200 });
+    await shorter.start();
+    assert.equal(shorter.store.pagination.page, 2);
+});
+
+test('typing a search leaves one history entry and can be limited to the folder', async () => {
+    const app = page('/files/?path=Home/Projekte');
+    await app.start();
+    for (const query of ['k', 'ko', 'kontakte']) { app.store.searchQuery = query; await app.store.performSearch(query); }
+    assert.deepEqual([app.count(), app.address()], [2, '/files/?path=Home/Projekte&q=kontakte']);
+    await app.store.setSearchScope('folder');
+    assert.deepEqual(app.requests.at(-1), ['search', { q: 'kontakte', path: 'Home/Projekte' }]);
+    await app.back();
+    assert.deepEqual([app.store.cwd, app.store.activeQuery, app.store.searchQuery], ['Home/Projekte', '', '']);
+});
+
+test('the interface starts in the language of the browser', () => {
+    assert.equal(page('/files/', { languages: ['pl', 'sk-SK', 'en'] }).i18n.preferredLocale(), 'sk');
+    assert.equal(page('/files/', { languages: ['pl'] }).i18n.preferredLocale(), 'en');
+});

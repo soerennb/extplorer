@@ -415,9 +415,12 @@ const app = createApp({
         const { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop } =
             useFileDragDrop(operations, reload);
 
+        const sortOptions = [['name', 'name'], ['size', 'size'], ['mtime', 'date']].map(([key, label]) => ({ key, label }));
         const setSort = (k) => {
             if (store.sortBy === k) store.sortDesc = !store.sortDesc;
             else { store.sortBy = k; store.sortDesc = false; }
+            localStorage.setItem('extplorer_sort_by', store.sortBy);
+            localStorage.setItem('extplorer_sort_desc', String(store.sortDesc));
             if (!store.isTrashMode && !store.searchQuery) {
                 store.loadPath(store.cwd, 1);
             }
@@ -446,8 +449,7 @@ const app = createApp({
         onMounted(async () => {
             applyTheme();
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme.value === 'auto') applyTheme(); });
-            const lastPath = localStorage.getItem('extplorer_last_path') || '';
-            store.loadPath(lastPath);
+            useBrowserHistory().start();
             loadTransferCapability();
 
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));
@@ -522,7 +524,7 @@ const app = createApp({
             contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
-            setSort, isImage, getThumbUrl,
+            setSort, sortOptions, isImage, getThumbUrl,
             editorFile, propFile, propertiesTargetSummary, saveChown, calcDirSize,
             toggleTrash, emptyTrash,
             username: window.username,

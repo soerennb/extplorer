@@ -9,7 +9,7 @@ const FileTree = {
     data() {
         return {
             store,
-            isOpen: this.root,
+            isOpen: this.root || this.holdsCurrentFolder(),
             isLoading: false,
             isDragOver: false,
             children: []
@@ -21,6 +21,11 @@ const FileTree = {
         }
     },
     methods: {
+        holdsCurrentFolder() {
+            const trim = (path) => String(path || '').replace(/^\/+|\/+$/g, '');
+            const own = trim(this.path);
+            return own !== '' && (trim(store.cwd) + '/').startsWith(own + '/');
+        },
         t(key, fallback = '') {
             const value = i18n.t(key);
             return value === key ? (fallback || key) : value;
@@ -28,13 +33,12 @@ const FileTree = {
         async toggle() {
             if (this.root) return;
             this.isOpen = !this.isOpen;
-            if (this.isOpen && this.children.length === 0) {
+            if (this.isOpen) {
                 await this.loadChildren();
             }
         },
         async loadChildren() {
             this.isLoading = true;
-            this.children = []; // Clear current children to ensure we reflect deletions
             try {
                 const res = await Api.get('ls', { path: this.path });
                 this.children = res.items.filter(item => item.type === 'dir');
@@ -71,17 +75,13 @@ const FileTree = {
         }
     },
     mounted() {
-        if (this.root) {
+        if (this.isOpen) {
              this.loadChildren();
         }
     },
     watch: {
-        'store.cwd'(val) {
-            if (!this.path) return;
-            const normalized = String(val || '').replace(/^\/+|\/+$/g, '');
-            const myPath = String(this.path || '').replace(/^\/+|\/+$/g, '');
-            if (!normalized || !myPath) return;
-            if (normalized === myPath || normalized.startsWith(myPath + '/')) {
+        'store.cwd'() {
+            if (this.holdsCurrentFolder()) {
                 if (!this.isOpen) this.isOpen = true;
                 if (this.children.length === 0) {
                     this.loadChildren();
@@ -119,7 +119,7 @@ const FileTree = {
             </div>
 
             <div v-if="isOpen" class="ms-2 border-start border-secondary-subtle ps-1">
-                <div v-if="isLoading" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
+                <div v-if="isLoading && children.length === 0" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
                 <file-tree
                     v-for="child in children"
                     :key="child.path"

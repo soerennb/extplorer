@@ -148,6 +148,8 @@
 .ri-shield-check-line:before { content: "\f100"; }
 .ri-shield-keyhole-line:before { content: "\f107"; }
 .ri-shield-user-line:before { content: "\f10c"; }
+.ri-sort-asc:before { content: "\f15f"; }
+.ri-sort-desc:before { content: "\f160"; }
 .ri-star-fill:before { content: "\f186"; }
 .ri-star-line:before { content: "\f18b"; }
 .ri-stop-circle-line:before { content: "\f19f"; }

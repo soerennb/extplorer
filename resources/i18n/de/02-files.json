@@ -198,5 +198,11 @@
     "extract_conflict_new_folder": "In neuen Ordner entpacken",
     "extracted_to": "Entpackt nach {path}",
     "viewing": "Nur Ansicht: {name}",
-    "new_folder_select_target": "Öffnen Sie zuerst einen Speicher wie Home, um einen Ordner anzulegen."
+    "new_folder_select_target": "Öffnen Sie zuerst einen Speicher wie Home, um einen Ordner anzulegen.",
+    "search_scope": "Suchbereich",
+    "search_scope_all": "Überall",
+    "search_scope_folder": "Nur in „{name}“",
+    "sort_by": "Sortieren nach",
+    "sort_ascending": "aufsteigend",
+    "sort_descending": "absteigend"
 }

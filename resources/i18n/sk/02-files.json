@@ -198,5 +198,11 @@
     "extract_conflict_new_folder": "Rozbaliť do nového priečinka",
     "extracted_to": "Rozbalené do {path}",
     "viewing": "Iba na čítanie: {name}",
-    "new_folder_select_target": "Najprv otvorte úložisko, napríklad Home, a potom vytvorte priečinok."
+    "new_folder_select_target": "Najprv otvorte úložisko, napríklad Home, a potom vytvorte priečinok.",
+    "search_scope": "Kde hľadať",
+    "search_scope_all": "Všade",
+    "search_scope_folder": "Iba v „{name}“",
+    "sort_by": "Zoradiť podľa",
+    "sort_ascending": "vzostupne",
+    "sort_descending": "zostupne"
 }

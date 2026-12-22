@@ -329,11 +329,13 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         return DirectoryAnchor::within($fullPath, static fn(): bool => $change('.'));
     }
 
-    public function search(string $query): array
+    public function search(string $query, string $path = ''): array
     {
         $budget = $this->resourcePolicy->startOperation();
         $results = [];
-        $dir = new \RecursiveDirectoryIterator($this->rootPath, \RecursiveDirectoryIterator::SKIP_DOTS);
+        $start = trim($path, '/\\') === '' ? $this->rootPath : $this->resolvePath($path);
+        if (!is_dir($start)) throw new Exception("Directory not found: $path");
+        $dir = new \RecursiveDirectoryIterator($start, \RecursiveDirectoryIterator::SKIP_DOTS);
         $iterator = new \RecursiveIteratorIterator($dir, \RecursiveIteratorIterator::SELF_FIRST);
 
         $visited = 0;

@@ -198,5 +198,11 @@
     "extract_conflict_new_folder": "Extraire dans un nouveau dossier",
     "extracted_to": "Extrait dans {path}",
     "viewing": "Lecture seule : {name}",
-    "new_folder_select_target": "Ouvrez d’abord un emplacement comme Home pour créer un dossier."
+    "new_folder_select_target": "Ouvrez d’abord un emplacement comme Home pour créer un dossier.",
+    "search_scope": "Où chercher",
+    "search_scope_all": "Partout",
+    "search_scope_folder": "Seulement dans « {name} »",
+    "sort_by": "Trier par",
+    "sort_ascending": "croissant",
+    "sort_descending": "décroissant"
 }

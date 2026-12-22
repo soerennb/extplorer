@@ -16,10 +16,16 @@ All notable changes to eXtplorer 3 are documented here.
 
 - New share links preselect the default expiry from the settings instead of "No expiry". The settings explain that the maximum only applies to links with an expiry date.
 - API errors carry the additional fields `message_key` and `message_params`, which name a translation. The English message and the existing codes are unchanged.
+- `search` accepts `path` to search below one folder.
 - The audit log records sign-ins, failed sign-ins and sign-outs. `logs/query` accepts `action_is` for an exact action, and `path_contains` also searches the details.
 
 ### Fixed
 
+- The browser's Back button returns to the previous folder, page or search, or closes an open dialog. Folders have their own address and can be linked, also on public pages.
+- Search results no longer show page buttons that discarded the search. A search can be limited to the open folder.
+- The file list can be sorted from the toolbar, also in the grid view, and keeps the chosen order.
+- Refreshing keeps the page and the search, and the folder tree keeps its open branches.
+- Without an earlier choice, the interface starts in the language of the browser.
 - Error messages of the server appear in the language of the interface, name the affected file and say what to do. The German texts address users consistently, and missing translations were added.
 - After a session expires, users sign in again in a new tab and keep what they entered. The message is no longer replaced by another one.
 - If one of several files cannot be deleted or restored, the others are still processed, the failures are listed, and "Undo" remains available.

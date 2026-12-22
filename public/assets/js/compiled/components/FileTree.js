@@ -9,7 +9,7 @@ const FileTree = {
     data() {
         return {
             store,
-            isOpen: this.root,
+            isOpen: this.root || this.holdsCurrentFolder(),
             isLoading: false,
             isDragOver: false,
             children: []
@@ -21,6 +21,11 @@ const FileTree = {
         }
     },
     methods: {
+        holdsCurrentFolder() {
+            const trim = (path) => String(path || '').replace(/^\/+|\/+$/g, '');
+            const own = trim(this.path);
+            return own !== '' && (trim(store.cwd) + '/').startsWith(own + '/');
+        },
         t(key, fallback = '') {
             const value = i18n.t(key);
             return value === key ? (fallback || key) : value;
@@ -28,13 +33,12 @@ const FileTree = {
         async toggle() {
             if (this.root) return;
             this.isOpen = !this.isOpen;
-            if (this.isOpen && this.children.length === 0) {
+            if (this.isOpen) {
                 await this.loadChildren();
             }
         },
         async loadChildren() {
             this.isLoading = true;
-            this.children = []; // Clear current children to ensure we reflect deletions
             try {
                 const res = await Api.get('ls', { path: this.path });
                 this.children = res.items.filter(item => item.type === 'dir');
@@ -71,17 +75,13 @@ const FileTree = {
         }
     },
     mounted() {
-        if (this.root) {
+        if (this.isOpen) {
              this.loadChildren();
         }
     },
     watch: {
-        'store.cwd'(val) {
-            if (!this.path) return;
-            const normalized = String(val || '').replace(/^\/+|\/+$/g, '');
-            const myPath = String(this.path || '').replace(/^\/+|\/+$/g, '');
-            if (!normalized || !myPath) return;
-            if (normalized === myPath || normalized.startsWith(myPath + '/')) {
+        'store.cwd'() {
+            if (this.holdsCurrentFolder()) {
                 if (!this.isOpen) this.isOpen = true;
                 if (this.children.length === 0) {
                     this.loadChildren();
@@ -156,7 +156,7 @@ return function render(_ctx, _cache) {
       ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_1),
       isOpen
         ? (_openBlock(), _createElementBlock("div", _hoisted_5, [
-            isLoading
+            (isLoading && children.length === 0)
               ? (_openBlock(), _createElementBlock("div", _hoisted_6, _toDisplayString(t('loading', 'Loading')) + "…", 1 /* TEXT */))
               : _createCommentVNode("v-if", true),
             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(children, (child) => {

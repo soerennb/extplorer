@@ -41,7 +41,9 @@ function createSharedApp(config) {
             const uploadProcessing = ref(false);
             let previewModal = null;
 
-            const loadPath = async (path = '') => {
+            const pathInAddress = () => (new URLSearchParams(window.location.search).get('path') || '').replace(/^\/+|\/+$/g, '');
+            /** Open a folder. `record` adds it to the browser history. */
+            const loadPath = async (path = '', record = true) => {
                 loading.value = true;
                 try {
                     const res = await Api.read('s/' + hash + '/ls', { path });
@@ -50,6 +52,9 @@ function createSharedApp(config) {
                         uploadPolicyState.value = res.upload_policy;
                     }
                     currentPath.value = path;
+                    if (record && path !== pathInAddress()) {
+                        window.history.pushState(null, '', window.location.pathname + (path ? '?path=' + encodeURIComponent(path).replaceAll('%2F', '/') : ''));
+                    }
                     searchQuery.value = '';
                 } catch(e) { console.error(e); }
                 finally { loading.value = false; }
@@ -612,7 +617,8 @@ function createSharedApp(config) {
 
             onMounted(() => {
                 if (!isFile) {
-                    loadPath();
+                    loadPath(pathInAddress(), false);
+                    window.addEventListener('popstate', () => loadPath(pathInAddress(), false));
                 }
                 loadFilePreview();
                 const previewEl = document.getElementById('previewModal');
