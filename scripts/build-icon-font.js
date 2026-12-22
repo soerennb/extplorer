@@ -61,7 +61,7 @@ ${icons.map((name) => `.${name}:before { content: "\\${glyphs.get(name)}"; }`).j
 `;
   // Project stylesheets may also draw an icon directly through `content`.
   const known = new Set(glyphs.values());
-  const direct = ['app-experience.css', 'ui.css'].flatMap((file) => [...fs.readFileSync(path.join(root, 'public/assets/css', file), 'utf8')
+  const direct = ['app.css', 'app-experience.css', 'ui.css'].flatMap((file) => [...fs.readFileSync(path.join(root, 'public/assets/css', file), 'utf8')
     .matchAll(/content: "\\([a-f0-9]{4})"/g)].map((m) => m[1])).filter((code) => known.has(code));
   const codes = new Set([...icons.map((name) => glyphs.get(name)), ...direct]);
   const text = [...codes].map((code) => String.fromCodePoint(parseInt(code, 16))).join('');
