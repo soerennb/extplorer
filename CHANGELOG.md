@@ -73,6 +73,15 @@ All notable changes to eXtplorer 3 are documented here.
 - Saving an account without changes that affect its access no longer ends its sessions.
 - On phones the details behave like a dialog: they hold the focus, and Escape closes them.
 - Screen readers hear only the start, the end and errors of uploads to a shared link. The buttons in the list of shared links name the link.
+- Moving entries to the recycle bin no longer asks first, because it can be undone. It still asks for shared entries and for more than ten.
+- Restoring an entry whose name is taken uses a free name such as "name (1).txt". Before, an existing "name (Restored).txt" was overwritten. `trash/restore` returns the `path`.
+- Messages name the new name when both entries are kept or a restored name was taken, and how many entries were skipped. A new hidden folder comes with a button that shows it.
+- The preview has a download button and keeps its size while paging. Public links also show the position.
+- The comparison shows no technical markers, and names the file when versions are compared.
+- Dates in lists show no seconds; the tooltip and the details do. Files in the recycle bin have the icon of their type, and the size of a selection says when folders are not included.
+- Text dropped on a folder from another program is ignored.
+- The header shortens deep paths instead of wrapping, and phones show the name of the current folder. The bar for the selection no longer covers the folder tree.
+- On phones the action sheet hides empty groups, messages stay above the buttons of a dialog, and folder arrows are no extra tab stops.
 - German uses one word for each thing, such as Freigabelink, Einhängepunkt and Protokolle, addresses people as "Sie" throughout and shows Strg and Entf. Slovak and French texts have wrong and mixed terms corrected.
 - Numbers select the right word form, also in Slovak.
 - The audit log shows all actions, their details and visitors in the language of the interface. The page for a protected link says in that language how long to wait after too many attempts.

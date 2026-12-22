@@ -4,16 +4,19 @@ const AppDialogs = (() => {
         const value = i18n.t(key, params);
         return value === key ? fallback : value;
     };
-    const showToast = (title, icon = 'success', timer = 2600) => {
-        Swal.fire({
+    /** @param action Optional button of the message: `{ label, run }` */
+    const showToast = async (title, icon = 'success', timer = 2600, action = null) => {
+        const result = await Swal.fire({
             toast: true,
             position: 'top-end',
             icon,
             title,
-            showConfirmButton: false,
-            timer,
+            showConfirmButton: Boolean(action),
+            ...(action ? { confirmButtonText: action.label } : {}),
+            timer: action ? Math.max(timer, 8000) : timer,
             timerProgressBar: true
         });
+        if (action && result?.isConfirmed) await action.run();
     };
     const showError = (error) => Swal.fire(i18n.t('error'), error.message, 'error');
     /**
@@ -64,9 +67,14 @@ const AppDialogs = (() => {
         if (!offer) return;
         store.undoOffer = null;
         try {
-            await offer.run();
-            showToast(i18n.t('undone'));
+            showToast(await offer.run() || i18n.t('undone'));
         } catch (e) { showError(e); }
+    };
+    /** A message with the names that entries got because theirs were taken. */
+    const withNewNames = (message, names) => {
+        if (!names.length) return message;
+        const listed = names.slice(0, 3).join(', ') + (names.length > 3 ? ' …' : '');
+        return message + ' ' + i18n.t('new_names') + ' ' + listed;
     };
     const validateEntryName = (value) => {
         const trimmed = String(value ?? '').trim();
@@ -124,7 +132,7 @@ const AppDialogs = (() => {
      * Keeping both is the default because it never loses data.
      */
     const describeEntry = (label, entry) => {
-        const facts = [entry.type === 'dir' ? i18n.t('conflict_folder') : formatBytes(Number(entry.size) || 0, i18n.locale), entry.mtime ? i18n.formatDate(entry.mtime) : ''];
+        const facts = [entry.type === 'dir' ? i18n.t('conflict_folder') : formatBytes(Number(entry.size) || 0, i18n.locale), entry.mtime ? i18n.formatDate(entry.mtime, { timeStyle: 'medium' }) : ''];
         return `<dt class="col-4">${escapeHtml(label)}</dt><dd class="col-8 mb-1">${escapeHtml(facts.filter(Boolean).join(' · '))}</dd>`;
     };
     const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, single = false }) => {
@@ -194,5 +202,5 @@ const AppDialogs = (() => {
         });
         return Boolean(result.isConfirmed);
     };
-    return { i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, runUndo, promptName, confirmRecursiveChange, conflictHandler };
+    return { i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
 })();

@@ -95,8 +95,9 @@ const store = Vue.reactive({
     toggleHidden() {
         this.showHidden = !this.showHidden;
         localStorage.setItem('extplorer_show_hidden', this.showHidden);
-        this.loadPath(this.cwd);
+        const loaded = this.loadPath(this.cwd);
         this.refreshTree();
+        return loaded;
     },
 
     setPageSize(size) {

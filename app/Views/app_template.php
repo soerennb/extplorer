@@ -19,7 +19,7 @@
                         aria-controls="mobileBreadcrumbPanel"
                         :title="store.isTrashMode ? (t('trash') || 'Recycle Bin') : (store.cwd || '/')"
                         :aria-label="(t('path') || 'Path') + ' ' + (store.isTrashMode ? (t('trash') || 'Recycle Bin') : (store.cwd || '/'))">
-                    <span class="mobile-current-path-text">{{ store.isTrashMode ? (t('trash') || 'Recycle Bin') : (store.cwd || '/') }}</span>
+                    <span class="mobile-current-path-text">{{ breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1].name : t('root_folder') }}</span>
                     <i v-if="!store.isTrashMode" class="ri-arrow-down-s-line ms-1" aria-hidden="true"></i>
                 </button>
 
@@ -30,8 +30,8 @@
                             <li class="breadcrumb-item">
                                 <button type="button" class="link-light text-decoration-none breadcrumb-btn" @click="goToPath('')" :aria-label="t('root_folder')" :title="t('root_folder')"><i class="ri-hard-drive-2-line" aria-hidden="true"></i></button>
                             </li>
-                            <li v-for="(crumb, idx) in breadcrumbs" :key="crumb.path" class="breadcrumb-item" :class="{active: idx === breadcrumbs.length - 1}">
-                                <button type="button" class="link-light text-decoration-none breadcrumb-btn" :aria-current="idx === breadcrumbs.length - 1 ? 'location' : null" @click="goToPath(crumb.path)">{{ crumb.name }}</button>
+                            <li v-for="(crumb, idx) in pathCrumbs" :key="crumb.path" class="breadcrumb-item" :class="{active: idx === pathCrumbs.length - 1}">
+                                <button type="button" class="link-light text-decoration-none breadcrumb-btn" :aria-current="idx === pathCrumbs.length - 1 ? 'location' : null" :aria-label="crumb.hidden ? '/' + crumb.path : null" :title="crumb.hidden ? '/' + crumb.path : crumb.name" @click="goToPath(crumb.path)">{{ crumb.name }}</button>
                             </li>
                         </ol>
                     </nav>
@@ -506,7 +506,7 @@
                                 <i class="ri-folder-add-line" aria-hidden="true"></i><span>{{ t('new_folder') || 'New folder' }}</span>
                             </button>
                         </div>
-                        <p v-if="!store.searchQuery && can('upload')" class="small text-muted mt-3 mb-0">{{ t('empty_dir_hint', 'You can also drag files here to upload them.') }}</p>
+                        <p v-if="!store.searchQuery && can('upload')" class="small text-muted mt-3 mb-0 needs-mouse">{{ t('empty_dir_hint', 'You can also drag files here to upload them.') }}</p>
                     </div>
 
                     <div v-else>
@@ -588,7 +588,7 @@
                                     <i class="ri-share-forward-line" aria-hidden="true"></i><span class="shared-pill-label">{{ t('shared_badge_label') || 'Shared' }}</span>
                                 </span>
                                 <span v-if="file.is_mount && file.is_external" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle ms-1 mount-badge">{{ t('mount') || 'Mount' }}</span>
-                                <button v-if="file.type === 'dir' && !store.isTrashMode" type="button" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + file.name" :title="t('open') || 'Open'">
+                                <button v-if="file.type === 'dir' && !store.isTrashMode" type="button" tabindex="-1" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + file.name" :title="t('open') || 'Open'">
                                     <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                 </button>
                                 <div v-if="store.viewMode === 'list' && !store.isTrashMode" class="file-meta-line d-md-none tabular-nums">{{ mobileMetaLine(file) }}</div>
@@ -596,7 +596,7 @@
                                 <div v-if="store.isTrashMode" class="trash-item-meta small text-muted">
                                     <div class="fw-semibold">{{ trashExpiryLabel(file) }}</div>
                                     <div class="text-truncate" :title="'/' + (file.originalPath || file.name)">/{{ file.originalPath || file.name }}</div>
-                                    <div v-if="file.deletedAt">{{ formatDate(file.deletedAt) }}</div>
+                                    <div v-if="file.deletedAt" :title="formatDateExact(file.deletedAt)">{{ formatDate(file.deletedAt) }}</div>
                                 </div>
                                 <button v-if="store.isTrashMode && !store.selectionMode && permitted('restore')" type="button" class="btn btn-link btn-sm p-0 text-success trash-restore-btn" @click.stop="restoreTrashItem(file)" :aria-label="(t('restore') || 'Restore') + ': ' + file.name" :title="t('restore') || 'Restore'">
                                     <i class="ri-restart-line me-1" aria-hidden="true"></i><span class="trash-restore-label">{{ t('restore') || 'Restore' }}</span>
@@ -606,7 +606,7 @@
                             <!-- List View Meta -->
                             <template v-if="store.viewMode === 'list'">
                                 <div class="file-meta-col size-col tabular-nums" role="gridcell">{{ file.type === 'dir' ? '' : formatSize(file.size) }}</div>
-                                <div class="file-meta-col date-col tabular-nums" role="gridcell">{{ formatDate(file.mtime) }}</div>
+                                <div class="file-meta-col date-col tabular-nums" role="gridcell" :title="formatDateExact(file.mtime)">{{ formatDate(file.mtime) }}</div>
                             </template>
                             <div v-if="store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size != null" class="grid-file-meta small text-muted tabular-nums" role="gridcell">{{ formatSize(file.size) }}</div>
                         </div>
@@ -647,7 +647,7 @@
                             <dd class="col-8">{{ detailsItem.type === 'dir' ? '—' : formatSize(detailsItem.size) }}</dd>
                         </template>
                         <dt class="col-4">{{ t('date') }}</dt>
-                        <dd class="col-8">{{ detailsItem.mtime ? formatDate(detailsItem.mtime) : '-' }}</dd>
+                        <dd class="col-8">{{ formatDateExact(detailsItem.mtime) }}</dd>
                         <dt class="col-4">{{ t('perms') }}</dt>
                         <dd class="col-8" :title="detailsItem.perms || ''">{{ detailsPermissionsLabel }}</dd>
                         <template v-if="!detailsItem.isBulk">
@@ -862,7 +862,7 @@
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
-                        <h2 class="h5 modal-title fs-6" id="diffModalTitle">{{ t('compare_files_title') || 'Compare Files' }}</h2>
+                        <h2 class="h5 modal-title fs-6" id="diffModalTitle">{{ diffNames.title }}</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body overflow-auto">
@@ -871,6 +871,7 @@
                             <div class="col-6"><i class="ri-file-text-line me-1" aria-hidden="true"></i>{{ diffNames.right }}</div>
                         </div>
                         <p v-if="diffNames.identical" class="text-muted text-center py-4 mb-0">{{ t('diff_identical') }}</p>
+                        <p v-else-if="diffNames.newlineOnly" class="text-muted text-center py-4 mb-0">{{ t('diff_newline_only') }}</p>
                         <div id="diffViewer"></div>
                     </div>
                 </div>
@@ -885,9 +886,10 @@
                         <h2 class="h6 modal-title text-white" id="previewModalTitle">{{ previewState.filename }}</h2>
                         <span v-if="previewState.position" class="small text-white-50 ms-3 text-nowrap" aria-hidden="true">{{ previewState.position }}</span>
                         <span class="visually-hidden" role="status">{{ previewState.filename ? [previewState.filename, previewState.position].filter(Boolean).join(', ') : '' }}</span>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
+                        <a v-if="previewState.download" :href="previewState.download" download class="btn btn-sm btn-outline-light btn-icon-label ms-auto" data-testid="preview-download" :aria-label="t('download')" :title="t('download')"><i class="ri-download-line" aria-hidden="true"></i></a>
+                        <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
-                    <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
+                    <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" :class="{ 'preview-stage': previewState.list.length > 1 }">
 
                         <!-- Image -->
                         <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-90vh" :alt="previewState.filename">
@@ -936,13 +938,13 @@
                                     <tr><th>{{ t('name') }}</th><td>{{ propFile.name }}</td></tr>
                                     <tr><th>{{ t('location') }}</th><td>/{{ propFile.path || propFile.originalPath || '' }}</td></tr>
                                     <tr><th>{{ t('size') }}</th><td>
-                                        {{ formatSize(propFile.size) }}
+                                        {{ formatSize(propFile.size) }}<span v-if="propFile.withoutFolders" class="text-muted"> ({{ t('size_without_folders') }})</span>
                                         <button v-if="propFile.type === 'dir'" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" @click="calcDirSize">
                                             <i class="ri-calculator-line" aria-hidden="true"></i> {{ t('calculate') }}
                                         </button>
                                     </td></tr>
                                     <tr><th>{{ t('type') }}</th><td :title="propFile.mime || ''">{{ friendlyTypeLabel(propFile) }}</td></tr>
-                                    <tr><th>{{ t('date') }}</th><td>{{ formatDate(propFile.mtime) }}</td></tr>
+                                    <tr><th>{{ t('date') }}</th><td>{{ formatDateExact(propFile.mtime) }}</td></tr>
                                     <tr><th>{{ t('perms') }}</th><td :title="propFile.perms || ''">{{ friendlyPermissions(propFile.perms) }}</td></tr>
                                     <tr><th>{{ t('owner') }}</th><td>{{ propFile.owner || '-' }}</td></tr>
                                     <tr><th>{{ t('group') }}</th><td>{{ propFile.group || '-' }}</td></tr>
@@ -1100,7 +1102,7 @@
                             </div>
                         </div>
                         <p v-if="store.selectedItems.length === 0" class="small text-muted mt-2 mb-0">{{ t('mobile_actions_select_hint', 'Select a file for more actions, or use the groups below.') }}</p>
-                        <details class="mobile-actions-group">
+                        <details v-if="['properties', 'perms', 'diff', 'history'].some(can)" class="mobile-actions-group">
                             <summary>{{ t('section_file') || 'File' }}</summary>
                             <div class="mobile-actions-grid">
                                 <button v-if="can('properties')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('properties')">
@@ -1117,7 +1119,7 @@
                                 </button>
                             </div>
                         </details>
-                        <details class="mobile-actions-group">
+                        <details v-if="can('archive') || can('extract')" class="mobile-actions-group">
                             <summary>{{ t('section_archive') || 'Archive' }}</summary>
                             <div class="mobile-actions-grid">
                                 <button v-if="can('archive')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('archive')">

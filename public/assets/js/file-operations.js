@@ -1,7 +1,7 @@
 /** Changes to files and folders. Operations work on the current selection. */
 function useFileOperations(reload, openEditor) {
     const { onMounted, nextTick, reactive } = Vue;
-    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError, forEachEntry, conflictHandler } = AppDialogs;
+    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, withNewNames, showError, forEachEntry, conflictHandler } = AppDialogs;
     let diffModal = null;
     onMounted(() => { diffModal = new bootstrap.Modal(document.getElementById('diffModal')); });
 
@@ -23,6 +23,7 @@ function useFileOperations(reload, openEditor) {
     const transferItems = async (items, target, mode, capabilities) => {
         const resolve = conflictHandler({ single: items.length === 1 });
         const done = [];
+        let skipped = 0;
         const pending = [...items];
         let failure = null;
         while (pending.length) {
@@ -35,7 +36,8 @@ function useFileOperations(reload, openEditor) {
                         ? await send('keep_both')
                         : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities), incoming: item }, send);
                     if (result.status === 'canceled') break;
-                    if (result.status !== 'skipped') {
+                    if (result.status === 'skipped') skipped++;
+                    else {
                         const path = result.path || to;
                         if (mode !== 'copy') store.followMove(item.path, path);
                         done.push({ from: item.path, path, replaced: result.replaced_trash_id });
@@ -46,11 +48,14 @@ function useFileOperations(reload, openEditor) {
         }
         await reload();
         store.refreshTree();
+        const message = (text) => withNewNames(text, done.map(({ path }) => path.split('/').pop()).filter((name, index) => name !== done[index].from.split('/').pop()))
+            + (skipped ? ' ' + i18n.t('skipped_count', { count: skipped }) : '');
         if (failure) showError(failure);
+        else if (!done.length && skipped) showToast(i18n.t('skipped_count', { count: skipped }), 'info');
         else if (done.length && mode === 'copy') {
             // A copy on a storage without recycle bin could only be removed for good.
-            if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(i18n.t('copied'));
-            else showUndoToast(i18n.t('copied'), async () => {
+            if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(message(i18n.t('copied')));
+            else showUndoToast(message(i18n.t('copied')), async () => {
                 for (const entry of [...done].reverse()) {
                     await Api.post('rm', { path: entry.path });
                     await restoreReplaced([entry.replaced]);
@@ -59,7 +64,7 @@ function useFileOperations(reload, openEditor) {
                 store.refreshTree();
             });
         } else if (done.length) {
-            showUndoToast(i18n.t('moved'), async () => {
+            showUndoToast(message(i18n.t('moved')), async () => {
                 for (const entry of [...done].reverse()) {
                     await Api.post('mv', { from: entry.path, to: entry.from });
                     store.followMove(entry.path, entry.from);
@@ -82,6 +87,18 @@ function useFileOperations(reload, openEditor) {
         return true;
     };
 
+    /** Say why a new entry with a leading dot does not appear, and offer to show it. */
+    const reportCreated = async (message, path) => {
+        if (store.showHidden || !path.split('/').pop().startsWith('.')) return showToast(message);
+        return showToast(message + ' ' + i18n.t('hidden_not_shown'), 'info', 2600, {
+            label: i18n.t('show'),
+            run: async () => {
+                if (!store.showHidden) await store.toggleHidden();
+                await reveal(path);
+            }
+        });
+    };
+
     const createFolder = async () => {
         if (store.isLoading) return;
         const target = store.cwd;
@@ -95,7 +112,7 @@ function useFileOperations(reload, openEditor) {
         await reload();
         store.refreshTree();
         await reveal(target ? target + '/' + name : name);
-        showToast(i18n.t('folder_created', { name }));
+        reportCreated(i18n.t('folder_created', { name }), target ? target + '/' + name : name);
     };
 
     /** Create an empty text file and open it. A name without extension becomes a .txt file. */
@@ -121,8 +138,9 @@ function useFileOperations(reload, openEditor) {
         const name = path.split('/').pop();
         const file = store.files.find((item) => item.path === path)
             || { name, path, type: 'file', extension: name.split('.').pop(), capabilities };
-        if (FileTypes.isEditable(file)) await openEditor(file);
-        else showToast(i18n.t('file_created', { name }));
+        const editable = FileTypes.isEditable(file);
+        if (editable) await openEditor(file);
+        if (!editable || (name.startsWith('.') && !store.showHidden)) reportCreated(i18n.t('file_created', { name }), path);
     };
 
     /** Open the folder of a search result and select the entry there. */
@@ -134,26 +152,31 @@ function useFileOperations(reload, openEditor) {
 
     const deleteSelected = async () => {
         if (!store.selectedItems.length || !store.selectedItems.every(f => FileTypes.supports(f, 'trash'))) return;
-        const target = selectedTargetSummary();
-        const confirmed = await confirmDialog(
-            i18n.t('confirm_move_trash_title'),
-            i18n.t('confirm_move_trash_text', { target }) + (store.selectedItems.some((item) => item.is_shared) ? ' ' + i18n.t('confirm_trash_shared') : ''),
-            i18n.t('confirm_move_trash_button')
-        );
-        if (!confirmed) return;
+        // The recycle bin and undo bring entries back. Ask only where more is at stake.
+        const shared = store.selectedItems.some((item) => item.is_shared);
+        if (shared || store.selectedItems.length > 10) {
+            const confirmed = await confirmDialog(
+                i18n.t('confirm_move_trash_title'),
+                i18n.t('confirm_move_trash_text', { target: selectedTargetSummary() }) + (shared ? ' ' + i18n.t('confirm_trash_shared') : ''),
+                i18n.t('confirm_move_trash_button')
+            );
+            if (!confirmed) return;
+        }
         const { done, failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('rm', { path: item.path }));
         await reload();
         store.refreshTree();
         store.selectedItems = [];
         store.selectionMode = false;
         const undo = async () => {
-            const { failed: undoFailed, report: reportUndo } = await forEachEntry(
+            const { done: restored, failed: undoFailed, report: reportUndo } = await forEachEntry(
                 done.filter(({ result }) => result?.trash_id).map(({ item, result }) => ({ name: item.name, id: result.trash_id })),
                 ({ id }) => Api.post('trash/restore', { id })
             );
             await reload();
             store.refreshTree();
             if (undoFailed) reportUndo();
+            return withNewNames(i18n.t('undone'), restored.filter(({ item, result }) => result?.path && result.path.split('/').pop() !== item.name)
+                .map(({ result }) => result.path.split('/').pop()));
         };
         if (failed) await report();
         if (done.some(({ result }) => result?.trash_id)) showUndoToast(i18nText('moved_to_trash', 'Moved to Recycle Bin.'), undo);
@@ -185,7 +208,9 @@ function useFileOperations(reload, openEditor) {
                 await reload();
                 store.refreshTree();
                 if (!await reveal(renamedPath)) store.selectedItems = [];
-                showUndoToast(i18n.t('renamed'), async () => {
+                const hidden = !store.showHidden && renamedPath.split('/').pop().startsWith('.') ? ' ' + i18n.t('hidden_not_shown') : '';
+                const renamedTo = renamedPath.split('/').pop();
+                showUndoToast(withNewNames(i18n.t('renamed'), renamedTo === newName ? [] : [renamedTo]) + hidden, async () => {
                     await Api.post('mv', { from: renamedPath, to: file.path });
                     store.followMove(renamedPath, file.path);
                     await restoreReplaced([result.replaced_trash_id]);
@@ -331,15 +356,29 @@ function useFileOperations(reload, openEditor) {
         }
     };
 
-    const diffNames = reactive({ left: '', right: '', identical: false });
+    const diffNames = reactive({ title: '', left: '', right: '', identical: false, newlineOnly: false });
+    /** The line positions of the format say nothing to most people; a gap between two changes is enough. */
+    const hideHunkHeaders = (viewer) => viewer.querySelectorAll('tbody').forEach((body) => {
+        [...body.querySelectorAll('tr')].filter((row) => row.querySelector('td.d2h-info:not(.d2h-code-side-linenumber)')).forEach((row, index) => {
+            const text = row.querySelector('td.d2h-info:not(.d2h-code-side-linenumber) div');
+            if (index === 0) row.remove();
+            else if (text && text.textContent.trim()) text.textContent = '⋯';
+        });
+    });
     /** Show two texts side by side. `load` returns the requests for both. */
-    const showDiff = async (left, right, load) => {
+    const showDiff = async (title, left, right, load) => {
         try {
             store.isLoading = true;
             const [[r1, r2]] = await Promise.all([Promise.all(load()), LazyAssets.diff()]);
-            Object.assign(diffNames, { left, right, identical: r1.content === r2.content });
-            const patch = diffNames.identical ? '' : Diff.createTwoFilesPatch(left, right, r1.content, r2.content);
-            new Diff2HtmlUI(document.getElementById('diffViewer'), patch, { drawFileList: false, matching: 'lines', outputFormat: 'side-by-side' }).draw();
+            const identical = r1.content === r2.content;
+            // A missing line break at the end would mark the last line and add a note of the format in English.
+            const [first, second] = [r1.content, r2.content].map((text) => text.replace(/\r?\n$/, '') + '\n');
+            const newlineOnly = !identical && first === second;
+            Object.assign(diffNames, { title, left, right, identical, newlineOnly });
+            const patch = identical || newlineOnly ? '' : Diff.createTwoFilesPatch(left, right, first, second);
+            const viewer = document.getElementById('diffViewer');
+            new Diff2HtmlUI(viewer, patch, { drawFileList: false, matching: 'lines', outputFormat: 'side-by-side' }).draw();
+            hideHunkHeaders(viewer);
             diffModal.show();
             return true;
         } catch (e) { showError(e); return false; }
@@ -350,10 +389,11 @@ function useFileOperations(reload, openEditor) {
         const [first, second] = store.selectedItems;
         // Entries of the same name come from different folders in search results.
         const label = (item) => (first.name === second.name ? '/' + item.path : item.name);
-        return showDiff(label(first), label(second), () => [first, second].map((item) => Api.get('content', { path: item.path })));
+        return showDiff(i18n.t('compare_files_title'), label(first), label(second), () => [first, second].map((item) => Api.get('content', { path: item.path })));
     };
     const compareVersion = (file, version) => showDiff(
-        i18n.t('version_from', { date: i18n.formatDate(version.timestamp) }), i18n.t('version_current'),
+        i18n.t('compare_versions_title', { name: file.name }),
+        i18n.t('version_from', { date: i18n.formatDate(version.timestamp, { timeStyle: 'medium' }) }), i18n.t('version_current'),
         () => [Api.get('versions/content', { path: file.path, version_id: version.id }), Api.get('content', { path: file.path })]
     );
 

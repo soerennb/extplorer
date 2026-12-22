@@ -98,7 +98,7 @@ class TrashService
     }
 
     /**
-     * Restores an item from the trash to its original location. Returns its path.
+     * Restores an item from the trash to its original location, or next to it under a free name. Returns its path.
      */
     public function restore(string $id, \App\Services\VFS\IFileSystem $fs): string
     {
@@ -118,10 +118,8 @@ class TrashService
             $targetPath = \App\Services\VFS\FileCapabilities::localPath($fs, $originalPath) ?? throw new Exception('Recycle bin is unavailable for this storage.');
 
             if (file_exists($targetPath)) {
-                $info = pathinfo($targetPath);
-                $ext = isset($info['extension']) ? '.' . $info['extension'] : '';
-                $base = $info['filename'];
-                $targetPath = $info['dirname'] . DIRECTORY_SEPARATOR . $base . ' (Restored)' . $ext;
+                $originalPath = TargetConflictService::unusedPath($fs, str_replace('\\', '/', $originalPath), is_dir($trashPath));
+                $targetPath = \App\Services\VFS\FileCapabilities::localPath($fs, $originalPath) ?? throw new Exception('Recycle bin is unavailable for this storage.');
             }
 
             $parentDir = dirname($targetPath);

@@ -227,18 +227,22 @@ const _hoisted_106 = {
   class: "h6 modal-title text-white",
   id: "sharedPreviewModalTitle"
 }
-const _hoisted_107 = ["aria-label"]
-const _hoisted_108 = { class: "modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" }
-const _hoisted_109 = ["src", "alt"]
-const _hoisted_110 = ["src"]
-const _hoisted_111 = {
+const _hoisted_107 = {
+  key: 0,
+  class: "small text-white-50 ms-3 text-nowrap"
+}
+const _hoisted_108 = ["href", "aria-label", "title"]
+const _hoisted_109 = ["aria-label"]
+const _hoisted_110 = ["src", "alt"]
+const _hoisted_111 = ["src"]
+const _hoisted_112 = {
   key: 2,
   class: "preview-audio py-5 w-100"
 }
-const _hoisted_112 = ["src"]
-const _hoisted_113 = ["src", "title"]
-const _hoisted_114 = ["onClick", "disabled", "aria-label"]
+const _hoisted_113 = ["src"]
+const _hoisted_114 = ["src", "title"]
 const _hoisted_115 = ["onClick", "disabled", "aria-label"]
+const _hoisted_116 = ["onClick", "disabled", "aria-label"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -677,21 +681,42 @@ return function render(_ctx, _cache) {
           _createElementVNode("div", _hoisted_104, [
             _createElementVNode("div", _hoisted_105, [
               _createElementVNode("h2", _hoisted_106, _toDisplayString(previewState.filename), 1 /* TEXT */),
+              (previewState.position)
+                ? (_openBlock(), _createElementBlock("span", _hoisted_107, _toDisplayString(previewState.position), 1 /* TEXT */))
+                : _createCommentVNode("v-if", true),
+              (previewState.download)
+                ? (_openBlock(), _createElementBlock("a", {
+                    key: 1,
+                    href: previewState.download,
+                    download: "",
+                    class: "btn btn-sm btn-outline-light btn-icon-label ms-auto",
+                    "data-testid": "preview-download",
+                    "aria-label": t('download', 'Download'),
+                    title: t('download', 'Download')
+                  }, [...(_cache[16] || (_cache[16] = [
+                    _createElementVNode("i", {
+                      class: "ri-download-line",
+                      "aria-hidden": "true"
+                    }, null, -1 /* CACHED */)
+                  ]))], 8 /* PROPS */, _hoisted_108))
+                : _createCommentVNode("v-if", true),
               _createElementVNode("button", {
                 type: "button",
-                class: "btn-close btn-close-white",
+                class: "btn-close btn-close-white ms-2",
                 "data-bs-dismiss": "modal",
                 "aria-label": t('close', 'Close')
-              }, null, 8 /* PROPS */, _hoisted_107)
+              }, null, 8 /* PROPS */, _hoisted_109)
             ]),
-            _createElementVNode("div", _hoisted_108, [
+            _createElementVNode("div", {
+              class: _normalizeClass(["modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body", { 'preview-stage': previewState.list.length > 1 }])
+            }, [
               (previewState.type === 'image')
                 ? (_openBlock(), _createElementBlock("img", {
                     key: 0,
                     src: previewState.src,
                     class: "img-fluid rounded max-h-80vh",
                     alt: previewState.filename
-                  }, null, 8 /* PROPS */, _hoisted_109))
+                  }, null, 8 /* PROPS */, _hoisted_110))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'video')
                 ? (_openBlock(), _createElementBlock("video", {
@@ -700,17 +725,17 @@ return function render(_ctx, _cache) {
                     controls: "",
                     autoplay: "",
                     class: "w-100 max-h-80vh"
-                  }, null, 8 /* PROPS */, _hoisted_110))
+                  }, null, 8 /* PROPS */, _hoisted_111))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'audio')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_111, [
-                    _cache[16] || (_cache[16] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
+                ? (_openBlock(), _createElementBlock("div", _hoisted_112, [
+                    _cache[17] || (_cache[17] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
                     _createElementVNode("audio", {
                       src: previewState.src,
                       controls: "",
                       autoplay: "",
                       class: "w-100"
-                    }, null, 8 /* PROPS */, _hoisted_112)
+                    }, null, 8 /* PROPS */, _hoisted_113)
                   ]))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'pdf')
@@ -719,7 +744,7 @@ return function render(_ctx, _cache) {
                     src: previewState.src,
                     title: previewState.filename,
                     class: "w-100 preview-pdf-frame"
-                  }, null, 8 /* PROPS */, _hoisted_113))
+                  }, null, 8 /* PROPS */, _hoisted_114))
                 : _createCommentVNode("v-if", true),
               (previewState.list.length > 1)
                 ? (_openBlock(), _createElementBlock("button", {
@@ -729,12 +754,12 @@ return function render(_ctx, _cache) {
                     onClick: prevPreview,
                     disabled: previewState.index <= 0,
                     "aria-label": t('prev', 'Previous')
-                  }, [...(_cache[17] || (_cache[17] = [
+                  }, [...(_cache[18] || (_cache[18] = [
                     _createElementVNode("i", {
                       class: "ri-arrow-left-s-line fs-4",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_114))
+                  ]))], 8 /* PROPS */, _hoisted_115))
                 : _createCommentVNode("v-if", true),
               (previewState.list.length > 1)
                 ? (_openBlock(), _createElementBlock("button", {
@@ -744,14 +769,14 @@ return function render(_ctx, _cache) {
                     onClick: nextPreview,
                     disabled: previewState.index >= previewState.list.length - 1,
                     "aria-label": t('next', 'Next')
-                  }, [...(_cache[18] || (_cache[18] = [
+                  }, [...(_cache[19] || (_cache[19] = [
                     _createElementVNode("i", {
                       class: "ri-arrow-right-s-line fs-4",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_115))
+                  ]))], 8 /* PROPS */, _hoisted_116))
                 : _createCommentVNode("v-if", true)
-            ])
+            ], 2 /* CLASS */)
           ])
         ])
       ])

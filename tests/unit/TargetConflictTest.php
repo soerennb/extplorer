@@ -113,6 +113,16 @@ final class TargetConflictTest extends CIUnitTestCase
         $this->assertSame('new', $this->read('a.txt'));
     }
 
+    public function testRestoringUsesAFreeNameAndReportsIt(): void
+    {
+        $trash = new TrashService('erin');
+        $fs = \App\Services\VFS\VfsFactory::createFileSystem('erin');
+        $id = $trash->moveToTrash($this->home . '/a.txt', 'Home/a.txt');
+        foreach (['a.txt', 'a (1).txt', 'a (Restored).txt'] as $name) file_put_contents($this->home . '/' . $name, 'kept');
+        $this->assertSame('Home/a (2).txt', $trash->restore($id, $fs));
+        $this->assertSame(['kept', 'kept', 'kept', 'new'], array_map($this->read(...), ['a.txt', 'a (1).txt', 'a (Restored).txt', 'a (2).txt']));
+    }
+
     public function testUnknownModeChangesNothing(): void
     {
         $this->assertSame(400, $this->call('mv', ['from' => 'Home/a.txt', 'to' => 'Home/dir/a.txt', 'conflict' => 'overwrite'])[0]);

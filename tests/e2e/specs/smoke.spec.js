@@ -379,7 +379,6 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await fileItem(page, comparisonName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, comparisonName)).toHaveCount(0);
 
   await fileItem(page, originalName).click();
@@ -399,7 +398,6 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await fileItem(page, renamedName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, renamedName)).toHaveCount(0);
 
   await page.getByTestId("trash-toggle").click();
@@ -413,12 +411,10 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await expect(fileItem(page, renamedName)).toBeVisible();
   await fileItem(page, renamedName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await page.getByTestId("go-up").click();
   await expect(fileItem(page, folderName)).toBeVisible();
   await fileItem(page, folderName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await page.getByTestId("trash-toggle").click();
   await page.getByTestId("empty-trash").click();
   await confirmDialog(page);
@@ -536,12 +532,10 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
   await fileItem(page, targetName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, targetName)).toHaveCount(0);
 
   await fileItem(page, sourceName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, sourceName)).toHaveCount(0);
 
   await page.getByTestId("trash-toggle").click();

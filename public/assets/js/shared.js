@@ -409,14 +409,15 @@ function createSharedApp(config) {
 
             const buildPath = (file) => currentPath.value ? `${currentPath.value}/${file.name}` : file.name;
 
+            const downloadUrl = (file) => Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(buildPath(file));
             const downloadItem = (file) => {
                 if (!file || file.type === 'dir') return;
-                const path = buildPath(file);
-                window.location.href = Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(path);
+                window.location.href = downloadUrl(file);
             };
 
             const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value, {
-                source: (file) => Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(buildPath(file)) + '&inline=1'
+                source: (file) => downloadUrl(file) + '&inline=1',
+                download: downloadUrl
             });
             const previewItem = (file) => openPreview(file);
 

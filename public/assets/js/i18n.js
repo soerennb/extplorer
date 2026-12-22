@@ -124,7 +124,7 @@ const i18n = Vue.reactive({
         try {
             return new Intl.DateTimeFormat(this.locale || 'en', {
                 dateStyle: 'medium',
-                timeStyle: 'medium',
+                timeStyle: 'short',
                 ...options
             }).format(date);
         } catch (e) {

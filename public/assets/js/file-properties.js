@@ -16,8 +16,12 @@ function useFileProperties(reload) {
 
     const showProperties = () => {
         if (!store.selectedItems.length) return;
-        if (store.selectedItems.length === 1) { propFile.value = { ...store.selectedItems[0], isBulk: false }; }
-        else { propFile.value = { name: store.selectedItems.length + ' items selected', path: store.cwd, size: store.selectedItems.reduce((a, f) => a + f.size, 0), mime: 'multiple', owner: '', group: '', isBulk: true, paths: store.selectedItems.map(f => f.path) }; }
+        if (store.selectedItems.length === 1) { const [item] = store.selectedItems; propFile.value = { ...item, size: item.type === 'dir' ? null : item.size, isBulk: false }; }
+        else {
+            const files = store.selectedItems.filter((item) => item.type !== 'dir');
+            propFile.value = { name: i18n.t('target_selected_items', { count: store.selectedItems.length }), path: store.cwd,
+                size: files.length ? files.reduce((sum, file) => sum + (Number(file.size) || 0), 0) : null, withoutFolders: files.length < store.selectedItems.length, mime: 'multiple', owner: '', group: '', isBulk: true, paths: store.selectedItems.map(f => f.path) };
+        }
         propFile.value.recursive = false;
         propModal.show();
     };

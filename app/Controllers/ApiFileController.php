@@ -295,7 +295,7 @@ final class ApiFileController extends ApiBaseController
             $trashService = new \App\Services\TrashService($username);
             $restoredPath = $trashService->restore($id, $this->fs);
             LogService::log('Restore from Trash', $restoredPath);
-            return $this->respond(['status' => 'success']);
+            return $this->respond(['status' => 'success', 'path' => $restoredPath]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

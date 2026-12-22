@@ -64,10 +64,11 @@ const FileTypes = (() => {
     // Empty for zero: folders carry no size of their own.
     const formatSize = (bytes) => bytes || bytes === 0 ? formatBytes(bytes, i18n.locale) : '-';
     const formatDate = (t) => t ? i18n.formatDate(t) : '-';
+    const formatDateExact = (t) => t ? i18n.formatDate(t, { timeStyle: 'medium' }) : '-';
     // Phones hide the size and date columns, so rows carry both in a second line.
     const mobileMetaLine = (file) => [
         file.type === 'dir' ? '' : formatSize(file.size),
-        file.mtime ? i18n.formatDate(file.mtime, { timeStyle: 'short' }) : '',
+        file.mtime ? i18n.formatDate(file.mtime) : '',
     ].filter(Boolean).join(' · ');
     // Icon + colour family per file kind. `ft-*` classes map to the categorical palette in app-experience.css.
     const FILE_KINDS = [
@@ -83,7 +84,8 @@ const FileTypes = (() => {
         { kind: 'text', icon: 'ri-file-text-fill', exts: ['txt','md','markdown','log','rst'] },
     ];
     const fileKind = (f) => {
-        const ext = String(f?.extension || '').toLowerCase();
+        // Entries of the recycle bin only have a name.
+        const ext = String(f?.extension || String(f?.name || '').split('.').slice(1).pop() || '').toLowerCase();
         return FILE_KINDS.find((entry) => entry.exts.includes(ext)) || { kind: 'other', icon: 'ri-file-3-fill' };
     };
     const getIcon = (f) => {
@@ -115,6 +117,6 @@ const FileTypes = (() => {
     const editorMode = (file) => EDITOR_MODES[file.extension?.toLowerCase()] || 'text';
     return {
         supports, friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, isImage, isArchive, getThumbUrl,
-        formatSize, formatDate, mobileMetaLine, getIcon, isEditable, opensAsText, editorMode
+        formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon, isEditable, opensAsText, editorMode
     };
 })();

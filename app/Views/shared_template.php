@@ -261,9 +261,11 @@
                 <div class="modal-content bg-dark border-0 shadow-lg">
                     <div class="modal-header border-0 py-2">
                         <h2 class="h6 modal-title text-white" id="sharedPreviewModalTitle">{{ previewState.filename }}</h2>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
+                        <span v-if="previewState.position" class="small text-white-50 ms-3 text-nowrap">{{ previewState.position }}</span>
+                        <a v-if="previewState.download" :href="previewState.download" download class="btn btn-sm btn-outline-light btn-icon-label ms-auto" data-testid="preview-download" :aria-label="t('download', 'Download')" :title="t('download', 'Download')"><i class="ri-download-line" aria-hidden="true"></i></a>
+                        <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                     </div>
-                    <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body">
+                    <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" :class="{ 'preview-stage': previewState.list.length > 1 }">
                         <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh" :alt="previewState.filename">
                         <video v-if="previewState.type === 'video'" :src="previewState.src" controls autoplay class="w-100 max-h-80vh"></video>
                         <div v-if="previewState.type === 'audio'" class="preview-audio py-5 w-100">

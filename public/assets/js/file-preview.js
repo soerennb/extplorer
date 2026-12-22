@@ -2,9 +2,10 @@
  * The preview dialog of the file manager and of public pages.
  * @param files Function that returns the entries to page through
  * @param source Function that returns the address of a file
+ * @param download Function that returns the address for saving a file
  * @param onOpen Called with the file a visitor opened
  */
-function useFilePreview(files, { source, onOpen = () => {} }) {
+function useFilePreview(files, { source, download = () => '', onOpen = () => {} }) {
     const { reactive, onMounted } = Vue;
     const types = { image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], video: ['mp4', 'webm', 'ogv'],
         audio: ['mp3', 'wav', 'ogg'], pdf: ['pdf'] };
@@ -12,7 +13,7 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
         const extension = file.type === 'dir' ? '' : String(file.name || '').split('.').pop().toLowerCase();
         return Object.keys(types).find((type) => types[type].includes(extension));
     };
-    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '' });
+    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '', download: '' });
     let modal;
     let element;
     let opener;
@@ -26,6 +27,7 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
         previewState.position = previewState.list.length > 1
             ? i18n.t('preview_position', { current: previewState.index + 1, total: previewState.list.length }) : '';
         previewState.src = source(file);
+        previewState.download = download(file);
         previewState.type = mediaType(file);
     };
     const openPreview = (file) => {

@@ -1,3 +1,6 @@
+/** Entries of the list travel under an own type, so text from elsewhere is never taken for them. */
+const ENTRY_DRAG_TYPE = 'application/x-extplorer-entries';
+
 function useFileDragDrop({ transferItems }, queueUpload) {
     const { ref } = Vue;
     const dragIndicatorMode = ref(null);
@@ -11,7 +14,7 @@ function useFileDragDrop({ transferItems }, queueUpload) {
 
     const onDragStart = (e, f) => {
         const items = store.isSelected(f) ? store.selectedItems : [f];
-        e.dataTransfer.setData('text/plain', JSON.stringify(items));
+        e.dataTransfer.setData(ENTRY_DRAG_TYPE, JSON.stringify(items));
         e.dataTransfer.effectAllowed = 'copyMove';
     };
 
@@ -24,6 +27,7 @@ function useFileDragDrop({ transferItems }, queueUpload) {
     const mayDrop = (e) => {
         if (store.isTrashMode) return false;
         if (isExternalFileDrag(e)) return hasPermission('upload');
+        if (![...(e.dataTransfer?.types || [])].includes(ENTRY_DRAG_TYPE)) return false;
         return getInternalDropOperation(e) === 'copy' ? hasPermission('write') : hasPermission('write', 'rename');
     };
 
@@ -70,7 +74,7 @@ function useFileDragDrop({ transferItems }, queueUpload) {
 
         // 2. Internal Transfer
         try {
-            const s = e.dataTransfer.getData('text/plain');
+            const s = e.dataTransfer.getData(ENTRY_DRAG_TYPE);
             if (!s) return;
             const items = JSON.parse(s);
             const list = Array.isArray(items) ? items : [items];

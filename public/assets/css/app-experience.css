@@ -632,6 +632,8 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     .app-statusbar-pagination .page-link { min-width: 2.75rem; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
 
     .swal2-container.swal2-bottom { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+    /* The buttons at the foot of a dialog stay free. */
+    body.modal-open .swal2-container.swal2-bottom { padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)); }
     body:has(.selection-dock) .swal2-container.swal2-bottom { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
 }
 /* Very little height (phone on its side, strong zoom): the whole page scrolls instead of a small window in it. */
@@ -647,6 +649,7 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     .selection-dock .selection-dock-actions .selection-dock-label,
     .selection-dock .selection-dock-clear-label { display: none; }
     .preview-modal-body { min-height: 0; }
+    .preview-stage { height: calc(100dvh - 4.5rem); }
 }
 
 /* --- Reduced motion --------------------------------------------------------------------- */

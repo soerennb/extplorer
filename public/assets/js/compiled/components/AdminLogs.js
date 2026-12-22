@@ -488,7 +488,7 @@ return function render(_ctx, _cache) {
             this.toastSuccess(this.t('admin_logs_export_started', 'Export started.'));
         },
         formatDate(timestamp) {
-            return i18n.formatDate(timestamp);
+            return i18n.formatDate(timestamp, { timeStyle: 'medium' });
         }
     }
 };

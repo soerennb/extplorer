@@ -415,3 +415,45 @@ test('a tap opens an entry, a click selects it, and a double tap opens only once
     assert.equal(store.selectedItems.length, 1);
     assert.equal(opened.length, 1);
 });
+
+test('moving to the recycle bin asks only for shared or many items', async () => {
+    const app = loadApp();
+    const { requests, dialogs } = withServer(app, [], [CLOSE, CLOSE]);
+    app.store.selectedItems = [file('a.txt')];
+    await act(app, 'delete');
+    assert.equal(dialogs.length, 0);
+    assert.deepEqual(requests, ['rm Home/a.txt']);
+    app.store.selectedItems = [file('b.txt', { is_shared: true })];
+    await act(app, 'delete');
+    app.store.selectedItems = Array.from({ length: 11 }, (_, index) => file(index + '.txt'));
+    await act(app, 'delete');
+    assert.equal(dialogs.length, 2);
+    assert.equal(requests.length, 1);
+});
+
+test('messages name new names and skipped items', async () => {
+    const app = loadApp();
+    const messages = { copied: 'Copied!', new_names: 'Saved as:', skipped_count: '{count} skipped' };
+    app.bindings.i18n.t = (key, params = {}) => Object.entries(params).reduce((text, [name, value]) => text.replace(`{${name}}`, value), messages[key] || key);
+    withServer(app, ['Target/a', 'Target/b'], [KEEP, SKIP]);
+    app.store.clipboard = { mode: 'copy', items: [file('a'), file('b')] };
+    await act(app, 'paste');
+    assert.equal(app.store.undoOffer.message, 'Copied! Saved as: a (1) 1 skipped');
+});
+
+test('text dragged from elsewhere is not taken for entries of the list', async () => {
+    const app = loadApp();
+    const { requests } = withServer(app, [], []);
+    const drop = (types, data) => app.bindings.onDrop({ preventDefault() {}, dataTransfer: { items: [{ kind: 'string' }], types, getData: (type) => data[type] || '' } }, file('Target', { type: 'dir', path: 'Target' }));
+    await drop(['text/plain'], { 'text/plain': 'hello' });
+    assert.deepEqual(requests, []);
+    await drop(['application/x-extplorer-entries'], { 'application/x-extplorer-entries': JSON.stringify([file('a')]) });
+    assert.deepEqual(requests, ['mv Home/a Target/a fail']);
+});
+
+test('deep paths keep their start and end in the header', () => {
+    const { bindings, store } = loadApp();
+    store.isTrashMode = false;
+    store.cwd = 'Home/a/b/c/d/e';
+    assert.deepEqual(Array.from(bindings.pathCrumbs.value, ({ name, path }) => name + ' ' + path), ['Home Home', '… Home/a/b/c', 'd Home/a/b/c/d', 'e Home/a/b/c/d/e']);
+});

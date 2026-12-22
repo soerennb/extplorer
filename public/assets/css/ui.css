@@ -926,3 +926,14 @@ kbd {
     .file-item.file-item[aria-selected="true"] { outline: 4px solid Highlight !important; outline-offset: -4px; }
     .progress-bar { background: Highlight; }
 }
+
+/* Paging keeps the size of the preview, so its buttons stay where they are. */
+.preview-stage { height: calc(100vh - 8rem); height: calc(100dvh - 8rem); min-height: 0; }
+.preview-stage > img,
+.preview-stage > video,
+.preview-stage > iframe { max-height: 100%; }
+
+/* Dragging needs a mouse. */
+@media not all and (pointer: fine) {
+    .needs-mouse { display: none; }
+}

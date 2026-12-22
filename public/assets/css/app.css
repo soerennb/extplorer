@@ -123,6 +123,11 @@ body, html { height: 100%; overflow: hidden; }
     box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, 0.18), 0 0.125rem 0.375rem rgba(15, 23, 42, 0.08);
     animation: selection-dock-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* Centred on the list instead of the window, so the folder tree stays free. */
+@media (min-width: 992px) {
+    .selection-dock { left: calc(50% + 125px); max-width: calc(100vw - 250px - 2rem); }
+    .main-container:has(> .details-pane) + .app-footer .selection-dock { left: calc(50% + 125px - 160px); max-width: calc(100vw - 250px - 320px - 2rem); }
+}
 @keyframes selection-dock-in {
     from { opacity: 0; transform: translate(-50%, 0.5rem); }
     to { opacity: 1; transform: translate(-50%, 0); }
@@ -596,6 +601,19 @@ body, html { height: 100%; overflow: hidden; }
 .admin-meta-label { width: 200px; }
 .admin-config-box { max-height: 150px; overflow-y: auto; }
 .select-auto-width { width: auto; }
+.desktop-path { flex: 0 1 auto; min-width: 0; }
+.path-breadcrumb { min-width: 0; }
+.path-breadcrumb .breadcrumb { flex-wrap: nowrap; }
+.path-breadcrumb .breadcrumb-item { display: flex; flex: none; max-width: 12rem; }
+.path-breadcrumb .breadcrumb-item.active { flex: 0 1 auto; min-width: 3rem; max-width: none; }
+.app-navbar .navbar-brand { flex: none; }
+@media (max-width: 1199.98px) {
+    .desktop-path > .text-white-50 { display: none; }
+    .path-breadcrumb .breadcrumb-item:not(.active) { max-width: 5.5rem; }
+}
+.path-breadcrumb .breadcrumb-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navbar-nav-tools { flex: none; }
+.navbar-nav-tools .btn { white-space: nowrap; }
 .context-menu { position: fixed; z-index: 1050; }
 .path-breadcrumb .breadcrumb-item + .breadcrumb-item::before { color: rgba(255, 255, 255, 0.6); }
 [data-bs-theme="dark"] .file-tree-item .border-secondary-subtle { border-color: var(--bs-secondary-color) !important; }

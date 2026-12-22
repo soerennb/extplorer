@@ -171,7 +171,7 @@
     "trash_expires_in_one": "Expires in 1 day",
     "trash_expires_in": "Expires in {days} {days|day|days}",
     "empty_dir_hint": "You can also drag files here to upload them.",
-    "mobile_actions_select_hint": "Select a file for more actions, or use the groups below.",
+    "mobile_actions_select_hint": "Select an item to see more actions.",
     "perm_none": "None",
     "file_kind_text": "Text document",
     "file_kind_markdown": "Markdown document",
@@ -249,5 +249,12 @@
     "conflict_existing": "Existing",
     "conflict_new": "New",
     "conflict_replace_folder": "The whole folder is replaced. Its contents are not merged.",
-    "extract_conflict_replace": "“Replace” moves the existing files to the Recycle Bin."
+    "extract_conflict_replace": "“Replace” moves the existing files to the Recycle Bin.",
+    "new_names": "Saved as:",
+    "skipped_count": "{count} skipped",
+    "hidden_not_shown": "Hidden files are not shown.",
+    "show": "Show",
+    "size_without_folders": "without folder contents",
+    "compare_versions_title": "Compare versions: {name}",
+    "diff_newline_only": "The texts only differ in the line break at the end."
 }

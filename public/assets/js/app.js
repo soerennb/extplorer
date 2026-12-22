@@ -37,7 +37,7 @@ const app = createApp({
         const { i18nText } = AppDialogs;
         const {
             supports, friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, isImage, getThumbUrl,
-            formatSize, formatDate, mobileMetaLine, getIcon
+            formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon
         } = FileTypes;
         const reload = () => store.reload();
         const { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
@@ -101,6 +101,7 @@ const app = createApp({
         } = useContextMenu(focusItem);
         const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value, {
             source: (file) => Api.route('api/download') + '?path=' + encodeURIComponent(file.path) + '&inline=1',
+            download: (file) => Api.route('api/download') + '?path=' + encodeURIComponent(file.path),
             onOpen: (file) => store.addToRecent(file)
         });
 
@@ -191,6 +192,11 @@ const app = createApp({
                 crumbs.push({ name: part, path: current });
             }
             return crumbs;
+        });
+        /** The header has room for the start and the end of a deep path; the dots lead to the last folder left out. */
+        const pathCrumbs = computed(() => {
+            const all = breadcrumbs.value;
+            return all.length > 4 ? [all[0], { ...all[all.length - 3], name: '…', hidden: true }, ...all.slice(-2)] : all;
         });
         const currentFolderBookmark = computed(() => {
             const path = store.cwd || '';
@@ -593,7 +599,7 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, compareVersion: operations.compareVersion, diffNames: operations.diffNames, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, formatDateExact, mobileMetaLine, containerClass, filteredFiles, breadcrumbs, pathCrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

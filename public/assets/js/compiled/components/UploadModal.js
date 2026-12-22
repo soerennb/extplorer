@@ -632,7 +632,9 @@ return function render(_ctx, _cache) {
             await store.reload();
             store.refreshTree();
             if (files.value.length > 0 && completedCount.value === files.value.length) {
-                AppDialogs.showToast(i18n.t('uploaded'));
+                const renamed = files.value.filter((item) => item.status === 'done' && item.resultPath)
+                    .map((item) => [item.resultPath.split('/').pop(), item.file.name]).filter(([name, original]) => name !== original).map(([name]) => name);
+                AppDialogs.showToast(AppDialogs.withNewNames(i18n.t('uploaded'), renamed), 'success', renamed.length ? 6000 : 2600);
             }
         };
 

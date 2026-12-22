@@ -1,5 +1,5 @@
 function useTrash(selectedTargetSummary, closeOffcanvas) {
-    const { showToast, confirmDialog, showError, forEachEntry } = AppDialogs;
+    const { showToast, confirmDialog, showError, forEachEntry, withNewNames } = AppDialogs;
     const toggleTrash = () => {
         if (store.isTrashMode) {
             store.exitTrash();
@@ -9,14 +9,19 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         }
     };
 
+    /** Another entry may have taken the name in the meantime. */
+    const restoredMessage = (entries) => withNewNames(i18n.t('restored'), entries
+        .filter(({ item, result }) => result?.path && result.path.split('/').pop() !== item.name)
+        .map(({ result }) => result.path.split('/').pop()));
+
     const restoreSelected = async () => {
         if (!store.selectedItems.length) return;
         try {
             store.isLoading = true;
-            const { failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/restore', { id: item.id }));
+            const { done, failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/restore', { id: item.id }));
             await store.loadTrash();
             if (failed) report();
-            else showToast(i18n.t('restored') || 'Restored');
+            else showToast(restoredMessage(done));
         } catch(e) { showError(e); }
         finally { store.isLoading = false; }
     };
@@ -25,9 +30,9 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         if (!item || !item.id) return;
         try {
             store.isLoading = true;
-            await Api.post('trash/restore', { id: item.id });
+            const result = await Api.post('trash/restore', { id: item.id });
             await store.loadTrash();
-            showToast(i18n.t('restored') || 'Restored');
+            showToast(restoredMessage([{ item, result }]));
         } catch (e) {
             showError(e);
         } finally {

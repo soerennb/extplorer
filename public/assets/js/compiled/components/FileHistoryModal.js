@@ -182,7 +182,7 @@ return function render(_ctx, _cache) {
             }
         };
 
-        const formatDate = (timestamp) => i18n.formatDate(timestamp);
+        const formatDate = (timestamp) => i18n.formatDate(timestamp, { timeStyle: 'medium' });
         const formatSize = (bytes) => formatBytes(bytes, i18n.locale);
 
         return { open, fileName, versions, loading, error, restore, canCompare, compareWithCurrent, formatDate, canRestore: hasPermission('write'), formatSize, t: (k) => i18n.t(k) };
