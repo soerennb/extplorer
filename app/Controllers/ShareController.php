@@ -110,9 +110,10 @@ class ShareController extends BaseController
      */
     private function detectLocale(array $supportedLocales): string
     {
+        if (!$this->request instanceof \CodeIgniter\HTTP\IncomingRequest) return 'en';
         try {
-            $negotiated = $this->request->negotiateLanguage($supportedLocales);
-            if (is_string($negotiated) && in_array($negotiated, $supportedLocales, true)) {
+            $negotiated = $this->request->negotiate('language', $supportedLocales);
+            if (in_array($negotiated, $supportedLocales, true)) {
                 return $negotiated;
             }
         } catch (\Throwable $e) {
