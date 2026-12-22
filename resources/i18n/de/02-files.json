@@ -221,5 +221,6 @@
     "diff_identical": "Beide Texte sind gleich.",
     "version_from": "Version vom {date}",
     "version_current": "Aktuelle Datei",
-    "restore_version": "Version wiederherstellen"
+    "restore_version": "Version wiederherstellen",
+    "download_zip_started": "{count} Elemente werden als ZIP-Datei gepackt. Der Download startet von selbst."
 }

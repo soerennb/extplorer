@@ -223,8 +223,17 @@ function useFileOperations(reload) {
         finally { if (store.navigationGeneration === generation) store.isLoading = false; }
     };
 
-    const downloadSelected = () => {
-        if (store.selectedItems.length === 1) window.location.href = (window.routeBaseUrl || window.baseUrl) + 'api/download?path=' + encodeURIComponent(store.selectedItems[0].path);
+    /** One entry as it is, several entries as one ZIP. */
+    const downloadSelected = async () => {
+        const paths = store.selectedItems.map((item) => item.path);
+        const start = (query) => { window.location.href = Api.route('api/download') + '?' + query; };
+        if (paths.length === 1) start('path=' + encodeURIComponent(paths[0]));
+        if (paths.length < 2) return;
+        try {
+            const { id } = await Api.post('download/selection', { paths });
+            showToast(i18n.t('download_zip_started', { count: paths.length }));
+            start('selection=' + id);
+        } catch (e) { showError(e); }
     };
 
     const suggestedArchiveName = () => {

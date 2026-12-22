@@ -68,7 +68,7 @@ test('actions follow the selection, the storage and the current view', () => {
     store.selectedItems = [file('photos', { type: 'dir' })];
     assert.deepEqual(allowed(), ['download', 'rename', 'share', 'delete', 'new-folder']);
     store.selectedItems = [file('a.txt'), file('b.zip')];
-    assert.deepEqual(allowed(), ['delete', 'diff', 'new-folder']);
+    assert.deepEqual(allowed(), ['download', 'delete', 'diff', 'new-folder']);
     store.isTrashMode = true;
     assert.deepEqual(allowed(), ['restore']);
 });
@@ -102,6 +102,20 @@ test('a read-only account is offered reading actions only', () => {
     assert.deepEqual(ids.filter(can), ['open', 'download', 'share', 'history', 'properties']);
     assert.equal(permitted('upload'), false);
     assert.equal(filteredCommandActions.value.some((command) => ['upload', 'delete', 'rename'].includes(command.id)), false);
+});
+
+test('the command palette finds commands by the start of several words and by their id', () => {
+    const { bindings, store } = loadApp();
+    store.isLoading = false;
+    store.cwd = 'Home';
+    store.selectedItems = [file('a.txt'), file('b.txt')];
+    const found = (query) => {
+        bindings.commandPaletteQuery.value = query;
+        return [...bindings.filteredCommandActions.value].map((command) => command.id).join();
+    };
+    assert.equal(found('archive'), 'archive');
+    assert.ok(found('trash').includes('trash'));
+    assert.equal(found('no such command'), '');
 });
 
 test('folders cannot be created in the storage overview', () => {

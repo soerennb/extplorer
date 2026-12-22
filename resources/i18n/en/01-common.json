@@ -201,5 +201,18 @@
     "root_folder_short": "Root",
     "partial_result": "{done} of {total} done. Not completed:",
     "skip_to_files": "Skip to the file list",
-    "folders": "Folders"
+    "folders": "Folders",
+    "command_requires_archive": "Select an archive.",
+    "command_requires_two_files": "Select two files.",
+    "command_words_trash": "trash deleted bin restore undelete",
+    "command_words_archive": "zip compress pack",
+    "command_words_extract": "unzip unpack",
+    "command_words_diff": "diff difference",
+    "command_words_history": "versions restore older",
+    "command_words_perms": "chmod rights access",
+    "command_words_new_folder": "create directory",
+    "command_words_share": "link public",
+    "command_words_profile": "password language account settings",
+    "command_words_theme": "dark light appearance",
+    "command_words_help": "shortcuts keyboard"
 }

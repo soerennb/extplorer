@@ -71,7 +71,7 @@ class AuthFilter implements FilterInterface
         }
 
         $fileRoutes = ['ls', 'content', 'save', 'rm', 'mkdir', 'mv', 'cp', 'upload', 'upload_chunk',
-            'download', 'search', 'dirsize', 'archive', 'extract', 'chmod'];
+            'download', 'download/selection', 'search', 'dirsize', 'archive', 'extract', 'chmod'];
         if (preg_match('#\Aapi/(?:' . implode('|', array_map('preg_quote', $fileRoutes)) . ')\z#', $path) === 1) {
             return true;
         }

@@ -46,6 +46,7 @@ final class JsonInputTypesTest extends CIUnitTestCase
         yield 'chmod mode list' => [ApiDownloadController::class, 'chmod', ['paths' => ['Home/a.txt'], 'mode' => ['644']]];
         yield 'chown paths string' => [ApiFileController::class, 'chown', ['paths' => 'Home/a.txt', 'user' => 'erin']];
         yield 'archive name list' => [ApiDownloadController::class, 'archive', ['paths' => ['Home/a.txt'], 'name' => ['x.zip']]];
+        yield 'download paths string' => [ApiDownloadController::class, 'prepareSelection', ['paths' => 'Home/a.txt']];
         yield 'extract path list' => [ApiDownloadController::class, 'extract', ['path' => ['Home/a.zip']]];
         yield 'save content object' => [ApiFileController::class, 'save', ['path' => 'Home/a.txt', 'content' => ['a' => 1]]];
         yield 'move target list' => [ApiFileController::class, 'mv', ['from' => 'Home/a.txt', 'to' => ['Home/b.txt']]];
@@ -75,6 +76,16 @@ final class JsonInputTypesTest extends CIUnitTestCase
         }
         clearstatcache();
         $this->assertSame(0600, fileperms($this->home . '/a.txt') & 0777);
+    }
+
+    public function testASelectionIsPreparedOnlyForExistingEntriesOfTheAccount(): void
+    {
+        file_put_contents($this->home . '/b.txt', 'b');
+        $this->assertSame(404, $this->call(new ApiDownloadController(), 'prepareSelection', ['paths' => ['Home/a.txt', 'Home/no.txt']])->getStatusCode());
+        $this->assertSame(400, $this->call(new ApiDownloadController(), 'prepareSelection', ['paths' => []])->getStatusCode());
+        $response = $this->call(new ApiDownloadController(), 'prepareSelection', ['paths' => ['Home/a.txt', 'Home/b.txt']]);
+        $id = json_decode((string)$response->getBody(), true)['id'];
+        $this->assertSame(['Home/a.txt', 'Home/b.txt'], session('download_selections')[$id]);
     }
 
     public function testUnknownSettingsAreNotPersisted(): void

@@ -221,5 +221,6 @@
     "diff_identical": "Oba texty sú rovnaké.",
     "version_from": "Verzia z {date}",
     "version_current": "Aktuálny súbor",
-    "restore_version": "Obnoviť verziu"
+    "restore_version": "Obnoviť verziu",
+    "download_zip_started": "Položky ({count}) sa balia do súboru ZIP. Sťahovanie sa spustí samo."
 }

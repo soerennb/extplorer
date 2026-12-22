@@ -221,5 +221,6 @@
     "diff_identical": "Both texts are identical.",
     "version_from": "Version of {date}",
     "version_current": "Current file",
-    "restore_version": "Restore version"
+    "restore_version": "Restore version",
+    "download_zip_started": "{count} items are packed as a ZIP file. The download starts by itself."
 }

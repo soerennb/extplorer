@@ -102,6 +102,8 @@ const app = createApp({
         });
 
         const totalPages = computed(() => Math.max(1, Math.ceil(store.pagination.total / store.pagination.pageSize)));
+        // Commands that people look for under other names as well.
+        const COMMANDS_WITH_WORDS = ['trash', 'archive', 'extract', 'diff', 'history', 'perms', 'new-folder', 'share', 'profile', 'theme', 'help'];
         const commandActions = computed(() => {
             const unavailable = i18n.t('command_unavailable');
             const oneItem = i18n.t('command_requires_one_selection');
@@ -119,9 +121,14 @@ const app = createApp({
                 fileAction('delete', 'delete', 'ri-delete-bin-line', someItems, 'Delete'),
                 fileAction('properties', 'properties', 'ri-information-line', someItems),
                 fileAction('perms', 'perms', 'ri-lock-2-line', someItems),
-                fileAction('download', 'download', 'ri-download-line', oneItem),
+                fileAction('download', 'download', 'ri-download-line', someItems),
                 fileAction('copy', 'copy', 'ri-file-copy-line', someItems),
+                fileAction('cut', 'cut', 'ri-scissors-cut-line', someItems),
                 fileAction('paste', 'paste', 'ri-clipboard-line', unavailable),
+                fileAction('archive', 'archive', 'ri-file-zip-line', someItems),
+                fileAction('extract', 'extract', 'ri-folder-zip-line', i18n.t('command_requires_archive')),
+                fileAction('diff', 'compare', 'ri-git-merge-line', i18n.t('command_requires_two_files')),
+                fileAction('history', 'version_history', 'ri-history-line', oneItem),
                 { id: 'go-up', label: i18n.t('up_one_level'), icon: 'ri-arrow-up-line', enabled: Boolean(store.cwd), reason: unavailable, action: goUp },
                 { id: 'refresh', label: i18n.t('refresh'), icon: 'ri-refresh-line', enabled: true, action: reload },
                 { id: 'details', label: i18n.t('command_toggle_details'), icon: 'ri-layout-right-line', enabled: true, action: toggleDetailsPane },
@@ -132,7 +139,9 @@ const app = createApp({
                 { id: 'profile', label: i18n.t('command_open_profile'), icon: 'ri-user-settings-line', enabled: true, action: openProfile },
                 { id: 'help', label: i18n.t('help'), icon: 'ri-question-line', shortcut: '?', enabled: true, action: openHelp },
                 { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } }
-            ].filter((command) => permitted(command.id));
+            ].filter((command) => permitted(command.id)).map((command) => (
+                { ...command, words: COMMANDS_WITH_WORDS.includes(command.id) ? i18n.t('command_words_' + command.id.replace('-', '_')) : '' }
+            ));
         });
         const paginationPages = computed(() => {
             const total = totalPages.value;

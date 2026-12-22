@@ -47,6 +47,7 @@ $routes->group('api', function($routes) {
     $routes->post('upload/session/(:segment)/complete', 'ApiTransferController::uploadSessionComplete/$1');
     $routes->delete('upload/session/(:segment)', 'ApiTransferController::uploadSessionAbort/$1');
     $routes->get('download', 'ApiDownloadController::download');
+    $routes->post('download/selection', 'ApiDownloadController::prepareSelection');
     $routes->get('thumb', 'ApiDownloadController::thumb');
     $routes->get('search', 'ApiDownloadController::search');
     $routes->get('dirsize', 'ApiDownloadController::dirsize');

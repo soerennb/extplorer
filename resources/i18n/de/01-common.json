@@ -201,5 +201,18 @@
     "root_folder_short": "Start",
     "partial_result": "{done} von {total} erledigt. Nicht abgeschlossen:",
     "skip_to_files": "Zur Dateiliste springen",
-    "folders": "Ordner"
+    "folders": "Ordner",
+    "command_requires_archive": "Wählen Sie ein Archiv aus.",
+    "command_requires_two_files": "Wählen Sie zwei Dateien aus.",
+    "command_words_trash": "papierkorb gelöscht wiederherstellen",
+    "command_words_archive": "zip komprimieren packen archivieren",
+    "command_words_extract": "entpacken entzippen",
+    "command_words_diff": "unterschied vergleichen",
+    "command_words_history": "versionen wiederherstellen ältere",
+    "command_words_perms": "chmod rechte zugriff",
+    "command_words_new_folder": "verzeichnis erstellen anlegen",
+    "command_words_share": "link öffentlich teilen",
+    "command_words_profile": "passwort sprache konto einstellungen",
+    "command_words_theme": "dunkel hell darstellung",
+    "command_words_help": "tastenkürzel tastatur"
 }

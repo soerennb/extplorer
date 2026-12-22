@@ -1,4 +1,4 @@
-/** @param commands Computed list of { id, label, icon, shortcut, enabled, reason, action } */
+/** @param commands Computed list of { id, label, icon, shortcut, enabled, reason, action, words }, `words` are other names to search for */
 function useCommandPalette(commands) {
     const { computed, nextTick, ref, watch } = Vue;
     const commandPaletteOpen = ref(false);
@@ -10,7 +10,10 @@ function useCommandPalette(commands) {
     const filteredCommandActions = computed(() => {
         const q = commandPaletteQuery.value.trim().toLowerCase();
         if (q) {
-            const matches = commands.value.filter((command) => command.label.toLowerCase().includes(q));
+            const matches = commands.value.filter((command) => {
+                const text = [command.label, command.id, command.words].join(' ').toLowerCase();
+                return q.split(/\s+/).every((word) => text.includes(word));
+            });
             return [...matches].sort((a, b) => Number(b.enabled) - Number(a.enabled));
         }
         return commands.value.filter((command) => command.enabled);

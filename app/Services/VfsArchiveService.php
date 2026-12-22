@@ -26,6 +26,7 @@ final class VfsArchiveService
     public function createZip(IFileSystem $fs, array $sources, string $destination): void
     {
         $this->build($destination, function (ZipArchive $zip) use ($fs, $sources): void {
+            $used = [];
             foreach ($sources as $source) {
                 $source = (string)$source;
                 $metadata = $fs->getMetadata($source);
@@ -34,6 +35,9 @@ final class VfsArchiveService
                 }
 
                 $entryName = $this->safeComponent(basename(trim(str_replace('\\', '/', $source), '/')) ?: 'files');
+                // Entries from different folders can share a name; the second would replace the first.
+                $entryName = $this->unusedName($entryName, $used);
+                $used[mb_strtolower($entryName)] = true;
                 if (($metadata['type'] ?? '') === 'dir') {
                     $this->addDirectory($zip, $fs, $source, $entryName);
                 } else {
@@ -41,6 +45,17 @@ final class VfsArchiveService
                 }
             }
         });
+    }
+
+    /** @param array<string, true> $used Names in lower case */
+    private function unusedName(string $name, array $used): string
+    {
+        $extension = pathinfo($name, PATHINFO_EXTENSION);
+        $suffix = $extension !== '' && $extension !== substr($name, 1) ? '.' . $extension : '';
+        $stem = $suffix === '' ? $name : substr($name, 0, -strlen($suffix));
+        $candidate = $name;
+        for ($number = 2; isset($used[mb_strtolower($candidate)]); $number++) $candidate = $stem . ' (' . $number . ')' . $suffix;
+        return $candidate;
     }
 
     /** Archive what a folder lists, without hidden entries and without the folder itself. */

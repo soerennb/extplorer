@@ -201,5 +201,18 @@
     "root_folder_short": "Koreň",
     "partial_result": "Hotové: {done} z {total}. Nedokončené:",
     "skip_to_files": "Prejsť na zoznam súborov",
-    "folders": "Priečinky"
+    "folders": "Priečinky",
+    "command_requires_archive": "Vyberte archív.",
+    "command_requires_two_files": "Vyberte dva súbory.",
+    "command_words_trash": "kôš odstránené obnoviť",
+    "command_words_archive": "zip komprimovať zbaliť",
+    "command_words_extract": "rozbaliť",
+    "command_words_diff": "rozdiel porovnať",
+    "command_words_history": "verzie obnoviť",
+    "command_words_perms": "chmod práva prístup",
+    "command_words_new_folder": "vytvoriť adresár",
+    "command_words_share": "odkaz verejný",
+    "command_words_profile": "heslo jazyk účet nastavenia",
+    "command_words_theme": "tmavý svetlý vzhľad",
+    "command_words_help": "skratky klávesnica"
 }

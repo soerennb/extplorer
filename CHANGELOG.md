@@ -17,11 +17,14 @@ All notable changes to eXtplorer 3 are documented here.
 - New share links preselect the default expiry from the settings instead of "No expiry". The settings explain that the maximum only applies to links with an expiry date.
 - API errors carry the additional fields `message_key` and `message_params`, which name a translation. The English message and the existing codes are unchanged.
 - `versions/content` returns the text of a stored version.
+- Several selected files and folders can be downloaded as one ZIP. `download/selection` accepts the paths and returns the `id` for `download?selection=`.
+- The command palette also offers cut, archive, extract, compare and version history, and finds commands by other common words.
 - `search` accepts `path` to search below one folder.
 - The audit log records sign-ins, failed sign-ins and sign-outs. `logs/query` accepts `action_is` for an exact action, and `path_contains` also searches the details.
 
 ### Fixed
 
+- An archive of files with the same name from different folders contains all of them.
 - The keyboard focus stays in the file list after opening a folder, sorting, renaming, deleting and closing a dialog. A link at the start of the page jumps to the files, and the folder tree is a single tab stop with arrow keys.
 - In the file list Shift with the arrow keys extends the selection, Ctrl moves without selecting, Space selects, Home and End jump, and typing goes to a name.
 - Screen readers announce the opened folder, search results, sorting and upload progress, and read size and date with their columns.

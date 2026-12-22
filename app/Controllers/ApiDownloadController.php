@@ -13,11 +13,65 @@ use Exception;
 
 final class ApiDownloadController extends ApiBaseController
 {
+    /** Prepared selections a session keeps; older ones are forgotten. */
+    private const KEPT_SELECTIONS = 5;
+
+    /** Remember several entries so that a plain download request can fetch them as one ZIP. */
+    public function prepareSelection()
+    {
+        if (!can('read')) return $this->failForbidden();
+        $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, [], ['paths'])) !== null) return $invalid;
+        $paths = array_values(array_unique($json->paths ?? []));
+        if ($paths === []) return $this->fail('No files selected');
+        if (count($paths) > (new ResourcePolicy())->maxDirectoryEntries()) return $this->fail('Too many files selected.', 413);
+
+        try {
+            foreach ($paths as $path) {
+                if (!is_array($this->fs->getMetadata($path))) return $this->failNotFound('File not found');
+            }
+            $id = bin2hex(random_bytes(16));
+            $selections = [$id => $paths] + (session('download_selections') ?? []);
+            session()->set('download_selections', array_slice($selections, 0, self::KEPT_SELECTIONS, true));
+            return $this->respond(['id' => $id]);
+        } catch (\Throwable $e) {
+            return $this->failWith($e);
+        }
+    }
+
+    /** @param list<string> $paths */
+    private function zipDownload(array $paths, string $name)
+    {
+        $zipName = $name . '.zip';
+        $tempZip = config('Storage')->cache . '/dl_' . bin2hex(random_bytes(16)) . '.zip';
+        (new \App\Services\VfsArchiveService())->createZip($this->fs, $paths, $tempZip);
+        register_shutdown_function(static function () use ($tempZip): void {
+            @unlink($tempZip);
+        });
+        return $this->response
+            ->download($tempZip, null)
+            ->setFileName(DownloadHeaders::filename($zipName))
+            ->setHeader('Content-Type', 'application/zip')
+            ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('attachment', $zipName))
+            ->setHeader('X-Content-Type-Options', 'nosniff');
+    }
+
     public function download()
     {
         if (!can('read')) return $this->failForbidden();
         $path = $this->request->getGet('path');
         $inline = $this->request->getGet('inline');
+        $selection = $this->request->getGet('selection');
+        if (is_string($selection) && $selection !== '') {
+            $paths = session('download_selections')[$selection] ?? null;
+            if (!is_array($paths)) return $this->failNotFound('File not found');
+            $folder = basename(dirname('/' . trim(str_replace('\\', '/', $paths[0]), '/')));
+            try {
+                return $this->zipDownload($paths, $folder ?: 'files');
+            } catch (\Throwable $e) {
+                return $this->failWith($e);
+            }
+        }
 
         if (!$path) return $this->fail('Path required');
 
@@ -30,18 +84,7 @@ final class ApiDownloadController extends ApiBaseController
             if ($isDirectory) {
                 // Folder Download -> Zip
                 $folderName = basename(trim(str_replace('\\', '/', $path), '/')) ?: 'files';
-                $zipName = $folderName . '.zip';
-                $tempZip = config('Storage')->cache . '/dl_' . bin2hex(random_bytes(16)) . '.zip';
-                (new \App\Services\VfsArchiveService())->createZip($this->fs, [$path], $tempZip);
-                register_shutdown_function(static function () use ($tempZip): void {
-                    @unlink($tempZip);
-                });
-                return $this->response
-                    ->download($tempZip, null)
-                    ->setFileName(DownloadHeaders::filename($zipName))
-                    ->setHeader('Content-Type', 'application/zip')
-                    ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('attachment', $zipName))
-                    ->setHeader('X-Content-Type-Options', 'nosniff');
+                return $this->zipDownload([$path], $folderName);
             }
 
             if (!is_array($metadata)) {
