@@ -26,4 +26,17 @@ final class AssetVersioningTest extends CIUnitTestCase
         );
         $this->assertStringNotContainsString("assets/js/app.js?v=' . time()", $appView);
     }
+
+    public function testEveryScriptAndStylesheetIsVersioned(): void
+    {
+        // Web servers cache versioned assets for a year and revalidate the rest.
+        $views = array_merge(glob(ROOTPATH . 'app/Views/*.php') ?: [], glob(ROOTPATH . 'app/Views/install/*.php') ?: []);
+        $this->assertNotEmpty($views);
+        foreach ($views as $view) {
+            preg_match_all("~base_url\\('assets/(?:css|js)/[^']*'~", (string) file_get_contents($view), $matches);
+            foreach ($matches[0] as $asset) {
+                $this->assertStringEndsWith("?v='", $asset, basename($view));
+            }
+        }
+    }
 }

@@ -25,8 +25,8 @@
     <title><?= esc($sharedPageTitle) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
-    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css?v=' . config('App')->version) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
     <style <?= csp_style_nonce() ?>>
         body, html { height: 100%; background: var(--ext-canvas); }
