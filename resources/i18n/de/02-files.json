@@ -184,5 +184,17 @@
     "file_kind_spreadsheet": "Tabelle",
     "file_kind_document": "Dokument",
     "file_kind_code": "Quellcode",
-    "file_kind_file": "Datei"
+    "file_kind_file": "Datei",
+    "target_exists": "Ein Element mit diesem Namen existiert bereits.",
+    "target_not_replaceable": "Das vorhandene Element kann nicht durch dieses ersetzt werden.",
+    "replace_not_allowed": "Sie dürfen vorhandene Elemente nicht ersetzen.",
+    "conflict_title": "Name bereits vergeben",
+    "conflict_text": "„{name}“ existiert bereits in {path}.",
+    "conflict_replace_trash": "„Ersetzen“ verschiebt das vorhandene Element in den Papierkorb.",
+    "conflict_replace_permanent": "„Ersetzen“ überschreibt vorhandene Dateien endgültig.",
+    "conflict_apply_all": "Für alle weiteren Konflikte übernehmen",
+    "extract_conflict_title": "Dateien bereits vorhanden",
+    "extract_conflict_text": "Das Archiv enthält Dateien, die in {path} bereits existieren.",
+    "extract_conflict_new_folder": "In neuen Ordner entpacken",
+    "extracted_to": "Entpackt nach {path}"
 }

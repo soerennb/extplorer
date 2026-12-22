@@ -6,6 +6,7 @@ use App\Services\AccountFilePolicy;
 use App\Services\LogService;
 use App\Services\ResourcePolicy;
 use App\Services\FileNamePolicy;
+use App\Services\TargetConflictService;
 use Exception;
 
 final class ApiFileController extends ApiBaseController
@@ -290,6 +291,7 @@ final class ApiFileController extends ApiBaseController
         if (!$path) return $this->fail('Path required');
 
         try {
+            if ($this->fs->getMetadata((string)$path) !== null) throw TargetConflictService::exists((string)$path);
             if (!$this->fs->createDirectory($path)) {
                 throw new Exception('Unable to create directory.');
             }
@@ -304,7 +306,7 @@ final class ApiFileController extends ApiBaseController
     {
         if (!can('write') || !can('rename')) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['from', 'to'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['from', 'to', 'conflict'])) !== null) return $invalid;
         $from = $json->from ?? null;
         $to = $json->to ?? null;
 
@@ -313,12 +315,12 @@ final class ApiFileController extends ApiBaseController
         try {
             $this->assertWritableTargetName((string)$to);
             $this->assertAccountFileTarget((string)$from, (string)$to, false);
-            if (!$this->fs->move($from, $to)) {
-                throw new Exception('Unable to move item.');
-            }
+            $result = $this->targetConflicts()->run((string)$to, $this->conflictMode($json),
+                fn(string $target): bool => $this->fs->move((string)$from, $target), (string)$from, true);
+            $to = $result['path'];
             LogService::log('Move', $from, 'To: ' . $to);
-            $this->moveFolderLabels((string)$from, (string)$to);
-            return $this->respond(['status' => 'success']);
+            $this->moveFolderLabels((string)$from, $to);
+            return $this->respond(['status' => 'success'] + $result);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -328,7 +330,7 @@ final class ApiFileController extends ApiBaseController
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['from', 'to'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['from', 'to', 'conflict'])) !== null) return $invalid;
         $from = $json->from ?? null;
         $to = $json->to ?? null;
 
@@ -337,11 +339,10 @@ final class ApiFileController extends ApiBaseController
         try {
             $this->assertWritableTargetName((string)$to);
             $this->assertAccountFileTarget((string)$from, (string)$to, true);
-            if (!$this->fs->copy($from, $to)) {
-                throw new Exception('Unable to copy item.');
-            }
-            LogService::log('Copy', $from, 'To: ' . $to);
-            return $this->respond(['status' => 'success']);
+            $result = $this->targetConflicts()->run((string)$to, $this->conflictMode($json),
+                fn(string $target): bool => $this->fs->copy((string)$from, $target), (string)$from);
+            LogService::log('Copy', $from, 'To: ' . $result['path']);
+            return $this->respond(['status' => 'success'] + $result);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

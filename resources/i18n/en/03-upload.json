@@ -37,8 +37,6 @@
     "blocked_system": "Blocked (System)",
     "upload_pending_scan": "Waiting for virus scan",
     "upload_conflict_ask": "Ask each time",
-    "upload_conflict_ask_title": "File already exists",
-    "upload_conflict_ask_text": "\"{name}\" already exists in {path}. Choose what to do.",
     "upload_conflict_replace_short": "Replace",
     "upload_conflict_skip_short": "Skip",
     "upload_conflict_keep_both_short": "Keep both",

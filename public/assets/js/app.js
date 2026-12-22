@@ -404,7 +404,7 @@ const app = createApp({
         };
 
         const { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop } =
-            useFileDragDrop(operations.performUpload, operations.resetUploadProgress, reload);
+            useFileDragDrop(operations, reload);
 
         const setSort = (k) => {
             if (store.sortBy === k) store.sortDesc = !store.sortDesc;

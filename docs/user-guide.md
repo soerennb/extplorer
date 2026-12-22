@@ -16,7 +16,9 @@
     *   **Cut/Copy/Paste:** Standard clipboard operations.
     *   **Download:** Download file to your computer.
     *   **Archive:** Zip/Tar selected files.
+    *   **Extract archive:** Unpacks into the current folder.
     *   **Permissions:** Change chmod (e.g., 0755).
+*   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. When you rename, paste, drag or create an archive on local storage, the replaced item moves to the Recycle Bin. Files replaced by an upload or an extraction, or on remote storage, cannot be restored. Extraction can use a new folder instead.
 
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).

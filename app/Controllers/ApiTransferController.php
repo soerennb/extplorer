@@ -6,6 +6,7 @@ use App\Services\FileNamePolicy;
 use App\Services\FileUploadPolicy;
 use App\Services\FileUploadService;
 use App\Services\LogService;
+use App\Services\TargetConflictService;
 use App\Services\UploadChunkInput;
 use App\Services\UploadSessionService;
 use App\Services\UploadTargetResolver;
@@ -74,10 +75,15 @@ final class ApiTransferController extends ApiBaseController
             if ($size === false) throw new RuntimeException('Invalid upload size.');
             $policy->assertSize($size);
             $count = filter_var($input['totalChunks'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $base = $this->uploadJsonString($input, 'path', '/');
+            $relative = $this->uploadJsonString($input, 'relativePath');
+            $conflict = $policy->conflict($this->uploadJsonString($input, 'conflict', 'replace'));
+            // Report an existing file before the client sends its data; activation checks again.
+            $target = $policy->target($base, $filename, $relative)['path'];
+            if ($conflict === 'fail' && $this->fs->getMetadata($target) !== null) throw TargetConflictService::exists($target);
             $sessions = new UploadSessionService();
-            $session = $sessions->create((string)session('username'), $this->uploadJsonString($input, 'path', '/'),
-                $this->uploadJsonString($input, 'relativePath'), $filename, $size, (int)($input['chunkSize'] ?? 1024 * 1024),
-                $count === false ? null : $count, $policy->conflict($this->uploadJsonString($input, 'conflict', 'replace')));
+            $session = $sessions->create((string)session('username'), $base, $relative, $filename, $size, (int)($input['chunkSize'] ?? 1024 * 1024),
+                $count === false ? null : $count, $conflict);
             try { $this->bindUploadTarget($sessions, $session['id']); }
             catch (\Throwable $exception) { $sessions->abort($session['id']); throw $exception; }
             return $this->respondCreated(['status' => 'created'] + $session);

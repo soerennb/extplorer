@@ -184,5 +184,17 @@
     "file_kind_spreadsheet": "Tabuľka",
     "file_kind_document": "Dokument",
     "file_kind_code": "Zdrojový kód",
-    "file_kind_file": "Súbor"
+    "file_kind_file": "Súbor",
+    "target_exists": "Položka s týmto názvom už existuje.",
+    "target_not_replaceable": "Existujúcu položku nemožno nahradiť touto položkou.",
+    "replace_not_allowed": "Nemáte oprávnenie nahrádzať existujúce položky.",
+    "conflict_title": "Názov sa už používa",
+    "conflict_text": "„{name}“ už existuje v {path}.",
+    "conflict_replace_trash": "„Nahradiť“ presunie existujúcu položku do koša.",
+    "conflict_replace_permanent": "„Nahradiť“ natrvalo prepíše existujúce súbory.",
+    "conflict_apply_all": "Použiť pre všetky ďalšie konflikty",
+    "extract_conflict_title": "Súbory už existujú",
+    "extract_conflict_text": "Archív obsahuje súbory, ktoré už v {path} existujú.",
+    "extract_conflict_new_folder": "Rozbaliť do nového priečinka",
+    "extracted_to": "Rozbalené do {path}"
 }

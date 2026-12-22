@@ -37,8 +37,6 @@
     "blocked_system": "Blokované (systém)",
     "upload_pending_scan": "Čaká na antivírusovú kontrolu",
     "upload_conflict_ask": "Vždy sa spýtať",
-    "upload_conflict_ask_title": "Súbor už existuje",
-    "upload_conflict_ask_text": "„{name}“ už existuje v {path}. Vyberte, čo urobiť.",
     "upload_conflict_replace_short": "Nahradiť",
     "upload_conflict_skip_short": "Preskočiť",
     "upload_conflict_keep_both_short": "Ponechať obe",

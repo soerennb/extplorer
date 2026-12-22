@@ -315,7 +315,7 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
         return $destAdapter->archive($relSources, $destPath);
     }
 
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool
     {
         [$archAdapter, $archPath] = $this->resolveMount($archive);
         [$destAdapter, $destPath] = $this->resolveMount($destination);
@@ -324,7 +324,7 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
             throw new Exception("Cross-mount extraction not supported");
         }
 
-        return $archAdapter->extract($archPath, $destPath, $policy);
+        return $archAdapter->extract($archPath, $destPath, $policy, $overwrite);
     }
 
     public function search(string $query): array

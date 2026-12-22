@@ -25,7 +25,10 @@ function loadApp({ permissions = ['*'] } = {}) {
     const own = [...view.matchAll(/assets\/js\/([\w./-]+\.js)\?v/g)].map((match) => match[1])
         .filter((file) => !/(\.min|\.prod|^theme-init|^sheet-gestures|^safe-alerts)\.?.*js$/.test(file));
     for (const file of own) vm.runInContext(fs.readFileSync(`public/assets/js/${file}`, 'utf8'), context, { filename: file });
-    return { bindings: options.setup(), store: vm.runInContext('store', context), rules: vm.runInContext('FILE_ACTION_RULES', context) };
+    return {
+        bindings: options.setup(), store: vm.runInContext('store', context), rules: vm.runInContext('FILE_ACTION_RULES', context),
+        Api: vm.runInContext('Api', context), Swal: context.Swal
+    };
 }
 
 const file = (name, extra = {}) => ({ name, path: 'Home/' + name, type: 'file', extension: name.split('.').pop(), ...extra });
@@ -86,4 +89,79 @@ test('text files are only editable with write permission', () => {
     store.isTrashMode = false;
     store.selectedItems = [file('notes.txt')];
     assert.equal(can('edit'), false);
+});
+
+/** A server on which every listed path exists. Records the changes it was asked for. */
+function withServer(app, existing, answers) {
+    const requests = [];
+    const dialogs = [];
+    app.Api.get = async () => ({ items: [], total: 0 });
+    app.Api.post = async (endpoint, data) => {
+        requests.push([endpoint, data.from ?? data.id ?? data.path, data.to, data.conflict].filter((value) => value !== undefined).join(' '));
+        if (data.conflict === 'fail' && existing.includes(data.to)) throw Object.assign(new Error('exists'), { code: 'target_exists' });
+        return data.conflict === 'replace' ? { path: data.to, replaced_trash_id: 'old' } : { path: data.to + (data.conflict === 'keep_both' ? ' (1)' : '') };
+    };
+    app.Swal.getInput = () => ({ checked: app.applyToAll });
+    app.Swal.fire = async (options) => {
+        if (options.toast) return { isConfirmed: Boolean(app.undo) };
+        if (options.input === 'text') return { isConfirmed: true, value: app.newName };
+        dialogs.push(options);
+        options.willClose?.();
+        return answers.shift();
+    };
+    app.store.cwd = 'Target';
+    app.store.isLoading = false;
+    return { requests, dialogs };
+}
+/** Actions start without returning a promise, as from a button. */
+const act = async (app, id) => { app.bindings.run(id); await new Promise((resolve) => setTimeout(resolve, 20)); };
+const KEEP = { isConfirmed: true }, REPLACE = { isDenied: true }, SKIP = { dismiss: 'cancel' }, CLOSE = { dismiss: 'close' };
+
+test('pasting asks for each existing target and never overwrites on its own', async () => {
+    const app = loadApp();
+    const { requests, dialogs } = withServer(app, ['Target/a', 'Target/b'], [KEEP, SKIP]);
+    app.store.clipboard = { mode: 'copy', items: [file('a'), file('b'), file('c')] };
+    await act(app, 'paste');
+    assert.equal(dialogs.length, 2);
+    assert.deepEqual(requests, ['cp Home/a Target/a fail', 'cp Home/a Target/a keep_both', 'cp Home/b Target/b fail', 'cp Home/c Target/c fail']);
+});
+
+test('an answer for all conflicts is asked once', async () => {
+    const app = loadApp();
+    app.applyToAll = true;
+    const { requests, dialogs } = withServer(app, ['Target/a', 'Target/b'], [SKIP]);
+    app.store.clipboard = { mode: 'cut', items: [file('a'), file('b')] };
+    await act(app, 'paste');
+    assert.equal(dialogs.length, 1);
+    assert.deepEqual(requests, ['mv Home/a Target/a fail', 'mv Home/b Target/b fail']);
+    assert.equal(app.store.clipboard.items.length, 0);
+});
+
+test('closing the question stops the operation and keeps the remaining items', async () => {
+    const app = loadApp();
+    const { requests } = withServer(app, ['Target/b'], [CLOSE]);
+    app.store.clipboard = { mode: 'cut', items: [file('a'), file('b'), file('c')] };
+    await act(app, 'paste');
+    assert.deepEqual(requests, ['mv Home/a Target/a fail', 'mv Home/b Target/b fail']);
+    assert.deepEqual(Array.from(app.store.clipboard.items, (item) => item.name), ['b', 'c']);
+});
+
+test('undoing a rename restores the file it replaced', async () => {
+    const app = loadApp();
+    Object.assign(app, { newName: 'b', undo: true });
+    const { requests } = withServer(app, ['Target/b'], [REPLACE]);
+    app.store.selectedItems = [file('a', { path: 'Target/a' })];
+    await act(app, 'rename');
+    assert.deepEqual(requests, ['mv Target/a Target/b fail', 'mv Target/a Target/b replace', 'mv Target/b Target/a', 'trash/restore old']);
+});
+
+test('replacing is only offered with the delete permission', async () => {
+    for (const [permissions, offered] of [[['read', 'write', 'rename'], false], [['write', 'delete'], true]]) {
+        const app = loadApp({ permissions });
+        app.newName = 'b';
+        const { dialogs } = withServer(app, ['Target/b'], [CLOSE]);
+        app.store.selectedItems = [file('a', { path: 'Target/a' })];
+        await act(app, 'rename');
+        assert.equal(dialogs[0].showDenyButton, offered);
+    }
 });

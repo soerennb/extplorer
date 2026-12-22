@@ -57,6 +57,12 @@ final class FileUploadService
         $this->policy->assertSize($size);
         $quarantine = new UploadQuarantineService(null, null, $this->resolver);
         if ($quarantine->enabled()) {
+            // The scan ends without the user, so a name taken meanwhile must not replace anything.
+            if ($conflict === 'fail') {
+                [$fs, $path] = $this->resolver->resolve($target);
+                if ($fs->getMetadata($path) !== null) throw TargetConflictService::exists($path);
+                $conflict = 'keep_both';
+            }
             // Resolve once before accepting the payload so stale grants cannot
             // enqueue a target that is already unauthorized.
             $pending = $quarantine->stage($source, $target, ['owner' => $target->owner, 'filename' => basename($target->path),
@@ -80,9 +86,10 @@ final class FileUploadService
         return OperationLock::run(config('Storage')->runtime . '/.upload-target-' . $key . '.lock', function () use ($fs, $path, $payload, $size, $conflict, $target): array {
             $existing = $fs->getMetadata($path);
             if ($existing !== null) {
+                if ($conflict === 'fail') throw TargetConflictService::exists($path);
                 if ($conflict === 'skip') return ['status' => 'skipped', 'path' => $path];
                 if (($existing['type'] ?? '') !== 'file') throw new RuntimeException('An upload directory already uses this name.');
-                if ($conflict === 'keep_both') $path = $this->unusedName($fs, $path);
+                if ($conflict === 'keep_both') $path = TargetConflictService::unusedPath($fs, $path);
             }
             return $this->policy->withAccountQuota($target->owner, $fs, $path, $size, function () use ($fs, $path, $payload): array {
                 $input = fopen($payload, 'rb');
@@ -92,17 +99,5 @@ final class FileUploadService
                 return ['status' => 'success', 'path' => $path];
             });
         });
-    }
-
-    private function unusedName(IFileSystem $fs, string $path): string
-    {
-        $info = pathinfo($path);
-        $prefix = ($info['dirname'] ?? '.') === '.' ? '' : $info['dirname'] . '/';
-        $extension = isset($info['extension']) && $info['extension'] !== '' ? '.' . $info['extension'] : '';
-        for ($number = 1; $number < 1000; $number++) {
-            $candidate = $prefix . $info['filename'] . ' (' . $number . ')' . $extension;
-            if ($fs->getMetadata($candidate) === null) return $candidate;
-        }
-        throw new RuntimeException('Unable to create a non-conflicting filename.');
     }
 }

@@ -74,6 +74,60 @@ const AppDialogs = (() => {
         const result = await Swal.fire(options);
         return result.isConfirmed ? String(result.value ?? '').trim() : null;
     };
+    /**
+     * Ask what to do with an existing entry. `choice` is replace, keep_both or skip, and null when the user cancels.
+     * Keeping both is the default because it never loses data.
+     */
+    const askConflict = async ({ title, text, replaceNote, keepBothText, single = false }) => {
+        const permissions = window.userPermissions || [];
+        let all = false;
+        const result = await Swal.fire({
+            icon: 'warning',
+            title: title || i18n.t('conflict_title'),
+            text: `${text} ${replaceNote}`,
+            showCloseButton: true,
+            showDenyButton: permissions.includes('*') || permissions.includes('delete'),
+            showCancelButton: true,
+            confirmButtonText: keepBothText || i18n.t('upload_conflict_keep_both_short'),
+            denyButtonText: i18n.t('upload_conflict_replace_short'),
+            denyButtonColor: '#b02a37',
+            cancelButtonText: i18n.t(single ? 'cancel' : 'upload_conflict_skip_short'),
+            allowOutsideClick: false,
+            ...(single ? {} : { input: 'checkbox', inputValue: 0, inputPlaceholder: i18n.t('conflict_apply_all') }),
+            willClose: () => { all = Boolean(Swal.getInput()?.checked); }
+        });
+        if (result.isConfirmed) return { choice: 'keep_both', all };
+        if (result.isDenied) return { choice: 'replace', all };
+        return { choice: !single && result.dismiss === 'cancel' ? 'skip' : null, all };
+    };
+
+    /**
+     * Send requests that leave existing targets alone, and ask when the server reports one.
+     * Returns a function that keeps an answer meant for all further conflicts.
+     */
+    const conflictHandler = (options = {}) => {
+        let remembered = null;
+        return async ({ name, path, permanent = false }, send) => {
+            try {
+                return await send(['replace', 'keep_both'].includes(remembered) ? remembered : 'fail');
+            } catch (error) {
+                if (error.code !== 'target_exists') throw error;
+            }
+            let choice = remembered;
+            if (!choice) {
+                const answer = await askConflict({
+                    text: i18n.t('conflict_text', { name, path: '/' + (path || '') }),
+                    replaceNote: i18n.t(permanent ? 'conflict_replace_permanent' : 'conflict_replace_trash'),
+                    ...options
+                });
+                choice = answer.choice;
+                if (answer.all) remembered = choice;
+            }
+            if (choice === null) return { status: 'canceled' };
+            if (choice === 'skip') return { status: 'skipped' };
+            return send(choice);
+        };
+    };
     const confirmRecursiveChange = async (title, text) => {
         const result = await Swal.fire({
             icon: 'warning',
@@ -86,5 +140,5 @@ const AppDialogs = (() => {
         });
         return Boolean(result.isConfirmed);
     };
-    return { i18nText, showToast, showError, escapeHtml, confirmDialog, showUndoToast, promptName, confirmRecursiveChange };
+    return { i18nText, showToast, showError, escapeHtml, confirmDialog, showUndoToast, promptName, confirmRecursiveChange, conflictHandler };
 })();

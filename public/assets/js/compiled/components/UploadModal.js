@@ -528,24 +528,6 @@ return function render(_ctx, _cache) {
             return configuredMaxBytes.value > 0 && phpMaxBytes.value > 0 && phpMaxBytes.value < configuredMaxBytes.value;
         });
 
-        const askConflict = async (name, path) => {
-            const choice = await Swal.fire({
-                icon: 'warning',
-                title: t('upload_conflict_ask_title', 'File already exists'),
-                text: t('upload_conflict_ask_text', '"{name}" already exists in {path}. Choose what to do.', { name, path: '/' + (path || '') }),
-                showDenyButton: true,
-                showCancelButton: true,
-                confirmButtonText: t('upload_conflict_replace_short', 'Replace'),
-                denyButtonText: t('upload_conflict_skip_short', 'Skip'),
-                cancelButtonText: t('upload_conflict_keep_both_short', 'Keep both'),
-                allowOutsideClick: false,
-                focusCancel: true
-            });
-            if (choice.isConfirmed) return 'replace';
-            if (choice.isDenied) return 'skip';
-            return 'keep_both';
-        };
-
         const startUpload = async () => {
             if (!canUploadHere.value) {
                 Swal.fire(i18n.t('upload_files'), t('upload_select_target_folder', 'Open a writable folder before uploading files.'), 'info');
@@ -556,16 +538,12 @@ return function render(_ctx, _cache) {
             const path = store.cwd;
             const pending = files.value.filter(f => f.valid && ['pending', 'error', 'canceled'].includes(f.status));
 
+            const resolveConflict = AppDialogs.conflictHandler();
             for (const item of pending) {
                 if (effectiveMaxBytes.value > 0 && item.file.size > effectiveMaxBytes.value) {
                     item.status = 'error';
                     item.errorMessage = t('upload_exceeds_limit', 'File exceeds the maximum upload size of {size}.', { size: formatSize(effectiveMaxBytes.value) });
                     continue;
-                }
-                let effectiveConflict = conflictMode.value;
-                if (effectiveConflict === 'ask') {
-                    const existing = (store.files || []).some((file) => file && file.name === item.file.name);
-                    effectiveConflict = existing ? await askConflict(item.file.name, path) : 'replace';
                 }
                 item.status = 'uploading';
                 item.progress = 0;
@@ -573,11 +551,15 @@ return function render(_ctx, _cache) {
                 item.resultPath = '';
                 try {
                     item.controller = new AbortController();
-                    const payload = await FileUploadClient.upload(item.file, {
-                        path, relativePath: item.relativePath, conflict: effectiveConflict,
+                    const send = (conflict) => FileUploadClient.upload(item.file, {
+                        path, relativePath: item.relativePath, conflict,
                         signal: item.controller.signal,
                         onProgress: (fraction) => { item.progress = Math.min(99, Math.round(fraction * 100)); }
                     });
+                    const payload = conflictMode.value === 'ask'
+                        ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: true }, send)
+                        : await send(conflictMode.value);
+                    if (payload.status === 'canceled') throw new DOMException('Upload canceled', 'AbortError');
                     item.progress = 100;
                     item.resultPath = payload.path || item.relativePath || item.file.name;
                     item.status = ['skipped', 'pending_scan'].includes(payload.status) ? payload.status : 'done';

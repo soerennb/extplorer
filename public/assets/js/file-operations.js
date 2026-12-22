@@ -1,7 +1,7 @@
 /** Changes to files and folders. Operations work on the current selection. */
 function useFileOperations(reload) {
     const { onMounted } = Vue;
-    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError } = AppDialogs;
+    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError, conflictHandler } = AppDialogs;
     let diffModal = null;
     onMounted(() => { diffModal = new bootstrap.Modal(document.getElementById('diffModal')); });
 
@@ -10,6 +10,55 @@ function useFileOperations(reload) {
             return '/' + (store.selectedItems[0].path || '');
         }
         return i18n.t('target_selected_items', { count: store.selectedItems.length });
+    };
+
+    const keepsReplaced = (capabilities) => capabilities?.trash !== false;
+    /** Undo helper: bring back entries that an operation replaced. */
+    const restoreReplaced = async (ids) => {
+        for (const id of ids) if (id) await Api.post('trash/restore', { id });
+    };
+
+    /** Copy or move items into a folder. Returns the items that were not handled because of an error or cancellation. */
+    const transferItems = async (items, target, mode, capabilities) => {
+        const resolve = conflictHandler({ single: items.length === 1 });
+        const done = [];
+        const pending = [...items];
+        let failure = null;
+        while (pending.length) {
+            const item = pending[0];
+            const to = (target ? target + '/' : '') + item.name;
+            if (mode === 'copy' || to !== item.path) {
+                const send = (conflict) => Api.post(mode === 'copy' ? 'cp' : 'mv', { from: item.path, to, conflict });
+                try {
+                    const result = to === item.path
+                        ? await send('keep_both')
+                        : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities) }, send);
+                    if (result.status === 'canceled') break;
+                    if (result.status !== 'skipped') {
+                        const path = result.path || to;
+                        if (mode !== 'copy') store.moveFolderColors(item.path, path);
+                        done.push({ from: item.path, path, replaced: result.replaced_trash_id });
+                    }
+                } catch (error) { failure = error; break; }
+            }
+            pending.shift();
+        }
+        await reload();
+        store.refreshTree();
+        if (failure) showError(failure);
+        else if (done.length && mode === 'copy') showToast(i18n.t('copied'));
+        else if (done.length) {
+            showUndoToast(i18n.t('moved'), async () => {
+                for (const entry of [...done].reverse()) {
+                    await Api.post('mv', { from: entry.path, to: entry.from });
+                    store.moveFolderColors(entry.path, entry.from);
+                    await restoreReplaced([entry.replaced]);
+                }
+                await reload();
+                store.refreshTree();
+            });
+        }
+        return pending;
     };
 
     const createFolder = async () => {
@@ -68,14 +117,20 @@ function useFileOperations(reload) {
         if (newName && newName !== file.name) {
             const targetPath = (store.cwd ? store.cwd + '/' : '') + newName;
             try {
-                await Api.post('mv', { from: file.path, to: targetPath });
-                store.moveFolderColors(file.path, targetPath);
+                const result = await conflictHandler({ single: true })(
+                    { name: newName, path: store.cwd, permanent: !keepsReplaced(store.capabilities) },
+                    (conflict) => Api.post('mv', { from: file.path, to: targetPath, conflict })
+                );
+                if (result.status === 'canceled') return;
+                const renamedPath = result.path || targetPath;
+                store.moveFolderColors(file.path, renamedPath);
                 reload();
                 store.refreshTree();
                 store.selectedItems = [];
                 showUndoToast(i18n.t('renamed'), async () => {
-                    await Api.post('mv', { from: targetPath, to: file.path });
-                    store.moveFolderColors(targetPath, file.path);
+                    await Api.post('mv', { from: renamedPath, to: file.path });
+                    store.moveFolderColors(renamedPath, file.path);
+                    await restoreReplaced([result.replaced_trash_id]);
                     reload();
                     store.refreshTree();
                 });
@@ -130,30 +185,14 @@ function useFileOperations(reload) {
     const cutSelected = () => { if (store.selectedItems.length) { store.clipboard.items = [...store.selectedItems]; store.clipboard.mode = 'cut'; } };
     const paste = async () => {
         if (store.isLoading || !store.clipboard.items.length) return;
-        const target = store.cwd;
         const generation = store.navigationGeneration;
-        const mode = store.clipboard.mode;
-        const movedItems = mode === 'cut' ? [...store.clipboard.items] : [];
+        const { items, mode } = store.clipboard;
         try {
             store.isLoading = true;
-            for (const file of store.clipboard.items) {
-                const to = (target ? target + '/' : '') + file.name;
-                await Api.post(mode === 'copy' ? 'cp' : 'mv', { from: file.path, to });
-                if (mode !== 'copy') store.moveFolderColors(file.path, to);
-            }
-            if (mode === 'cut') { store.clipboard.items = []; store.clipboard.mode = null; }
-            await reload();
-            if (movedItems.length) {
-                showUndoToast(i18n.t('moved'), async () => {
-                    for (const file of movedItems) {
-                        await Api.post('mv', { from: (target ? target + '/' : '') + file.name, to: file.path });
-                        store.moveFolderColors((target ? target + '/' : '') + file.name, file.path);
-                    }
-                    await reload();
-                    store.refreshTree();
-                });
-            } else {
-                Swal.fire(i18n.t('success'), '', 'success');
+            const pending = await transferItems([...items], store.cwd, mode, store.capabilities);
+            if (mode === 'cut') {
+                store.clipboard.items = pending;
+                if (!pending.length) store.clipboard.mode = null;
             }
         } catch (e) { showError(e); }
         finally { if (store.navigationGeneration === generation) store.isLoading = false; }
@@ -163,22 +202,34 @@ function useFileOperations(reload) {
         if (store.selectedItems.length === 1) window.location.href = (window.routeBaseUrl || window.baseUrl) + 'api/download?path=' + encodeURIComponent(store.selectedItems[0].path);
     };
 
+    const suggestedArchiveName = () => {
+        const [first, ...others] = store.selectedItems;
+        if (others.length) return (String(store.cwd || '').split('/').pop() || 'archive') + '.zip';
+        return (first.type === 'dir' ? first.name : first.name.replace(/(?<=.)\.[^.]+$/, '')) + '.zip';
+    };
+
     const createArchive = async () => {
         if (!store.selectedItems.length) return;
         const name = await promptName({
             title: i18n.t('archive'),
             label: i18n.t('input_archive_name'),
-            inputValue: 'archive.zip',
+            inputValue: suggestedArchiveName(),
             context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') })
         });
         if (name) {
-            const archivePath = (store.cwd ? store.cwd + '/' : '') + name;
             try {
-                await Api.post('archive', { paths: store.selectedItems.map(f => f.path), name, cwd: store.cwd });
+                const paths = store.selectedItems.map(f => f.path);
+                const cwd = store.cwd;
+                const result = await conflictHandler({ single: true })(
+                    { name, path: cwd, permanent: !keepsReplaced(store.capabilities) },
+                    (conflict) => Api.post('archive', { paths, name, cwd, conflict })
+                );
+                if (result.status === 'canceled') return;
                 reload();
                 store.refreshTree();
                 showUndoToast(i18n.t('archived'), async () => {
-                    await Api.post('rm', { path: archivePath });
+                    await Api.post('rm', { path: result.path || (cwd ? cwd + '/' : '') + name });
+                    await restoreReplaced([result.replaced_trash_id]);
                     reload();
                     store.refreshTree();
                 });
@@ -187,10 +238,21 @@ function useFileOperations(reload) {
     };
 
     const extractArchive = async () => {
-        if (store.selectedItems.length === 1) {
-            try { await Api.post('extract', { path: store.selectedItems[0].path, cwd: store.cwd }); reload(); store.refreshTree(); }
-            catch (e) { showError(e); }
-        }
+        if (store.selectedItems.length !== 1) return;
+        const path = store.selectedItems[0].path;
+        const cwd = store.cwd;
+        try {
+            const result = await conflictHandler({
+                single: true,
+                title: i18n.t('extract_conflict_title'),
+                text: i18n.t('extract_conflict_text', { path: '/' + (cwd || '') }),
+                keepBothText: i18n.t('extract_conflict_new_folder')
+            })({ permanent: true }, (conflict) => Api.post('extract', { path, cwd, conflict }));
+            if (result.status === 'canceled') return;
+            reload();
+            store.refreshTree();
+            showToast(i18n.t('extracted_to', { path: '/' + String(result.path || cwd || '').replace(/^\/+/, '') }));
+        } catch (e) { showError(e); }
     };
 
     const chmodSelected = async () => {
@@ -240,7 +302,7 @@ function useFileOperations(reload) {
     };
 
     return {
-        selectedTargetSummary, createFolder, deleteSelected, renameSelected, performUpload, resetUploadProgress, copySelected, cutSelected,
+        selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, performUpload, resetUploadProgress, copySelected, cutSelected,
         paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected
     };
 }

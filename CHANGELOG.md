@@ -10,11 +10,14 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Changed
 
+- The API endpoints `mv`, `cp`, `archive`, `extract` and `mkdir` no longer replace an existing entry. They answer `409` with the code `target_exists`. Except for `mkdir`, clients can send `conflict` with `replace` or `keep_both`; `replace` requires the delete permission. Uploads accept `conflict: fail` for the same answer.
 - Deleting a transfer from the list of shared links requires the delete permission, as it already did in the transfer history.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
 ### Fixed
 
+- Renaming, pasting, dragging, archiving and extracting no longer overwrite existing files without a question. The file manager offers to replace, keep both or skip. A replaced item goes to the Recycle Bin, and undoing a rename or move brings it back. Extraction can use a new folder instead; files replaced by an extraction or upload cannot be restored.
+- Uploads set to "Ask each time" also ask for existing files that are not on the loaded page or are in subfolders.
 - `shares:cleanup` removes unused lock files and the records of scanned uploads. Records remain for `EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS` after the result.
 - Toolbar, context menu, mobile menu and command palette offer the same actions. The palette no longer lists deleting on storage without a recycle bin, and the mobile menu no longer offers the version history of folders.
 - SFTP mounts and sign-ins set to password authentication no longer use a key that was saved earlier.

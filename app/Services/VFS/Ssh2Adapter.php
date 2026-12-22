@@ -254,7 +254,7 @@ class Ssh2Adapter implements RemoteFileSystem
 
     public function chown(string $path, $user, $group, bool $recursive = false): bool { throw new PublicException('SFTP chown is unavailable.', 'unsupported_operation'); }
     public function archive(array $sources, string $destination): bool { throw new PublicException('Archives are unavailable on SFTP.', 'unsupported_operation'); }
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool { throw new PublicException('Archives are unavailable on SFTP.', 'unsupported_operation'); }
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool { throw new PublicException('Archives are unavailable on SFTP.', 'unsupported_operation'); }
     public function search(string $query): array { throw new PublicException('Search is unavailable on SFTP.', 'unsupported_operation'); }
     public function getDirectorySize(string $path): int { return 0; }
 }

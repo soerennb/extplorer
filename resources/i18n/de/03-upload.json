@@ -37,8 +37,6 @@
     "blocked_system": "Blockiert (System)",
     "upload_pending_scan": "Wartet auf Virenprüfung",
     "upload_conflict_ask": "Jedes Mal fragen",
-    "upload_conflict_ask_title": "Datei existiert bereits",
-    "upload_conflict_ask_text": "„{name}“ existiert bereits in {path}. Wählen Sie, was passieren soll.",
     "upload_conflict_replace_short": "Ersetzen",
     "upload_conflict_skip_short": "Überspringen",
     "upload_conflict_keep_both_short": "Beide behalten",

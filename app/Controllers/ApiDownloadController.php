@@ -7,6 +7,7 @@ use App\Services\DownloadHeaders;
 use App\Services\LogService;
 use App\Services\ResourcePolicy;
 use App\Services\StreamDownloadResponse;
+use App\Services\TargetConflictService;
 use App\Services\VFS\PrivateStaging;
 use Exception;
 
@@ -174,7 +175,7 @@ final class ApiDownloadController extends ApiBaseController
     {
         if (!can('archive')) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['name', 'cwd'], ['paths'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['name', 'cwd', 'conflict'], ['paths'])) !== null) return $invalid;
         $paths = $json->paths ?? [];
         $name = $json->name ?? 'archive.zip';
         $cwd = $json->cwd ?? '';
@@ -193,11 +194,10 @@ final class ApiDownloadController extends ApiBaseController
 
             $destination = ($cwd ? $cwd . '/' : '') . $name;
             AccountFilePolicy::forCurrentSession()->assertFile($destination);
-            if (!$this->fs->archive($paths, $destination)) {
-                throw new Exception('Unable to create archive.');
-            }
-            LogService::log('Archive', $destination, 'Sources: ' . count($paths));
-            return $this->respond(['status' => 'success']);
+            $result = $this->targetConflicts()->run($destination, $this->conflictMode($json),
+                fn(string $target): bool => $this->fs->archive($paths, $target));
+            LogService::log('Archive', $result['path'], 'Sources: ' . count($paths));
+            return $this->respond(['status' => 'success'] + $result);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -207,19 +207,25 @@ final class ApiDownloadController extends ApiBaseController
     {
         if (!can('extract')) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['path', 'cwd'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'cwd', 'conflict'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $cwd = $json->cwd ?? '';
 
         if (!$path) return $this->fail('Path required');
 
         try {
-            // Extract to current folder
-            if (!$this->fs->extract($path, $cwd ?: '/', AccountFilePolicy::forCurrentSession())) {
-                throw new Exception('Unable to extract archive.');
+            $mode = $this->conflictMode($json);
+            $extract = fn(string $target): bool => $this->fs->extract((string)$path, $target,
+                AccountFilePolicy::forCurrentSession(), $mode === TargetConflictService::REPLACE);
+            if ($mode === TargetConflictService::KEEP_BOTH) {
+                $folder = preg_replace('/(?<=.)(\.tar\.gz|\.[^.]+)\z/i', '', basename(str_replace('\\', '/', (string)$path)));
+                $target = $this->targetConflicts()->run(($cwd ? $cwd . '/' : '') . $folder, $mode, $extract)['path'];
+            } else {
+                $target = $cwd ?: '/';
+                if (!$extract($target)) throw new Exception('Unable to extract archive.');
             }
-            LogService::log('Extract', $path, 'To: ' . ($cwd ?: '/'));
-            return $this->respond(['status' => 'success']);
+            LogService::log('Extract', $path, 'To: ' . $target);
+            return $this->respond(['status' => 'success', 'path' => $target]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

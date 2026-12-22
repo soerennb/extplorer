@@ -184,5 +184,17 @@
     "file_kind_spreadsheet": "Feuille de calcul",
     "file_kind_document": "Document",
     "file_kind_code": "Code source",
-    "file_kind_file": "Fichier"
+    "file_kind_file": "Fichier",
+    "target_exists": "Un élément portant ce nom existe déjà.",
+    "target_not_replaceable": "L’élément existant ne peut pas être remplacé par celui-ci.",
+    "replace_not_allowed": "Vous n’êtes pas autorisé à remplacer des éléments existants.",
+    "conflict_title": "Nom déjà utilisé",
+    "conflict_text": "« {name} » existe déjà dans {path}.",
+    "conflict_replace_trash": "« Remplacer » déplace l’élément existant dans la corbeille.",
+    "conflict_replace_permanent": "« Remplacer » écrase définitivement les fichiers existants.",
+    "conflict_apply_all": "Appliquer à tous les conflits suivants",
+    "extract_conflict_title": "Des fichiers existent déjà",
+    "extract_conflict_text": "L’archive contient des fichiers qui existent déjà dans {path}.",
+    "extract_conflict_new_folder": "Extraire dans un nouveau dossier",
+    "extracted_to": "Extrait dans {path}"
 }

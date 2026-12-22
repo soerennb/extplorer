@@ -32,6 +32,9 @@ const Api = {
         const translationKeys = {
             current_password_incorrect: 'current_password_incorrect',
             admin_delegation_denied: 'admin_delegation_denied',
+            target_exists: 'target_exists',
+            target_not_replaceable: 'target_not_replaceable',
+            replace_not_allowed: 'replace_not_allowed',
             invalid_remote_endpoint_allowlist: 'admin_settings_remote_endpoint_allowlist_invalid',
             ...Object.fromEntries(['invalid_email_settings', 'email_not_configured', 'sendmail_path_read_only',
                 'sendmail_migration_required', 'sendmail_unavailable', 'email_saved_settings_only',
@@ -251,7 +254,9 @@ const Api = {
         if (this.isSessionExpiredPayload(payload, res.status)) {
             return this.blockForSessionExpired(payload);
         }
-        throw new Error(this.errorFromPayload(payload, fallback || res.statusText || this.genericServerError()));
+        const error = new Error(this.errorFromPayload(payload, fallback || res.statusText || this.genericServerError()));
+        error.code = payload?.error;
+        throw error;
     },
     refreshCsrfToken(res) {
         if (!res || !res.headers || typeof res.headers.get !== 'function') {

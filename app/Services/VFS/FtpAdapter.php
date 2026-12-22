@@ -310,7 +310,7 @@ class FtpAdapter implements RemoteFileSystem
     }
 
     public function archive(array $sources, string $destination): bool { throw new PublicException("Archive not supported on FTP", 'unsupported_operation'); }
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool { throw new PublicException("Extract not supported on FTP", 'unsupported_operation'); }
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool { throw new PublicException("Extract not supported on FTP", 'unsupported_operation'); }
     public function search(string $query): array { throw new PublicException("Search not supported on FTP", 'unsupported_operation'); }
     public function getDirectorySize(string $path): int { return 0; }
 }

@@ -15,7 +15,8 @@ trait ApiResponseTrait
 
     protected function failWith(\Throwable $exception, int $status = 400)
     {
-        return $this->fail($exception->getMessage(), $status, $exception instanceof PublicException ? $exception->errorKey : null);
+        if (!$exception instanceof PublicException) return $this->fail($exception->getMessage(), $status);
+        return $this->fail($exception->getMessage(), $exception->getCode() ?: $status, $exception->errorKey);
     }
 
     protected function fail($messages, int $status = 400, ?string $code = null, string $customMessage = '')

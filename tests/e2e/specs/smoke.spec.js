@@ -519,7 +519,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   await page.locator('button[title="Paste"]').click();
   await copyResponse;
   await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toContainText("Copied!");
   await expect(fileItem(page, sourceName)).toBeVisible();
 
   await fileItem(page, sourceName).dblclick();

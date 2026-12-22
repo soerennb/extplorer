@@ -1,4 +1,4 @@
-function useFileDragDrop(performUpload, resetUploadProgress, reload) {
+function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, reload) {
     const { ref } = Vue;
     const dragIndicatorMode = ref(null);
 
@@ -114,13 +114,8 @@ function useFileDragDrop(performUpload, resetUploadProgress, reload) {
             if (!target) return;
             const operation = getInternalDropOperation(e);
 
-            for (let item of list) {
-                if (item.path === target.path) continue;
-                await Api.post(operation === 'copy' ? 'cp' : 'mv', { from: item.path, to: target.path + '/' + item.name });
-                if (operation !== 'copy') store.moveFolderColors(item.path, target.path + '/' + item.name);
-            }
-            reload();
-            store.refreshTree();
+            const moved = list.filter((item) => item.path !== target.path);
+            await transferItems(moved, target.path, operation === 'copy' ? 'copy' : 'cut', target.capabilities);
             store.selectedItems = [];
         } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
     };

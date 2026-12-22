@@ -37,8 +37,6 @@
     "blocked_system": "Bloqué (Système)",
     "upload_pending_scan": "En attente de l’analyse antivirus",
     "upload_conflict_ask": "Demander à chaque fois",
-    "upload_conflict_ask_title": "Le fichier existe déjà",
-    "upload_conflict_ask_text": "« {name} » existe déjà dans {path}. Choisissez quoi faire.",
     "upload_conflict_replace_short": "Remplacer",
     "upload_conflict_skip_short": "Ignorer",
     "upload_conflict_keep_both_short": "Garder les deux",

@@ -265,9 +265,9 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         return (new LocalArchiveService($this, $this->resourcePolicy))->archive($sources, $destination);
     }
 
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool
     {
-        return (new LocalArchiveService($this, $this->resourcePolicy))->extract($archive, $destination, $policy);
+        return (new LocalArchiveService($this, $this->resourcePolicy))->extract($archive, $destination, $policy, $overwrite);
     }
 
     public function getMetadata(string $path): ?array

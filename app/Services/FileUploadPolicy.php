@@ -31,7 +31,7 @@ final class FileUploadPolicy
     public function conflict(string $value): string
     {
         $value = strtolower(trim($value));
-        return in_array($value, ['replace', 'skip', 'keep_both'], true) ? $value : 'replace';
+        return in_array($value, ['replace', 'skip', 'keep_both', 'fail'], true) ? $value : 'replace';
     }
 
     /** @return array{parent: string, filename: string, relativePath: string, path: string} */
