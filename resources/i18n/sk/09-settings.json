@@ -33,7 +33,6 @@
     "admin_settings_transfers_default_expiry_hint": "Použije sa, keď nie je zadaná platnosť.",
     "admin_settings_transfers_max_expiry": "Max. platnosť (dni)",
     "admin_settings_transfers_max_expiry_hint": "Horná hranica pre všetky prenosy.",
-    "admin_settings_transfers_notify_download": "Upozorniť pri stiahnutí (predvolené)",
     "admin_settings_sharing_heading": "Odkazy na zdieľanie",
     "admin_settings_sharing_default_expiry": "Predvolená platnosť (dni)",
     "admin_settings_sharing_default_expiry_hint": "Predvolené pre nové odkazy.",

@@ -33,7 +33,6 @@
     "admin_settings_transfers_default_expiry_hint": "Wird verwendet, wenn kein Ablaufdatum angegeben ist.",
     "admin_settings_transfers_max_expiry": "Maximaler Ablauf (Tage)",
     "admin_settings_transfers_max_expiry_hint": "Obergrenze für alle Transfers.",
-    "admin_settings_transfers_notify_download": "Download benachrichtigen (Standard)",
     "admin_settings_sharing_heading": "Freigabelinks",
     "admin_settings_sharing_default_expiry": "Standardablauf (Tage)",
     "admin_settings_sharing_default_expiry_hint": "Bei neuen Links vorausgewählt.",

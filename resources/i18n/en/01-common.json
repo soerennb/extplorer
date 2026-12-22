@@ -216,5 +216,14 @@
     "command_words_theme": "dark light appearance",
     "command_words_help": "shortcuts keyboard",
     "hide_hint": "Hide this note",
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "login_second_step_title": "Confirm sign-in",
+    "login_second_step_subtitle": "The password for {name} is correct. Now enter your code.",
+    "login_second_step_recovery_link": "Use a recovery code",
+    "login_second_step_app_link": "Use the authenticator app",
+    "login_second_step_recovery_code": "Recovery code",
+    "login_second_step_recovery_hint": "Each recovery code works once.",
+    "login_second_step_restart": "Sign in with another account",
+    "login_second_step_expired": "The sign-in took too long or the account was changed. Enter your password again.",
+    "login_second_step_failed": "Too many wrong codes. Enter your password again."
 }

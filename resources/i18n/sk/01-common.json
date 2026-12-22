@@ -216,5 +216,14 @@
     "command_words_theme": "tmavý svetlý vzhľad",
     "command_words_help": "skratky klávesnica",
     "hide_hint": "Skryť poznámku",
-    "advanced": "Rozšírené"
+    "advanced": "Rozšírené",
+    "login_second_step_title": "Potvrdiť prihlásenie",
+    "login_second_step_subtitle": "Heslo pre {name} je správne. Teraz zadajte svoj kód.",
+    "login_second_step_recovery_link": "Použiť obnovovací kód",
+    "login_second_step_app_link": "Použiť overovaciu aplikáciu",
+    "login_second_step_recovery_code": "Obnovovací kód",
+    "login_second_step_recovery_hint": "Každý obnovovací kód funguje raz.",
+    "login_second_step_restart": "Prihlásiť sa iným účtom",
+    "login_second_step_expired": "Prihlásenie trvalo príliš dlho alebo sa účet zmenil. Zadajte heslo znova.",
+    "login_second_step_failed": "Príliš veľa nesprávnych kódov. Zadajte heslo znova."
 }

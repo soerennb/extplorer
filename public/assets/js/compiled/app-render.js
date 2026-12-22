@@ -237,7 +237,7 @@ const _hoisted_160 = {
 }
 const _hoisted_161 = {
   key: 0,
-  class: "mobile-search-panel d-sm-none border-bottom bg-body p-2",
+  class: "mobile-search-panel d-lg-none border-bottom bg-body p-2",
   role: "search"
 }
 const _hoisted_162 = { class: "d-flex align-items-center gap-2" }
@@ -878,7 +878,7 @@ return function render(_ctx, _cache) {
             (!store.isTrashMode)
               ? (_openBlock(), _createElementBlock("button", {
                   key: 0,
-                  class: "btn btn-outline-light btn-sm d-inline-flex d-sm-none align-items-center",
+                  class: "btn btn-outline-light btn-sm d-inline-flex d-lg-none align-items-center",
                   type: "button",
                   onClick: openMobileSearch,
                   "aria-label": t('search_files') || 'Search files',

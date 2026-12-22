@@ -159,13 +159,6 @@ const TransferModal = {
                                                 <option value="30">{{ t('transfer_expires_30', '30 Days') }}</option>
                                             </select>
                                         </div>
-                                        <div class="col-6">
-                                            <div class="form-label small fw-bold" aria-hidden="true">&nbsp;</div>
-                                            <div class="form-check form-check-sm">
-                                                <input class="form-check-input" type="checkbox" id="notifyDown" v-model="form.notifyDownload">
-                                                <label class="form-check-label" for="notifyDown">{{ t('transfer_notify_download', 'Notify on Download') }}</label>
-                                            </div>
-                                        </div>
                                     </div>
 
                                     <button class="btn btn-primary w-100" @click="sendTransfer()" :disabled="isUploading || allFiles.length === 0">
@@ -257,8 +250,7 @@ const TransferModal = {
             form: {
                 subject: '',
                 message: '',
-                expiresIn: 7,
-                notifyDownload: true
+                expiresIn: 7
             },
             isDragOver: false,
             isUploading: false,
@@ -341,7 +333,7 @@ const TransferModal = {
             this.recipients = [];
             this.recipientInput = '';
             this.recipientError = '';
-            this.form = { subject: '', message: '', expiresIn: 7, notifyDownload: true };
+            this.form = { subject: '', message: '', expiresIn: 7 };
             this.successLink = null;
             this.lastTransfer = null;
             this.uploadProgress = 0;
@@ -560,8 +552,7 @@ const TransferModal = {
                     recipients: validRecipients,
                     subject: this.form.subject,
                     message: this.form.message,
-                    expiresIn: this.form.expiresIn,
-                    notifyDownload: this.form.notifyDownload
+                    expiresIn: this.form.expiresIn
                 });
 
                 this.uploadProgress = 100;

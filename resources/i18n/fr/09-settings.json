@@ -33,7 +33,6 @@
     "admin_settings_transfers_default_expiry_hint": "Utilisé lorsqu'aucune expiration n'est fournie.",
     "admin_settings_transfers_max_expiry": "Expiration maximale (jours)",
     "admin_settings_transfers_max_expiry_hint": "Limite supérieure pour tous les transferts.",
-    "admin_settings_transfers_notify_download": "Notifier au téléchargement (par défaut)",
     "admin_settings_sharing_heading": "Liens de partage",
     "admin_settings_sharing_default_expiry": "Expiration par défaut (jours)",
     "admin_settings_sharing_default_expiry_hint": "Présélectionnée pour les nouveaux liens.",

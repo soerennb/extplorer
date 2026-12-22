@@ -59,7 +59,7 @@ class EmailService
             return false;
         }
 
-        $sender = filter_var($transfer['sender_email'] ?? '', FILTER_VALIDATE_EMAIL) ?: 'Unknown';
+        $sender = filter_var($transfer['sender_email'] ?? '', FILTER_VALIDATE_EMAIL) ?: (string)($transfer['sender_name'] ?? 'Unknown');
         $message = (string)($transfer['message'] ?? '');
         $subject = preg_replace('/[\r\n]+/', ' ', (string)($transfer['subject'] ?? 'Files shared with you')) ?: 'Files shared with you';
         $subject = mb_substr(trim($subject), 0, 200);

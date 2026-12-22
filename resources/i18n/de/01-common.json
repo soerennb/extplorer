@@ -216,5 +216,14 @@
     "command_words_theme": "dunkel hell darstellung",
     "command_words_help": "tastenkürzel tastatur",
     "hide_hint": "Hinweis ausblenden",
-    "advanced": "Erweitert"
+    "advanced": "Erweitert",
+    "login_second_step_title": "Anmeldung bestätigen",
+    "login_second_step_subtitle": "Das Passwort für {name} ist richtig. Geben Sie jetzt Ihren Code ein.",
+    "login_second_step_recovery_link": "Wiederherstellungscode verwenden",
+    "login_second_step_app_link": "Authenticator-App verwenden",
+    "login_second_step_recovery_code": "Wiederherstellungscode",
+    "login_second_step_recovery_hint": "Jeder Wiederherstellungscode funktioniert einmal.",
+    "login_second_step_restart": "Mit einem anderen Konto anmelden",
+    "login_second_step_expired": "Die Anmeldung hat zu lange gedauert oder das Konto wurde geändert. Geben Sie Ihr Passwort erneut ein.",
+    "login_second_step_failed": "Zu viele falsche Codes. Geben Sie Ihr Passwort erneut ein."
 }

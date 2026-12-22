@@ -153,12 +153,6 @@ const AdminSettings = {
                             <div v-if="fieldErrors.transfer_max_expiry_days" class="invalid-feedback" id="settingsError-transfer_max_expiry_days">{{ fieldErrors.transfer_max_expiry_days }}</div>
                             <div class="form-text">{{ t('admin_settings_transfers_max_expiry_hint', 'Upper bound for all transfers.') }}</div>
                         </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <div class="form-check form-switch mb-1">
-                                <input class="form-check-input" type="checkbox" id="adminTransferNotifyDownload" v-model="settings.transfer_default_notify_download">
-                                <label class="form-check-label small fw-bold" for="adminTransferNotifyDownload">{{ t('admin_settings_transfers_notify_download', 'Notify On Download (Default)') }}</label>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -513,7 +507,7 @@ const AdminSettings = {
         editableSettings() {
             const fields = ['email_protocol', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_crypto',
                 'email_from', 'email_from_name', 'default_transfer_expiry', 'transfer_max_expiry_days',
-                'transfer_default_notify_download', 'log_retention_count', 'session_idle_timeout_minutes',
+                'log_retention_count', 'session_idle_timeout_minutes',
                 'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password',
                 'upload_max_file_mb', 'share_upload_allowed_extensions_text', 'share_upload_quota_mb',
                 'share_upload_max_files', 'quota_per_user_mb', 'allow_public_uploads', 'webdav_enabled',

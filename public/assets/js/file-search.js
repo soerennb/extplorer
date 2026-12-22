@@ -4,7 +4,7 @@ function useFileSearch() {
     let searchTimer = null;
     const focusSearch = () => {
         if (store.isTrashMode) return;
-        if (window.matchMedia && window.matchMedia('(max-width: 575.98px)').matches) {
+        if (window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches) {
             openMobileSearch();
             return;
         }

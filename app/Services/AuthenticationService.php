@@ -63,6 +63,7 @@ final class AuthenticationService
         $user = $current;
         StepUpAuthenticationService::clearGrant();
         session()->remove(['external_auth', 'external_auth_transactions']);
+        SecondFactorStep::clear();
         session()->regenerate();
         session()->set([
             'isLoggedIn' => true,
@@ -86,6 +87,7 @@ final class AuthenticationService
     {
         StepUpAuthenticationService::clearGrant();
         session()->remove(['external_auth', 'external_auth_transactions']);
+        SecondFactorStep::clear();
         session()->regenerate();
         session()->set([
             'isLoggedIn' => true,

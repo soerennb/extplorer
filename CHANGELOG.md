@@ -28,6 +28,9 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- The two-factor code has its own step at sign-in, so the password is entered only once. Recovery codes can be typed on phones, too.
+- Emails about sent files name the account instead of "Unknown". The option to be notified of downloads is hidden because accounts have no email address yet.
+- Between 576 and 991 pixels the header shows the open folder and a search button instead of a squeezed search field.
 - Renaming a search result keeps it in its folder instead of moving it to the open one.
 - Changing the permissions of several items keeps the settings in which they differ. The dialog shows them with a dash.
 - The editor no longer overwrites changes that someone else saved in the meantime. It offers to save a copy or to overwrite.

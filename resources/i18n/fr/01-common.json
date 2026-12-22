@@ -216,5 +216,14 @@
     "command_words_theme": "sombre clair apparence",
     "command_words_help": "raccourcis clavier",
     "hide_hint": "Masquer cette remarque",
-    "advanced": "Avancé"
+    "advanced": "Avancé",
+    "login_second_step_title": "Confirmer la connexion",
+    "login_second_step_subtitle": "Le mot de passe de {name} est correct. Saisissez maintenant votre code.",
+    "login_second_step_recovery_link": "Utiliser un code de récupération",
+    "login_second_step_app_link": "Utiliser l'application d'authentification",
+    "login_second_step_recovery_code": "Code de récupération",
+    "login_second_step_recovery_hint": "Chaque code de récupération fonctionne une seule fois.",
+    "login_second_step_restart": "Se connecter avec un autre compte",
+    "login_second_step_expired": "La connexion a pris trop de temps ou le compte a été modifié. Saisissez à nouveau votre mot de passe.",
+    "login_second_step_failed": "Trop de codes incorrects. Saisissez à nouveau votre mot de passe."
 }

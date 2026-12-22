@@ -58,7 +58,7 @@
                     <button class="btn btn-outline-light btn-sm btn-icon-label d-none d-sm-inline-flex" @click="goUp" :disabled="store.isLoading || !store.cwd" :aria-label="t('up')" :title="t('up')" data-testid="go-up">
                         <i class="ri-arrow-up-line" aria-hidden="true"></i><span class="d-none d-lg-inline">{{ t('up') }}</span>
                     </button>
-                    <button v-if="!store.isTrashMode" class="btn btn-outline-light btn-sm d-inline-flex d-sm-none align-items-center" type="button" @click="openMobileSearch" :aria-label="t('search_files') || 'Search files'" :title="t('search_files') || 'Search files'">
+                    <button v-if="!store.isTrashMode" class="btn btn-outline-light btn-sm d-inline-flex d-lg-none align-items-center" type="button" @click="openMobileSearch" :aria-label="t('search_files') || 'Search files'" :title="t('search_files') || 'Search files'">
                         <i class="ri-search-line" aria-hidden="true"></i>
                     </button>
                     <button class="btn btn-outline-light btn-sm d-none d-sm-inline-flex align-items-center" @click="reload" :aria-label="t('refresh') || 'Refresh'" :title="t('refresh') || 'Refresh'">
@@ -414,7 +414,7 @@
             <!-- Content -->
             <main id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0}" @click.stop="store.clearSelection(); hideContextMenu()">
                 <h1 class="visually-hidden" tabindex="-1">{{ breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1].name : t('root_folder') }}</h1>
-                <div v-if="mobileSearchOpen && !store.isTrashMode" class="mobile-search-panel d-sm-none border-bottom bg-body p-2" role="search">
+                <div v-if="mobileSearchOpen && !store.isTrashMode" class="mobile-search-panel d-lg-none border-bottom bg-body p-2" role="search">
                     <div class="d-flex align-items-center gap-2">
                         <div class="input-group input-group-sm flex-grow-1">
                             <input id="mobileSearchInput" type="text" class="form-control"

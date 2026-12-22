@@ -2,6 +2,8 @@
 /** @var array<string, string>|null $login_t */
 $login_t ??= [];
 $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ?? $fallback ?: $key;
+$second_step ??= null;
+$recovery ??= false;
 $login_has_error = (bool) session()->getFlashdata('error');
 ?>
 <!DOCTYPE html>
@@ -150,10 +152,10 @@ $login_has_error = (bool) session()->getFlashdata('error');
                 </div>
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
-                        <h2 class="h3 fw-semibold mb-1"><?= esc($lt('login_sign_in', 'Sign in')) ?></h2>
-                        <div class="login-subtitle"><?= esc(!empty($remote_login_enabled)
+                        <h2 class="h3 fw-semibold mb-1"><?= esc($second_step !== null ? $lt('login_second_step_title', 'Confirm sign-in') : $lt('login_sign_in', 'Sign in')) ?></h2>
+                        <div class="login-subtitle"><?= esc($second_step !== null ? str_replace('{name}', $second_step, $lt('login_second_step_subtitle', 'The password for {name} is correct. Now enter your code.')) : (!empty($remote_login_enabled)
                             ? $lt('login_subtitle', 'Choose a connection mode and continue.')
-                            : $lt('login_subtitle_local', 'Sign in to continue.')) ?></div>
+                            : $lt('login_subtitle_local', 'Sign in to continue.'))) ?></div>
                     </div>
                     <span class="badge text-bg-light border">eXtplorer 3</span>
                 </div>
@@ -174,6 +176,23 @@ $login_has_error = (bool) session()->getFlashdata('error');
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
+                <?php if ($second_step !== null): ?>
+                <form action="<?= site_url('login/verify') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <?php if ($recovery): ?><input type="hidden" name="recovery" value="1"><?php endif; ?>
+                    <div class="mb-4">
+                        <label class="form-label" for="login_2fa_code"><?= esc($recovery ? $lt('login_second_step_recovery_code', 'Recovery code') : $lt('login_two_factor_code', 'Two-Factor Code')) ?></label>
+                        <input type="text" name="2fa_code" id="login_2fa_code" class="form-control form-control-lg" required autofocus spellcheck="false" autocapitalize="none" aria-describedby="login_2fa_hint"<?= $login_has_error ? ' aria-invalid="true"' : '' ?>
+                            <?= $recovery ? 'autocomplete="off"' : 'autocomplete="one-time-code" inputmode="numeric" placeholder="' . esc($lt('authenticator_code_hint', '123456'), 'attr') . '"' ?>>
+                        <div class="form-text" id="login_2fa_hint"><?= esc($recovery ? $lt('login_second_step_recovery_hint', 'Each recovery code works once.') : $lt('login_two_factor_hint', 'Enter the code from your authenticator app.')) ?></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100" data-testid="login-verify"><?= esc($lt('login_submit', 'Sign in')) ?></button>
+                    <div class="d-flex flex-wrap justify-content-between gap-3 mt-3">
+                        <a href="<?= esc(site_url('login') . ($recovery ? '' : '?recovery=1')) ?>"><?= esc($recovery ? $lt('login_second_step_app_link', 'Use the authenticator app') : $lt('login_second_step_recovery_link', 'Use a recovery code')) ?></a>
+                        <a href="<?= esc(site_url('login') . '?' . http_build_query(['restart' => 1, 'return' => $return_to ?? '/'])) ?>"><?= esc($lt('login_second_step_restart', 'Sign in with another account')) ?></a>
+                    </div>
+                </form>
+                <?php else: ?>
                 <form action="<?= site_url('login/auth') ?>" method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="return" value="<?= esc($return_to ?? '/') ?>">
@@ -274,14 +293,6 @@ $login_has_error = (bool) session()->getFlashdata('error');
                     </div>
                     <?php endif; ?>
 
-                    <?php if (session()->getFlashdata('2fa_required')): ?>
-                    <div class="mb-4">
-                        <label class="form-label text-primary fw-bold" for="login_2fa_code"><?= esc($lt('login_two_factor_code', 'Two-Factor Code')) ?></label>
-                        <input type="text" name="2fa_code" id="login_2fa_code" class="form-control" placeholder="<?= esc($lt('authenticator_code_hint', '000 000')) ?>" autofocus autocomplete="one-time-code" inputmode="numeric">
-                        <div class="form-text"><?= esc($lt('login_two_factor_hint', 'Enter the code from your authenticator app.')) ?></div>
-                    </div>
-                    <?php endif; ?>
-
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="remember_me" value="1" id="remember_me" <?= old('remember_me') === '1' ? 'checked' : '' ?>>
                         <label class="form-check-label" for="remember_me"><?= esc($lt('remember_me', 'Remember me on this device')) ?></label>
@@ -290,10 +301,12 @@ $login_has_error = (bool) session()->getFlashdata('error');
 
                     <button type="submit" class="btn btn-primary btn-lg w-100" data-testid="login-submit"><?= esc($lt('login_submit', 'Sign in')) ?></button>
                 </form>
+                <?php endif; ?>
             </div>
         </div>
     </main>
 
+    <?php if ($second_step === null): ?>
     <script <?= csp_script_nonce() ?>>
         const loginMessages = <?= json_encode($login_t, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const remoteFields = document.getElementById('remote_fields');
@@ -378,5 +391,6 @@ $login_has_error = (bool) session()->getFlashdata('error');
         const checked = document.querySelector('input[name="mode"]:checked');
         if (checked) updateRemoteFields(checked.value);
     </script>
+    <?php endif; ?>
 </body>
 </html>

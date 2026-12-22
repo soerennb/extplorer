@@ -62,7 +62,7 @@ final class TransferService
                 foreach ($request['recipients'] as $recipient) {
                     try {
                         $delivered = $this->email->sendTransferNotification([
-                            'sender_email' => $request['sender_email'] ?? $owner, 'recipient_email' => $recipient,
+                            'sender_email' => $request['sender_email'], 'sender_name' => $owner, 'recipient_email' => $recipient,
                             'subject' => $request['subject'], 'message' => $request['message'],
                         ], $link);
                     } catch (\Throwable $exception) {

@@ -95,7 +95,8 @@ final class TransferLifecycleTest extends CIUnitTestCase
         $email = new class extends EmailService {
             public function __construct() {}
             public function isDeliveryReady(?array $settings = null): bool { return true; }
-            public function sendTransferNotification(array $transfer, string $link): bool { return $transfer['recipient_email'] === 'ok@example.test'; }
+            public array $senders = [];
+            public function sendTransferNotification(array $transfer, string $link): bool { $this->senders[] = $transfer['sender_name']; return $transfer['recipient_email'] === 'ok@example.test'; }
             public function invalidateDeliveryVerification(): void {}
         };
         $request = $this->request();
@@ -104,6 +105,9 @@ final class TransferLifecycleTest extends CIUnitTestCase
         $result = (new TransferService($shares, $email, $this->staging))->send('alice', $request);
         $this->assertSame('success', $result['status']);
         $this->assertSame(['failed@example.test'], $result['email_failures']);
+        // Accounts have no address: the message names the account, and nobody can be notified of downloads.
+        $this->assertSame(['alice', 'alice'], $email->senders);
+        $this->assertFalse((new TransferPolicy())->request(['sessionId' => $this->id, 'recipients' => ['a@example.test'], 'notifyDownload' => true], null)['notify_download']);
         $share = array_values($shares->getAllShares())[0];
         $this->assertFileExists($shares->resolveTransferDirectory($share['path'], true) . '/source.txt');
     }

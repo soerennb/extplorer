@@ -64,11 +64,13 @@ final class TransferPolicy
         $message = trim($input['message'] ?? '');
         if (mb_strlen($subject) > 200) throw new RuntimeException('Email subject is too long.');
         if (mb_strlen($message) > 20000) throw new RuntimeException('Email message is too long.');
+        $sender = filter_var($sender, FILTER_VALIDATE_EMAIL) ? $sender : null;
         return [
             'session_id' => $id, 'recipients' => $recipients, 'subject' => $subject, 'message' => $message,
             'expires_at' => time() + 86400 * $this->expiryDays((int)($input['expiresIn'] ?? 0)),
-            'notify_download' => (bool)($input['notifyDownload'] ?? $this->settings['transfer_default_notify_download'] ?? false),
-            'sender_email' => filter_var($sender, FILTER_VALIDATE_EMAIL) ? $sender : null,
+            // Without an address there is nobody to notify.
+            'notify_download' => $sender !== null && (bool)($input['notifyDownload'] ?? $this->settings['transfer_default_notify_download'] ?? false),
+            'sender_email' => $sender,
         ];
     }
 }

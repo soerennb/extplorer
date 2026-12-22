@@ -12,6 +12,7 @@ $routes->get('login', 'Login::index');
 $routes->get('login/external/(:segment)', 'ExternalLogin::begin/$1');
 $routes->get('login/external/(:segment)/callback', 'ExternalLogin::callback/$1');
 $routes->post('login/auth', 'Login::auth');
+$routes->post('login/verify', 'Login::verify');
 $routes->post('login/test-remote', 'Login::testRemote');
 $routes->post('logout', 'Login::logout');
 $routes->post('logout/provider', 'ExternalLogout::begin');

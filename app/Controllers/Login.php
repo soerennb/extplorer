@@ -10,6 +10,7 @@ use App\Services\LogService;
 use App\Services\PublicException;
 use App\Services\RemoteConnection;
 use App\Services\RemoteEndpointPolicy;
+use App\Services\SecondFactorStep;
 
 class Login extends BaseController
 {
@@ -20,6 +21,17 @@ class Login extends BaseController
         }
         $locale = $this->preferredLoginLocale();
         $translations = $this->loginTranslations($locale);
+        if ($this->request->getGet('restart') === '1') SecondFactorStep::clear();
+        $step = SecondFactorStep::current();
+        if ($step !== null) {
+            return view('login', [
+                'second_step' => (string)$step['user']['username'],
+                'recovery' => $this->request->getGet('recovery') === '1',
+                'return_to' => $step['return'],
+                'login_locale' => $locale,
+                'login_t' => $translations,
+            ]);
+        }
         $remoteLoginEnabled = (new RemoteEndpointPolicy())->directLoginEnabled();
         $externalProviders = [];
         try {
@@ -66,7 +78,9 @@ class Login extends BaseController
         $username = is_string($usernameValue) ? $usernameValue : '';
         $password = is_string($passwordValue) ? $passwordValue : '';
         $rememberRequested = $this->request->getPost('remember_me') === '1';
-        $returnTo = self::returnUrl((string)($this->request->getPost('return') ?? self::defaultReturnPath()));
+        $returnValue = $this->request->getPost('return');
+        $returnPath = self::safeReturnPath(is_string($returnValue) ? $returnValue : self::defaultReturnPath());
+        $returnTo = self::returnUrl($returnPath);
 
         $usernameKey = trim((string)$username);
         // A trusted device has its own failure limit; anonymous guessing
@@ -100,50 +114,84 @@ class Login extends BaseController
         $user = (new AuthenticationService($userModel))->verifyPassword($this->request, $username, $password);
 
         if ($user) {
-            // 2FA Check
             if (!empty($user['2fa_enabled'])) {
+                SecondFactorStep::start($user, $rememberRequested, $returnPath);
                 $code = $this->request->getPost('2fa_code');
-                if (!$code) {
-                    return redirect()->back()->withInput()->with('2fa_required', '1');
-                }
-
-                $service = new \App\Services\TwoFactorService();
-                $secret = $userModel->get2faSecret($username);
-
-                if (!$service->verifyCode($secret, $code)) {
-                     $validRecovery = $userModel->consumeRecoveryCode($username, trim((string)$code), (int)($user['auth_version'] ?? 1));
-                     if ($validRecovery) {
-                         $user['auth_version'] = (int)($user['auth_version'] ?? 1) + 1;
-                         LogService::log('Use recovery code', '', 'Recovery code consumed', $username);
-                     }
-
-                     if (!$validRecovery) {
-                         LogService::log('Login Failed', '', 'Wrong two-factor code', $username);
-                         return redirect()->back()->withInput()->with('2fa_required', '1')->with('error', $loginMessages['login_invalid_2fa']);
-                     }
-                }
+                return is_string($code) && trim($code) !== '' ? $this->finishSecondStep($userModel, $code, $loginMessages) : redirect()->to(site_url('login'));
             }
 
-            if (!(new AuthenticationService($userModel))->startLocalSession($user)) {
-                return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
-            }
-
-            $remember = new RememberMeService();
-            $response = redirect()->to($returnTo);
-            (new DeviceTrustService())->trust((string)$user['username'], $response, $this->request);
-            if ($rememberRequested) {
-                $remember->remember($user['username'], $response);
-            } else {
-                $remember->forget($this->request, $response);
-            }
-
-            return $response;
+            return $this->completeLogin($userModel, $user, $rememberRequested, $returnTo) ?? redirect()->back()
+                ->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
         } else {
             // An unknown name may be a password typed into the wrong field.
             $known = $userModel->getUser($username) !== null;
             LogService::log('Login Failed', '', $known ? 'Wrong password or blocked account' : 'Unknown username', $known ? $username : 'Public');
             return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
         }
+    }
+
+    /** The second step: the password was correct, only the code is missing. */
+    public function verify()
+    {
+        $loginMessages = $this->loginTranslations($this->preferredLoginLocale());
+        $userModel = new UserModel();
+        $step = SecondFactorStep::current($userModel);
+        if ($step === null) return redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+
+        $throttler = \Config\Services::throttler();
+        $username = (string)$step['user']['username'];
+        $recovery = $this->request->getPost('recovery') === '1';
+        if ($throttler->check('login_ip_' . hash('sha256', $this->request->getIPAddress()), 5, 60) === false
+            || $throttler->check('login_code_' . hash('sha256', strtolower($username)), 5, 300) === false) {
+            return redirect()->to(self::secondStepUrl($recovery))->with('error', $loginMessages['login_too_many_attempts']);
+        }
+        $code = $this->request->getPost('2fa_code');
+        return $this->finishSecondStep($userModel, is_string($code) ? $code : '', $loginMessages, $recovery);
+    }
+
+    private function finishSecondStep(UserModel $userModel, string $code, array $loginMessages, bool $recovery = false)
+    {
+        $step = SecondFactorStep::current($userModel);
+        if ($step === null) return redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+        $user = $step['user'];
+        $username = (string)$user['username'];
+        $code = trim($code);
+        $accepted = (new \App\Services\TwoFactorService())->verifyCode((string)$userModel->get2faSecret($username), (string)preg_replace('/\s+/', '', $code));
+        if (!$accepted && $userModel->consumeRecoveryCode($username, $code, (int)($user['auth_version'] ?? 1))) {
+            $accepted = true;
+            $user['auth_version'] = (int)($user['auth_version'] ?? 1) + 1;
+            LogService::log('Use recovery code', '', 'Recovery code consumed', $username);
+        }
+        if (!$accepted) {
+            LogService::log('Login Failed', '', 'Wrong two-factor code', $username);
+            return SecondFactorStep::recordFailure()
+                ? redirect()->to(self::secondStepUrl($recovery))->with('error', $loginMessages['login_invalid_2fa'])
+                : redirect()->to(site_url('login') . '?' . http_build_query(['return' => $step['return']]))
+                    ->with('login_username', $username)->with('error', $loginMessages['login_second_step_failed']);
+        }
+        SecondFactorStep::clear();
+        return $this->completeLogin($userModel, $user, $step['remember'], self::returnUrl($step['return']))
+            ?? redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+    }
+
+    private static function secondStepUrl(bool $recovery): string
+    {
+        return site_url('login') . ($recovery ? '?recovery=1' : '');
+    }
+
+    /** Null when the account changed since the password was checked. */
+    private function completeLogin(UserModel $userModel, array $user, bool $rememberRequested, string $returnTo): ?\CodeIgniter\HTTP\RedirectResponse
+    {
+        if (!(new AuthenticationService($userModel))->startLocalSession($user)) return null;
+        $remember = new RememberMeService();
+        $response = redirect()->to($returnTo);
+        (new DeviceTrustService())->trust((string)$user['username'], $response, $this->request);
+        if ($rememberRequested) {
+            $remember->remember($user['username'], $response);
+        } else {
+            $remember->forget($this->request, $response);
+        }
+        return $response;
     }
 
     public function testRemote()
@@ -356,6 +404,15 @@ class Login extends BaseController
             'login_remote_test_failed_generic',
             'login_two_factor_code',
             'login_two_factor_hint',
+            'login_second_step_title',
+            'login_second_step_subtitle',
+            'login_second_step_recovery_link',
+            'login_second_step_app_link',
+            'login_second_step_recovery_code',
+            'login_second_step_recovery_hint',
+            'login_second_step_restart',
+            'login_second_step_expired',
+            'login_second_step_failed',
             'remember_me',
             'remember_me_hint',
             'remember_me_local_only',
