@@ -439,6 +439,7 @@ class UserAdminController extends BaseController
         $filters = [
             'user' => $this->request->getGet('user'),
             'action' => $this->request->getGet('action'),
+            'action_is' => $this->request->getGet('action_is'),
             'path_contains' => $this->request->getGet('path_contains'),
             'date_from' => $this->request->getGet('date_from'),
             'date_to' => $this->request->getGet('date_to'),

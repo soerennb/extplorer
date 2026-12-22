@@ -15,9 +15,18 @@ All notable changes to eXtplorer 3 are documented here.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
 - New share links preselect the default expiry from the settings instead of "No expiry". The settings explain that the maximum only applies to links with an expiry date.
+- API errors carry the additional fields `message_key` and `message_params`, which name a translation. The English message and the existing codes are unchanged.
+- The audit log records sign-ins, failed sign-ins and sign-outs. `logs/query` accepts `action_is` for an exact action, and `path_contains` also searches the details.
 
 ### Fixed
 
+- Error messages of the server appear in the language of the interface, name the affected file and say what to do. The German texts address users consistently, and missing translations were added.
+- After a session expires, users sign in again in a new tab and keep what they entered. The message is no longer replaced by another one.
+- If one of several files cannot be deleted or restored, the others are still processed, the failures are listed, and "Undo" remains available.
+- The settings show a message at a number field with an invalid value, and an old error no longer remains after saving.
+- The audit log shows translated actions with a selection list, applies the filters with Enter, and records the full path of uploads and restored files.
+- Files without a preview offer "Download" and, for archives, "Extract". A failed folder view offers "Try again".
+- Sizes and dates use the format of the interface language, also on public pages.
 - The file manager hides actions that the account may not use. Without the write permission, text files open in a read-only view.
 - Administrators can see and assign the role of an account, see blocked accounts in the list, and select groups when creating an account. Unsaved changes to users, groups and roles are no longer lost without a question.
 - A role that contains an unknown permission, such as `download` from older instructions, can be saved again.

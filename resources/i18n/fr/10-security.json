@@ -41,7 +41,7 @@
     "password_optional": "Mot de passe (Optionnel)",
     "password_protected": "Protégé par mot de passe",
     "step_up_title": "Confirmez votre identité",
-    "step_up_description": "Saisissez votre mot de passe actuel et, si elle est activée, votre code d’authentification. Cette confirmation reste valable 10 minutes.",
+    "step_up_description": "Cette modification concerne la sécurité. Saisissez votre mot de passe actuel et, si la double authentification est activée, votre code. La confirmation reste valable 10 minutes.",
     "step_up_confirm": "Continuer",
     "step_up_password_required": "Le mot de passe actuel est requis.",
     "webdav_credentials": "Mots de passe d’application WebDAV",

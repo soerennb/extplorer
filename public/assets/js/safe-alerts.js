@@ -8,7 +8,20 @@
     const fire = Swal.fire;
     const asText = (value) => (value === undefined || value === null ? undefined : String(value));
 
+    // A dialog without its own labels would show the English ones of the library.
+    const withLabels = (params) => {
+        if (typeof i18n === 'undefined') return params;
+        return {
+            ...(params.showCancelButton && !params.cancelButtonText ? { cancelButtonText: i18n.t('cancel') } : {}),
+            ...(params.showCloseButton && !params.closeButtonAriaLabel ? { closeButtonAriaLabel: i18n.t('close') } : {}),
+            ...params
+        };
+    };
+
+    // Set while a dialog must stay open; other messages are dropped until then.
+    Swal.exclusive = false;
     Swal.fire = function (...args) {
+        if (Swal.exclusive) return Promise.resolve({ isConfirmed: false, isDenied: false, isDismissed: true });
         const first = args[0];
         if (args.length > 0 && (first === null || typeof first !== 'object')) {
             const [title, text, icon] = args;
@@ -17,7 +30,7 @@
         if (args.length === 1 && Object.prototype.hasOwnProperty.call(first, 'title')
             && !Object.prototype.hasOwnProperty.call(first, 'titleText')) {
             const { title, ...params } = first;
-            return fire.call(this, { ...params, titleText: asText(title) });
+            return fire.call(this, { ...withLabels(params), titleText: asText(title) });
         }
         return fire.apply(this, args);
     };

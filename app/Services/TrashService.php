@@ -98,12 +98,12 @@ class TrashService
     }
 
     /**
-     * Restores an item from the trash to its original location.
+     * Restores an item from the trash to its original location. Returns its path.
      */
-    public function restore(string $id, \App\Services\VFS\IFileSystem $fs): void
+    public function restore(string $id, \App\Services\VFS\IFileSystem $fs): string
     {
         $this->assertId($id);
-        AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id, $fs): void {
+        return AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id, $fs): string {
             if (!isset($index[$id])) {
                 throw new Exception("Item not found in trash index.");
             }
@@ -137,21 +137,25 @@ class TrashService
             }
 
             unset($index[$id]);
+            $folder = dirname(str_replace('\\', '/', $originalPath));
+            return ($folder === '.' ? '' : rtrim($folder, '/') . '/') . basename($targetPath);
         });
     }
 
     /**
-     * Permanently deletes an item from the trash.
+     * Permanently deletes an item from the trash. Returns the path it had, if known.
      */
-    public function deletePermanently(string $id): void
+    public function deletePermanently(string $id): ?string
     {
         $this->assertId($id);
-        AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id): void {
+        return AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id): ?string {
+            $path = $index[$id]['originalPath'] ?? null;
             $trashPath = $this->trashRoot . DIRECTORY_SEPARATOR . $id;
             if (file_exists($trashPath)) {
                 $this->recursiveDelete($trashPath);
             }
             unset($index[$id]);
+            return $path;
         });
     }
 

@@ -356,7 +356,7 @@
                      </div>
 
                      <div class="h6 small fw-bold text-uppercase text-muted mb-2 px-2">{{ t('explorer') || 'Explorer' }}</div>
-                     <file-tree path="" name="Root" :root="true" @click="store.isMobile ? closeOffcanvas() : null"></file-tree>
+                     <file-tree path="" :name="t('root_folder_short')" :root="true" @click="store.isMobile ? closeOffcanvas() : null"></file-tree>
 
                      <div class="mt-4 px-2 d-grid gap-1">
                          <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
@@ -428,6 +428,9 @@
                 <div v-else-if="store.error" class="alert alert-danger m-3 d-flex flex-wrap align-items-center gap-2" role="alert">
                     <i class="ri-error-warning-line" aria-hidden="true"></i>
                     <span class="me-auto">{{ store.error }}</span>
+                    <button type="button" class="btn btn-danger btn-sm btn-icon-label" @click="reload">
+                        <i class="ri-refresh-line" aria-hidden="true"></i><span>{{ t('try_again') }}</span>
+                    </button>
                     <button v-if="store.cwd" type="button" class="btn btn-outline-danger btn-sm btn-icon-label" @click="goToPath('')">
                         <i class="ri-home-4-line" aria-hidden="true"></i><span>{{ t('open_root_folder') }}</span>
                     </button>

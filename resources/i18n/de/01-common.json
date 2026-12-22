@@ -6,8 +6,8 @@
     "created": "Erstellt!",
     "renamed": "Umbenannt!",
     "error": "Fehler",
-    "unexpected_error_generic": "An unexpected server error occurred. Please try again.",
-    "network_error_generic": "Unable to reach the server. Please check your connection and try again.",
+    "unexpected_error_generic": "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Versuchen Sie es erneut.",
+    "network_error_generic": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "session_expired_title": "Sitzung abgelaufen",
     "session_expired_message": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.",
     "auth_required_message": "Melden Sie sich an, um fortzufahren.",
@@ -124,7 +124,7 @@
     "command_unavailable": "Im aktuellen Kontext nicht verfügbar.",
     "command_requires_selection": "Wählen Sie zuerst ein oder mehrere Elemente aus.",
     "command_requires_one_selection": "Wählen Sie zuerst genau ein Element aus.",
-    "command_requires_editable_file": "Wähle zuerst eine Text- oder Code-Datei aus.",
+    "command_requires_editable_file": "Wählen Sie zuerst eine Text- oder Code-Datei aus.",
     "command_open_search": "Dateisuche fokussieren",
     "command_toggle_details": "Detailbereich umschalten",
     "command_toggle_trash": "Papierkorb umschalten",
@@ -193,5 +193,11 @@
     "help_concept_trash": "Der Papierkorb behält Elemente 30 Tage. Wiederherstellen legt sie nach Möglichkeit im ursprünglichen Ordner ab.",
     "warning": "Warnung",
     "saving": "Wird gespeichert…",
-    "action": "Aktion"
+    "action": "Aktion",
+    "try_again": "Erneut versuchen",
+    "session_expired_keep": "Melden Sie sich in einem neuen Tab wieder an. Diese Seite bleibt offen, Ihre Eingaben bleiben erhalten.",
+    "session_expired_leave": "Seite verlassen",
+    "session_restored": "Sie sind wieder angemeldet. Wiederholen Sie Ihren letzten Schritt.",
+    "root_folder_short": "Start",
+    "partial_result": "{done} von {total} erledigt. Nicht abgeschlossen:"
 }

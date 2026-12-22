@@ -4,8 +4,7 @@ function createSharedApp(config) {
     window.routeBaseUrl = baseUrl;
     window.csrfTokenName = csrfTokenName;
     window.csrfHash = csrfHash;
-    window.i18n = { t: (key, fallback) => translations[key] || fallback || key };
-    const t = (key, fallback = '', params = null) => {
+        const t = (key, fallback = '', params = null) => {
         let value = translations[key];
         if (typeof value !== 'string' || value.length === 0) {
             value = fallback || key;
@@ -17,6 +16,7 @@ function createSharedApp(config) {
         }
         return value;
     };
+    window.i18n = { t: (key, params) => t(key, '', params) };
 
     createApp({
         render: sharedAppTemplateRender,
@@ -601,12 +601,7 @@ function createSharedApp(config) {
                 return 'ri-file-line text-secondary';
             };
 
-            const formatSize = (b) => {
-                if (b === 0 || !b) return t('shared_none', '-');
-                const k = 1024, sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-                const i = Math.floor(Math.log(b) / Math.log(k));
-                return parseFloat((b / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-            };
+            const formatSize = (bytes) => bytes ? formatBytes(bytes, locale) : t('shared_none', '-');
             const formatDate = (t) => {
                 try {
                     return new Intl.DateTimeFormat(locale || 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(t * 1000));

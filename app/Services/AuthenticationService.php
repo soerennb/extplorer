@@ -78,6 +78,7 @@ final class AuthenticationService
             'remembered_login' => $remembered,
             'last_activity_ts' => time(),
         ]);
+        LogService::log('Login', '', $remembered ? 'Remembered device' : '', (string)$user['username']);
         return true;
     }
 
@@ -100,6 +101,7 @@ final class AuthenticationService
             'remembered_login' => false,
             'last_activity_ts' => time(),
         ]);
+        LogService::log('Login', '', 'Remote connection', $username);
     }
 
     public function revokeUserTokens(string $username): void
@@ -109,6 +111,7 @@ final class AuthenticationService
 
     public function logout(RequestInterface $request, ResponseInterface $response): void
     {
+        if (session('isLoggedIn')) LogService::log('Logout');
         \App\Services\ExternalAuth\ExternalSessionRegistry::revokeCurrent();
         (new RememberMeService($this->userModel))->forget($request, $response);
         StepUpAuthenticationService::clearGrant();

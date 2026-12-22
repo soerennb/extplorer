@@ -141,11 +141,7 @@ return function render(_ctx, _cache) {
             }
         };
 
-        const formatSize = (b) => {
-            const k=1024, s=['B','KB','MB','GB'];
-            const i=Math.floor(Math.log(b)/Math.log(k));
-            return parseFloat((b/Math.pow(k,i)).toFixed(2))+' '+s[i];
-        };
+        const formatSize = (bytes) => formatBytes(bytes, i18n.locale);
 
         return { open, versions, loading, restore, canRestore: hasPermission('write'), formatSize, t: (k) => i18n.t(k) };
     }

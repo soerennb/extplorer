@@ -29,6 +29,11 @@ const Api = {
             return '';
         }
 
+        if (payload.message_key && typeof window.i18n?.t === 'function') {
+            const text = window.i18n.t(payload.message_key, payload.message_params || {});
+            if (text && text !== payload.message_key) return text;
+        }
+
         const translationKeys = {
             current_password_incorrect: 'current_password_incorrect',
             admin_delegation_denied: 'admin_delegation_denied',
@@ -114,11 +119,16 @@ const Api = {
             const result = await Swal.fire({
                 icon: 'warning',
                 title: (window.i18n && i18n.t('step_up_title')) || 'Confirm your identity',
-                text: (window.i18n && i18n.t('step_up_description')) || 'Enter your current password and, when enabled, your authenticator code.',
                 html: `
-                    <input id="step-up-password" type="password" class="swal2-input" autocomplete="current-password" aria-label="${(window.i18n && i18n.t('current_password')) || 'Current password'}" placeholder="${(window.i18n && i18n.t('current_password')) || 'Current password'}">
-                    <input id="step-up-code" type="text" inputmode="numeric" class="swal2-input" autocomplete="one-time-code" maxlength="8" aria-label="${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}" placeholder="${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}">
+                    <div class="text-start">
+                        <p>${(window.i18n && i18n.t('step_up_description')) || 'Enter your current password and, when enabled, your authenticator code.'}</p>
+                        <label class="form-label" for="step-up-password">${(window.i18n && i18n.t('current_password')) || 'Current password'}</label>
+                        <input id="step-up-password" type="password" class="form-control mb-3" autocomplete="current-password">
+                        <label class="form-label" for="step-up-code">${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}</label>
+                        <input id="step-up-code" type="text" inputmode="numeric" class="form-control" autocomplete="one-time-code" maxlength="8">
+                    </div>
                 `,
+                didOpen: () => document.getElementById('step-up-password')?.focus(),
                 showCancelButton: true,
                 confirmButtonText: (window.i18n && i18n.t('step_up_confirm')) || 'Continue',
                 cancelButtonText: (window.i18n && i18n.t('cancel')) || 'Cancel',
@@ -228,17 +238,32 @@ const Api = {
             : (payload.login_url || 'login');
 
         if (window.Swal && typeof Swal.fire === 'function') {
+            const leave = () => { window.location.href = loginUrl; };
+            // Signing in happens in another tab, so nothing entered on this page is lost.
+            const resume = async () => {
+                if (!(await this.recoverCsrf()) || !this.sessionExpiredDialogOpen) return;
+                window.removeEventListener('focus', resume);
+                this.sessionExpiredDialogOpen = false;
+                Swal.exclusive = false;
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: i18n.t('session_restored'), showConfirmButton: false, timer: 5000 });
+            };
+            window.addEventListener('focus', resume);
             Swal.fire({
                 icon: 'warning',
                 title,
-                text: message,
+                text: (window.i18n && i18n.t('session_expired_keep')) || message,
                 confirmButtonText: confirmText,
+                showCancelButton: true,
+                cancelButtonText: (window.i18n && i18n.t('session_expired_leave')) || 'Leave this page',
                 allowOutsideClick: false,
                 allowEscapeKey: false,
-                showCancelButton: false
-            }).then(() => {
-                window.location.href = loginUrl;
-            });
+                preConfirm: () => {
+                    if (!window.open(loginUrl, '_blank')) leave();
+                    return false;
+                }
+            }).then((result) => { if (result.dismiss === 'cancel') leave(); });
+            // A message of the failed action must not replace this dialog.
+            Swal.exclusive = true;
             return;
         }
 
@@ -297,7 +322,8 @@ const Api = {
         try {
             const response = await fetch(this.route('api/profile/details'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
             this.refreshCsrfToken(response);
-        } catch (error) { /* The next request will report an unavailable connection. */ }
+            return response.ok;
+        } catch (error) { return false; /* The next request will report an unavailable connection. */ }
     },
     async request(endpoint, method, data = {}, stepUpToken = null, stepUpRetried = false, options = {}) {
         const { res, payload } = await this.serializeMutation(async () => {

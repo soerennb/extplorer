@@ -245,7 +245,7 @@ return function render(_ctx, _cache) {
             shareExpiresAt
               ? (_openBlock(), _createElementBlock("span", _hoisted_9, [
                   _cache[1] || (_cache[1] = _createElementVNode("i", { class: "ri-timer-line me-1" }, null, -1 /* CACHED */)),
-                  _createTextVNode(_toDisplayString(t('shared_expires', 'Expires')) + " " + _toDisplayString(shareExpiresDate), 1 /* TEXT */)
+                  _createTextVNode(_toDisplayString(t('shared_expires', 'Expires')) + " " + _toDisplayString(formatDate(shareExpiresDate)), 1 /* TEXT */)
                 ]))
               : (_openBlock(), _createElementBlock("span", _hoisted_10, [
                   _cache[2] || (_cache[2] = _createElementVNode("i", { class: "ri-infinity-line me-1" }, null, -1 /* CACHED */)),

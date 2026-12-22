@@ -118,6 +118,7 @@ class Login extends BaseController
                      }
 
                      if (!$validRecovery) {
+                         LogService::log('Login Failed', '', 'Wrong two-factor code', $username);
                          return redirect()->back()->withInput()->with('2fa_required', '1')->with('error', $loginMessages['login_invalid_2fa']);
                      }
                 }
@@ -138,6 +139,9 @@ class Login extends BaseController
 
             return $response;
         } else {
+            // An unknown name may be a password typed into the wrong field.
+            $known = $userModel->getUser($username) !== null;
+            LogService::log('Login Failed', '', $known ? 'Wrong password or blocked account' : 'Unknown username', $known ? $username : 'Public');
             return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
         }
     }

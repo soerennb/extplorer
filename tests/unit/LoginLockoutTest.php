@@ -46,6 +46,15 @@ final class LoginLockoutTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testSignInsAreRecordedWithoutUnknownNames(): void
+    {
+        $auth = new AuthenticationService();
+        $user = $auth->verifyPassword(null, 'alice', 'correct-password');
+        $this->assertTrue($auth->startLocalSession($user));
+        $entry = \App\Services\LogService::getLogs()[0];
+        $this->assertSame(['Login', 'alice'], [$entry['action'], $entry['user']]);
+    }
+
     public function testExpiredLockStartsANewFailureWindow(): void
     {
         $model = new UserModel();

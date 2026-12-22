@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Services\ApiErrorCatalog;
 use App\Services\ApiErrorResponder;
 use App\Services\PublicException;
 use CodeIgniter\API\ResponseTrait;
@@ -60,6 +61,12 @@ trait ApiResponseTrait
             'messages' => $publicMessages,
             'request_id' => $requestId,
         ];
+        $translation = ApiErrorCatalog::identify($rawMessage, $code)
+            ?? ($status >= 500 ? ['key' => 'unexpected_error_generic', 'params' => []] : null);
+        if ($translation !== null) {
+            $payload['message_key'] = $translation['key'];
+            if ($translation['params'] !== []) $payload['message_params'] = $translation['params'];
+        }
         if (is_array($messages) && isset($messages['action']) && is_string($messages['action'])) {
             $payload['action'] = $messages['action'];
         }

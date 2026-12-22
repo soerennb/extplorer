@@ -85,6 +85,8 @@ class FriendlyExceptionHandler implements ExceptionHandlerInterface
                 'error' => $message,
             ],
         ];
+        $translation = \App\Services\ApiErrorCatalog::identify($message);
+        if ($translation !== null) $payload['message_key'] = $translation['key'];
 
         if (ENVIRONMENT === 'development') {
             $payload['debug'] = [

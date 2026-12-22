@@ -611,13 +611,7 @@ return function render(_ctx, _cache) {
             return 'ri-file-line';
         };
 
-        const formatSize = (bytes) => {
-            if (!bytes) return '0 B';
-            const k = 1024;
-            const sizes = ['B','KB','MB','GB'];
-            const index = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
-            return `${parseFloat((bytes / Math.pow(k, index)).toFixed(2))} ${sizes[index]}`;
-        };
+        const formatSize = (bytes) => formatBytes(bytes || 0, i18n.locale);
 
         const statusLabel = (item) => {
             const labels = {

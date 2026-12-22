@@ -16,6 +16,32 @@ const AppDialogs = (() => {
         });
     };
     const showError = (error) => Swal.fire(i18n.t('error'), error.message, 'error');
+    /**
+     * Run a request for every entry and carry on after a failure.
+     * Returns what worked; failures are listed by name in one message.
+     */
+    const forEachEntry = async (items, send) => {
+        const done = [];
+        const failures = [];
+        for (const item of items) {
+            try { done.push({ item, result: await send(item) }); }
+            catch (error) {
+                failures.push({ name: item.name || item.path, error });
+                if (error.name === 'SessionExpiredError') break;
+            }
+        }
+        const report = () => {
+            if (items.length === 1) return showError(failures[0].error);
+            const rows = failures.slice(0, 10).map(({ name, error }) => `<li><strong>${escapeHtml(name)}</strong>: ${escapeHtml(error.message)}</li>`);
+            return Swal.fire({
+                icon: done.length ? 'warning' : 'error',
+                title: i18n.t('error'),
+                html: `<div class="text-start"><p>${escapeHtml(i18n.t('partial_result', { done: done.length, total: items.length }))}</p>`
+                    + `<ul class="mb-0">${rows.join('')}${failures.length > rows.length ? '<li>…</li>' : ''}</ul></div>`
+            });
+        };
+        return { done, failed: failures.length > 0, report };
+    };
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const confirmDialog = async (title, text, confirmButtonText, danger = false) => {
         const result = await Swal.fire({
@@ -139,5 +165,5 @@ const AppDialogs = (() => {
         });
         return Boolean(result.isConfirmed);
     };
-    return { i18nText, showToast, showError, escapeHtml, confirmDialog, showUndoToast, promptName, confirmRecursiveChange, conflictHandler };
+    return { i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, promptName, confirmRecursiveChange, conflictHandler };
 })();

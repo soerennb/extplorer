@@ -1,10 +1,20 @@
+/** Actions the server records, as offered in the filter. */
+const LOG_ACTIONS = [
+    'Login', 'Login Failed', 'Logout', 'Remote Login Failed', 'Use recovery code', 'Step-up authentication',
+    'Step-up authentication failed', 'Step-up authentication throttled', 'Change password', 'Enable 2FA', 'Disable 2FA', 'Upload',
+    'Upload (Chunked)', 'Save File', 'Restore Version', 'Create Directory', 'Move', 'Copy', 'Move to Trash', 'Restore from Trash',
+    'Permanent Delete', 'Empty Trash', 'Archive', 'Extract', 'Chmod', 'Chmod (Recursive)', 'Chown', 'Chown (Recursive)',
+    'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Add Mount',
+    'Update Mount', 'Remove Mount', 'Create WebDAV credential', 'Delete WebDAV credential', 'WebDAV Login', 'WebDAV Auth Failed',
+    'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings'
+];
 const AdminLogs = {
     mixins: [AdminShared],
     render: ((Vue) => {
 const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
 
-const _hoisted_1 = { class: "border rounded p-2 mb-2 bg-body-tertiary admin-log-filters" }
+const _hoisted_1 = ["onSubmit"]
 const _hoisted_2 = { class: "row g-2 align-items-end" }
 const _hoisted_3 = { class: "col-md-2" }
 const _hoisted_4 = {
@@ -17,79 +27,84 @@ const _hoisted_7 = {
   class: "form-label small mb-1",
   for: "adminLogsAction"
 }
-const _hoisted_8 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_9 = { class: "col-md-3" }
-const _hoisted_10 = {
+const _hoisted_8 = ["onUpdate:modelValue"]
+const _hoisted_9 = { value: "" }
+const _hoisted_10 = ["value"]
+const _hoisted_11 = { class: "col-md-3" }
+const _hoisted_12 = {
   class: "form-label small mb-1",
   for: "adminLogsPath"
 }
-const _hoisted_11 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_12 = { class: "col-md-2" }
-const _hoisted_13 = {
+const _hoisted_13 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_14 = { class: "col-md-2" }
+const _hoisted_15 = {
   class: "form-label small mb-1",
   for: "adminLogsFrom"
 }
-const _hoisted_14 = ["onUpdate:modelValue"]
-const _hoisted_15 = { class: "col-md-2" }
-const _hoisted_16 = {
+const _hoisted_16 = ["onUpdate:modelValue"]
+const _hoisted_17 = { class: "col-md-2" }
+const _hoisted_18 = {
   class: "form-label small mb-1",
   for: "adminLogsTo"
 }
-const _hoisted_17 = ["onUpdate:modelValue"]
-const _hoisted_18 = { class: "col-md-1 d-grid" }
-const _hoisted_19 = ["onClick", "disabled"]
-const _hoisted_20 = { class: "mt-2 d-flex flex-wrap gap-2" }
-const _hoisted_21 = ["onClick", "disabled"]
-const _hoisted_22 = ["onClick", "disabled", "title"]
-const _hoisted_23 = ["onClick", "disabled", "title"]
-const _hoisted_24 = {
+const _hoisted_19 = ["onUpdate:modelValue"]
+const _hoisted_20 = { class: "col-md-1 d-grid" }
+const _hoisted_21 = ["disabled"]
+const _hoisted_22 = { class: "mt-2 d-flex flex-wrap gap-2" }
+const _hoisted_23 = ["onClick", "disabled"]
+const _hoisted_24 = ["onClick", "disabled", "title"]
+const _hoisted_25 = ["onClick", "disabled", "title"]
+const _hoisted_26 = {
   key: 0,
   class: "align-self-center small text-muted"
 }
-const _hoisted_25 = {
+const _hoisted_27 = {
   key: 0,
   class: "alert alert-danger small"
 }
-const _hoisted_26 = {
+const _hoisted_28 = {
   key: 1,
   class: "text-muted small mb-2"
 }
-const _hoisted_27 = { class: "table-responsive admin-table-scroll" }
-const _hoisted_28 = { class: "table table-sm table-striped table-hover small align-middle admin-stack-table" }
-const _hoisted_29 = { class: "sticky-top bg-body" }
-const _hoisted_30 = ["data-label"]
-const _hoisted_31 = ["data-label"]
+const _hoisted_29 = { class: "table-responsive admin-table-scroll" }
+const _hoisted_30 = { class: "table table-sm table-striped table-hover small align-middle admin-stack-table" }
+const _hoisted_31 = { class: "sticky-top bg-body" }
 const _hoisted_32 = ["data-label"]
-const _hoisted_33 = ["data-label", "title"]
+const _hoisted_33 = ["data-label"]
 const _hoisted_34 = ["data-label"]
-const _hoisted_35 = {
+const _hoisted_35 = ["data-label", "title"]
+const _hoisted_36 = ["data-label"]
+const _hoisted_37 = {
   key: 0,
   class: "admin-stack-empty"
 }
-const _hoisted_36 = {
+const _hoisted_38 = {
   colspan: "5",
   class: "text-center text-muted py-5"
 }
-const _hoisted_37 = { class: "fw-semibold text-body" }
-const _hoisted_38 = { class: "small" }
-const _hoisted_39 = { class: "d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 small" }
-const _hoisted_40 = { class: "text-muted" }
-const _hoisted_41 = { class: "d-flex align-items-center gap-2" }
-const _hoisted_42 = {
+const _hoisted_39 = { class: "fw-semibold text-body" }
+const _hoisted_40 = { class: "small" }
+const _hoisted_41 = { class: "d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 small" }
+const _hoisted_42 = { class: "text-muted" }
+const _hoisted_43 = { class: "d-flex align-items-center gap-2" }
+const _hoisted_44 = {
   class: "mb-0",
   for: "adminLogsPageSize"
 }
-const _hoisted_43 = ["onUpdate:modelValue", "onChange"]
-const _hoisted_44 = ["value"]
-const _hoisted_45 = ["onClick", "disabled"]
-const _hoisted_46 = ["onClick", "disabled"]
+const _hoisted_45 = ["onUpdate:modelValue", "onChange"]
+const _hoisted_46 = ["value"]
+const _hoisted_47 = ["onClick", "disabled"]
+const _hoisted_48 = ["onClick", "disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, vModelText: _vModelText, withDirectives: _withDirectives, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelSelect: _vModelSelect } = _Vue
+    const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, vModelText: _vModelText, withDirectives: _withDirectives, renderList: _renderList, Fragment: _Fragment, openBlock: _openBlock, createElementBlock: _createElementBlock, vModelSelect: _vModelSelect, createCommentVNode: _createCommentVNode, withModifiers: _withModifiers } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
-      _createElementVNode("div", _hoisted_1, [
+      _createElementVNode("form", {
+        class: "border rounded p-2 mb-2 bg-body-tertiary admin-log-filters",
+        onSubmit: _withModifiers(applyLogFilters, ["prevent"])
+      }, [
         _createElementVNode("div", _hoisted_2, [
           _createElementVNode("div", _hoisted_3, [
             _createElementVNode("label", _hoisted_4, _toDisplayString(t('admin_logs_filter_user', 'User')), 1 /* TEXT */),
@@ -110,30 +125,31 @@ return function render(_ctx, _cache) {
           ]),
           _createElementVNode("div", _hoisted_6, [
             _createElementVNode("label", _hoisted_7, _toDisplayString(t('admin_logs_filter_action', 'Action')), 1 /* TEXT */),
-            _withDirectives(_createElementVNode("input", {
+            _withDirectives(_createElementVNode("select", {
               id: "adminLogsAction",
-              type: "text",
-              class: "form-control form-control-sm",
-              "onUpdate:modelValue": $event => ((logFilters.action) = $event),
-              placeholder: t('admin_logs_filter_action_placeholder', 'action')
-            }, null, 8 /* PROPS */, _hoisted_8), [
-              [
-                _vModelText,
-                logFilters.action,
-                void 0,
-                { trim: true }
-              ]
+              class: "form-select form-select-sm",
+              "onUpdate:modelValue": $event => ((logFilters.action_is) = $event)
+            }, [
+              _createElementVNode("option", _hoisted_9, _toDisplayString(t('admin_logs_action_all', 'All actions')), 1 /* TEXT */),
+              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(actionOptions, (action) => {
+                return (_openBlock(), _createElementBlock("option", {
+                  key: action.value,
+                  value: action.value
+                }, _toDisplayString(action.label), 9 /* TEXT, PROPS */, _hoisted_10))
+              }), 128 /* KEYED_FRAGMENT */))
+            ], 8 /* PROPS */, _hoisted_8), [
+              [_vModelSelect, logFilters.action_is]
             ])
           ]),
-          _createElementVNode("div", _hoisted_9, [
-            _createElementVNode("label", _hoisted_10, _toDisplayString(t('admin_logs_filter_path', 'Details contains')), 1 /* TEXT */),
+          _createElementVNode("div", _hoisted_11, [
+            _createElementVNode("label", _hoisted_12, _toDisplayString(t('admin_logs_filter_path', 'Details contains')), 1 /* TEXT */),
             _withDirectives(_createElementVNode("input", {
               id: "adminLogsPath",
               type: "text",
               class: "form-control form-control-sm",
               "onUpdate:modelValue": $event => ((logFilters.path_contains) = $event),
               placeholder: t('admin_logs_filter_path_placeholder', 'path or event detail')
-            }, null, 8 /* PROPS */, _hoisted_11), [
+            }, null, 8 /* PROPS */, _hoisted_13), [
               [
                 _vModelText,
                 logFilters.path_contains,
@@ -142,68 +158,71 @@ return function render(_ctx, _cache) {
               ]
             ])
           ]),
-          _createElementVNode("div", _hoisted_12, [
-            _createElementVNode("label", _hoisted_13, _toDisplayString(t('admin_logs_filter_from', 'From')), 1 /* TEXT */),
+          _createElementVNode("div", _hoisted_14, [
+            _createElementVNode("label", _hoisted_15, _toDisplayString(t('admin_logs_filter_from', 'From')), 1 /* TEXT */),
             _withDirectives(_createElementVNode("input", {
               id: "adminLogsFrom",
               type: "date",
               class: "form-control form-control-sm",
               "onUpdate:modelValue": $event => ((logFilters.date_from) = $event)
-            }, null, 8 /* PROPS */, _hoisted_14), [
+            }, null, 8 /* PROPS */, _hoisted_16), [
               [_vModelText, logFilters.date_from]
             ])
           ]),
-          _createElementVNode("div", _hoisted_15, [
-            _createElementVNode("label", _hoisted_16, _toDisplayString(t('admin_logs_filter_to', 'To')), 1 /* TEXT */),
+          _createElementVNode("div", _hoisted_17, [
+            _createElementVNode("label", _hoisted_18, _toDisplayString(t('admin_logs_filter_to', 'To')), 1 /* TEXT */),
             _withDirectives(_createElementVNode("input", {
               id: "adminLogsTo",
               type: "date",
               class: "form-control form-control-sm",
               "onUpdate:modelValue": $event => ((logFilters.date_to) = $event)
-            }, null, 8 /* PROPS */, _hoisted_17), [
+            }, null, 8 /* PROPS */, _hoisted_19), [
               [_vModelText, logFilters.date_to]
             ])
           ]),
-          _createElementVNode("div", _hoisted_18, [
+          _createElementVNode("div", _hoisted_20, [
             _createElementVNode("button", {
+              type: "submit",
               class: "btn btn-primary btn-sm",
-              onClick: applyLogFilters,
               disabled: isLoadingLogs
-            }, _toDisplayString(isLoadingLogs ? '…' : t('admin_logs_apply', 'Apply')), 9 /* TEXT, PROPS */, _hoisted_19)
+            }, _toDisplayString(isLoadingLogs ? '…' : t('admin_logs_apply', 'Apply')), 9 /* TEXT, PROPS */, _hoisted_21)
           ])
         ]),
-        _createElementVNode("div", _hoisted_20, [
+        _createElementVNode("div", _hoisted_22, [
           _createElementVNode("button", {
+            type: "button",
             class: "btn btn-outline-secondary btn-sm",
             onClick: resetLogFilters,
             disabled: isLoadingLogs
-          }, _toDisplayString(t('admin_logs_reset', 'Reset')), 9 /* TEXT, PROPS */, _hoisted_21),
+          }, _toDisplayString(t('admin_logs_reset', 'Reset')), 9 /* TEXT, PROPS */, _hoisted_23),
           _createElementVNode("button", {
+            type: "button",
             class: "btn btn-outline-secondary btn-sm",
             onClick: $event => (exportLogs('json')),
             disabled: isLoadingLogs || exportingLogs || logsMeta.total === 0,
             title: t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')
-          }, _toDisplayString(exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON')), 9 /* TEXT, PROPS */, _hoisted_22),
+          }, _toDisplayString(exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON')), 9 /* TEXT, PROPS */, _hoisted_24),
           _createElementVNode("button", {
+            type: "button",
             class: "btn btn-outline-secondary btn-sm",
             onClick: $event => (exportLogs('csv')),
             disabled: isLoadingLogs || exportingLogs || logsMeta.total === 0,
             title: t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')
-          }, _toDisplayString(exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV')), 9 /* TEXT, PROPS */, _hoisted_23),
+          }, _toDisplayString(exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV')), 9 /* TEXT, PROPS */, _hoisted_25),
           (logsMeta.total > 0)
-            ? (_openBlock(), _createElementBlock("span", _hoisted_24, _toDisplayString(t('admin_logs_export_scope', 'Exports all {count} matching entries.', { count: logsMeta.total })), 1 /* TEXT */))
+            ? (_openBlock(), _createElementBlock("span", _hoisted_26, _toDisplayString(t('admin_logs_export_scope', 'Exports all {count} matching entries.', { count: logsMeta.total })), 1 /* TEXT */))
             : _createCommentVNode("v-if", true)
         ])
-      ]),
+      ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_1),
       error
-        ? (_openBlock(), _createElementBlock("div", _hoisted_25, _toDisplayString(error), 1 /* TEXT */))
+        ? (_openBlock(), _createElementBlock("div", _hoisted_27, _toDisplayString(error), 1 /* TEXT */))
         : _createCommentVNode("v-if", true),
       isLoadingLogs
-        ? (_openBlock(), _createElementBlock("div", _hoisted_26, _toDisplayString(t('admin_logs_loading', 'Loading logs…')), 1 /* TEXT */))
+        ? (_openBlock(), _createElementBlock("div", _hoisted_28, _toDisplayString(t('admin_logs_loading', 'Loading logs…')), 1 /* TEXT */))
         : _createCommentVNode("v-if", true),
-      _createElementVNode("div", _hoisted_27, [
-        _createElementVNode("table", _hoisted_28, [
-          _createElementVNode("thead", _hoisted_29, [
+      _createElementVNode("div", _hoisted_29, [
+        _createElementVNode("table", _hoisted_30, [
+          _createElementVNode("thead", _hoisted_31, [
             _createElementVNode("tr", null, [
               _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_date', 'Date')), 1 /* TEXT */),
               _createElementVNode("th", null, _toDisplayString(t('admin_logs_col_user', 'User')), 1 /* TEXT */),
@@ -218,38 +237,38 @@ return function render(_ctx, _cache) {
                 _createElementVNode("td", {
                   class: "text-nowrap",
                   "data-label": t('admin_logs_col_date', 'Date')
-                }, _toDisplayString(formatDate(log.timestamp)), 9 /* TEXT, PROPS */, _hoisted_30),
-                _createElementVNode("td", { "data-label": t('admin_logs_col_user', 'User') }, _toDisplayString(log.user), 9 /* TEXT, PROPS */, _hoisted_31),
+                }, _toDisplayString(formatDate(log.timestamp)), 9 /* TEXT, PROPS */, _hoisted_32),
+                _createElementVNode("td", { "data-label": t('admin_logs_col_user', 'User') }, _toDisplayString(log.user), 9 /* TEXT, PROPS */, _hoisted_33),
                 _createElementVNode("td", { "data-label": t('admin_logs_col_action', 'Action') }, [
-                  _createElementVNode("strong", null, _toDisplayString(log.action), 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_32),
+                  _createElementVNode("strong", null, _toDisplayString(actionLabel(log.action)), 1 /* TEXT */)
+                ], 8 /* PROPS */, _hoisted_34),
                 _createElementVNode("td", {
                   class: "text-truncate admin-log-path",
                   "data-label": t('admin_logs_col_path', 'Details'),
-                  title: log.path
-                }, _toDisplayString(log.path), 9 /* TEXT, PROPS */, _hoisted_33),
-                _createElementVNode("td", { "data-label": t('admin_logs_col_ip', 'IP') }, _toDisplayString(log.ip), 9 /* TEXT, PROPS */, _hoisted_34)
+                  title: logDetails(log)
+                }, _toDisplayString(logDetails(log)), 9 /* TEXT, PROPS */, _hoisted_35),
+                _createElementVNode("td", { "data-label": t('admin_logs_col_ip', 'IP') }, _toDisplayString(log.ip), 9 /* TEXT, PROPS */, _hoisted_36)
               ]))
             }), 128 /* KEYED_FRAGMENT */)),
             (logs.length === 0 && !isLoadingLogs)
-              ? (_openBlock(), _createElementBlock("tr", _hoisted_35, [
-                  _createElementVNode("td", _hoisted_36, [
+              ? (_openBlock(), _createElementBlock("tr", _hoisted_37, [
+                  _createElementVNode("td", _hoisted_38, [
                     _cache[0] || (_cache[0] = _createElementVNode("i", {
                       class: "ri-inbox-line d-block fs-3 mb-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
-                    _createElementVNode("div", _hoisted_37, _toDisplayString(hasActiveFilters ? t('admin_logs_empty', 'No log entries match your filters.') : t('admin_logs_empty_unfiltered', 'No audit activity has been recorded yet.')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_38, _toDisplayString(hasActiveFilters ? t('admin_logs_empty_filtered_hint', 'Adjust or reset the filters to broaden the audit search.') : t('admin_logs_empty_unfiltered_hint', 'Activity will appear here after users sign in, change files, share items, or update settings.')), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_39, _toDisplayString(hasActiveFilters ? t('admin_logs_empty', 'No log entries match your filters.') : t('admin_logs_empty_unfiltered', 'No audit activity has been recorded yet.')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_40, _toDisplayString(hasActiveFilters ? t('admin_logs_empty_filtered_hint', 'Adjust or reset the filters to broaden the audit search.') : t('admin_logs_empty_unfiltered_hint', 'Activity will appear here after users sign in, change files, share items, or update settings.')), 1 /* TEXT */)
                   ])
                 ]))
               : _createCommentVNode("v-if", true)
           ])
         ])
       ]),
-      _createElementVNode("div", _hoisted_39, [
-        _createElementVNode("div", _hoisted_40, _toDisplayString(t('admin_logs_paging', 'Showing page {page} of {totalPages} ({total} total)', { page: logsMeta.page, totalPages: logsMeta.totalPages, total: logsMeta.total })), 1 /* TEXT */),
-        _createElementVNode("div", _hoisted_41, [
-          _createElementVNode("label", _hoisted_42, _toDisplayString(t('admin_logs_page_size', 'Page size')), 1 /* TEXT */),
+      _createElementVNode("div", _hoisted_41, [
+        _createElementVNode("div", _hoisted_42, _toDisplayString(t('admin_logs_paging', 'Showing page {page} of {totalPages} ({total} total)', { page: logsMeta.page, totalPages: logsMeta.totalPages, total: logsMeta.total })), 1 /* TEXT */),
+        _createElementVNode("div", _hoisted_43, [
+          _createElementVNode("label", _hoisted_44, _toDisplayString(t('admin_logs_page_size', 'Page size')), 1 /* TEXT */),
           _withDirectives(_createElementVNode("select", {
             id: "adminLogsPageSize",
             class: "form-select form-select-sm select-auto-width",
@@ -260,9 +279,9 @@ return function render(_ctx, _cache) {
               return (_openBlock(), _createElementBlock("option", {
                 key: size,
                 value: size
-              }, _toDisplayString(size), 9 /* TEXT, PROPS */, _hoisted_44))
+              }, _toDisplayString(size), 9 /* TEXT, PROPS */, _hoisted_46))
             }), 128 /* KEYED_FRAGMENT */))
-          ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_43), [
+          ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_45), [
             [
               _vModelSelect,
               logsMeta.pageSize,
@@ -274,12 +293,12 @@ return function render(_ctx, _cache) {
             class: "btn btn-outline-secondary btn-sm",
             onClick: $event => (changeLogsPage(-1)),
             disabled: isLoadingLogs || logsMeta.page <= 1
-          }, _toDisplayString(t('prev', 'Prev')), 9 /* TEXT, PROPS */, _hoisted_45),
+          }, _toDisplayString(t('prev', 'Prev')), 9 /* TEXT, PROPS */, _hoisted_47),
           _createElementVNode("button", {
             class: "btn btn-outline-secondary btn-sm",
             onClick: $event => (changeLogsPage(1)),
             disabled: isLoadingLogs || logsMeta.page >= logsMeta.totalPages
-          }, _toDisplayString(t('next', 'Next')), 9 /* TEXT, PROPS */, _hoisted_46)
+          }, _toDisplayString(t('next', 'Next')), 9 /* TEXT, PROPS */, _hoisted_48)
         ])
       ])
     ]))
@@ -290,7 +309,7 @@ return function render(_ctx, _cache) {
         return {
             logs: [],
             logsMeta: { total: 0, page: 1, pageSize: 50, totalPages: 1 },
-            logFilters: { user: '', action: '', path_contains: '', date_from: '', date_to: '' },
+            logFilters: { user: '', action_is: '', path_contains: '', date_from: '', date_to: '' },
             logPageSizeOptions: [25, 50, 100, 200],
             isLoadingLogs: false,
             exportingLogs: false,
@@ -301,11 +320,23 @@ return function render(_ctx, _cache) {
         this.loadLogs();
     },
     computed: {
+        actionOptions() {
+            return LOG_ACTIONS.map((value) => ({ value, label: this.actionLabel(value) }))
+                .sort((a, b) => a.label.localeCompare(b.label, i18n.locale));
+        },
         hasActiveFilters() {
             return Object.values(this.logFilters).some((value) => String(value || '').trim() !== '');
         }
     },
     methods: {
+        /** Events without a translation, such as those of an identity provider, keep their recorded name. */
+        actionLabel(action) {
+            const name = String(action || '');
+            return LOG_ACTIONS.includes(name) ? this.t('log_action_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, ''), name) : name;
+        },
+        logDetails(log) {
+            return [log.path, log.details].filter(Boolean).join(' · ');
+        },
         async loadLogs() {
             this.isLoadingLogs = true;
             this.error = null;
@@ -334,7 +365,7 @@ return function render(_ctx, _cache) {
             this.loadLogs();
         },
         resetLogFilters() {
-            this.logFilters = { user: '', action: '', path_contains: '', date_from: '', date_to: '' };
+            this.logFilters = { user: '', action_is: '', path_contains: '', date_from: '', date_to: '' };
             this.logsMeta.page = 1;
             this.loadLogs();
         },
@@ -390,7 +421,7 @@ return function render(_ctx, _cache) {
                     date,
                     log.user ?? '',
                     log.action ?? '',
-                    log.path ?? '',
+                    this.logDetails(log),
                     log.ip ?? ''
                 ];
             });

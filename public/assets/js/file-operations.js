@@ -1,7 +1,7 @@
 /** Changes to files and folders. Operations work on the current selection. */
 function useFileOperations(reload) {
     const { onMounted } = Vue;
-    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError, conflictHandler } = AppDialogs;
+    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError, forEachEntry, conflictHandler } = AppDialogs;
     let diffModal = null;
     onMounted(() => { diffModal = new bootstrap.Modal(document.getElementById('diffModal')); });
 
@@ -84,24 +84,22 @@ function useFileOperations(reload) {
             i18n.t('confirm_move_trash_button')
         );
         if (!confirmed) return;
-        try {
-            const trashIds = [];
-            for (const f of store.selectedItems) {
-                const res = await Api.post('rm', { path: f.path });
-                if (res && res.trash_id) trashIds.push(res.trash_id);
-            }
-            reload();
+        const { done, failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('rm', { path: item.path }));
+        await reload();
+        store.refreshTree();
+        store.selectedItems = [];
+        store.selectionMode = false;
+        const undo = async () => {
+            const { failed: undoFailed, report: reportUndo } = await forEachEntry(
+                done.filter(({ result }) => result?.trash_id).map(({ item, result }) => ({ name: item.name, id: result.trash_id })),
+                ({ id }) => Api.post('trash/restore', { id })
+            );
+            await reload();
             store.refreshTree();
-            store.selectedItems = [];
-            store.selectionMode = false;
-            if (trashIds.length) {
-                showUndoToast(i18nText('moved_to_trash', 'Moved to Recycle Bin.'), async () => {
-                    for (const id of trashIds) await Api.post('trash/restore', { id });
-                    await reload();
-                    store.refreshTree();
-                });
-            }
-        } catch (e) { showError(e); }
+            if (undoFailed) reportUndo();
+        };
+        if (failed) await report();
+        if (done.some(({ result }) => result?.trash_id)) showUndoToast(i18nText('moved_to_trash', 'Moved to Recycle Bin.'), undo);
     };
 
     const renameSelected = async () => {

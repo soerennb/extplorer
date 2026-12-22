@@ -6,8 +6,8 @@
     "created": "Vytvorené!",
     "renamed": "Prenesené!",
     "error": "Chyba",
-    "unexpected_error_generic": "Vyskytla sa neočakávaná chyba servera. Skúste to prosím znovu.",
-    "network_error_generic": "Nie je možné dosiahnuť server. Skontrolujte prosím vaše pripojenie a skúste znovu.",
+    "unexpected_error_generic": "Na serveri nastala neočakávaná chyba. Skúste to znova.",
+    "network_error_generic": "Server je nedostupný. Skontrolujte pripojenie a skúste to znova.",
     "session_expired_title": "Relácia vypršala",
     "session_expired_message": "Vaša relácia vypršala. Prihláste sa znovu, aby ste mohli pokračovať.",
     "auth_required_message": "Ak chcete pokračovať, prihláste sa.",
@@ -193,5 +193,11 @@
     "help_concept_trash": "Kôš uchováva položky 30 dní. Obnovenie ich vráti do pôvodného priečinka, ak je to možné.",
     "warning": "Upozornenie",
     "saving": "Ukladá sa…",
-    "action": "Akcia"
+    "action": "Akcia",
+    "try_again": "Skúsiť znova",
+    "session_expired_keep": "Prihláste sa znova na novej karte. Táto stránka zostane otvorená a zadané údaje sa zachovajú.",
+    "session_expired_leave": "Opustiť stránku",
+    "session_restored": "Opäť ste prihlásený. Zopakujte posledný krok.",
+    "root_folder_short": "Koreň",
+    "partial_result": "Hotové: {done} z {total}. Nedokončené:"
 }

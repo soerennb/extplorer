@@ -41,7 +41,7 @@
     "password_optional": "Password (Optional)",
     "password_protected": "Password Protected",
     "step_up_title": "Confirm your identity",
-    "step_up_description": "Enter your current password and, when enabled, your authenticator code. This confirmation remains valid for 10 minutes.",
+    "step_up_description": "This change affects security. Enter your current password and, when enabled, your authenticator code. The confirmation remains valid for 10 minutes.",
     "step_up_confirm": "Continue",
     "step_up_password_required": "Current password is required.",
     "webdav_credentials": "WebDAV App Passwords",

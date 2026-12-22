@@ -239,8 +239,8 @@ final class ApiFileController extends ApiBaseController
         try {
             $username = session('username');
             $trashService = new \App\Services\TrashService($username);
-            $trashService->restore($id, $this->fs);
-            LogService::log('Restore from Trash', $id);
+            $restoredPath = $trashService->restore($id, $this->fs);
+            LogService::log('Restore from Trash', $restoredPath);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
             return $this->failWith($e);
@@ -259,8 +259,7 @@ final class ApiFileController extends ApiBaseController
         try {
             $username = session('username');
             $trashService = new \App\Services\TrashService($username);
-            $trashService->deletePermanently($id);
-            LogService::log('Permanent Delete', $id);
+            LogService::log('Permanent Delete', $trashService->deletePermanently($id) ?? $id);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
             return $this->failWith($e);

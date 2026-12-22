@@ -1,5 +1,5 @@
 function useTrash(selectedTargetSummary, closeOffcanvas) {
-    const { showToast, confirmDialog, showError } = AppDialogs;
+    const { showToast, confirmDialog, showError, forEachEntry } = AppDialogs;
     const toggleTrash = () => {
         if (store.isTrashMode) {
             store.exitTrash();
@@ -13,11 +13,10 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         if (!store.selectedItems.length) return;
         try {
             store.isLoading = true;
-            for (const item of store.selectedItems) {
-                await Api.post('trash/restore', { id: item.id });
-            }
-            store.loadTrash();
-            Swal.fire(i18n.t('restored') || 'Restored', '', 'success');
+            const { failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/restore', { id: item.id }));
+            await store.loadTrash();
+            if (failed) report();
+            else showToast(i18n.t('restored') || 'Restored');
         } catch(e) { showError(e); }
         finally { store.isLoading = false; }
     };
@@ -48,10 +47,9 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         if (!confirmed) return;
         try {
             store.isLoading = true;
-            for (const item of store.selectedItems) {
-                await Api.post('trash/delete', { id: item.id });
-            }
-            store.loadTrash();
+            const { failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/delete', { id: item.id }));
+            await store.loadTrash();
+            if (failed) report();
         } catch(e) { showError(e); }
         finally { store.isLoading = false; }
     };

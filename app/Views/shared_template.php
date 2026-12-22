@@ -14,7 +14,7 @@
                         <i class="ri-shield-check-line me-1"></i>{{ shareModeLabel }}
                     </span>
                     <span v-if="shareExpiresAt" class="badge shared-meta-pill">
-                        <i class="ri-timer-line me-1"></i>{{ t('shared_expires', 'Expires') }} {{ shareExpiresDate }}
+                        <i class="ri-timer-line me-1"></i>{{ t('shared_expires', 'Expires') }} {{ formatDate(shareExpiresDate) }}
                     </span>
                     <span v-else class="badge shared-meta-pill">
                         <i class="ri-infinity-line me-1"></i>{{ t('shared_no_expiry', 'No expiry') }}

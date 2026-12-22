@@ -46,6 +46,7 @@
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-upload-client.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/store.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/format.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/FileTree.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/app-render.js?v=' . config('App')->version) ?>"></script>

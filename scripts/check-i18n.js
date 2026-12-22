@@ -8,6 +8,10 @@ const sourceDir = path.join(root, 'resources', 'i18n');
 const outputDir = path.join(root, 'public', 'assets', 'i18n');
 const manifestPath = path.join(sourceDir, 'locales.json');
 const fallbackLocale = 'en';
+// Names and sample values that read the same in every language.
+const sameInEveryLanguage = new Set(['app_name', 'login_tag_mounts_webdav', 'admin_settings_email_protocol_mail',
+    'admin_settings_mounts_remote_allowlist_placeholder', 'admin_settings_mounts_allowlist_placeholder',
+    'admin_settings_remote_endpoint_allowlist_placeholder']);
 const placeholderPattern = /\{[A-Za-z0-9_]+\}/g;
 
 let failed = false;
@@ -122,6 +126,9 @@ for (const locale of locales) {
     for (const key of referenceKeys) {
         if (!Object.prototype.hasOwnProperty.call(messages, key)) {
             continue;
+        }
+        if (locale !== fallbackLocale && messages[key] === reference[key] && /\S\s+\S/.test(reference[key]) && !sameInEveryLanguage.has(key)) {
+            fail(`${locale}.${key} is still the English text`);
         }
         const expected = placeholders(reference[key]).join(',');
         const actual = placeholders(messages[key]).join(',');

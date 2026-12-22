@@ -253,6 +253,7 @@
     <script src="<?= base_url('assets/js/bootstrap.bundle.min.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/shared-render.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/format.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/shared.js?v=' . config('App')->version) ?>"></script>
     <script <?= csp_script_nonce() ?>>
         createSharedApp({
@@ -270,7 +271,7 @@
             shareTitle: <?= json_encode($shareTitle, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             shareModeLabel: <?= json_encode($shareModeLabel, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             shareExpiresAt: <?= json_encode((bool)$shareExpiresAt) ?>,
-            shareExpiresDate: <?= json_encode($shareExpiresAt ? date('Y-m-d', (int)$shareExpiresAt) : '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            shareExpiresDate: <?= json_encode($shareExpiresAt ? (int)$shareExpiresAt : 0) ?>,
             shareSender: <?= json_encode($shareSender, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             shareCreatedBy: <?= json_encode($shareCreatedBy, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             filename: <?= json_encode($filename ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,

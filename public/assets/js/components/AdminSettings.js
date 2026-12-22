@@ -1,3 +1,12 @@
+/** Limits of the number fields as in SettingsInputPolicy, by settings tab. */
+const SETTINGS_NUMBER_FIELDS = {
+    email: { smtp_port: [1, 65535] },
+    transfers: { default_transfer_expiry: [1, 365], transfer_max_expiry_days: [1, 365] },
+    sharing: { share_default_expiry_days: [1, 365], share_max_expiry_days: [1, 365], share_upload_quota_mb: [0, 1024000], share_upload_max_files: [0, 100000] },
+    governance: { upload_max_file_mb: [0, 10240], quota_per_user_mb: [0, 102400] },
+    security: { session_idle_timeout_minutes: [0, 1440] },
+    logging: { log_retention_count: [100, 20000] }
+};
 const AdminSettings = {
     mixins: [AdminShared],
     props: {
@@ -40,7 +49,7 @@ const AdminSettings = {
                 </div>
             </div>
 
-            <form @submit.prevent="saveSettings">
+            <form novalidate @submit.prevent="saveSettings">
                 <div v-if="settingsTab === 'email'" role="tabpanel" :id="'adminSettingsPanel-email'" :aria-labelledby="'adminSettingsTab-email'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_email_heading', 'Email Configuration') }}</h2>
                     <div v-if="emailProtocolUnavailable" class="alert alert-warning small">
@@ -87,7 +96,8 @@ const AdminSettings = {
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminSmtpPort">{{ t('admin_settings_email_port', 'Port') }}</label>
-                            <input id="adminSmtpPort" name="smtp_port" type="number" class="form-control form-control-sm" v-model.number="settings.smtp_port" :aria-label="t('admin_settings_email_port', 'Port')" :placeholder="t('admin_settings_email_port_placeholder', '587')">
+                            <input id="adminSmtpPort" name="smtp_port" type="number" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.smtp_port }" :aria-invalid="fieldErrors.smtp_port ? 'true' : null" aria-describedby="settingsError-smtp_port" v-model.number="settings.smtp_port" :aria-label="t('admin_settings_email_port', 'Port')" :placeholder="t('admin_settings_email_port_placeholder', '587')">
+                            <div v-if="fieldErrors.smtp_port" class="invalid-feedback" id="settingsError-smtp_port">{{ fieldErrors.smtp_port }}</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold" for="adminSmtpUser">{{ t('admin_settings_email_username', 'Username') }}</label>
@@ -133,12 +143,14 @@ const AdminSettings = {
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminTransferDefaultExpiry">{{ t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)') }}</label>
-                            <input id="adminTransferDefaultExpiry" name="default_transfer_expiry" type="number" min="1" class="form-control form-control-sm" v-model.number="settings.default_transfer_expiry" :aria-label="t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')">
+                            <input id="adminTransferDefaultExpiry" name="default_transfer_expiry" type="number" min="1" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.default_transfer_expiry }" :aria-invalid="fieldErrors.default_transfer_expiry ? 'true' : null" aria-describedby="settingsError-default_transfer_expiry" v-model.number="settings.default_transfer_expiry" :aria-label="t('admin_settings_transfers_default_expiry', 'Default Expiry (Days)')">
+                            <div v-if="fieldErrors.default_transfer_expiry" class="invalid-feedback" id="settingsError-default_transfer_expiry">{{ fieldErrors.default_transfer_expiry }}</div>
                             <div class="form-text">{{ t('admin_settings_transfers_default_expiry_hint', 'Used when no expiry is provided.') }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminTransferMaxExpiry">{{ t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)') }}</label>
-                            <input id="adminTransferMaxExpiry" name="transfer_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.transfer_max_expiry_days" :aria-label="t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')">
+                            <input id="adminTransferMaxExpiry" name="transfer_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.transfer_max_expiry_days }" :aria-invalid="fieldErrors.transfer_max_expiry_days ? 'true' : null" aria-describedby="settingsError-transfer_max_expiry_days" v-model.number="settings.transfer_max_expiry_days" :aria-label="t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')">
+                            <div v-if="fieldErrors.transfer_max_expiry_days" class="invalid-feedback" id="settingsError-transfer_max_expiry_days">{{ fieldErrors.transfer_max_expiry_days }}</div>
                             <div class="form-text">{{ t('admin_settings_transfers_max_expiry_hint', 'Upper bound for all transfers.') }}</div>
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
@@ -155,12 +167,14 @@ const AdminSettings = {
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminShareDefaultExpiry">{{ t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)') }}</label>
-                            <input id="adminShareDefaultExpiry" name="share_default_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_default_expiry_days" :aria-label="t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')">
+                            <input id="adminShareDefaultExpiry" name="share_default_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.share_default_expiry_days }" :aria-invalid="fieldErrors.share_default_expiry_days ? 'true' : null" aria-describedby="settingsError-share_default_expiry_days" v-model.number="settings.share_default_expiry_days" :aria-label="t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')">
+                            <div v-if="fieldErrors.share_default_expiry_days" class="invalid-feedback" id="settingsError-share_default_expiry_days">{{ fieldErrors.share_default_expiry_days }}</div>
                             <div class="form-text">{{ t('admin_settings_sharing_default_expiry_hint', 'Preselected for new links.') }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminShareMaxExpiry">{{ t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)') }}</label>
-                            <input id="adminShareMaxExpiry" name="share_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_max_expiry_days" :aria-label="t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')">
+                            <input id="adminShareMaxExpiry" name="share_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.share_max_expiry_days }" :aria-invalid="fieldErrors.share_max_expiry_days ? 'true' : null" aria-describedby="settingsError-share_max_expiry_days" v-model.number="settings.share_max_expiry_days" :aria-label="t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')">
+                            <div v-if="fieldErrors.share_max_expiry_days" class="invalid-feedback" id="settingsError-share_max_expiry_days">{{ fieldErrors.share_max_expiry_days }}</div>
                             <div class="form-text">{{ t('admin_settings_sharing_max_expiry_hint', 'Applies to links with an expiry date. Turn on "Require Expiry" to rule out links without one.') }}</div>
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
@@ -205,12 +219,14 @@ const AdminSettings = {
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small fw-bold" for="adminShareQuotaMb">{{ t('admin_settings_sharing_quota_mb', 'Total Quota (MB)') }}</label>
-                            <input id="adminShareQuotaMb" name="share_upload_quota_mb" type="number" min="0" max="1024000" class="form-control form-control-sm" v-model.number="settings.share_upload_quota_mb" :aria-label="t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')">
+                            <input id="adminShareQuotaMb" name="share_upload_quota_mb" type="number" min="0" max="1024000" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.share_upload_quota_mb }" :aria-invalid="fieldErrors.share_upload_quota_mb ? 'true' : null" aria-describedby="settingsError-share_upload_quota_mb" v-model.number="settings.share_upload_quota_mb" :aria-label="t('admin_settings_sharing_quota_mb', 'Total Quota (MB)')">
+                            <div v-if="fieldErrors.share_upload_quota_mb" class="invalid-feedback" id="settingsError-share_upload_quota_mb">{{ fieldErrors.share_upload_quota_mb }}</div>
                             <div class="form-text">{{ t('admin_settings_sharing_quota_mb_hint', '0 disables the quota.') }}</div>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label small fw-bold" for="adminShareMaxFiles">{{ t('admin_settings_sharing_max_files', 'Max Files') }}</label>
-                            <input id="adminShareMaxFiles" name="share_upload_max_files" type="number" min="0" max="100000" class="form-control form-control-sm" v-model.number="settings.share_upload_max_files" :aria-label="t('admin_settings_sharing_max_files', 'Max Files')">
+                            <input id="adminShareMaxFiles" name="share_upload_max_files" type="number" min="0" max="100000" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.share_upload_max_files }" :aria-invalid="fieldErrors.share_upload_max_files ? 'true' : null" aria-describedby="settingsError-share_upload_max_files" v-model.number="settings.share_upload_max_files" :aria-label="t('admin_settings_sharing_max_files', 'Max Files')">
+                            <div v-if="fieldErrors.share_upload_max_files" class="invalid-feedback" id="settingsError-share_upload_max_files">{{ fieldErrors.share_upload_max_files }}</div>
                             <div class="form-text">{{ t('admin_settings_sharing_max_files_hint', '0 disables the file-count limit.') }}</div>
                         </div>
                     </div>
@@ -221,12 +237,14 @@ const AdminSettings = {
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminUploadMaxFileMb">{{ t('admin_settings_governance_max_upload', 'Max Upload Size (MB)') }}</label>
-                            <input id="adminUploadMaxFileMb" name="upload_max_file_mb" type="number" min="0" max="10240" class="form-control form-control-sm" v-model.number="settings.upload_max_file_mb" :aria-label="t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')">
+                            <input id="adminUploadMaxFileMb" name="upload_max_file_mb" type="number" min="0" max="10240" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.upload_max_file_mb }" :aria-invalid="fieldErrors.upload_max_file_mb ? 'true' : null" aria-describedby="settingsError-upload_max_file_mb" v-model.number="settings.upload_max_file_mb" :aria-label="t('admin_settings_governance_max_upload', 'Max Upload Size (MB)')">
+                            <div v-if="fieldErrors.upload_max_file_mb" class="invalid-feedback" id="settingsError-upload_max_file_mb">{{ fieldErrors.upload_max_file_mb }}</div>
                             <div class="form-text">{{ t('admin_settings_governance_max_upload_hint', '0 disables the limit. Applies to single and chunked uploads.') }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminQuotaPerUserMb">{{ t('admin_settings_governance_quota', 'Per-User Quota (MB)') }}</label>
-                            <input id="adminQuotaPerUserMb" name="quota_per_user_mb" type="number" min="0" max="102400" class="form-control form-control-sm" v-model.number="settings.quota_per_user_mb" :aria-label="t('admin_settings_governance_quota', 'Per-User Quota (MB)')">
+                            <input id="adminQuotaPerUserMb" name="quota_per_user_mb" type="number" min="0" max="102400" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.quota_per_user_mb }" :aria-invalid="fieldErrors.quota_per_user_mb ? 'true' : null" aria-describedby="settingsError-quota_per_user_mb" v-model.number="settings.quota_per_user_mb" :aria-label="t('admin_settings_governance_quota', 'Per-User Quota (MB)')">
+                            <div v-if="fieldErrors.quota_per_user_mb" class="invalid-feedback" id="settingsError-quota_per_user_mb">{{ fieldErrors.quota_per_user_mb }}</div>
                             <div class="form-text">{{ t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.') }}</div>
                         </div>
                         <div v-if="phpUploadLimitWarning" class="alert alert-warning small mt-2 mb-0">
@@ -260,7 +278,8 @@ const AdminSettings = {
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold" for="adminLogRetention">{{ t('admin_settings_logging_retention', 'Retention Count') }}</label>
-                            <input id="adminLogRetention" name="log_retention_count" type="number" min="100" max="20000" step="100" class="form-control form-control-sm" v-model.number="settings.log_retention_count" :aria-label="t('admin_settings_logging_retention', 'Retention Count')">
+                            <input id="adminLogRetention" name="log_retention_count" type="number" min="100" max="20000" step="100" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.log_retention_count }" :aria-invalid="fieldErrors.log_retention_count ? 'true' : null" aria-describedby="settingsError-log_retention_count" v-model.number="settings.log_retention_count" :aria-label="t('admin_settings_logging_retention', 'Retention Count')">
+                            <div v-if="fieldErrors.log_retention_count" class="invalid-feedback" id="settingsError-log_retention_count">{{ fieldErrors.log_retention_count }}</div>
                             <div class="form-text">{{ t('admin_settings_logging_retention_hint', 'How many recent audit log entries to keep (100-20000).') }}</div>
                         </div>
                     </div>
@@ -271,7 +290,8 @@ const AdminSettings = {
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminSessionIdleTimeout">{{ t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)') }}</label>
-                            <input id="adminSessionIdleTimeout" name="session_idle_timeout_minutes" type="number" min="0" max="1440" class="form-control form-control-sm" v-model.number="settings.session_idle_timeout_minutes" :aria-label="t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')">
+                            <input id="adminSessionIdleTimeout" name="session_idle_timeout_minutes" type="number" min="0" max="1440" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.session_idle_timeout_minutes }" :aria-invalid="fieldErrors.session_idle_timeout_minutes ? 'true' : null" aria-describedby="settingsError-session_idle_timeout_minutes" v-model.number="settings.session_idle_timeout_minutes" :aria-label="t('admin_settings_security_idle_timeout', 'Idle Timeout (Minutes)')">
+                            <div v-if="fieldErrors.session_idle_timeout_minutes" class="invalid-feedback" id="settingsError-session_idle_timeout_minutes">{{ fieldErrors.session_idle_timeout_minutes }}</div>
                             <div class="form-text">{{ t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.') }}</div>
                         </div>
                     </div>
@@ -339,7 +359,7 @@ const AdminSettings = {
                     labelFallback: 'Sharing & Access',
                     tabs: [
                         { id: 'sharing', labelKey: 'admin_settings_tab_sharing', labelFallback: 'Sharing' },
-                        { id: 'governance', labelKey: 'admin_settings_tab_governance', labelFallback: 'Governance' },
+                        { id: 'governance', labelKey: 'admin_settings_tab_governance', labelFallback: 'Limits' },
                         { id: 'mounts', labelKey: 'admin_settings_tab_mounts', labelFallback: 'Mounts' }
                     ]
                 },
@@ -365,6 +385,27 @@ const AdminSettings = {
             } catch (e) {
                 return false;
             }
+        },
+        /** Messages for number fields the server would reject, by field name. */
+        fieldErrors() {
+            const errors = {};
+            if (!this.settings) return errors;
+            for (const fields of Object.values(SETTINGS_NUMBER_FIELDS)) {
+                for (const [name, [min, max]] of Object.entries(fields)) {
+                    const value = this.settings[name];
+                    if (value === undefined || value === null) continue;
+                    if (name === 'smtp_port' && this.settings.email_protocol !== 'smtp') continue;
+                    if (!Number.isInteger(value) || value < min || value > max) {
+                        errors[name] = this.t('error_value_range', 'Enter a whole number from {min} to {max}.', { min, max });
+                    }
+                }
+            }
+            for (const [name, maximum] of [['default_transfer_expiry', 'transfer_max_expiry_days'], ['share_default_expiry_days', 'share_max_expiry_days']]) {
+                if (!errors[name] && !errors[maximum] && this.settings[name] > this.settings[maximum]) {
+                    errors[name] = this.t('error_expiry_above_max', 'The default expiry must not exceed the maximum expiry.');
+                }
+            }
+            return errors;
         },
         phpUploadLimitWarning() {
             if (!this.settings || !this.systemInfo) return '';
@@ -482,6 +523,9 @@ const AdminSettings = {
         },
         async saveSettings() {
             if (!this.settingsDirty) return;
+            this.error = null;
+            const [invalid] = Object.keys(this.fieldErrors);
+            if (invalid) return this.showInvalidField(invalid);
             this.isSavingSettings = true;
             try {
                 const response = await Api.post('settings', this.editableSettings());
@@ -499,6 +543,12 @@ const AdminSettings = {
             } finally {
                 this.isSavingSettings = false;
             }
+        },
+        async showInvalidField(name) {
+            const [tab] = Object.entries(SETTINGS_NUMBER_FIELDS).find(([, fields]) => name in fields);
+            this.selectTab(tab);
+            await this.$nextTick();
+            this.$el.querySelector(`[name="${name}"]`)?.focus();
         },
         async testEmail() {
             if (!this.settings) return;

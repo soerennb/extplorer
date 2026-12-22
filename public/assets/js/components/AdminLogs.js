@@ -1,8 +1,18 @@
+/** Actions the server records, as offered in the filter. */
+const LOG_ACTIONS = [
+    'Login', 'Login Failed', 'Logout', 'Remote Login Failed', 'Use recovery code', 'Step-up authentication',
+    'Step-up authentication failed', 'Step-up authentication throttled', 'Change password', 'Enable 2FA', 'Disable 2FA', 'Upload',
+    'Upload (Chunked)', 'Save File', 'Restore Version', 'Create Directory', 'Move', 'Copy', 'Move to Trash', 'Restore from Trash',
+    'Permanent Delete', 'Empty Trash', 'Archive', 'Extract', 'Chmod', 'Chmod (Recursive)', 'Chown', 'Chown (Recursive)',
+    'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Add Mount',
+    'Update Mount', 'Remove Mount', 'Create WebDAV credential', 'Delete WebDAV credential', 'WebDAV Login', 'WebDAV Auth Failed',
+    'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings'
+];
 const AdminLogs = {
     mixins: [AdminShared],
     template: `
     <div>
-        <div class="border rounded p-2 mb-2 bg-body-tertiary admin-log-filters">
+        <form class="border rounded p-2 mb-2 bg-body-tertiary admin-log-filters" @submit.prevent="applyLogFilters">
             <div class="row g-2 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsUser">{{ t('admin_logs_filter_user', 'User') }}</label>
@@ -10,7 +20,10 @@ const AdminLogs = {
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsAction">{{ t('admin_logs_filter_action', 'Action') }}</label>
-                    <input id="adminLogsAction" type="text" class="form-control form-control-sm" v-model.trim="logFilters.action" :placeholder="t('admin_logs_filter_action_placeholder', 'action')">
+                    <select id="adminLogsAction" class="form-select form-select-sm" v-model="logFilters.action_is">
+                        <option value="">{{ t('admin_logs_action_all', 'All actions') }}</option>
+                        <option v-for="action in actionOptions" :key="action.value" :value="action.value">{{ action.label }}</option>
+                    </select>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small mb-1" for="adminLogsPath">{{ t('admin_logs_filter_path', 'Details contains') }}</label>
@@ -25,18 +38,18 @@ const AdminLogs = {
                     <input id="adminLogsTo" type="date" class="form-control form-control-sm" v-model="logFilters.date_to">
                 </div>
                 <div class="col-md-1 d-grid">
-                    <button class="btn btn-primary btn-sm" @click="applyLogFilters" :disabled="isLoadingLogs">
+                    <button type="submit" class="btn btn-primary btn-sm" :disabled="isLoadingLogs">
                         {{ isLoadingLogs ? '…' : t('admin_logs_apply', 'Apply') }}
                     </button>
                 </div>
             </div>
             <div class="mt-2 d-flex flex-wrap gap-2">
-                <button class="btn btn-outline-secondary btn-sm" @click="resetLogFilters" :disabled="isLoadingLogs">{{ t('admin_logs_reset', 'Reset') }}</button>
-                <button class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON') }}</button>
-                <button class="btn btn-outline-secondary btn-sm" @click="exportLogs('csv')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV') }}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetLogFilters" :disabled="isLoadingLogs">{{ t('admin_logs_reset', 'Reset') }}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON') }}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('csv')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV') }}</button>
                 <span v-if="logsMeta.total > 0" class="align-self-center small text-muted">{{ t('admin_logs_export_scope', 'Exports all {count} matching entries.', { count: logsMeta.total }) }}</span>
             </div>
-        </div>
+        </form>
 
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
         <div v-if="isLoadingLogs" class="text-muted small mb-2">{{ t('admin_logs_loading', 'Loading logs…') }}</div>
@@ -56,8 +69,8 @@ const AdminLogs = {
                     <tr v-for="log in logs" :key="log.timestamp + log.action">
                         <td class="text-nowrap" :data-label="t('admin_logs_col_date', 'Date')">{{ formatDate(log.timestamp) }}</td>
                         <td :data-label="t('admin_logs_col_user', 'User')">{{ log.user }}</td>
-                        <td :data-label="t('admin_logs_col_action', 'Action')"><strong>{{ log.action }}</strong></td>
-                        <td class="text-truncate admin-log-path" :data-label="t('admin_logs_col_path', 'Details')" :title="log.path">{{ log.path }}</td>
+                        <td :data-label="t('admin_logs_col_action', 'Action')"><strong>{{ actionLabel(log.action) }}</strong></td>
+                        <td class="text-truncate admin-log-path" :data-label="t('admin_logs_col_path', 'Details')" :title="logDetails(log)">{{ logDetails(log) }}</td>
                         <td :data-label="t('admin_logs_col_ip', 'IP')">{{ log.ip }}</td>
                     </tr>
                     <tr v-if="logs.length === 0 && !isLoadingLogs" class="admin-stack-empty">
@@ -90,7 +103,7 @@ const AdminLogs = {
         return {
             logs: [],
             logsMeta: { total: 0, page: 1, pageSize: 50, totalPages: 1 },
-            logFilters: { user: '', action: '', path_contains: '', date_from: '', date_to: '' },
+            logFilters: { user: '', action_is: '', path_contains: '', date_from: '', date_to: '' },
             logPageSizeOptions: [25, 50, 100, 200],
             isLoadingLogs: false,
             exportingLogs: false,
@@ -101,11 +114,23 @@ const AdminLogs = {
         this.loadLogs();
     },
     computed: {
+        actionOptions() {
+            return LOG_ACTIONS.map((value) => ({ value, label: this.actionLabel(value) }))
+                .sort((a, b) => a.label.localeCompare(b.label, i18n.locale));
+        },
         hasActiveFilters() {
             return Object.values(this.logFilters).some((value) => String(value || '').trim() !== '');
         }
     },
     methods: {
+        /** Events without a translation, such as those of an identity provider, keep their recorded name. */
+        actionLabel(action) {
+            const name = String(action || '');
+            return LOG_ACTIONS.includes(name) ? this.t('log_action_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, ''), name) : name;
+        },
+        logDetails(log) {
+            return [log.path, log.details].filter(Boolean).join(' · ');
+        },
         async loadLogs() {
             this.isLoadingLogs = true;
             this.error = null;
@@ -134,7 +159,7 @@ const AdminLogs = {
             this.loadLogs();
         },
         resetLogFilters() {
-            this.logFilters = { user: '', action: '', path_contains: '', date_from: '', date_to: '' };
+            this.logFilters = { user: '', action_is: '', path_contains: '', date_from: '', date_to: '' };
             this.logsMeta.page = 1;
             this.loadLogs();
         },
@@ -190,7 +215,7 @@ const AdminLogs = {
                     date,
                     log.user ?? '',
                     log.action ?? '',
-                    log.path ?? '',
+                    this.logDetails(log),
                     log.ip ?? ''
                 ];
             });

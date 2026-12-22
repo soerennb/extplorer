@@ -309,6 +309,25 @@ const app = createApp({
             store.setPageSize(next);
         };
 
+        /** A file without viewer or editor can still be downloaded, and an archive extracted. */
+        const offerUnsupported = async (file) => {
+            store.selectedItems = [file];
+            const result = await Swal.fire({
+                icon: 'info',
+                title: file.name,
+                text: i18n.t('preview_not_supported'),
+                showCancelButton: true,
+                cancelButtonText: i18n.t('close'),
+                showConfirmButton: can('download'),
+                confirmButtonText: i18n.t('download'),
+                showDenyButton: can('extract'),
+                denyButtonText: i18n.t('extract'),
+                denyButtonColor: 'var(--bs-secondary)'
+            });
+            if (result.isConfirmed) run('download');
+            else if (result.isDenied) run('extract');
+        };
+
         const open = async (file) => {
             if (file.type === 'dir') {
                 store.loadPath(file.path);
@@ -319,7 +338,7 @@ const app = createApp({
                 } else if (isPreviewable(file)) {
                     openPreview(file);
                     closeOffcanvas();
-                } else Swal.fire(i18n.t('shared_preview') || 'Preview', i18n.t('preview_not_supported') || 'Preview not supported for this file type.', 'info');
+                } else await offerUnsupported(file);
             }
         };
 

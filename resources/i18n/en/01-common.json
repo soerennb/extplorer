@@ -193,5 +193,11 @@
     "help_concept_trash": "The Recycle Bin keeps items for 30 days. Restoring returns them to their original folder when possible.",
     "warning": "Warning",
     "saving": "Saving…",
-    "action": "Action"
+    "action": "Action",
+    "try_again": "Try again",
+    "session_expired_keep": "Sign in again in a new tab. This page stays open, and what you entered is kept.",
+    "session_expired_leave": "Leave this page",
+    "session_restored": "You are signed in again. Repeat your last step.",
+    "root_folder_short": "Root",
+    "partial_result": "{done} of {total} done. Not completed:"
 }

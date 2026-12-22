@@ -61,12 +61,8 @@ const FileTypes = (() => {
     const isImage = (f) => supports(f, 'thumbnail') && f.type !== 'dir' && ['jpg','jpeg','png','gif','webp','svg'].includes(f.extension?.toLowerCase());
     const isArchive = (f) => f.type !== 'dir' && ['zip','tar','gz'].includes(f.extension?.toLowerCase());
     const getThumbUrl = (f) => (window.routeBaseUrl || window.baseUrl) + 'api/thumb?path=' + encodeURIComponent(f.path);
-    const formatSize = (b) => {
-        if (b === 0 || !b) return b === 0 ? '' : '-';
-        const k = 1024, sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-        const i = Math.floor(Math.log(b) / Math.log(k));
-        return parseFloat((b / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    };
+    // Empty for zero: folders carry no size of their own.
+    const formatSize = (bytes) => bytes ? formatBytes(bytes, i18n.locale) : bytes === 0 ? '' : '-';
     const formatDate = (t) => t ? i18n.formatDate(t) : '-';
     // Phones hide the size and date columns, so rows carry both in a second line.
     const mobileMetaLine = (file) => [

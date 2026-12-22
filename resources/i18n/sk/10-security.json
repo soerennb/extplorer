@@ -41,7 +41,7 @@
     "password_optional": "Heslo (voliteľné)",
     "password_protected": "Chránené heslom",
     "step_up_title": "Potvrďte svoju identitu",
-    "step_up_description": "Zadajte svoje aktuálne heslo a pri zapnutom dvojfaktorovom overení aj kód autentifikátora. Potvrdenie platí 10 minút.",
+    "step_up_description": "Táto zmena sa týka bezpečnosti. Zadajte aktuálne heslo a pri zapnutom dvojfaktorovom overení aj kód z aplikácie. Potvrdenie platí 10 minút.",
     "step_up_confirm": "Pokračovať",
     "step_up_password_required": "Vyžaduje sa aktuálne heslo.",
     "webdav_credentials": "Heslá aplikácií WebDAV",

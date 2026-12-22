@@ -26,7 +26,7 @@ final class ApiTransferController extends ApiBaseController
                 (array)(session('connection') ?? ['mode' => 'local']), $this->uploadPostString('path', '/'),
                 $file->getClientName(), $this->uploadPostString('relativePath'),
                 (new FileUploadPolicy())->conflict($this->uploadPostString('conflict', 'replace')));
-            return $this->uploadResult($result, 'Upload');
+            return $this->uploadResult($result, 'Upload', $this->uploadPostString('path', '/'));
         } catch (\Throwable $exception) { return $this->uploadFailure($exception); }
     }
 
@@ -140,6 +140,7 @@ final class ApiTransferController extends ApiBaseController
     private function completeUpload(UploadSessionService $sessions, string $id)
     {
         $this->bindUploadTarget($sessions, $id);
+        $folder = (string)$sessions->get($id)['target_path'];
         $result = $sessions->finalize($id, function (array $manifest, string $payload): array {
             $result = (new FileUploadService())->accept($payload, UploadTarget::fromArray($manifest['target']),
                 (string)$manifest['conflict'], (new FileUploadPolicy())->target((string)$manifest['target_path'],
@@ -147,12 +148,12 @@ final class ApiTransferController extends ApiBaseController
             if ($result['status'] === 'success') $result['status'] = 'assembled';
             return $result;
         });
-        return $this->uploadResult($result, 'Upload (Chunked)');
+        return $this->uploadResult($result, 'Upload (Chunked)', $folder);
     }
 
-    private function uploadResult(array $result, string $action)
+    private function uploadResult(array $result, string $action, string $folder)
     {
-        LogService::log($action, $result['path'] ?? '', 'File: ' . ($result['filename'] ?? ''));
+        LogService::log($action, ltrim(trim($folder, '/') . '/' . ($result['path'] ?? ''), '/'));
         return $this->respond($result, $result['status'] === 'pending_scan' ? 202 : 200);
     }
 
