@@ -74,8 +74,8 @@ if ($phase === 'seed') {
     $trash->moveToTrash($files . '/trash.txt', 'trash.txt');
     $share = $shares->createShare('Home/keep.txt', 'upgrade-admin', 'Share-Password!2026', null, 'read', ['source' => 'Home']);
     $upload = $sessions->create('upgrade-admin', 'Home', '', 'resumed.txt', 6, 65536, 1);
-    file_put_contents($sessions->chunkPath($upload['id'], 0), 'abcdef');
-    $sessions->storeChunk($upload['id'], 0, 6);
+    file_put_contents($chunk0 = $sessions->stagingPath($upload['id']), 'abcdef');
+    $sessions->storeChunkFromPath($upload['id'], 0, $chunk0, 6);
     $source = $quarantine->incomingPath();
     file_put_contents($source, 'scan then activate');
     $pending = $quarantine->stage($source, $files . '/scanned.txt', ['owner' => 'upgrade-admin', 'source' => 'upgrade']);

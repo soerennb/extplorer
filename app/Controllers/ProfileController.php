@@ -14,6 +14,7 @@ use App\Services\WebDavCredentialService;
 class ProfileController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
     use JsonInputTrait;
 
     private function externalSecurityDenied()
@@ -21,14 +22,6 @@ class ProfileController extends BaseController
         $user = (new UserModel())->getUser((string)SessionAccount::localUsername());
         return ($user['auth_source'] ?? 'local') === 'external'
             ? $this->fail(lang('ExternalAuth.managed'), 403, 'external_account_managed') : null;
-    }
-
-    private function requireStepUp(string $action)
-    {
-        if ((new StepUpAuthenticationService())->consume($this->request, $action)) {
-            return true;
-        }
-        return $this->fail(['error' => 'Additional authentication is required.', 'action' => $action], 428, 'step_up_required');
     }
 
     private function webDavSecurityDenied()

@@ -222,13 +222,7 @@ class UserModel
                 $nextRole = array_key_exists('role', $data) ? $data['role'] : $user['role'];
                 $nextDisabled = array_key_exists('disabled', $data) ? (bool)$data['disabled'] : $user['disabled'];
                 if ($currentlyActiveAdmin && ($nextRole !== 'admin' || $nextDisabled)) {
-                    $activeAdministrators = 0;
-                    foreach ($users as $candidate) {
-                        if (($candidate['role'] ?? '') === 'admin' && empty($candidate['disabled'])) {
-                            $activeAdministrators++;
-                        }
-                    }
-                    if ($activeAdministrators <= 1) {
+                    if ($this->activeAdministratorCount($users) <= 1) {
                         throw new \RuntimeException('The last active administrator cannot be disabled or demoted.');
                     }
                 }
@@ -348,17 +342,7 @@ class UserModel
                 return 0;
             }
 
-            $activeAdministrators = 0;
-            foreach ($users as $user) {
-                if (is_array($user)
-                    && ($user['role'] ?? '') === 'admin'
-                    && empty($user['disabled'])
-                ) {
-                    $activeAdministrators++;
-                }
-            }
-
-            if ($activeAdministrators !== 1) {
+            if ($this->activeAdministratorCount($users) !== 1) {
                 return 0;
             }
 
@@ -396,13 +380,9 @@ class UserModel
     {
         return AtomicFileStore::transaction($this->usersFile, function (array &$users) use ($username, $actor): bool {
             $target = null;
-            $activeAdministrators = 0;
             foreach ($users as $user) {
                 if (($user['username'] ?? null) === $username) {
                     $target = $user;
-                }
-                if (($user['role'] ?? '') === 'admin' && empty($user['disabled'])) {
-                    $activeAdministrators++;
                 }
             }
 
@@ -412,7 +392,7 @@ class UserModel
             if (is_array($target)
                 && ($target['role'] ?? '') === 'admin'
                 && empty($target['disabled'])
-                && $activeAdministrators <= 1
+                && $this->activeAdministratorCount($users) <= 1
             ) {
                 throw new \RuntimeException('The last active administrator cannot be deleted.');
             }
@@ -422,6 +402,11 @@ class UserModel
             $users = array_values($newUsers);
             return true;
         });
+    }
+
+    private function activeAdministratorCount(array $users): int
+    {
+        return count(array_filter($users, static fn($user): bool => is_array($user) && ($user['role'] ?? '') === 'admin' && empty($user['disabled'])));
     }
 
     public function bumpAuthVersion(string $username): bool

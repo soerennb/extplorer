@@ -52,4 +52,41 @@ final class AdminDelegationControllerTest extends CIUnitTestCase
             $sandbox->close();
         }
     }
+    public function testTheLastActiveAdministratorStaysAvailable(): void
+    {
+        $sandbox = new StorageSandbox();
+        $logProperty = new \ReflectionProperty(LogService::class, 'filePath');
+        $oldLogPath = $logProperty->getValue();
+        $logProperty->setValue(null, null);
+        try {
+            $model = new UserModel();
+            $model->saveRoles(['admin' => ['*'], 'user' => ['read']]);
+            $account = static fn(string $name, bool $disabled): array => ['username' => $name, 'role' => 'admin', 'groups' => [], 'home_dir' => '/',
+                'password_hash' => password_hash('correct-password', PASSWORD_DEFAULT), 'auth_version' => 1, 'disabled' => $disabled];
+            $model->saveUsers([$account('chief', false), $account('former', true)]);
+            session()->set(['username' => 'chief', 'permissions' => ['*'], 'isLoggedIn' => true, 'auth_version' => 1]);
+            Services::request()->setHeader('X-Extplorer-Step-Up', (new StepUpAuthenticationService())->issue('user.update', 'correct-password'));
+            foreach ([['role' => 'user'], ['disabled' => true]] as $change) {
+                Services::resetSingle('response');
+                Services::request()->setBody(json_encode($change, JSON_THROW_ON_ERROR));
+                $controller = new UserAdminController();
+                $controller->initController(Services::request(), Services::response(), Services::logger());
+                $response = $controller->update('chief');
+                $this->assertSame(409, $response->getStatusCode());
+                $this->assertStringContainsString('last active administrator', $response->getBody());
+            }
+            try {
+                $model->deleteUser('chief');
+                $this->fail('The last active administrator was deleted.');
+            } catch (\RuntimeException $exception) {
+                $this->assertStringContainsString('last active administrator', $exception->getMessage());
+            }
+            $this->assertTrue($model->deleteUser('former'));
+            $this->assertSame('admin', $model->getUser('chief')['role']);
+        } finally {
+            session()->destroy();
+            $logProperty->setValue(null, $oldLogPath);
+            $sandbox->close();
+        }
+    }
 }

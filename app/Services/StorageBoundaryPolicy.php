@@ -114,7 +114,7 @@ final class StorageBoundaryPolicy
             throw new RuntimeException("Configured storage path uses a symbolic link: {$path}");
         }
 
-        $this->assertNoSymlinkComponents($path);
+        PrivateFileTree::assertNoSymlinks($path, "Configured storage path uses a symbolic link: {$path}");
 
         $real = realpath($current);
         if ($real === false) {
@@ -126,17 +126,6 @@ final class StorageBoundaryPolicy
         }
 
         return rtrim($real, '/\\');
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new RuntimeException("Configured storage path uses a symbolic link: {$path}");
-            }
-            $current = dirname($current);
-        }
     }
 
     private function overlaps(string $left, string $right): bool

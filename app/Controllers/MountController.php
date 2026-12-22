@@ -4,11 +4,11 @@ namespace App\Controllers;
 
 use App\Services\MountService;
 use App\Services\LogService;
-use App\Services\StepUpAuthenticationService;
 
 class MountController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
 
     private MountService $mountService;
 
@@ -130,17 +130,5 @@ class MountController extends BaseController
         } catch (\Exception $e) {
             return $this->failWith($e);
         }
-    }
-
-    private function requireStepUp(string $action)
-    {
-        if ((new StepUpAuthenticationService())->consume($this->request, $action)) {
-            return true;
-        }
-
-        return $this->fail([
-            'error' => 'Additional authentication is required.',
-            'action' => $action,
-        ], 428, 'step_up_required');
     }
 }

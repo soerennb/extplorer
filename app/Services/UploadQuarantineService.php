@@ -339,7 +339,7 @@ final class UploadQuarantineService
         } catch (\Throwable $exception) {
             throw new RuntimeException('Upload target filename is not allowed.', 0, $exception);
         }
-        $this->assertNoSymlinkComponents(dirname($target));
+        PrivateFileTree::assertNoSymlinks(dirname($target), 'Upload target uses a symbolic link.');
         $parent = realpath(dirname($target));
         if ($parent === false || !$this->isAllowedTarget($parent)) {
             throw new RuntimeException('Upload target is outside the managed file roots.');
@@ -365,17 +365,6 @@ final class UploadQuarantineService
             }
         }
         return false;
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new RuntimeException('Upload target uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
     }
 
     private function assertPendingBudget(int $additionalBytes): void
@@ -408,11 +397,11 @@ final class UploadQuarantineService
 
     private function ensureRoot(): void
     {
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload target uses a symbolic link.');
         if (!is_dir($this->root) && !mkdir($this->root, 0700, true) && !is_dir($this->root)) {
             throw new RuntimeException('Unable to create upload quarantine storage.');
         }
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload target uses a symbolic link.');
         if (is_link($this->root) || !is_writable($this->root)) {
             throw new RuntimeException('Upload quarantine storage is not safe or writable.');
         }

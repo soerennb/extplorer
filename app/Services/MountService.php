@@ -384,7 +384,7 @@ class MountService
         if ($path === '') {
             throw new \Exception('Local path is required.');
         }
-        $this->assertNoSymlinkComponents($path);
+        PrivateFileTree::assertNoSymlinks($path, 'Local mount path uses a symbolic link.');
 
         $realPath = realpath($path);
         if (!$realPath || !is_dir($realPath)) {
@@ -478,16 +478,5 @@ class MountService
     private function pathsOverlap(string $left, string $right): bool
     {
         return $this->isWithin($left, $right) || $this->isWithin($right, $left);
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new \Exception('Local mount path uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
     }
 }

@@ -168,14 +168,14 @@ class ShareService
         }
 
         $root = rtrim($this->storage->uploads, '/\\') . DIRECTORY_SEPARATOR . 'shares';
-        $this->assertNoSymlinkComponents($root);
+        PrivateFileTree::assertNoSymlinks($root, 'Transfer storage uses a symbolic link.');
         if (is_link($root)) {
             throw new \RuntimeException('Transfer storage uses a symbolic link.');
         }
         if (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root)) {
             throw new \RuntimeException('Unable to create transfer storage.');
         }
-        $this->assertNoSymlinkComponents($root);
+        PrivateFileTree::assertNoSymlinks($root, 'Transfer storage uses a symbolic link.');
         $rootReal = realpath($root);
         if ($rootReal === false || !is_dir($rootReal)) {
             throw new \RuntimeException('Invalid transfer storage.');
@@ -259,17 +259,6 @@ class ShareService
         }
 
         return $user;
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new \RuntimeException('Transfer storage uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
     }
 
     /**

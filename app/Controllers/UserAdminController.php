@@ -7,13 +7,13 @@ use App\Services\LogService;
 use App\Services\AuthenticationService;
 use App\Services\AdminDelegationException;
 use App\Services\PasswordPolicy;
-use App\Services\StepUpAuthenticationService;
 use App\Services\WebDavCredentialService;
 use App\Services\VFS\PathPolicy;
 
 class UserAdminController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
 
     private UserModel $userModel;
     /**
@@ -38,18 +38,6 @@ class UserAdminController extends BaseController
     {
         LogService::event('Administrative Delegation', 'denied');
         return $this->fail(lang('Admin.delegation_denied'), 403, 'admin_delegation_denied');
-    }
-
-    private function requireStepUp(string $action)
-    {
-        if ((new StepUpAuthenticationService($this->userModel))->consume($this->request, $action)) {
-            return true;
-        }
-
-        return $this->fail([
-            'error' => 'Additional authentication is required.',
-            'action' => $action,
-        ], 428, 'step_up_required');
     }
 
     // --- Roles ---
@@ -358,13 +346,6 @@ class UserAdminController extends BaseController
             $data['must_change_password'] = true;
         }
 
-        $currentIsAdmin = ($existingUser['role'] ?? '') === 'admin' && empty($existingUser['disabled']);
-        $willRemainAdmin = ($data['role'] ?? ($existingUser['role'] ?? '')) === 'admin'
-            && !($data['disabled'] ?? false);
-        if ($currentIsAdmin && !$willRemainAdmin && $this->activeAdministratorCount() <= 1) {
-            return $this->fail('The last active administrator cannot be disabled or demoted', 409);
-        }
-
         try {
             if ($this->userModel->updateUser($username, $data, (string)session('username'))) {
                 $credentialAffectingFields = [
@@ -398,11 +379,6 @@ class UserAdminController extends BaseController
         // Prevent deleting self
         if ($username === session('username')) {
             return $this->fail('Cannot delete yourself');
-        }
-
-        $target = $this->userModel->getUser($username);
-        if ($target && ($target['role'] ?? '') === 'admin' && empty($target['disabled']) && $this->activeAdministratorCount() <= 1) {
-            return $this->fail('The last active administrator cannot be deleted', 409);
         }
 
         try {
@@ -504,14 +480,6 @@ class UserAdminController extends BaseController
             'admin_users',
             'admin_settings',
         ];
-    }
-
-    private function activeAdministratorCount(): int
-    {
-        return count(array_filter(
-            $this->userModel->getUsers(),
-            static fn(array $user): bool => ($user['role'] ?? '') === 'admin' && empty($user['disabled'])
-        ));
     }
 
     private function normalizeHomeDir(string $homeDir): string

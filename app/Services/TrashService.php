@@ -19,7 +19,7 @@ class TrashService
         // Trash root per user: writable/trash/{username}
         $this->trashRoot = $this->storage->trash . DIRECTORY_SEPARATOR . $username;
 
-        $this->assertNoSymlinkComponents($this->trashRoot);
+        PrivateFileTree::assertNoSymlinks($this->trashRoot, 'Trash storage uses a symbolic link.');
         if (!is_dir($this->trashRoot)) {
             mkdir($this->trashRoot, 0755, true);
         }
@@ -125,11 +125,11 @@ class TrashService
             }
 
             $parentDir = dirname($targetPath);
-            $this->assertNoSymlinkComponents($parentDir);
+            PrivateFileTree::assertNoSymlinks($parentDir, 'Trash storage uses a symbolic link.');
             if (!is_dir($parentDir) && !DirectoryAnchor::makeDirectory($parentDir)) {
                 throw new Exception("Failed to create restore directory.");
             }
-            $this->assertNoSymlinkComponents($parentDir);
+            PrivateFileTree::assertNoSymlinks($parentDir, 'Trash storage uses a symbolic link.');
 
             $name = DirectoryAnchor::name($targetPath);
             if (!DirectoryAnchor::within($parentDir, static fn(): bool => rename($trashPath, './' . $name))) {
@@ -201,17 +201,6 @@ class TrashService
     {
         if (preg_match('/\A[a-f0-9]{13,64}\z/i', $id) !== 1) {
             throw new Exception('Invalid trash item ID.');
-        }
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new Exception('Trash storage uses a symbolic link.');
-            }
-            $current = dirname($current);
         }
     }
 }

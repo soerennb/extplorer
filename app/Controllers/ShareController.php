@@ -437,7 +437,7 @@ class ShareController extends BaseController
                 if (!is_dir($targetDir)) {
                     return $this->fail('Target directory does not exist.');
                 }
-                $this->assertNoSymlinkComponents($targetDir);
+                \App\Services\PrivateFileTree::assertNoSymlinks($targetDir, 'Upload path contains a symbolic link.');
                 if (is_link($targetDir . DIRECTORY_SEPARATOR . $name)) {
                     return $this->fail('Unable to store uploaded file.', 409);
                 }
@@ -661,16 +661,5 @@ class ShareController extends BaseController
         }
 
         return (new FileNamePolicy())->assertSafe($filename);
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new \RuntimeException('Upload path contains a symbolic link.');
-            }
-            $current = dirname($current);
-        }
     }
 }

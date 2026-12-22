@@ -71,8 +71,8 @@ final class MetadataLifecycleTest extends CIUnitTestCase
         $arguments = ['alice', 'file-key', 'Home', '', 'file.txt', 1, 3, 65536, 'replace'];
         $created = $service->legacy(...$arguments);
         $this->assertSame($created['id'], $service->legacy(...$arguments)['id']);
-        file_put_contents($service->chunkPath($created['id'], 0), 'abc');
-        $service->storeChunk($created['id'], 0, 3);
+        file_put_contents($chunk0 = $service->stagingPath($created['id']), 'abc');
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 3);
         $destination = config('Storage')->fileManagerRoot . '/result.txt';
         $this->assertSame(3, $service->assemble($created['id'], $destination));
         $this->assertSame('abc', file_get_contents($destination));

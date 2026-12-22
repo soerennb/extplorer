@@ -7,11 +7,11 @@ use RuntimeException;
 /** Operations on private staging trees; paths must already belong to the caller's scope. */
 final class PrivateFileTree
 {
-    public static function assertNoSymlinks(string $path): void
+    public static function assertNoSymlinks(string $path, string $message = 'Private storage uses a symbolic link.'): void
     {
         $current = rtrim($path, '/\\');
         while ($current !== dirname($current)) {
-            if (is_link($current)) throw new RuntimeException('Private storage uses a symbolic link.');
+            if (is_link($current)) throw new RuntimeException($message);
             $current = dirname($current);
         }
     }

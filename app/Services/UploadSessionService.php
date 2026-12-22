@@ -33,11 +33,11 @@ final class UploadSessionService
             throw new RuntimeException('Upload session signing key is not configured.');
         }
 
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload session storage uses a symbolic link.');
         if (!is_dir($this->root) && !mkdir($this->root, 0700, true) && !is_dir($this->root)) {
             throw new RuntimeException('Unable to create upload session storage.');
         }
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload session storage uses a symbolic link.');
     }
 
     /**
@@ -53,61 +53,13 @@ final class UploadSessionService
         ?int $totalChunks = null,
         string $conflict = 'replace'
     ): array {
-        if ($owner === '' || $filename === '') {
-            throw new RuntimeException('Invalid upload session owner or filename.');
-        }
-        if ($chunkSize < self::MIN_CHUNK_SIZE || $chunkSize > self::MAX_CHUNK_SIZE) {
-            throw new RuntimeException('Invalid upload chunk size.');
-        }
-        if ($totalSize !== null && $totalSize < 0) {
-            throw new RuntimeException('Invalid upload size.');
-        }
-
-        if ($totalChunks === null) {
-            $totalChunks = max(1, (int)ceil(($totalSize ?? 0) / $chunkSize));
-        }
-        if ($totalChunks < 1 || $totalChunks > self::MAX_CHUNKS) {
-            throw new RuntimeException('Invalid upload chunk count.');
-        }
-        if ($totalSize !== null) {
-            $expectedChunks = max(1, (int)ceil($totalSize / $chunkSize));
-            if ($totalChunks !== $expectedChunks) {
-                throw new RuntimeException('Upload chunk count does not match the declared size.');
-            }
-        }
+        $totalChunks = $this->validatedChunkCount($owner, $filename, $totalSize, $chunkSize, $totalChunks);
 
         do {
             $id = bin2hex(random_bytes(16));
-            $directory = $this->directory($id);
-        } while (file_exists($directory));
+        } while (file_exists($this->directory($id)));
 
-        if (!mkdir($directory, 0700, true)) {
-            throw new RuntimeException('Unable to create upload session.');
-        }
-
-        $manifest = [
-            'id' => $id,
-            'owner' => $owner,
-            'target_path' => $targetPath,
-            'relative_path' => $relativePath,
-            'filename' => $filename,
-            'total_size' => $totalSize,
-            'chunk_size' => $chunkSize,
-            'total_chunks' => $totalChunks,
-            'conflict' => $conflict,
-            'created_at' => time(),
-            'expires_at' => $this->expirationTime(),
-            'chunks' => [],
-        ];
-
-        try {
-            $this->writeManifest($id, $manifest);
-            $this->reserveManifest($manifest, $totalSize ?? 0);
-        } catch (\Throwable $e) {
-            $this->stagingResources->release($this->reservationId($id));
-            $this->removeDirectory($directory);
-            throw $e;
-        }
+        $manifest = $this->start($id, $owner, $targetPath, $relativePath, $filename, $totalSize, $chunkSize, $totalChunks, $conflict);
 
         return [
             'id' => $id,
@@ -133,55 +85,11 @@ final class UploadSessionService
         int $chunkSize,
         string $conflict
     ): array {
-        if ($owner === '' || $filename === '') {
-            throw new RuntimeException('Invalid upload session owner or filename.');
-        }
-        if ($chunkSize < self::MIN_CHUNK_SIZE || $chunkSize > self::MAX_CHUNK_SIZE) {
-            throw new RuntimeException('Invalid upload chunk size.');
-        }
-        if ($totalChunks < 1 || $totalChunks > self::MAX_CHUNKS) {
-            throw new RuntimeException('Invalid upload chunk count.');
-        }
-        if ($totalSize !== null) {
-            if ($totalSize < 0) {
-                throw new RuntimeException('Invalid upload size.');
-            }
-            $expectedChunks = max(1, (int)ceil($totalSize / $chunkSize));
-            if ($totalChunks !== $expectedChunks) {
-                throw new RuntimeException('Upload chunk count does not match the declared size.');
-            }
-        }
+        $this->validatedChunkCount($owner, $filename, $totalSize, $chunkSize, $totalChunks);
 
         $id = hash_hmac('sha256', $owner . '|' . $legacyKey, $this->signingKey);
-        $directory = $this->directory($id);
-        $manifestPath = $this->manifestPath($id);
-
-        if (!AtomicFileStore::exists($manifestPath)) {
-            if (!mkdir($directory, 0700, true)) {
-                throw new RuntimeException('Unable to create upload session.');
-            }
-            $manifest = [
-                'id' => $id,
-                'owner' => $owner,
-                'target_path' => $targetPath,
-                'relative_path' => $relativePath,
-                'filename' => $filename,
-                'total_size' => $totalSize,
-                'chunk_size' => $chunkSize,
-                'total_chunks' => $totalChunks,
-                'conflict' => $conflict,
-                'created_at' => time(),
-                'expires_at' => $this->expirationTime(),
-                'chunks' => [],
-            ];
-            try {
-                $this->writeManifest($id, $manifest);
-                $this->reserveManifest($manifest, $totalSize ?? 0);
-            } catch (\Throwable $e) {
-                $this->stagingResources->release($this->reservationId($id));
-                $this->removeDirectory($directory);
-                throw $e;
-            }
+        if (!AtomicFileStore::exists($this->manifestPath($id))) {
+            $this->start($id, $owner, $targetPath, $relativePath, $filename, $totalSize, $chunkSize, $totalChunks, $conflict);
         }
 
         $manifest = $this->get($id);
@@ -203,6 +111,71 @@ final class UploadSessionService
             'expires_at' => (int)$manifest['expires_at'],
             'total_chunks' => (int)$manifest['total_chunks'],
         ];
+    }
+
+    private function validatedChunkCount(string $owner, string $filename, ?int $totalSize, int $chunkSize, ?int $totalChunks): int
+    {
+        if ($owner === '' || $filename === '') {
+            throw new RuntimeException('Invalid upload session owner or filename.');
+        }
+        if ($chunkSize < self::MIN_CHUNK_SIZE || $chunkSize > self::MAX_CHUNK_SIZE) {
+            throw new RuntimeException('Invalid upload chunk size.');
+        }
+        if ($totalSize !== null && $totalSize < 0) {
+            throw new RuntimeException('Invalid upload size.');
+        }
+        $expected = max(1, (int)ceil(($totalSize ?? 0) / $chunkSize));
+        $totalChunks ??= $expected;
+        if ($totalChunks < 1 || $totalChunks > self::MAX_CHUNKS) {
+            throw new RuntimeException('Invalid upload chunk count.');
+        }
+        if ($totalSize !== null && $totalChunks !== $expected) {
+            throw new RuntimeException('Upload chunk count does not match the declared size.');
+        }
+
+        return $totalChunks;
+    }
+
+    /** @return array<string, mixed> The manifest of the new session. */
+    private function start(
+        string $id,
+        string $owner,
+        string $targetPath,
+        string $relativePath,
+        string $filename,
+        ?int $totalSize,
+        int $chunkSize,
+        int $totalChunks,
+        string $conflict
+    ): array {
+        $directory = $this->directory($id);
+        if (!mkdir($directory, 0700, true)) {
+            throw new RuntimeException('Unable to create upload session.');
+        }
+        $manifest = [
+            'id' => $id,
+            'owner' => $owner,
+            'target_path' => $targetPath,
+            'relative_path' => $relativePath,
+            'filename' => $filename,
+            'total_size' => $totalSize,
+            'chunk_size' => $chunkSize,
+            'total_chunks' => $totalChunks,
+            'conflict' => $conflict,
+            'created_at' => time(),
+            'expires_at' => $this->expirationTime(),
+            'chunks' => [],
+        ];
+        try {
+            $this->writeManifest($id, $manifest);
+            $this->reserveManifest($manifest, $totalSize ?? 0);
+        } catch (\Throwable $e) {
+            $this->stagingResources->release($this->reservationId($id));
+            $this->removeDirectory($directory);
+            throw $e;
+        }
+
+        return $manifest;
     }
 
     /** @return array<string, mixed> */
@@ -253,48 +226,6 @@ final class UploadSessionService
         return $directory . DIRECTORY_SEPARATOR . 'incoming-' . bin2hex(random_bytes(16)) . '.part';
     }
 
-    public function storeChunk(string $id, int $index, int $size): void
-    {
-        $this->withLock($id, function () use ($id, $index, $size): void {
-            $manifest = $this->get($id);
-            $totalChunks = (int)($manifest['total_chunks'] ?? 0);
-            $chunkSize = (int)($manifest['chunk_size'] ?? 0);
-            if ($index < 0 || $index >= $totalChunks || $size < 0 || $size > $chunkSize) {
-                log_message('error', 'Invalid chunk index={index} count={count} bytes={bytes} chunk_size={chunk_size}', ['index' => $index, 'count' => $totalChunks, 'bytes' => $size, 'chunk_size' => $chunkSize]);
-                throw new RuntimeException('Invalid upload chunk metadata.');
-            }
-
-            if (array_key_exists((string)$index, $manifest['chunks'] ?? [])) {
-                throw new RuntimeException('Upload chunk was already stored.');
-            }
-
-            $path = $this->chunkPath($id, $index);
-            if (!is_file($path) || is_link($path) || (int)filesize($path) !== $size) {
-                throw new RuntimeException('Uploaded chunk is missing.');
-            }
-
-            $previousBytes = array_sum(array_map('intval', $manifest['chunks'] ?? []));
-            $nextBytes = $previousBytes + $size;
-            if ($manifest['total_size'] !== null && $nextBytes > (int)$manifest['total_size']) {
-                throw new RuntimeException('Uploaded chunks exceed the declared size.');
-            }
-            try {
-                $manifest['chunks'][(string)$index] = $size;
-                $this->updateManifestReservation($manifest, $nextBytes);
-                $this->writeManifest($id, $manifest);
-            } catch (\Throwable $e) {
-                unset($manifest['chunks'][(string)$index]);
-                try {
-                    $this->reserveManifest($manifest, $previousBytes);
-                } catch (\Throwable $rollbackException) {
-                    log_message('error', 'Unable to roll back upload staging reservation: ' . $rollbackException->getMessage());
-                }
-                @unlink($path);
-                throw $e;
-            }
-        });
-    }
-
     public function storeChunkFromPath(string $id, int $index, string $source, int $size): void
     {
         $this->withLock($id, function () use ($id, $index, $source, $size): void {
@@ -320,18 +251,22 @@ final class UploadSessionService
                 throw new RuntimeException('Unable to store upload chunk.');
             }
 
+            $previousBytes = array_sum(array_map('intval', $manifest['chunks'] ?? []));
+            $updated = $manifest;
+            $updated['chunks'][(string)$index] = $size;
             try {
-                $previousBytes = array_sum(array_map('intval', $manifest['chunks'] ?? []));
-                $nextBytes = $previousBytes + $size;
-                if ($manifest['total_size'] !== null && $nextBytes > (int)$manifest['total_size']) {
+                if ($manifest['total_size'] !== null && $previousBytes + $size > (int)$manifest['total_size']) {
                     throw new RuntimeException('Uploaded chunks exceed the declared size.');
                 }
-                $manifest['chunks'][(string)$index] = $size;
-                $this->updateManifestReservation($manifest, $nextBytes);
-                $this->writeManifest($id, $manifest);
+                $this->reserveManifest($updated, $previousBytes + $size);
+                $this->writeManifest($id, $updated);
             } catch (\Throwable $e) {
                 @unlink($destination);
-                $this->reserveManifest($manifest, $previousBytes ?? 0);
+                try {
+                    $this->reserveManifest($manifest, $previousBytes);
+                } catch (\Throwable $rollbackException) {
+                    log_message('error', 'Unable to roll back upload staging reservation: ' . $rollbackException->getMessage());
+                }
                 throw $e;
             }
         });
@@ -383,7 +318,7 @@ final class UploadSessionService
                 for ($index = 0; $index < (int)$manifest['total_chunks']; $index++) {
                     $budget->tick();
                     $path = $this->chunkPath($id, $index);
-                    $this->assertNoSymlinkComponents($path);
+                    PrivateFileTree::assertNoSymlinks($path, 'Upload session storage uses a symbolic link.');
                     $input = fopen($path, 'rb');
                     if ($input === false) throw new RuntimeException('Unable to read upload chunk.');
                     try {
@@ -480,7 +415,7 @@ final class UploadSessionService
     private function withLock(string $id, Closure $callback): mixed
     {
         $this->assertValidId($id);
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload session storage uses a symbolic link.');
         if (is_link($this->directory($id))) {
             throw new RuntimeException('Upload session storage uses a symbolic link.');
         }
@@ -541,24 +476,7 @@ final class UploadSessionService
             throw new RuntimeException('Upload destination does not exist or uses a symbolic link.');
         }
 
-        $current = $directory;
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new RuntimeException('Upload destination uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new RuntimeException('Upload session storage uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
+        PrivateFileTree::assertNoSymlinks($directory, 'Upload destination uses a symbolic link.');
     }
 
     /** @param array<string, mixed> $manifest */
@@ -572,12 +490,6 @@ final class UploadSessionService
             ['kind' => 'upload', 'session_id' => (string)$manifest['id']],
             (int)$manifest['expires_at']
         );
-    }
-
-    /** @param array<string, mixed> $manifest */
-    private function updateManifestReservation(array $manifest, int $bytes): void
-    {
-        $this->reserveManifest($manifest, $bytes);
     }
 
     private function reservationId(string $id): string
