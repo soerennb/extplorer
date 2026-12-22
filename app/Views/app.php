@@ -19,7 +19,10 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/app-experience.css?v=' . config('App')->version) ?>">
 </head>
 <body>
-    <?= view('app_template') ?>
+    <!-- The content of app_template.php is compiled into app-render.js. -->
+    <div id="app" data-testid="app-shell">
+        <div class="app-starting"><span class="spinner-border text-primary" aria-hidden="true"></span></div>
+    </div>
     <!-- Scripts -->
     <script <?= csp_script_nonce() ?>>
         window.baseUrl = <?= json_encode(base_url(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;

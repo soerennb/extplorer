@@ -21,6 +21,8 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- The file manager and public pages no longer show the raw page template while they start.
+- Selecting files reacts faster in folders with many files.
 - Public pages report a folder that could not be loaded instead of calling it empty, and offer to try again.
 - Upload links show the size limit that really applies on the server, reject larger files before sending them, and say when they take no more files or uploads are switched off.
 - Links that have expired no longer mark an item as shared and are listed separately under "Shared links".

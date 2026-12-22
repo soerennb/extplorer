@@ -92,7 +92,7 @@ const app = createApp({
             return store.files;
         });
 
-        const { focusItem, isTabStop, moveItemFocus } = useListNavigation(filteredFiles);
+        const { focusItem, isSelected, isTabStop, rowState, moveItemFocus } = useListNavigation(filteredFiles);
         const {
             contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress
         } = useContextMenu(focusItem);
@@ -513,7 +513,7 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, openMobileActions, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isTabStop, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isSelected, isTabStop, rowState, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

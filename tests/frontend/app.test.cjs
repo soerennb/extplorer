@@ -242,3 +242,23 @@ test('moving the finger cancels the long press', async (t) => {
     bindings.handleTouchEnd({ cancelable: true, preventDefault() { swallowed = true; } });
     assert.equal(swallowed, true);
 });
+
+test('a selection changes only the rows it concerns', () => {
+    const { bindings: { rowState }, store } = loadApp();
+    const files = [file('a.txt'), file('b.txt'), file('c.txt')];
+    store.files = files;
+    store.selectedItems = [];
+    const before = files.map(rowState);
+    store.selectedItems = [store.files[1]];
+    const changed = files.map((item, index) => rowState(item, index).some((value, i) => value !== before[index][i]));
+    // The first row gives up its place in the tab order.
+    assert.deepEqual(changed, [true, true, false]);
+});
+
+test('the pages do not send the uncompiled templates', () => {
+    for (const page of ['app.php', 'shared.php']) {
+        const source = fs.readFileSync(`app/Views/${page}`, 'utf8');
+        assert.doesNotMatch(source, /view\('(app|shared)_template'\)/);
+        assert.doesNotMatch(source, /\{\{/);
+    }
+});

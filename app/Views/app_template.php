@@ -520,13 +520,14 @@
                         <!-- File Loop -->
                         <div class="file-items" role="listbox" aria-multiselectable="true" :aria-label="t('files_list_label')">
                         <div v-for="(file, index) in filteredFiles" :key="file.path || file.originalPath || file.name" class="file-item"
+                             v-memo="rowState(file, index)"
                              role="option"
                              data-testid="file-item"
                              :tabindex="isTabStop(file, index) ? 0 : -1"
-                             :aria-selected="store.isSelected(file) ? 'true' : 'false'"
+                             :aria-selected="isSelected(file) ? 'true' : 'false'"
                              :data-file-name="file.name"
                              :data-file-path="file.path || file.originalPath"
-                             :class="{'selected': store.isSelected(file), 'drag-over': file.isDragOver}"
+                             :class="{'selected': isSelected(file), 'drag-over': file.isDragOver}"
                              draggable="true"
                              @dragstart="onDragStart($event, file)"
                              @dragend="onDragEnd"
@@ -559,7 +560,7 @@
                                      draggable="false">
                                 <i v-else :class="getIcon(file)" aria-hidden="true"></i>
                                 <span v-if="store.selectionMode" class="file-select-mark" aria-hidden="true">
-                                    <i :class="store.isSelected(file) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'"></i>
+                                    <i :class="isSelected(file) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'"></i>
                                 </span>
                             </div>
 

@@ -2,6 +2,9 @@
 
 body, html { height: 100%; overflow: hidden; }
 #app { display: flex; flex-direction: column; height: 100%; }
+/* Only a slow start shows the spinner. */
+.app-starting { margin: auto; animation: app-starting 0s 400ms both; }
+@keyframes app-starting { from { visibility: hidden; } }
 .main-container { flex: 1; display: flex; overflow: hidden; position: relative; }
 .content-area { flex: 1; overflow: auto; min-width: 0; }
 

@@ -257,7 +257,8 @@
     </style>
 </head>
 <body>
-    <?= view('shared_template') ?>
+    <!-- The content of shared_template.php is compiled into shared-render.js. -->
+    <div id="app" class="shared-container" role="main"></div>
     <script src="<?= base_url('assets/js/vue.runtime.global.prod.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/bootstrap.bundle.min.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/shared-render.js?v=' . config('App')->version) ?>"></script>

@@ -1,5 +1,6 @@
 /** Focus and selection in the file list. Only one entry is in the tab order, arrow keys move between entries. */
 function useListNavigation(files) {
+    const { computed } = Vue;
     const itemElements = () => [...document.querySelectorAll('#contentArea [data-testid="file-item"]')];
     const elementKey = (element) => element.dataset.filePath || element.dataset.fileName || '';
     const fileKey = (file) => file?.path || file?.originalPath || file?.name || '';
@@ -11,11 +12,19 @@ function useListNavigation(files) {
         element?.focus();
         return Boolean(element);
     };
-    const isTabStop = (file, index) => {
+    // Computed once per change: asking the store for every row takes too long in large folders.
+    const selectedKeys = computed(() => new Set(store.selectedItems.map((item) => store.itemKey(item))));
+    const isSelected = (file) => selectedKeys.value.has(store.itemKey(file));
+    const tabStop = computed(() => {
         const selected = store.selectedItems[0];
-        if (selected && files.value.includes(selected)) return selected === file;
-        return index === 0;
-    };
+        return selected && files.value.includes(selected) ? selected : null;
+    });
+    const isTabStop = (file, index) => (tabStop.value ? tabStop.value === file : index === 0);
+    /** Everything a row shows. A row is drawn again only when one of these values changes. */
+    const rowState = (file, index) => [
+        file, isSelected(file), isTabStop(file, index), file.isDragOver, file.is_shared, FileTypes.getIcon(file),
+        store.viewMode, store.selectionMode, store.isTrashMode, Boolean(store.searchQuery), i18n.messages
+    ];
     const moveItemFocus = (event, direction) => {
         const container = event.currentTarget.closest('.grid-view, .list-view');
         const items = [...container.querySelectorAll('[data-testid="file-item"]')];
@@ -29,5 +38,5 @@ function useListNavigation(files) {
         if (file) store.selectedItems = [file];
         target.focus();
     };
-    return { focusItem, isTabStop, moveItemFocus };
+    return { focusItem, isSelected, isTabStop, rowState, moveItemFocus };
 }
