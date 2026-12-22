@@ -204,6 +204,14 @@ Set `EXTPLORER_ADMIN_RESET_PASSWORD=1` for one intentional reset, then remove th
 php spark admin:reset-password admin --password-file /run/secrets/extplorer-admin-password
 ```
 
+If someone loses their authenticator app and recovery codes, an administrator can turn off two-factor sign-in for the
+account under **Administration → Users**. If no administrator can sign in, use the CLI. Both end all sessions of the
+account and revoke its WebDAV app passwords:
+
+```bash
+php spark admin:reset-2fa admin
+```
+
 `EXTPLORER_UPLOAD_MAX_FILE_MB` defaults to 100 and is validated between 1 and 10240 MB. The same value configures Nginx,
 PHP-FPM and application-level upload/quota checks. Runtime resource controls are available in Compose through
 `EXTPLORER_APP_MEMORY_LIMIT`, `EXTPLORER_APP_CPUS`, `EXTPLORER_MEMORY_LIMIT`, `EXTPLORER_MAX_EXECUTION_TIME` and

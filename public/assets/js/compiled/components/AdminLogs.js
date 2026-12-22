@@ -1,7 +1,7 @@
 /** Actions the server records, as offered in the filter. */
 const LOG_ACTIONS = [
     'Login', 'Login Failed', 'Logout', 'Remote Login Failed', 'Use recovery code', 'Step-up authentication',
-    'Step-up authentication failed', 'Step-up authentication throttled', 'Change password', 'Enable 2FA', 'Disable 2FA', 'Upload',
+    'Step-up authentication failed', 'Step-up authentication throttled', 'Change password', 'Enable 2FA', 'Disable 2FA', 'Reset 2FA', 'Upload',
     'Upload (Chunked)', 'Save File', 'Restore Version', 'Create Directory', 'Move', 'Copy', 'Move to Trash', 'Restore from Trash',
     'Permanent Delete', 'Empty Trash', 'Archive', 'Extract', 'Chmod', 'Chmod (Recursive)', 'Chown', 'Chown (Recursive)',
     'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Add Mount',

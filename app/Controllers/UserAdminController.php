@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Services\LogService;
+use App\Services\PublicException;
 use App\Services\AuthenticationService;
 use App\Services\AdminDelegationException;
 use App\Services\PasswordPolicy;
@@ -77,8 +78,9 @@ class UserAdminController extends BaseController
             return $this->fail('The admin role must retain wildcard permissions');
         }
 
-        try { $this->userModel->saveRole($name, $permissions, (string)session('username')); }
+        try { $this->userModel->saveRole($name, $permissions, (string)session('username'), ($json->create ?? false) === true); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
+        catch (PublicException $exception) { return $this->failWith($exception); }
         LogService::log('Save Role', $name);
         return $this->respond(['status' => 'success']);
     }
@@ -167,7 +169,7 @@ class UserAdminController extends BaseController
         }
         $roles = array_values(array_unique($roles));
 
-        try { $this->userModel->saveGroup($name, $roles, (string)session('username')); }
+        try { $this->userModel->saveGroup($name, $roles, (string)session('username'), ($json->create ?? false) === true); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Save Group', $name);
@@ -279,6 +281,22 @@ class UserAdminController extends BaseController
         } else {
             return $this->fail('User already exists');
         }
+    }
+
+    /** For users who lost their authenticator and recovery codes. */
+    public function resetTwoFactor($username = null)
+    {
+        if (($check = $this->checkAdmin()) !== true) return $check;
+        if (($stepUp = $this->requireStepUp('user.reset_2fa')) !== true) return $stepUp;
+        if (!is_string($username) || $this->userModel->getUser($username) === null) return $this->failNotFound('User not found');
+        if ($username === session('username')) return $this->fail('Use your profile to turn off two-factor sign-in for your own account.', 409, 'reset_2fa_own_account');
+
+        try {
+            (new AuthenticationService($this->userModel))->resetTwoFactor($username, (string)session('username'));
+        } catch (AdminDelegationException) { return $this->delegationDenied(); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
+        LogService::log('Reset 2FA', $username);
+        return $this->respond(['status' => 'success']);
     }
 
     public function update($username = null)

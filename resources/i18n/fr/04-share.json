@@ -158,5 +158,7 @@
     "shared_links_expired": "Liens expirés",
     "shared_links_expired_desc": "Personne ne peut ouvrir ces liens. Modifiez un lien pour lui donner une nouvelle date d’expiration.",
     "shared_links_uploads_off": "Les envois par lien sont désactivés sur ce serveur. Ce lien n’accepte pas de fichiers.",
-    "share_mode_read_only_help": "Les destinataires peuvent voir et télécharger les fichiers."
+    "share_mode_read_only_help": "Les destinataires peuvent voir et télécharger les fichiers.",
+    "shared_links_missing": "Personne ne peut ouvrir ce lien, car le fichier ou le dossier n'existe plus à cet endroit.",
+    "shared_link_missing_desc": "Le contenu partagé n'est plus disponible. Demandez un nouveau lien à l'expéditeur."
 }

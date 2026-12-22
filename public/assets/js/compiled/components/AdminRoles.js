@@ -499,12 +499,17 @@ return function render(_ctx, _cache) {
             this.isSavingRole = true;
             try {
                 const perms = [...this.editingRole.perms];
-                await Api.post('roles', { name, permissions: perms });
+                await Api.post('roles', { name, permissions: perms, create: !this.editingRole.isEdit });
                 await this.loadRoles();
                 this.editingRole = null;
                 this.error = null;
                 this.toastSuccess(this.t('admin_roles_saved', 'Role saved.'));
             } catch (e) {
+                if (e.code === 'role_exists') {
+                    this.formError = e.message;
+                    this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
+                    return;
+                }
                 this.error = e.message;
                 this.toastError(this.t('admin_roles_save_failed', 'Failed to save role.'));
             } finally {

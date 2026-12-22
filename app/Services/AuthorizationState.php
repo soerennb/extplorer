@@ -39,9 +39,12 @@ final class AuthorizationState
         $this->mutate(function (array &$state) use ($groups): void { $state['groups'] = $groups; });
     }
 
-    public function saveRole(string $name, array $permissions, ?string $actor = null): void
+    public function saveRole(string $name, array $permissions, ?string $actor = null, bool $create = false): void
     {
-        $this->mutate(function (array &$state) use ($name, $permissions): void { $state['roles'][$name] = $permissions; }, $actor);
+        $this->mutate(function (array &$state) use ($name, $permissions, $create): void {
+            if ($create && isset($state['roles'][$name])) throw new PublicException('A role with this name already exists.', 'role_exists', null, 409);
+            $state['roles'][$name] = $permissions;
+        }, $actor);
     }
 
     public function deleteRole(string $name, ?string $actor = null): void
@@ -58,9 +61,10 @@ final class AuthorizationState
         }, $actor);
     }
 
-    public function saveGroup(string $name, array $roles, ?string $actor = null): void
+    public function saveGroup(string $name, array $roles, ?string $actor = null, bool $create = false): void
     {
-        $this->mutate(function (array &$state) use ($name, $roles): void {
+        $this->mutate(function (array &$state) use ($name, $roles, $create): void {
+            if ($create && isset($state['groups'][$name])) throw new PublicException('A group with this name already exists.', 'group_exists', null, 409);
             foreach ($roles as $role) if (!isset($state['roles'][$role])) throw new RuntimeException('Group contains an unknown role.');
             $state['groups'][$name] = $roles;
         }, $actor);

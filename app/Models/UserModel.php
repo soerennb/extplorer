@@ -567,9 +567,9 @@ class UserModel
         (new AuthorizationState())->replaceRoles($roles);
     }
 
-    public function saveRole(string $name, array $permissions, ?string $actor = null): void
+    public function saveRole(string $name, array $permissions, ?string $actor = null, bool $create = false): void
     {
-        (new AuthorizationState())->saveRole($name, $permissions, $actor);
+        (new AuthorizationState())->saveRole($name, $permissions, $actor, $create);
     }
 
     public function deleteRole(string $name, ?string $actor = null): void
@@ -636,9 +636,9 @@ class UserModel
         (new AuthorizationState())->replaceGroups($groups);
     }
 
-    public function saveGroup(string $name, array $roles, ?string $actor = null): void
+    public function saveGroup(string $name, array $roles, ?string $actor = null, bool $create = false): void
     {
-        (new AuthorizationState())->saveGroup($name, $roles, $actor);
+        (new AuthorizationState())->saveGroup($name, $roles, $actor, $create);
     }
 
     public function deleteGroup(string $name, ?string $actor = null): void

@@ -34,6 +34,7 @@ final class AdminDelegationControllerTest extends CIUnitTestCase
                 ['create', [], ['username' => 'new-admin', 'password' => 'Replacement!2026', 'role' => 'admin', 'home_dir' => '/team/new']],
                 ['update', ['settings'], ['password' => 'Replacement!2026']],
                 ['delete', ['settings'], []],
+                ['resetTwoFactor', ['settings'], []],
                 ['saveRole', [], ['name' => 'escalated', 'permissions' => ['read', 'admin_settings']]],
                 ['saveGroup', [], ['name' => 'escalated', 'roles' => ['settings']]],
             ] as [$method, $arguments, $body]) {
@@ -83,6 +84,51 @@ final class AdminDelegationControllerTest extends CIUnitTestCase
             }
             $this->assertTrue($model->deleteUser('former'));
             $this->assertSame('admin', $model->getUser('chief')['role']);
+        } finally {
+            session()->destroy();
+            $logProperty->setValue(null, $oldLogPath);
+            $sandbox->close();
+        }
+    }
+
+    public function testNewRolesAndGroupsDoNotReplaceExistingOnesAndTwoFactorCanBeReset(): void
+    {
+        $sandbox = new StorageSandbox();
+        $logProperty = new \ReflectionProperty(LogService::class, 'filePath');
+        $oldLogPath = $logProperty->getValue();
+        $logProperty->setValue(null, null);
+        try {
+            $model = new UserModel();
+            $model->saveRoles(['admin' => ['*'], 'reader' => ['read']]);
+            $model->saveGroups(['team' => ['reader']]);
+            $account = static fn(string $name, string $role): array => ['username' => $name, 'role' => $role, 'groups' => [], 'home_dir' => '/',
+                'password_hash' => password_hash('correct-password', PASSWORD_DEFAULT), 'auth_version' => 1];
+            $model->saveUsers([$account('chief', 'admin'), $account('alice', 'reader')]);
+            $model->updateUser('alice', ['2fa_secret' => 'SECRET', '2fa_enabled' => true, 'recovery_codes' => ['a']]);
+            $version = $model->getUser('alice')['auth_version'];
+            session()->set(['username' => 'chief', 'permissions' => ['*'], 'isLoggedIn' => true, 'auth_version' => 1]);
+            Services::request()->setHeader('X-Extplorer-Step-Up', (new StepUpAuthenticationService())->issue('role.save', 'correct-password'));
+            $call = static function (string $method, array $arguments, array $body): array {
+                Services::resetSingle('response');
+                Services::request()->setBody(json_encode((object)$body, JSON_THROW_ON_ERROR));
+                $controller = new UserAdminController();
+                $controller->initController(Services::request(), Services::response(), Services::logger());
+                $response = $controller->$method(...$arguments);
+                return [$response->getStatusCode(), json_decode($response->getBody(), true)['error'] ?? null];
+            };
+
+            $this->assertSame([409, 'role_exists'], $call('saveRole', [], ['name' => 'reader', 'permissions' => ['read', 'delete'], 'create' => true]));
+            $this->assertSame([409, 'group_exists'], $call('saveGroup', [], ['name' => 'team', 'roles' => [], 'create' => true]));
+            $this->assertSame([['read'], ['reader']], [$model->getRoles()['reader'], $model->getGroups()['team']]);
+            $this->assertSame([200, null], $call('saveRole', [], ['name' => 'reader', 'permissions' => ['read', 'delete']]));
+            $this->assertSame([200, null], $call('saveGroup', [], ['name' => 'new', 'roles' => ['reader'], 'create' => true]));
+
+            $this->assertSame([409, 'reset_2fa_own_account'], $call('resetTwoFactor', ['chief'], []));
+            $this->assertSame(404, $call('resetTwoFactor', ['nobody'], [])[0]);
+            $this->assertSame([200, null], $call('resetTwoFactor', ['alice'], []));
+            $alice = $model->getUser('alice');
+            $this->assertSame([false, null, []], [$alice['2fa_enabled'], $alice['2fa_secret'], $model->getRecoveryCodes('alice')]);
+            $this->assertGreaterThan($version, $alice['auth_version']);
         } finally {
             session()->destroy();
             $logProperty->setValue(null, $oldLogPath);

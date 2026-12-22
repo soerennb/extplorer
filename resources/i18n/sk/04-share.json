@@ -158,5 +158,7 @@
     "shared_links_expired": "Vypršané odkazy",
     "shared_links_expired_desc": "Tieto odkazy už nikto neotvorí. Ak chcete nastaviť nový dátum vypršania, odkaz upravte.",
     "shared_links_uploads_off": "Nahrávanie cez odkazy je na tomto serveri vypnuté. Tento odkaz neprijíma súbory.",
-    "share_mode_read_only_help": "Príjemcovia môžu súbory zobraziť a stiahnuť."
+    "share_mode_read_only_help": "Príjemcovia môžu súbory zobraziť a stiahnuť.",
+    "shared_links_missing": "Tento odkaz nikto neotvorí, pretože súbor alebo priečinok tu už neexistuje.",
+    "shared_link_missing_desc": "Zdieľaný obsah už nie je dostupný. Požiadajte odosielateľa o nový odkaz."
 }

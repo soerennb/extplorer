@@ -51,14 +51,12 @@ class ShareController extends BaseController
         $publicShare = $service->publicView($share);
         $displayName = (string)($publicShare['display_name'] ?? '');
 
-        [, $basePath] = $this->resolveSharePaths($share);
-
-        // Serve Content
-        $root = $basePath;
-
-        if (!file_exists($root)) {
-             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Shared content missing.");
+        try {
+            [, $basePath] = $this->resolveSharePaths($share);
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException) {
+            return $this->renderShareUnavailable('missing', $locale, $translations);
         }
+        $root = $basePath;
 
         $isUploadMode = ($share['mode'] ?? 'read') === 'upload';
         $uploadPolicy = $isUploadMode ? $this->uploadLimits($sharePolicy, $basePath, $share) : [];

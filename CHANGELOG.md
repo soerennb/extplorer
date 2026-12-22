@@ -6,10 +6,14 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Security
 
+- The log no longer contains the content of rejected uploads. Logs written since 3.2.2 may contain parts of binary files that failed to upload.
 - Downloads, thumbnails, public shares, archives, the recycle bin, version history, approved uploads and permission changes also detect when another process replaces a folder with a symbolic link while they run.
 
 ### Changed
 
+- `content` returns a `revision`. `save` accepts it and answers `409` with the code `content_changed` when the file was changed since; an empty `revision` means that the file must not exist yet.
+- `share/list` marks links whose file or folder is gone with `missing`.
+- `POST roles` and `POST groups` accept `create: true` and then answer `409` with `role_exists` or `group_exists` instead of replacing an existing entry.
 - The API endpoints `mv`, `cp`, `archive`, `extract` and `mkdir` no longer replace an existing entry. They answer `409` with the code `target_exists`. Except for `mkdir`, clients can send `conflict` with `replace` or `keep_both`; `replace` requires the delete permission. Uploads accept `conflict: fail` for the same answer.
 - Deleting a transfer from the list of shared links requires the delete permission, as it already did in the transfer history.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
@@ -24,6 +28,16 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Renaming a search result keeps it in its folder instead of moving it to the open one.
+- Changing the permissions of several items keeps the settings in which they differ. The dialog shows them with a dash.
+- The editor no longer overwrites changes that someone else saved in the meantime. It offers to save a copy or to overwrite.
+- Shared links and the version history follow a file or folder that is renamed or moved. The list of shared links marks links without a target, and visitors see an explanation in their language.
+- Creating a role or group with a name that is already in use no longer replaces the existing one.
+- Administrators can turn off two-factor sign-in for users who lost their device and recovery codes, in the user form or with `php spark admin:reset-2fa`.
+- Binary files larger than 1 MB, such as photos, PDF files and backups, can be uploaded again. Since 3.2.2 a character check rejected their parts.
+- Dropping several files or folders on the file list uploads all of them, not only the first file. Dropped files use the queue of the upload dialog, ask about existing names and keep empty folders.
+- An upload that continues after its dialog is closed shows its progress above the file list, can be canceled there and reports failures. Leaving the page during an upload asks first.
+- Working in two browser tabs no longer reports a missing permission. API requests with an outdated CSRF token answer `403` with the code `csrf_mismatch`, and the interface repeats them once.
 - Mounts list the allowed folders and servers, explain why plain FTP is switched off, and ask for the SFTP fingerprint before the connection test. `mounts/options` returns these limits.
 - Revoking a WebDAV app password asks first and confirms the result.
 - "Send files" is hidden while email delivery is not set up. Administrators see a note that they can hide.

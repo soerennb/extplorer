@@ -222,5 +222,13 @@
     "version_current": "Aktuálny súbor",
     "restore_version": "Obnoviť verziu",
     "download_zip_started": "Položky ({count}) sa balia do súboru ZIP. Sťahovanie sa spustí samo.",
-    "section_versions": "Verzie a porovnanie"
+    "section_versions": "Verzie a porovnanie",
+    "confirm_trash_shared": "Zdieľané odkazy nebudú fungovať, kým položku neobnovíte.",
+    "permissions_mixed": "Vybrané položky majú rozdielne oprávnenia. Políčka s pomlčkou zostanú bez zmeny.",
+    "permissions_mixed_placeholder": "rôzne",
+    "editor_conflict_title": "Súbor bol medzitým zmenený",
+    "editor_conflict_text": "{name} bol po otvorení zmenený, presunutý alebo odstránený. Uložte svoj text ako kópiu alebo súbor prepíšte.",
+    "editor_conflict_versions": "Pri prepísaní zostane druhý text v histórii verzií.",
+    "editor_conflict_copy": "Uložiť ako kópiu",
+    "editor_conflict_overwrite": "Prepísať"
 }

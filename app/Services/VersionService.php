@@ -32,6 +32,30 @@ class VersionService
         return $dir;
     }
 
+    public static function hasVersions(string $username): bool
+    {
+        $root = config('Storage')->versions . DIRECTORY_SEPARATOR . md5($username);
+        return is_dir($root) && count(scandir($root) ?: []) > 2;
+    }
+
+    /** Keep the history of a file that was moved or renamed. */
+    public function move(string $from, string $to): void
+    {
+        $source = $this->versionRoot . DIRECTORY_SEPARATOR . $this->getPathHash($from);
+        $target = $this->versionRoot . DIRECTORY_SEPARATOR . $this->getPathHash($to);
+        if ($source === $target || !is_dir($source) || is_link($source)) return;
+        if (!is_dir($target)) {
+            if (!rename($source, $target)) throw new Exception('Unable to move the version history.');
+            return;
+        }
+        // The new name was in use before; both histories belong to it now.
+        foreach ($this->listVersions($from) as $version) {
+            rename($source . DIRECTORY_SEPARATOR . $version['id'], $target . DIRECTORY_SEPARATOR . $version['id']);
+        }
+        @rmdir($source);
+        $this->cleanup($to);
+    }
+
     /**
      * Creates a backup of the file if it exists.
      */

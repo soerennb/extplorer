@@ -80,5 +80,9 @@
     "error_page_failed_text": "The server could not complete your request. Try again in a few minutes.",
     "error_page_request_title": "The request could not be processed",
     "error_page_request_text": "Check the address or go back and try again.",
-    "error_csrf_mismatch": "This page was out of date. Please try again."
+    "error_csrf_mismatch": "This page was out of date. Please try again.",
+    "error_role_exists": "A role with this name already exists.",
+    "error_group_exists": "A group with this name already exists.",
+    "error_reset_2fa_own_account": "Use your profile to turn off two-factor sign-in for your own account.",
+    "error_content_changed": "The file was changed after it was opened."
 }

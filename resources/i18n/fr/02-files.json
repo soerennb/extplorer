@@ -222,5 +222,13 @@
     "version_current": "Fichier actuel",
     "restore_version": "Restaurer la version",
     "download_zip_started": "{count} éléments sont regroupés dans un fichier ZIP. Le téléchargement démarre tout seul.",
-    "section_versions": "Versions et comparaison"
+    "section_versions": "Versions et comparaison",
+    "confirm_trash_shared": "Les liens de partage ne fonctionneront plus jusqu'à la restauration.",
+    "permissions_mixed": "Les éléments sélectionnés ont des droits différents. Les cases avec un tiret restent inchangées.",
+    "permissions_mixed_placeholder": "différents",
+    "editor_conflict_title": "Le fichier a été modifié entre-temps",
+    "editor_conflict_text": "{name} a été modifié, déplacé ou supprimé après son ouverture. Enregistrez votre texte comme copie ou remplacez le fichier.",
+    "editor_conflict_versions": "Si vous le remplacez, l'autre texte reste dans l'historique des versions.",
+    "editor_conflict_copy": "Enregistrer une copie",
+    "editor_conflict_overwrite": "Remplacer"
 }

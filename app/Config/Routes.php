@@ -88,6 +88,7 @@ $routes->group('api', function($routes) {
     $routes->post('users', 'UserAdminController::create');
     $routes->put('users/(:segment)', 'UserAdminController::update/$1');
     $routes->delete('users/(:segment)', 'UserAdminController::delete/$1');
+    $routes->post('users/(:segment)/reset-2fa', 'UserAdminController::resetTwoFactor/$1');
     $routes->get('users/(:segment)/permissions', 'UserAdminController::userPermissions/$1');
     
     $routes->get('roles', 'UserAdminController::getRoles');

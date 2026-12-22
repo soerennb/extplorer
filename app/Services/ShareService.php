@@ -148,6 +148,36 @@ class ShareService
         });
     }
 
+    /**
+     * Update links after their target was moved.
+     * @param callable(string, string): ?string $newPath Gets the owner and the path of a link; null keeps the path
+     */
+    public function movePaths(callable $newPath): void
+    {
+        $changes = [];
+        foreach ($this->getShares() as $hash => $share) {
+            if (($share['source'] ?? '') === 'transfer') continue;
+            $path = $newPath((string)($share['created_by'] ?? ''), (string)($share['path'] ?? ''));
+            if ($path !== null && $path !== $share['path']) $changes[$hash] = [$share['path'], $path];
+        }
+        if ($changes === []) return;
+        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($changes): void {
+            foreach ($changes as $hash => [$old, $new]) {
+                if (($shares[$hash]['path'] ?? null) === $old) $shares[$hash]['path'] = $new;
+            }
+        });
+    }
+
+    /** The owner can still see the link, but its file or folder is gone. */
+    private function isTargetMissing(array $share): bool
+    {
+        try {
+            return !file_exists($this->resolveSharePaths($share)[1]);
+        } catch (\RuntimeException) {
+            return false;
+        }
+    }
+
     public function getAllShares(): array
     {
         return $this->getShares();
@@ -323,7 +353,7 @@ class ShareService
     /** @return list<array<string, mixed>> */
     public function listUserShareViews(string $user): array
     {
-        return array_map(fn(array $share): array => $this->ownerView($share), $this->listUserShares($user));
+        return array_map(fn(array $share): array => $this->ownerView($share) + ['missing' => $this->isTargetMissing($share)], $this->listUserShares($user));
     }
 
     /**

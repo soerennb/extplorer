@@ -222,5 +222,13 @@
     "version_current": "Aktuelle Datei",
     "restore_version": "Version wiederherstellen",
     "download_zip_started": "{count} Elemente werden als ZIP-Datei gepackt. Der Download startet von selbst.",
-    "section_versions": "Versionen und Vergleich"
+    "section_versions": "Versionen und Vergleich",
+    "confirm_trash_shared": "Freigabelinks darauf funktionieren erst nach dem Wiederherstellen wieder.",
+    "permissions_mixed": "Die ausgewählten Elemente haben unterschiedliche Rechte. Kästchen mit einem Strich bleiben, wie sie sind.",
+    "permissions_mixed_placeholder": "verschieden",
+    "editor_conflict_title": "Die Datei wurde zwischenzeitlich geändert",
+    "editor_conflict_text": "{name} wurde geändert, verschoben oder gelöscht, nachdem Sie die Datei geöffnet haben. Speichern Sie Ihren Text als Kopie oder überschreiben Sie die Datei.",
+    "editor_conflict_versions": "Beim Überschreiben bleibt der andere Text im Versionsverlauf erhalten.",
+    "editor_conflict_copy": "Als Kopie speichern",
+    "editor_conflict_overwrite": "Überschreiben"
 }

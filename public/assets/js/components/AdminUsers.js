@@ -224,6 +224,10 @@ const AdminUsers = {
                     <label class="form-check-label small" for="adminUserDisabled">{{ t('external_auth_block_account') }}</label>
                     <div v-if="editingUser.username === currentUsername" id="adminUserDisabledHint" class="form-text">{{ t('admin_users_block_self', 'You cannot block your own account.') }}</div>
                 </div>
+                <div v-if="!isNew && editingUser['2fa_enabled'] && editingUser.username !== currentUsername" class="mt-3">
+                    <button type="button" class="btn btn-outline-danger btn-sm" @click="resetTwoFactor" :disabled="isSavingUser" aria-describedby="adminUserReset2faHint" data-testid="admin-user-reset-2fa">{{ t('admin_users_reset_2fa', 'Turn off two-factor sign-in') }}</button>
+                    <div id="adminUserReset2faHint" class="form-text">{{ t('admin_users_reset_2fa_hint', 'For users who lost their authenticator app and recovery codes.') }}</div>
+                </div>
                 <div class="mt-3 text-end">
                     <button class="btn btn-secondary btn-sm me-2" @click="cancelEdit" :disabled="isSavingUser">{{ t('cancel', 'Cancel') }}</button>
                     <button class="btn btn-primary btn-sm" @click="saveUser" :disabled="isSavingUser">
@@ -442,6 +446,21 @@ const AdminUsers = {
             } finally {
                 this.isSavingUser = false;
             }
+        },
+        async resetTwoFactor() {
+            const name = this.editingUser.username;
+            const confirmed = await this.confirmDanger(
+                this.t('admin_users_reset_2fa_title', 'Turn off two-factor sign-in?'),
+                this.t('admin_users_reset_2fa_text', 'Afterwards the password alone is enough to sign in as {name}. Open sessions end and WebDAV app passwords are revoked. First make sure that the request really comes from this person.', { name }),
+                this.t('admin_users_reset_2fa_confirm', 'Turn off')
+            );
+            if (!confirmed) return;
+            try {
+                await Api.post('users/' + name + '/reset-2fa');
+                if (this.editingUser?.username === name) this.editingUser['2fa_enabled'] = false;
+                await this.loadUsers();
+                this.toastSuccess(this.t('admin_users_reset_2fa_done', 'Two-factor sign-in is off for {name}.', { name }));
+            } catch (e) { this.formError = e.message; }
         },
         async deleteUser(user) {
             const confirmed = await this.confirmDanger(

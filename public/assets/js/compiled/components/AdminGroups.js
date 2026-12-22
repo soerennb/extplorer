@@ -342,11 +342,17 @@ return function render(_ctx, _cache) {
             this.formError = null;
             this.isSavingGroup = true;
             try {
-                await Api.post('groups', { name, roles: this.editingGroup.roles });
+                await Api.post('groups', { name, roles: this.editingGroup.roles, create: !this.editingGroup.isEdit });
                 await this.loadGroups();
                 this.editingGroup = null;
+                this.error = null;
                 this.toastSuccess(this.t('admin_groups_saved', 'Group saved.'));
             } catch (e) {
+                if (e.code === 'group_exists') {
+                    this.formError = e.message;
+                    this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
+                    return;
+                }
                 this.error = e.message;
                 this.toastError(this.t('admin_groups_save_failed', 'Failed to save group.'));
             } finally {

@@ -105,20 +105,40 @@ final class ApiFileController extends ApiBaseController
         }
     }
 
+    /** Identifies the content that the editor loaded. */
+    private static function revision(string $content): string
+    {
+        return hash('sha256', $content);
+    }
+
+    /** The current revision, or an empty string when there is no file. Larger files than the editor loads have none. */
+    private function currentRevision(string $path): ?string
+    {
+        $metadata = $this->fs->getMetadata($path);
+        if ($metadata === null) return '';
+        if (($metadata['type'] ?? '') !== 'file' || (int)($metadata['size'] ?? 0) > (new ResourcePolicy())->maxContentBytes()) return null;
+        $stream = $this->fs->openReadStream($path);
+        try {
+            return self::revision((new ResourcePolicy())->readStream($stream));
+        } finally {
+            if (is_resource($stream)) fclose($stream);
+        }
+    }
+
     /** Binary data cannot round-trip through JSON or the text editor. */
     private function respondText(string $content)
     {
         if (str_contains($content, "\0") || !mb_check_encoding($content, 'UTF-8')) {
             return $this->fail(lang('Files.not_a_text_file'), 415, 'not_a_text_file');
         }
-        return $this->respond(['content' => $content]);
+        return $this->respond(['content' => $content, 'revision' => self::revision($content)]);
     }
 
     public function save()
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['path', 'content'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'content', 'revision'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $content = $json->content ?? null;
 
@@ -131,6 +151,10 @@ final class ApiFileController extends ApiBaseController
             if (strlen($content) > (new ResourcePolicy())->maxContentBytes()) {
                 return $this->fail('File exceeds the configured content limit.', 413);
             }
+            // The editor sends what it loaded, so that it does not silently replace the work of someone else.
+            if (isset($json->revision) && $this->currentRevision((string)$path) !== (string)$json->revision) {
+                return $this->fail('The file was changed after it was opened.', 409, 'content_changed');
+            }
             // Versioning: Backup existing file before saving
             $username = session('username');
             $fullPath = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path);
@@ -142,7 +166,7 @@ final class ApiFileController extends ApiBaseController
                 throw new Exception('Unable to save file.');
             }
             LogService::log('Save File', $path);
-            return $this->respond(['status' => 'success']);
+            return $this->respond(['status' => 'success', 'revision' => self::revision($content)]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -336,11 +360,13 @@ final class ApiFileController extends ApiBaseController
         try {
             $this->assertWritableTargetName((string)$to);
             $this->assertAccountFileTarget((string)$from, (string)$to, false);
+            $follower = $this->moveFollower((string)$from);
             $result = $this->targetConflicts()->run((string)$to, $this->conflictMode($json),
                 fn(string $target): bool => $this->fs->move((string)$from, $target), (string)$from, true);
             $to = $result['path'];
             LogService::log('Move', $from, 'To: ' . $to);
             $this->moveFolderLabels((string)$from, $to);
+            $this->followMove($follower, $to);
             return $this->respond(['status' => 'success'] + $result);
         } catch (\Throwable $e) {
             return $this->failWith($e);
@@ -414,6 +440,22 @@ final class ApiFileController extends ApiBaseController
             (new \App\Services\FolderLabelService())->move($username, $from, $to);
         } catch (\Throwable $exception) {
             log_message('error', 'Folder labels could not follow a move: {message}', ['message' => $exception->getMessage()]);
+        }
+    }
+
+    private function moveFollower(string $from): ?\App\Services\MoveFollower
+    {
+        $username = \App\Services\SessionAccount::localUsername();
+        return $username === null ? null : new \App\Services\MoveFollower($username, $this->fs, $from);
+    }
+
+    /** The move already succeeded, so links and versions that cannot follow must not report it as failed. */
+    private function followMove(?\App\Services\MoveFollower $follower, string $to): void
+    {
+        try {
+            $follower?->follow($to);
+        } catch (\Throwable $exception) {
+            log_message('error', 'Links or versions could not follow a move: {message}', ['message' => $exception->getMessage()]);
         }
     }
 

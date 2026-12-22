@@ -205,9 +205,18 @@ const _hoisted_83 = {
   id: "adminUserDisabledHint",
   class: "form-text"
 }
-const _hoisted_84 = { class: "mt-3 text-end" }
+const _hoisted_84 = {
+  key: 2,
+  class: "mt-3"
+}
 const _hoisted_85 = ["onClick", "disabled"]
-const _hoisted_86 = ["onClick", "disabled"]
+const _hoisted_86 = {
+  id: "adminUserReset2faHint",
+  class: "form-text"
+}
+const _hoisted_87 = { class: "mt-3 text-end" }
+const _hoisted_88 = ["onClick", "disabled"]
+const _hoisted_89 = ["onClick", "disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -613,17 +622,30 @@ return function render(_ctx, _cache) {
                       : _createCommentVNode("v-if", true)
                   ]))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_84, [
+              (!isNew && editingUser['2fa_enabled'] && editingUser.username !== currentUsername)
+                ? (_openBlock(), _createElementBlock("div", _hoisted_84, [
+                    _createElementVNode("button", {
+                      type: "button",
+                      class: "btn btn-outline-danger btn-sm",
+                      onClick: resetTwoFactor,
+                      disabled: isSavingUser,
+                      "aria-describedby": "adminUserReset2faHint",
+                      "data-testid": "admin-user-reset-2fa"
+                    }, _toDisplayString(t('admin_users_reset_2fa', 'Turn off two-factor sign-in')), 9 /* TEXT, PROPS */, _hoisted_85),
+                    _createElementVNode("div", _hoisted_86, _toDisplayString(t('admin_users_reset_2fa_hint', 'For users who lost their authenticator app and recovery codes.')), 1 /* TEXT */)
+                  ]))
+                : _createCommentVNode("v-if", true),
+              _createElementVNode("div", _hoisted_87, [
                 _createElementVNode("button", {
                   class: "btn btn-secondary btn-sm me-2",
                   onClick: cancelEdit,
                   disabled: isSavingUser
-                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_85),
+                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_88),
                 _createElementVNode("button", {
                   class: "btn btn-primary btn-sm",
                   onClick: saveUser,
                   disabled: isSavingUser
-                }, _toDisplayString(isSavingUser ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_86)
+                }, _toDisplayString(isSavingUser ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_89)
               ])
             ])
           ]))
@@ -840,6 +862,21 @@ return function render(_ctx, _cache) {
             } finally {
                 this.isSavingUser = false;
             }
+        },
+        async resetTwoFactor() {
+            const name = this.editingUser.username;
+            const confirmed = await this.confirmDanger(
+                this.t('admin_users_reset_2fa_title', 'Turn off two-factor sign-in?'),
+                this.t('admin_users_reset_2fa_text', 'Afterwards the password alone is enough to sign in as {name}. Open sessions end and WebDAV app passwords are revoked. First make sure that the request really comes from this person.', { name }),
+                this.t('admin_users_reset_2fa_confirm', 'Turn off')
+            );
+            if (!confirmed) return;
+            try {
+                await Api.post('users/' + name + '/reset-2fa');
+                if (this.editingUser?.username === name) this.editingUser['2fa_enabled'] = false;
+                await this.loadUsers();
+                this.toastSuccess(this.t('admin_users_reset_2fa_done', 'Two-factor sign-in is off for {name}.', { name }));
+            } catch (e) { this.formError = e.message; }
         },
         async deleteUser(user) {
             const confirmed = await this.confirmDanger(

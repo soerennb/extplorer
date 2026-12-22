@@ -265,5 +265,12 @@
     "log_action_save_group": "Group saved",
     "log_action_delete_group": "Group deleted",
     "log_action_update_settings": "Settings changed",
-    "admin_logs_action_all": "All actions"
+    "admin_logs_action_all": "All actions",
+    "log_action_reset_2fa": "Two-factor sign-in reset",
+    "admin_users_reset_2fa": "Turn off two-factor sign-in",
+    "admin_users_reset_2fa_hint": "For users who lost their authenticator app and recovery codes.",
+    "admin_users_reset_2fa_title": "Turn off two-factor sign-in?",
+    "admin_users_reset_2fa_text": "Afterwards the password alone is enough to sign in as {name}. Open sessions end and WebDAV app passwords are revoked. First make sure that the request really comes from this person.",
+    "admin_users_reset_2fa_confirm": "Turn off",
+    "admin_users_reset_2fa_done": "Two-factor sign-in is off for {name}."
 }

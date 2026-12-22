@@ -42,12 +42,13 @@ const SharedLinksModal = {
                                 <span><i class="ri-lock-line me-1" aria-hidden="true"></i>{{ share.password_protected ? t('password_protected', 'Password protected') : t('share_no_password', 'No password') }}</span>
                                 <span><i class="ri-download-line me-1" aria-hidden="true"></i>{{ t('downloads', 'Downloads') }}: {{ share.downloads || 0 }}</span>
                             </div>
+                            <p v-if="share.missing" class="small text-danger mt-2 mb-0">{{ t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.') }}</p>
                             <p v-if="share.mode === 'upload' && !acceptsUploads" class="small text-danger mt-2 mb-0">{{ t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.') }}</p>
                             <div class="d-flex flex-wrap gap-2 mt-3">
-                                <button v-if="!isExpired(share)" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="copyLink(share)">
+                                <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="copyLink(share)">
                                     <i class="ri-file-copy-line" aria-hidden="true"></i><span>{{ t('copy', 'Copy') }}</span>
                                 </button>
-                                <button v-if="!isExpired(share)" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="openLink(share)">
+                                <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="openLink(share)">
                                     <i class="ri-external-link-line" aria-hidden="true"></i><span>{{ t('share_open_link', 'Open link') }}</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="editShare(share)">
@@ -197,7 +198,7 @@ const SharedLinksModal = {
                 });
                 return;
             }
-            if (isExpired(share)) return;
+            if (isExpired(share) || share.missing) return;
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',

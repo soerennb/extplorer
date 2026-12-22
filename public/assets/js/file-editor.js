@@ -12,6 +12,7 @@ function useFileEditor(reload) {
     let editorAllowClose = false;
     let editorSuppressChange = false;
     let editorLoadedValue = '';
+    let editorRevision = '';
 
     const applyEditorTheme = () => {
         const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
@@ -26,6 +27,7 @@ function useFileEditor(reload) {
             const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
             store.addToRecent(file);
             editorFile.value = file;
+            editorRevision = res.revision;
             editorReadOnly.value = !FileTypes.isEditable(file);
             editorModal.show();
             const setContent = () => {
@@ -54,11 +56,53 @@ function useFileEditor(reload) {
         if (!element.id) element.id = 'aceEditorTextInput';
         if (!element.getAttribute('name')) element.setAttribute('name', 'file_content');
     };
+    /** Save under the first free name next to the file. The empty revision refuses existing files. */
+    const saveCopy = async (file, content) => {
+        const [, stem, extension] = file.name.match(/^(.+?)(\.[^.]+)?$/);
+        const folder = file.path.slice(0, -file.name.length);
+        for (let number = 1; ; number++) {
+            const name = `${stem} (${number})${extension || ''}`;
+            try {
+                const result = await Api.post('save', { path: folder + name, content, revision: '' });
+                return { file: { ...file, name, path: folder + name }, result };
+            } catch (e) { if (e.code !== 'content_changed' || number >= 99) throw e; }
+        }
+    };
+    /** @returns {Promise<'copy'|'overwrite'|null>} */
+    const askAboutChangedFile = async (file) => {
+        const answer = await Swal.fire({
+            icon: 'warning',
+            title: i18n.t('editor_conflict_title'),
+            text: i18n.t('editor_conflict_text', { name: file.name })
+                + (FileTypes.supports(file, 'versions') ? ' ' + i18n.t('editor_conflict_versions') : ''),
+            showCancelButton: true,
+            showDenyButton: true,
+            showCloseButton: true,
+            confirmButtonText: i18n.t('editor_conflict_copy'),
+            denyButtonText: i18n.t('editor_conflict_overwrite'),
+            denyButtonColor: '#b02a37',
+            cancelButtonText: i18n.t('editor_keep_editing')
+        });
+        return answer.isConfirmed ? 'copy' : (answer.isDenied ? 'overwrite' : null);
+    };
+    const storeContent = async (file, content) => {
+        try {
+            return { file, result: await Api.post('save', { path: file.path, content, revision: editorRevision }) };
+        } catch (e) {
+            if (e.code !== 'content_changed') throw e;
+            const choice = await askAboutChangedFile(file);
+            if (choice === 'copy') return saveCopy(file, content);
+            return choice && { file, result: await Api.post('save', { path: file.path, content }) };
+        }
+    };
     const saveFile = async () => {
         if (!editorFile.value || !aceEditor || editorReadOnly.value) return false;
         const content = aceEditor.getValue();
         try {
-            await Api.post('save', { path: editorFile.value.path, content });
+            const saved = await storeContent(editorFile.value, content);
+            if (!saved) return false;
+            editorFile.value = saved.file;
+            editorRevision = saved.result.revision;
             // The user may have typed on while the request was running.
             editorLoadedValue = content;
             editorDirty.value = aceEditor.getValue() !== content;

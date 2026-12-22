@@ -222,5 +222,13 @@
     "version_current": "Current file",
     "restore_version": "Restore version",
     "download_zip_started": "{count} items are packed as a ZIP file. The download starts by itself.",
-    "section_versions": "Versions and comparison"
+    "section_versions": "Versions and comparison",
+    "confirm_trash_shared": "Shared links to it stop working until it is restored.",
+    "permissions_mixed": "The selected items have different permissions. Boxes with a dash stay as they are.",
+    "permissions_mixed_placeholder": "different",
+    "editor_conflict_title": "The file was changed in the meantime",
+    "editor_conflict_text": "{name} was changed, moved or deleted after you opened it. Save your text as a copy, or overwrite the file.",
+    "editor_conflict_versions": "If you overwrite it, the other text stays in the version history.",
+    "editor_conflict_copy": "Save as copy",
+    "editor_conflict_overwrite": "Overwrite"
 }

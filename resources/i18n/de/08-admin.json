@@ -265,5 +265,12 @@
     "log_action_save_group": "Gruppe gespeichert",
     "log_action_delete_group": "Gruppe gelöscht",
     "log_action_update_settings": "Einstellungen geändert",
-    "admin_logs_action_all": "Alle Aktionen"
+    "admin_logs_action_all": "Alle Aktionen",
+    "log_action_reset_2fa": "Zwei-Faktor-Anmeldung zurückgesetzt",
+    "admin_users_reset_2fa": "Zwei-Faktor-Anmeldung ausschalten",
+    "admin_users_reset_2fa_hint": "Für Benutzer, die ihre Authenticator-App und die Wiederherstellungscodes verloren haben.",
+    "admin_users_reset_2fa_title": "Zwei-Faktor-Anmeldung ausschalten?",
+    "admin_users_reset_2fa_text": "Danach genügt für die Anmeldung als {name} das Passwort. Offene Sitzungen enden, WebDAV-App-Passwörter werden widerrufen. Vergewissern Sie sich vorher, dass die Bitte wirklich von dieser Person kommt.",
+    "admin_users_reset_2fa_confirm": "Ausschalten",
+    "admin_users_reset_2fa_done": "Die Zwei-Faktor-Anmeldung ist für {name} ausgeschaltet."
 }

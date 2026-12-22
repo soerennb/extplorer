@@ -20,6 +20,7 @@ final class StepUpAuthenticationService
         'user.create',
         'user.update',
         'user.delete',
+        'user.reset_2fa',
         'role.save',
         'role.delete',
         'group.save',

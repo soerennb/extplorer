@@ -265,5 +265,12 @@
     "log_action_save_group": "Skupina uložená",
     "log_action_delete_group": "Skupina odstránená",
     "log_action_update_settings": "Nastavenia zmenené",
-    "admin_logs_action_all": "Všetky akcie"
+    "admin_logs_action_all": "Všetky akcie",
+    "log_action_reset_2fa": "Dvojfaktorové prihlásenie obnovené",
+    "admin_users_reset_2fa": "Vypnúť dvojfaktorové prihlásenie",
+    "admin_users_reset_2fa_hint": "Pre používateľov, ktorí stratili overovaciu aplikáciu aj obnovovacie kódy.",
+    "admin_users_reset_2fa_title": "Vypnúť dvojfaktorové prihlásenie?",
+    "admin_users_reset_2fa_text": "Potom bude na prihlásenie ako {name} stačiť heslo. Otvorené relácie sa ukončia a heslá aplikácií WebDAV sa zrušia. Najprv overte, že žiadosť naozaj pochádza od tejto osoby.",
+    "admin_users_reset_2fa_confirm": "Vypnúť",
+    "admin_users_reset_2fa_done": "Dvojfaktorové prihlásenie je pre {name} vypnuté."
 }

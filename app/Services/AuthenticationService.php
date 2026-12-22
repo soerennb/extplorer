@@ -109,6 +109,15 @@ final class AuthenticationService
         (new RememberMeService($this->userModel))->revokeUser($username);
     }
 
+    /** Turn off two-factor sign-in without its codes. Every session of the account ends. */
+    public function resetTwoFactor(string $username, ?string $actor = null): void
+    {
+        $reset = $this->userModel->updateUser($username, ['2fa_secret' => null, '2fa_enabled' => false, 'recovery_codes' => []], $actor);
+        if (!$reset) throw new \RuntimeException('User not found');
+        $this->revokeUserTokens($username);
+        (new WebDavCredentialService())->revokeUser($username);
+    }
+
     public function logout(RequestInterface $request, ResponseInterface $response): void
     {
         if (session('isLoggedIn')) LogService::log('Logout');

@@ -158,5 +158,7 @@
     "shared_links_expired": "Abgelaufene Links",
     "shared_links_expired_desc": "Diese Links kann niemand mehr öffnen. Bearbeiten Sie einen Link, um ihm ein neues Ablaufdatum zu geben.",
     "shared_links_uploads_off": "Uploads über Links sind auf diesem Server abgeschaltet. Dieser Link nimmt keine Dateien an.",
-    "share_mode_read_only_help": "Empfänger können Dateien ansehen und herunterladen."
+    "share_mode_read_only_help": "Empfänger können Dateien ansehen und herunterladen.",
+    "shared_links_missing": "Niemand kann diesen Link öffnen, weil die Datei oder der Ordner hier nicht mehr existiert.",
+    "shared_link_missing_desc": "Der freigegebene Inhalt ist nicht mehr verfügbar. Bitten Sie den Absender um einen neuen Link."
 }

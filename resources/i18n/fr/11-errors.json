@@ -80,5 +80,9 @@
     "error_page_failed_text": "Le serveur n’a pas pu traiter votre demande. Réessayez dans quelques minutes.",
     "error_page_request_title": "La demande n’a pas pu être traitée",
     "error_page_request_text": "Vérifiez l’adresse ou revenez en arrière et réessayez.",
-    "error_csrf_mismatch": "Cette page n'était plus à jour. Veuillez réessayer."
+    "error_csrf_mismatch": "Cette page n'était plus à jour. Veuillez réessayer.",
+    "error_role_exists": "Un rôle portant ce nom existe déjà.",
+    "error_group_exists": "Un groupe portant ce nom existe déjà.",
+    "error_reset_2fa_own_account": "Utilisez votre profil pour désactiver la connexion à deux facteurs de votre propre compte.",
+    "error_content_changed": "Le fichier a été modifié après son ouverture."
 }

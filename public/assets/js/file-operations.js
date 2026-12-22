@@ -97,7 +97,7 @@ function useFileOperations(reload) {
         const target = selectedTargetSummary();
         const confirmed = await confirmDialog(
             i18n.t('confirm_move_trash_title'),
-            i18n.t('confirm_move_trash_text', { target }),
+            i18n.t('confirm_move_trash_text', { target }) + (store.selectedItems.some((item) => item.is_shared) ? ' ' + i18n.t('confirm_trash_shared') : ''),
             i18n.t('confirm_move_trash_button')
         );
         if (!confirmed) return;
@@ -122,18 +122,20 @@ function useFileOperations(reload) {
     const renameSelected = async () => {
         if (store.selectedItems.length !== 1) return;
         const file = store.selectedItems[0];
+        // Search results show files from other folders, so the open folder is not always the parent.
+        const parent = file.path.split('/').slice(0, -1).join('/');
         const newName = await promptName({
             title: i18n.t('rename'),
             label: i18n.t('input_rename'),
             inputValue: file.name,
             confirmText: i18n.t('rename'),
-            context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') })
+            context: i18n.t('destination_folder', { path: '/' + parent })
         });
         if (newName && newName !== file.name) {
-            const targetPath = (store.cwd ? store.cwd + '/' : '') + newName;
+            const targetPath = (parent ? parent + '/' : '') + newName;
             try {
                 const result = await conflictHandler({ single: true })(
-                    { name: newName, path: store.cwd, permanent: !keepsReplaced(store.capabilities) },
+                    { name: newName, path: parent, permanent: !keepsReplaced(file.capabilities || store.capabilities) },
                     (conflict) => Api.post('mv', { from: file.path, to: targetPath, conflict })
                 );
                 if (result.status === 'canceled') return;
@@ -249,21 +251,27 @@ function useFileOperations(reload) {
     const chmodSelected = async () => {
         if (!store.selectedItems.length) return;
         const previousModes = store.selectedItems.map((item) => ({ path: item.path, mode: String(item.perms || '') }));
-        const rawCurrent = String(store.selectedItems[0].perms || '755');
-        const currentMode = /^[0-7]{3,4}$/.test(rawCurrent) ? rawCurrent : '755';
-        const form = await askFilePermissions(currentMode);
+        const modeOf = (item) => /^[0-7]{3,4}$/.test(item.mode) ? item.mode : '755';
+        const form = await askFilePermissions(previousModes.map(modeOf));
         if (form) {
-            const [mode, recursive] = form;
+            const [newMode, recursive] = form;
+            // Several items can keep different modes, so there is one request for each resulting mode.
+            const groups = new Map();
+            for (const item of previousModes) {
+                const mode = newMode(modeOf(item));
+                groups.set(mode, [...(groups.get(mode) || []), item.path]);
+            }
             if (recursive) {
                 const confirmed = await confirmRecursiveChange(
                     i18n.t('confirm_recursive_perms_title'),
-                    i18n.t('confirm_recursive_perms_text', { target: selectedTargetSummary(), mode })
+                    i18n.t('confirm_recursive_perms_text', { target: selectedTargetSummary(), mode: [...groups.keys()].join(', ') })
                 );
                 if (!confirmed) return;
             }
             try {
-                await Api.post('chmod', { paths: store.selectedItems.map(f => f.path), mode, recursive });
-                reload();
+                try {
+                    for (const [mode, paths] of groups) await Api.post('chmod', { paths, mode, recursive });
+                } finally { reload(); }
                 store.selectedItems = [];
                 const canUndo = !recursive && previousModes.every((item) => /^[0-7]{3,4}$/.test(item.mode));
                 if (canUndo) {

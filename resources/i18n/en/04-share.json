@@ -158,5 +158,7 @@
     "shared_links_expired": "Expired links",
     "shared_links_expired_desc": "Nobody can open these links. Edit one to give it a new expiry date.",
     "shared_links_uploads_off": "Uploads through links are turned off on this server. This link does not accept files.",
-    "share_mode_read_only_help": "Recipients can list and download files."
+    "share_mode_read_only_help": "Recipients can list and download files.",
+    "shared_links_missing": "Nobody can open this link because the file or folder no longer exists here.",
+    "shared_link_missing_desc": "The shared content is no longer available. Ask the sender for a new link."
 }
