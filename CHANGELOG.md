@@ -10,6 +10,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Added
 
+- Folder colour labels are stored with the account and follow it to other browsers. Labels set earlier are taken over from the first browser that signs in.
 - Phones show the size and date of each item below its name in list view, and the arrow that opens a folder sits at the right edge.
 
 ### Changed

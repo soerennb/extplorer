@@ -391,8 +391,8 @@ const app = createApp({
         const folderColorOf = (f) => (f && f.type === 'dir' ? store.folderColor(f.path) : '');
         const setFolderColor = (f, color) => {
             if (!f || f.type !== 'dir' || !f.path) return;
-            store.setFolderColor(f.path, color);
             hideContextMenu();
+            store.updateFolderColor(f.path, color).catch((e) => Swal.fire(i18n.t('error'), e.message, 'error'));
         };
 
         // --- UI & Theme ---
@@ -1505,6 +1505,9 @@ const app = createApp({
                 updateHeaderShadow();
                 contentArea.addEventListener('scroll', updateHeaderShadow);
             }
+
+            // Without a connection the copy in this browser stays in use.
+            if (!window.forcePasswordChange) store.loadFolderColors().catch((e) => console.warn('Folder labels unavailable', e));
 
             nextTick(() => {
                 if (window.forcePasswordChange) {
