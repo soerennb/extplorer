@@ -6,6 +6,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Security
 
+- FTPS works in strict mode again. It verifies the certificate, host name and optional pin on the connections that carry credentials and files. Compatibility mode now applies the same checks.
 - Backup verification detects symbolic link entries. The previous check never matched; restoring already wrote such entries as regular files.
 - API endpoints reject JSON fields of the wrong type with a clear `422` error, and unknown settings are no longer stored.
 

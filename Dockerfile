@@ -96,7 +96,7 @@ RUN apk add --no-cache \
         pdo_mysql \
         pdo_sqlite \
     && apk del .build-deps \
-    && php -r 'if (!function_exists("ftp_ssl_connect")) { exit(1); }'
+    && php -r 'if (!function_exists("ftp_connect") || !in_array("ftps", curl_version()["protocols"], true)) { exit(1); }'
 
 RUN sed -i -e 's#^error_log = /proc/self/fd/2#error_log = /var/www/html/writable/logs/php-fpm.log#' \
     -e 's#^access.log = /proc/self/fd/2#access.log = /var/www/html/writable/logs/php-fpm-access.log#' \

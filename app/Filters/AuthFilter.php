@@ -113,8 +113,7 @@ class AuthFilter implements FilterInterface
                     (string)$connection['mode'],
                     (string)($connection['host'] ?? ''),
                     (int)($connection['port'] ?? 0),
-                    (string)($connection['host_key_fingerprint'] ?? ''),
-                    (string)($connection['mode'] ?? '') === 'ftps' && !empty($connection['tls_verified'])
+                    (string)($connection['host_key_fingerprint'] ?? '')
                 );
                 return true;
             } catch (\Throwable $exception) {

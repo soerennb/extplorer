@@ -120,7 +120,6 @@ class Login extends BaseController
                     'pass' => $this->protectConnectionSecret($password),
                     'host_key_fingerprint' => $fingerprint,
                     'tls_spki_pin' => $tlsPin,
-                    'tls_verified' => $mode === 'ftps',
                     'auth_method' => $authMethod,
                     'private_key' => $this->protectConnectionSecret($privateKey),
                     'public_key' => $this->protectConnectionSecret($publicKey),
@@ -412,6 +411,7 @@ class Login extends BaseController
             'login_remote_host_key_fingerprint_required',
             'login_remote_rejected',
             'login_remote_connect_failed',
+            'login_remote_certificate_failed',
             'login_remote_test_failed_generic',
             'login_two_factor_code',
             'login_two_factor_hint',
@@ -536,8 +536,12 @@ class Login extends BaseController
             return $messages['login_remote_disabled'];
         }
 
-        if (str_contains($message, 'FTPS is unavailable') || str_contains($message, 'Plain FTP is disabled')) {
+        if (str_contains($message, 'Plain FTP is disabled')) {
             return $messages['login_remote_protocol_disabled'];
+        }
+
+        if (str_contains($message, 'FTPS certificate')) {
+            return $messages['login_remote_certificate_failed'];
         }
 
         if (str_contains($message, 'fingerprint')) {
