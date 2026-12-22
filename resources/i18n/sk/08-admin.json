@@ -316,5 +316,7 @@
     "admin_logs_range_error": "„Do“ nesmie byť pred „Od“.",
     "admin_users_password_new_hint": "Aspoň 12 znakov. Používateľ musí toto heslo pri prvom prihlásení zmeniť.",
     "log_action_end_session": "Zariadenie odhlásené",
-    "log_action_end_other_sessions": "Ostatné zariadenia odhlásené"
+    "log_action_end_other_sessions": "Ostatné zariadenia odhlásené",
+    "admin_perm_share": "Zdieľať odkazom",
+    "admin_perm_share_desc": "Vytvárať verejné odkazy a posielať súbory e-mailom. Existujúce odkazy fungujú ďalej, aj keď sa toto oprávnenie odoberie."
 }

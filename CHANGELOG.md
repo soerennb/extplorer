@@ -11,6 +11,8 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Changed
 
+- Creating and editing share links and sending files by email require the new permission `share`. The migration (`php spark security:migrate`, automatic with Docker) grants it once to every role with `read`, so nothing changes until it is withdrawn. Run it after updating a native installation; until then only administrators can share. Withdrawing the permission does not stop existing links.
+- Restoring a backup of an earlier release also migrates its data.
 - `content` returns a `revision`. `save` accepts it and answers `409` with the code `content_changed` when the file was changed since; an empty `revision` means that the file must not exist yet.
 - `share/list` marks links whose file or folder is gone with `missing`.
 - `POST roles` and `POST groups` accept `create: true` and then answer `409` with `role_exists` or `group_exists` instead of replacing an existing entry.

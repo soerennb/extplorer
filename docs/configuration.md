@@ -224,7 +224,8 @@ Persistent state is stored under `writable/config`, logs under `writable/logs`, 
 Storage restores require `--force`, a compatible data schema and the same
 encryption key that created the backup. Run `php spark storage:verify
 BACKUP.zip` before a restore; the restore creates a pre-restore backup and
-rolls back staged files if activation fails.
+rolls back staged files if activation fails. Data from an earlier release with
+the same schema is migrated during the restore.
 
 ### Security Controls (Current Defaults)
 

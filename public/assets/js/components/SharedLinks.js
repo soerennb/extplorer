@@ -21,7 +21,7 @@ const SharedLinksModal = {
                     <div v-else-if="!loading && shares.length === 0" class="shared-links-empty text-center border rounded p-5 text-muted">
                         <i class="ri-links-line fs-1 d-block mb-2" aria-hidden="true"></i>
                         <p class="fw-semibold text-body mb-1">{{ t('shared_links_empty', 'No active share links') }}</p>
-                        <p class="small mb-0">{{ t('shared_links_empty_desc', 'Create a share link from a file or folder in the file manager.') }}</p>
+                        <p class="small mb-0">{{ t(canShare ? 'shared_links_empty_desc' : 'shared_links_no_permission') }}</p>
                     </div>
                     <div v-else class="shared-links-list">
                         <template v-for="(share, index) in orderedShares" :key="share.hash">
@@ -52,7 +52,7 @@ const SharedLinksModal = {
                                 <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('share_open_link', 'Open link') + ': ' + shareName(share)" @click="openLink(share)">
                                     <i class="ri-external-link-line" aria-hidden="true"></i><span>{{ t('share_open_link', 'Open link') }}</span>
                                 </button>
-                                <button v-if="!share.is_transfer" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('edit', 'Edit') + ': ' + shareName(share)" @click="editShare(share)">
+                                <button v-if="canShare && !share.is_transfer" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('edit', 'Edit') + ': ' + shareName(share)" @click="editShare(share)">
                                     <i class="ri-edit-line" aria-hidden="true"></i><span>{{ t('edit', 'Edit') }}</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto" :aria-label="t('stop_sharing', 'Stop Sharing') + ': ' + shareName(share)" @click="stopShare(share)">
@@ -75,6 +75,7 @@ const SharedLinksModal = {
             return value;
         };
         const shares = ref([]);
+        const canShare = hasPermission('share');
         const loading = ref(false);
         const acceptsUploads = ref(true);
         const isExpired = (share) => Boolean(share.expires_at) && Number(share.expires_at) * 1000 <= Date.now();
@@ -201,7 +202,7 @@ const SharedLinksModal = {
                 });
                 return;
             }
-            if (isExpired(share) || share.missing || share.is_transfer) return;
+            if (!canShare || isExpired(share) || share.missing || share.is_transfer) return;
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',
@@ -242,7 +243,7 @@ const SharedLinksModal = {
         });
 
         return {
-            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
+            canShare, shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

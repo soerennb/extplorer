@@ -2,7 +2,7 @@
 const FILE_ACTION_PERMISSIONS = {
     upload: ['upload'], 'new-folder': ['write'], 'new-file': ['write'], edit: ['write'], rename: ['write', 'rename'],
     copy: ['write'], cut: ['write', 'rename'], paste: ['write'], perms: ['chmod'], archive: ['archive'], extract: ['extract'],
-    delete: ['delete'], restore: ['delete'], 'delete-permanent': ['delete']
+    delete: ['delete'], restore: ['delete'], 'delete-permanent': ['delete'], share: ['share'], 'send-files': ['share']
 };
 
 /** The storages in the overview are fixed. Only what is inside them can be changed. */

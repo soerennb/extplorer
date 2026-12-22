@@ -51,7 +51,7 @@ Navigate to **Admin > Users**.
     *   **Email address:** Optional, for replies to sent files and notifications. Users can change it in their profile.
     *   **Home Directory:** The folder inside the storage root that the user sees as Home (e.g., `/john`). The user CANNOT see outside this folder.
     *   **Groups:** Add the permissions of further roles. Groups never remove permissions.
-*   **Roles:** Define sets of permissions. For a read-only role, select only `read`; it includes downloading. Actions an account may not use are hidden in the file manager, and text files open in a read-only view.
+*   **Roles:** Define sets of permissions. For a read-only role, select only `read`; it includes downloading. `share` allows public links and sending files by email. Without it, users can still see and stop their existing links, which keep working until then. Actions an account may not use are hidden in the file manager, and text files open in a read-only view.
 
 ## 5. WebDAV Access
 You can mount your eXtplorer files as a network drive on your computer. **WebDAV** in the user menu shows the address.

@@ -99,9 +99,9 @@ test('a read-only account is offered reading actions only', () => {
     store.clipboard = { mode: 'copy', items: [file('x.txt')] };
     store.selectedItems = [file('notes.zip')];
     const ids = ['open', 'upload', 'new-folder', 'paste', 'download', 'edit', 'rename', 'share', 'history', 'copy', 'cut', 'perms', 'delete', 'properties', 'archive', 'extract'];
-    assert.deepEqual(ids.filter(can), ['open', 'download', 'share', 'history', 'properties']);
-    assert.equal(permitted('upload'), false);
-    assert.equal(filteredCommandActions.value.some((command) => ['upload', 'delete', 'rename'].includes(command.id)), false);
+    assert.deepEqual(ids.filter(can), ['open', 'download', 'history', 'properties']);
+    assert.deepEqual(['upload', 'share', 'send-files'].filter(permitted), []);
+    assert.equal(filteredCommandActions.value.some((command) => ['upload', 'delete', 'rename', 'share', 'send-files'].includes(command.id)), false);
 });
 
 test('the command palette finds commands by the start of several words and by their id', () => {

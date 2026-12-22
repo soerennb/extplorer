@@ -352,8 +352,8 @@ return function render(_ctx, _cache) {
             formError: null,
             rolePresets: [
                 { key: 'read', labelKey: 'admin_roles_preset_read', labelFallback: 'Read only', perms: ['read'] },
-                { key: 'contributor', labelKey: 'admin_roles_preset_contributor', labelFallback: 'Contributor', perms: ['read', 'write', 'upload', 'rename', 'delete'] },
-                { key: 'archivist', labelKey: 'admin_roles_preset_archivist', labelFallback: 'Files + archives', perms: ['read', 'write', 'upload', 'rename', 'delete', 'archive', 'extract'] },
+                { key: 'contributor', labelKey: 'admin_roles_preset_contributor', labelFallback: 'Contributor', perms: ['read', 'write', 'upload', 'rename', 'delete', 'share'] },
+                { key: 'archivist', labelKey: 'admin_roles_preset_archivist', labelFallback: 'Files + archives', perms: ['read', 'write', 'upload', 'rename', 'delete', 'archive', 'extract', 'share'] },
                 { key: 'clear', labelKey: 'admin_roles_preset_clear', labelFallback: 'Clear', perms: [] }
             ]
         };
@@ -363,7 +363,7 @@ return function render(_ctx, _cache) {
             const catalog = Array.isArray(this.permissionCatalog) ? this.permissionCatalog : [];
             if (!catalog.length) return [];
             const definitions = [
-                { key: 'files', labelKey: 'admin_roles_perm_group_files', labelFallback: 'Files & folders', perms: ['read', 'write', 'upload', 'delete', 'rename'] },
+                { key: 'files', labelKey: 'admin_roles_perm_group_files', labelFallback: 'Files & folders', perms: ['read', 'write', 'upload', 'delete', 'rename', 'share'] },
                 { key: 'archives', labelKey: 'admin_roles_perm_group_archives', labelFallback: 'Archives', perms: ['archive', 'extract'] },
                 { key: 'access', labelKey: 'admin_roles_perm_group_access', labelFallback: 'Permissions & mounts', perms: ['chmod', 'mount_external'] },
                 { key: 'admin', labelKey: 'admin_roles_perm_group_administration', labelFallback: 'Administration', perms: ['admin_users', 'admin_settings'] }

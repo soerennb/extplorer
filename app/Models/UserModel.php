@@ -580,12 +580,27 @@ class UserModel
     {
         $roles = $this->loadData($this->rolesFile);
         if (empty($roles)) {
-            $roles = [
-                'admin' => ['*', 'admin_settings'],
-                'user'  => ['read', 'write', 'upload', 'delete', 'rename', 'archive', 'extract', 'chmod']
-            ];
+            $roles = AuthorizationState::DEFAULT_ROLES;
         }
         return $roles;
+    }
+
+    /**
+     * Before the permission `share` existed, every role that could read could also share.
+     * The accounts keep their auth_version, so that sessions, app passwords and pending uploads stay valid.
+     */
+    public function grantShareToReadingRoles(): int
+    {
+        return AtomicFileStore::transaction($this->rolesFile, static function (array &$roles): int {
+            $changed = 0;
+            foreach ($roles as &$permissions) {
+                if (!is_array($permissions) || !in_array('read', $permissions, true) || array_intersect(['*', 'share'], $permissions) !== []) continue;
+                $permissions[] = 'share';
+                $changed++;
+            }
+            unset($permissions);
+            return $changed;
+        });
     }
 
     public function saveRoles(array $roles): void

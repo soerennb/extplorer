@@ -10,6 +10,7 @@ function useTransferAccess(isAdmin) {
     });
 
     const loadTransferCapability = async () => {
+        if (!hasPermission('share')) return false;
         transferCapabilityLoading.value = true;
         try {
             transferCapability.value = await Api.get('transfer/capability');
@@ -47,7 +48,7 @@ function useTransferAccess(isAdmin) {
     };
     // Only administrators can change it, and one look is enough.
     const hintDismissed = ref(localStorage.getItem('extplorer_transfer_hint_hidden') === 'true');
-    const showTransferHint = computed(() => Boolean(transferSettingsUrl.value) && !transferCapabilityLoading.value && !transferAvailable.value && !hintDismissed.value);
+    const showTransferHint = computed(() => hasPermission('share') && Boolean(transferSettingsUrl.value) && !transferCapabilityLoading.value && !transferAvailable.value && !hintDismissed.value);
     const dismissTransferHint = () => {
         hintDismissed.value = true;
         localStorage.setItem('extplorer_transfer_hint_hidden', 'true');

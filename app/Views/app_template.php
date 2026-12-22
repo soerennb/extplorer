@@ -252,7 +252,7 @@
                         <li v-if="permitted('rename')"><button type="button" class="dropdown-item d-flex align-items-center" :disabled="!can('rename')" @click="run('rename')" data-testid="toolbar-rename">
                             <i class="ri-edit-line me-2" aria-hidden="true"></i><span class="flex-grow-1">{{ t('rename') }}</span><kbd class="d-none d-sm-inline">F2</kbd>
                         </button></li>
-                        <li><button type="button" class="dropdown-item" :disabled="!can('share')" @click="run('share')">
+                        <li v-if="permitted('share')"><button type="button" class="dropdown-item" :disabled="!can('share')" @click="run('share')">
                             <i class="ri-share-line me-2" aria-hidden="true"></i> {{ t('share') }}
                         </button></li>
                         <li v-if="permitted('perms')"><button type="button" class="dropdown-item" :disabled="!can('perms')" @click="run('perms')">

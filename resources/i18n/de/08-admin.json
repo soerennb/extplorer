@@ -316,5 +316,7 @@
     "admin_logs_range_error": "„Bis“ darf nicht vor „Von“ liegen.",
     "admin_users_password_new_hint": "Mindestens 12 Zeichen. Der Benutzer muss dieses Passwort bei der ersten Anmeldung ändern.",
     "log_action_end_session": "Gerät abgemeldet",
-    "log_action_end_other_sessions": "Andere Geräte abgemeldet"
+    "log_action_end_other_sessions": "Andere Geräte abgemeldet",
+    "admin_perm_share": "Per Link teilen",
+    "admin_perm_share_desc": "Öffentliche Links erstellen und Dateien per E-Mail senden. Bestehende Links funktionieren weiter, wenn dieses Recht entzogen wird."
 }

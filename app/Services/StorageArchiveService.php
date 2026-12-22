@@ -221,6 +221,11 @@ final class StorageArchiveService
                 }
                 $moved[] = [$target, $old];
             }
+            // The backup may come from an earlier release. Other state drivers keep accounts and roles outside of it.
+            if ($storage->stateDriver === 'file') {
+                $record = 'writable/' . substr($storage->state . '/migrations.php', strlen(rtrim($storage->root, '/\\')) + 1);
+                (new DataMigrationService())->run(!in_array($record, array_column($manifest['files'], 'path'), true));
+            }
         } catch (\Throwable $exception) {
             $zip->close();
             $this->rollback($moved);

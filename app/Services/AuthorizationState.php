@@ -9,7 +9,7 @@ final class AuthorizationState
 {
     public const DEFAULT_ROLES = [
         'admin' => ['*', 'admin_settings'],
-        'user' => ['read', 'write', 'upload', 'delete', 'rename', 'archive', 'extract', 'chmod'],
+        'user' => ['read', 'write', 'upload', 'delete', 'rename', 'archive', 'extract', 'chmod', 'share'],
     ];
 
     private array $paths;

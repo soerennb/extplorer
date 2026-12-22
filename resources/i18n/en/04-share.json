@@ -174,5 +174,6 @@
     "mail_downloaded_text": "The files you sent with the subject “{subject}” were downloaded.",
     "mail_reminder_subject": "Your files have not been downloaded yet",
     "mail_reminder_text": "Nobody has downloaded the files you sent with the subject “{subject}” yet.",
-    "share_password_length_hint": "At least 8 characters."
+    "share_password_length_hint": "At least 8 characters.",
+    "shared_links_no_permission": "Your account may not create share links."
 }

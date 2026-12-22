@@ -174,5 +174,6 @@
     "mail_downloaded_text": "Les fichiers que vous avez envoyés avec l’objet « {subject} » ont été téléchargés.",
     "mail_reminder_subject": "Vos fichiers n’ont pas encore été téléchargés",
     "mail_reminder_text": "Personne n’a encore téléchargé les fichiers que vous avez envoyés avec l’objet « {subject} ».",
-    "share_password_length_hint": "Au moins 8 caractères."
+    "share_password_length_hint": "Au moins 8 caractères.",
+    "shared_links_no_permission": "Votre compte n’est pas autorisé à créer des liens de partage."
 }

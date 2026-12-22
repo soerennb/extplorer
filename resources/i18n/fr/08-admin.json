@@ -316,5 +316,7 @@
     "admin_logs_range_error": "La date « À » ne doit pas précéder la date « De ».",
     "admin_users_password_new_hint": "Au moins 12 caractères. L'utilisateur devra changer ce mot de passe à la première connexion.",
     "log_action_end_session": "Appareil déconnecté",
-    "log_action_end_other_sessions": "Autres appareils déconnectés"
+    "log_action_end_other_sessions": "Autres appareils déconnectés",
+    "admin_perm_share": "Partager par lien",
+    "admin_perm_share_desc": "Créer des liens publics et envoyer des fichiers par e-mail. Les liens existants restent valables si cette autorisation est retirée."
 }

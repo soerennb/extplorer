@@ -41,7 +41,7 @@ Replace `www-data` with the web-server user used by the installation.
 
 ### Step 3: Migrate and initialize
 
-Run the versioned migration once from the application root. It converts legacy root-level JSON/PHP state into protected files
+Run the versioned migration from the application root, on the first setup and after every update. It converts legacy root-level JSON/PHP state into protected files
 below `writable/config/` and creates a backup below `writable/backups/` before removing a migrated legacy file:
 
 ```bash

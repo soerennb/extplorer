@@ -146,6 +146,12 @@ class AuthFilter implements FilterInterface
             $sessionVersion = $currentVersion;
         }
 
+        // Sessions from before the permission `share` existed do not contain it yet.
+        $permissions = (array)(session('permissions') ?? []);
+        if (in_array('read', $permissions, true) && array_intersect(['*', 'share'], $permissions) === [] && $sessionVersion === $currentVersion) {
+            session()->set('permissions', (new UserModel())->getPermissions($username));
+        }
+
         return $sessionVersion === $currentVersion && (new DeviceSessionService())->touch($username, $currentVersion);
     }
 

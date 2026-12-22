@@ -86,4 +86,12 @@ class AuthFilterSecurityTest extends CIUnitTestCase
         $this->assertFalse((bool)session('isLoggedIn'));
         $this->assertNull(session('step_up_grant'));
     }
+
+    public function testASessionFromBeforeTheSharePermissionGetsItFromItsRole(): void
+    {
+        session()->set(['last_activity_ts' => time(), 'permissions' => ['read', 'write']]);
+        $this->assertNull((new AuthFilter())->before(Services::request()));
+        $this->assertContains('share', session('permissions'));
+        $this->assertSame((new UserModel())->getPermissions('alice'), session('permissions'));
+    }
 }

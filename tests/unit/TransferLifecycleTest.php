@@ -117,7 +117,7 @@ final class TransferLifecycleTest extends CIUnitTestCase
         helper('auth');
         (new \App\Models\UserModel())->saveUsers([['username' => 'alice', 'role' => 'admin', 'home_dir' => '/', 'auth_version' => 1, 'email' => 'alice@example.test']]);
         $capability = function (array $connection): array {
-            session()->set(['isLoggedIn' => true, 'username' => 'alice', 'auth_version' => 1, 'permissions' => ['read'], 'connection' => $connection]);
+            session()->set(['isLoggedIn' => true, 'username' => 'alice', 'auth_version' => 1, 'permissions' => ['read', 'share'], 'connection' => $connection]);
             $controller = new \App\Controllers\TransferController();
             $controller->initController(\Config\Services::request(null, false), \Config\Services::response(null, false), \Config\Services::logger());
             return json_decode($controller->capability()->getBody(), true);

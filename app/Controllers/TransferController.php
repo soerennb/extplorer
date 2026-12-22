@@ -32,7 +32,7 @@ class TransferController extends BaseController
 
     public function capability()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
         $status = $this->emailService->deliveryStatus();
         return $this->respond(['available' => $status['ready'], 'reason' => $status['reason'], 'settings_url' => null,
             'sender_email' => $this->senderEmail(), 'notify_default' => $this->policy->notifiesByDefault()]);
@@ -49,7 +49,7 @@ class TransferController extends BaseController
 
     public function status()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
         try {
             $result = $this->staging->status((string)session('username'),
                 $this->policy->sessionId((string)$this->request->getGet('sessionId')),
@@ -60,7 +60,7 @@ class TransferController extends BaseController
 
     public function stage()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
         if (($gate = $this->emailDeliveryGate()) !== null) return $gate;
         try {
             $input = $this->request->getJSON(true) ?? [];
@@ -76,7 +76,7 @@ class TransferController extends BaseController
 
     public function upload()
     {
-        if (!can('upload')) return $this->failForbidden();
+        if (!can('upload') || !can('share')) return $this->failForbidden();
         if (($gate = $this->emailDeliveryGate()) !== null) return $gate;
         try {
             $file = $this->request->getFile('file');
@@ -92,7 +92,7 @@ class TransferController extends BaseController
 
     public function send()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
         if (($gate = $this->emailDeliveryGate()) !== null) return $gate;
         $key = 'transfer-send-' . hash('sha256', (string)session('username')) . '-' . hash('sha256', $this->request->getIPAddress());
         if (\Config\Services::throttler()->check($key, 15, MINUTE) === false) return $this->fail('Too many requests. Please slow down.', 429);

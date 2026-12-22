@@ -100,7 +100,7 @@ final class AuthenticationService
             'blocked_extensions' => '',
             'auth_version' => 0,
             'force_password_change' => false,
-            'permissions' => ['read', 'write', 'upload', 'delete', 'rename', 'chmod'],
+            'permissions' => ['read', 'write', 'upload', 'delete', 'rename', 'chmod', 'share'],
             'connection' => $connection,
             'remembered_login' => false,
             'last_activity_ts' => time(),

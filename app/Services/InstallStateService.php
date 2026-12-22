@@ -247,8 +247,9 @@ final class InstallStateService
     {
         $roles = $model->getRoles();
         $roles['admin'] = ['*', 'admin_settings'];
-        $roles['user'] = ['read', 'write', 'upload', 'delete', 'rename', 'archive', 'extract', 'chmod'];
+        $roles['user'] = AuthorizationState::DEFAULT_ROLES['user'];
         $model->saveRoles($roles);
+        (new DataMigrationService())->recordNewInstallation();
 
         $groups = $model->getGroups();
         $groups['Administrators'] = ['admin'];

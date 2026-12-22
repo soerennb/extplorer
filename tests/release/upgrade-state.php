@@ -105,6 +105,7 @@ check($users->verifyUser('upgrade-admin', $password) !== null, 'administrator pa
 check($users->verifyUser('upgrade-user', $password) !== null, 'user password preserved');
 check($users->getUser('upgrade-user')['role'] === 'upgrade-reader', 'role preserved');
 check(in_array('read', $users->getPermissions('upgrade-user'), true), 'permissions preserved');
+if (method_exists($users, 'grantShareToReadingRoles')) check(in_array('share', $users->getPermissions('upgrade-user'), true), 'roles that read may still share');
 check(!in_array('admin_users', $users->getPermissions('upgrade-user'), true), 'restricted user remains restricted');
 check($users->getUser('upgrade-user')['2fa_enabled'] === true, '2FA enabled');
 check($users->get2faSecret('upgrade-user') === 'JBSWY3DPEHPK3PXP', 'encrypted 2FA secret');

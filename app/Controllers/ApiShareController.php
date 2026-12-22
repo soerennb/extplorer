@@ -10,7 +10,7 @@ final class ApiShareController extends ApiBaseController
 {
     public function sharePolicy()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
 
         try {
             return $this->respond(SharePolicy::current()->describe());
@@ -21,7 +21,7 @@ final class ApiShareController extends ApiBaseController
 
     public function shareCreate()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
 
         $json = $this->request->getJSON();
         if (($invalid = $this->invalidJsonInput($json, ['path', 'password', 'expires', 'mode'])) !== null) return $invalid;
@@ -82,7 +82,7 @@ final class ApiShareController extends ApiBaseController
 
     public function shareUpdate()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('share')) return $this->failForbidden();
 
         $json = $this->request->getJSON();
         if (($invalid = $this->invalidJsonInput($json, ['hash', 'password', 'expires', 'mode'])) !== null) return $invalid;
@@ -155,6 +155,7 @@ final class ApiShareController extends ApiBaseController
         }
     }
 
+    /** Links can be stopped without the permission to create them. */
     public function shareDelete()
     {
         if (!can('read')) return $this->failForbidden();

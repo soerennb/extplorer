@@ -10,11 +10,15 @@ use App\Services\State\StorageSchemaService;
  */
 final class DataMigrationService
 {
+    /** Earlier releases refuse a higher version, which would prevent a rollback. Raise it only for data that they cannot read. */
     public const CURRENT_VERSION = 5;
+    /** Recorded in `applied` only, because earlier releases read roles with this permission as well. */
+    private const SHARE_PERMISSION = 'share-permission';
 
     private string $migrationState;
     private string $backupDirectory;
     private string $usersStatePath;
+    private string $rolesStatePath;
     private string $stateDriver;
 
     public function __construct()
@@ -23,18 +27,33 @@ final class DataMigrationService
         $this->migrationState = $storage->state . '/migrations.php';
         $this->backupDirectory = $storage->backups . '/migration-' . gmdate('Ymd-His');
         $this->usersStatePath = $storage->state . '/users.php';
+        $this->rolesStatePath = $storage->state . '/roles.php';
         $this->stateDriver = $storage->stateDriver;
     }
 
-    public function run(): int
+    /** @param bool $forget Whether the state comes from a backup that does not record its migrations */
+    public function run(bool $forget = false): int
     {
         (new StorageSchemaService())->ensure();
 
         return AtomicFileStore::transaction(
             $this->migrationState,
-            fn(array &$state): int => $this->runLocked($state),
+            function (array &$state) use ($forget): int {
+                if ($forget) $state = [];
+                return $this->runLocked($state);
+            },
             ['version' => 0, 'applied' => []]
         );
+    }
+
+    /** New state needs no migration. A later one would give back permissions that were withdrawn in the meantime. */
+    public function recordNewInstallation(): void
+    {
+        AtomicFileStore::write($this->migrationState, [
+            'version' => self::CURRENT_VERSION,
+            'applied' => ['new-installation', self::SHARE_PERMISSION],
+            'updated_at' => gmdate(DATE_ATOM),
+        ]);
     }
 
     private function runLocked(array &$state): int
@@ -69,10 +88,16 @@ final class DataMigrationService
         }
 
         if ($version < 5) {
-            $this->backupUserStateForPasswordMigration();
+            $this->backupState($this->usersStatePath, 'users-password-state-v5.php');
             (new \App\Models\UserModel())->migrateLegacyInitialAdminPasswordState();
             $version = 5;
             $applied[] = 'legacy-initial-admin-password-state-v5';
+        }
+
+        if (!in_array(self::SHARE_PERMISSION, $applied, true)) {
+            $this->backupState($this->rolesStatePath, 'roles-' . self::SHARE_PERMISSION . '.php');
+            (new \App\Models\UserModel())->grantShareToReadingRoles();
+            $applied[] = self::SHARE_PERMISSION;
         }
 
         // Keep this idempotent and run it on every boot. This also handles a
@@ -167,10 +192,10 @@ final class DataMigrationService
         }
     }
 
-    private function backupUserStateForPasswordMigration(): void
+    private function backupState(string $path, string $name): void
     {
-        if ($this->stateDriver === 'file' && is_file($this->usersStatePath)) {
-            $this->backup($this->usersStatePath, 'users-password-state-v5.php');
+        if ($this->stateDriver === 'file' && is_file($path)) {
+            $this->backup($path, $name);
         }
     }
 

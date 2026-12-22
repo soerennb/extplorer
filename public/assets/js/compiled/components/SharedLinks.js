@@ -131,7 +131,7 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createElementVNode("p", _hoisted_15, _toDisplayString(t('shared_links_empty', 'No active share links')), 1 /* TEXT */),
-                    _createElementVNode("p", _hoisted_16, _toDisplayString(t('shared_links_empty_desc', 'Create a share link from a file or folder in the file manager.')), 1 /* TEXT */)
+                    _createElementVNode("p", _hoisted_16, _toDisplayString(t(canShare ? 'shared_links_empty_desc' : 'shared_links_no_permission')), 1 /* TEXT */)
                   ]))
                 : (_openBlock(), _createElementBlock("div", _hoisted_17, [
                     (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(orderedShares, (share, index) => {
@@ -218,7 +218,7 @@ return function render(_ctx, _cache) {
                                   _createElementVNode("span", null, _toDisplayString(t('share_open_link', 'Open link')), 1 /* TEXT */)
                                 ], 8 /* PROPS */, _hoisted_33))
                               : _createCommentVNode("v-if", true),
-                            (!share.is_transfer)
+                            (canShare && !share.is_transfer)
                               ? (_openBlock(), _createElementBlock("button", {
                                   key: 2,
                                   type: "button",
@@ -265,6 +265,7 @@ return function render(_ctx, _cache) {
             return value;
         };
         const shares = ref([]);
+        const canShare = hasPermission('share');
         const loading = ref(false);
         const acceptsUploads = ref(true);
         const isExpired = (share) => Boolean(share.expires_at) && Number(share.expires_at) * 1000 <= Date.now();
@@ -391,7 +392,7 @@ return function render(_ctx, _cache) {
                 });
                 return;
             }
-            if (isExpired(share) || share.missing || share.is_transfer) return;
+            if (!canShare || isExpired(share) || share.missing || share.is_transfer) return;
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',
@@ -432,7 +433,7 @@ return function render(_ctx, _cache) {
         });
 
         return {
-            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
+            canShare, shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

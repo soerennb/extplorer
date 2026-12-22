@@ -518,6 +518,7 @@ class UserAdminController extends BaseController
             'archive',
             'extract',
             'chmod',
+            'share',
             'mount_external',
             'admin_users',
             'admin_settings',
