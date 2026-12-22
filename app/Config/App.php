@@ -303,7 +303,7 @@ class App extends BaseConfig
      * Application Version
      * --------------------------------------------------------------------------
      */
-    public string $version = '3.2.6';
+    public string $version = '3.2.5';
 
     private function configureTrustedProxies(): void
     {
