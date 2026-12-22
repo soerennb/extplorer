@@ -26,7 +26,9 @@ final class CurlFtpsTransportTest extends CIUnitTestCase
             . '[server]' . "\nsubjectAltName=DNS:" . self::HOST . "\n[other]\nsubjectAltName=DNS:other.example.test\n");
         $issue = static function (string $name, string $section, $ca = null, $caKey = null) use ($config): array {
             $options = ['config' => $config, 'x509_extensions' => $section, 'digest_alg' => 'sha256',
-                'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1'];
+                'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1',
+                // PHP before 8.4 checks the length even for EC keys.
+                'private_key_bits' => 2048];
             $key = openssl_pkey_new($options);
             $certificate = openssl_csr_sign(openssl_csr_new(['commonName' => $name], $key, $options), $ca, $caKey ?? $key, 2, $options, random_int(1, PHP_INT_MAX));
             openssl_x509_export($certificate, $pem);
