@@ -268,7 +268,7 @@ class ShareController extends BaseController
                 (new \App\Services\VfsArchiveService())->createVisibleContentsZip($fs, $relPath, $tempZip, basename($fullPath));
             } catch (\Throwable $exception) {
                 @unlink($tempZip);
-                return $this->fail($exception->getMessage(), 422);
+                return $this->failWith($exception, 422);
             }
 
             // Clean up after the response is sent.
@@ -346,7 +346,7 @@ class ShareController extends BaseController
                 'upload_policy' => $policy,
             ]);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -395,7 +395,7 @@ class ShareController extends BaseController
         try {
             (new FileNamePolicy())->assertSafePath($subPath, true);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
 
         $file = $this->request->getFile('file');
@@ -508,7 +508,7 @@ class ShareController extends BaseController
                 'upload_policy' => $postPolicy,
             ]);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 

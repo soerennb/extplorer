@@ -153,7 +153,7 @@ trait ApiTransferOperationsTrait
     private function uploadFailure(\Throwable $exception)
     {
         $status = $exception->getCode();
-        return $this->fail($exception->getMessage(), $status >= 400 && $status <= 599 ? $status : 400);
+        return $this->failWith($exception, $status >= 400 && $status <= 599 ? $status : 400);
     }
 
     private function uploadPostString(string $key, string $default = ''): string

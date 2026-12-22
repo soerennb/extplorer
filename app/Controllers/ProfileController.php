@@ -58,7 +58,7 @@ class ProfileController extends BaseController
         try {
             $labels = (new FolderLabelService())->update($username, $json['labels']);
         } catch (\RuntimeException | \InvalidArgumentException $exception) {
-            return $this->fail($exception->getMessage(), 422);
+            return $this->failWith($exception, 422);
         }
         return $this->respond(['stored' => true, 'labels' => (object)$labels]);
     }
@@ -84,9 +84,9 @@ class ProfileController extends BaseController
             $this->response->setHeader('Cache-Control', 'no-store');
             return $this->respondCreated($created);
         } catch (\InvalidArgumentException $exception) {
-            return $this->fail($exception->getMessage(), 422);
+            return $this->failWith($exception, 422);
         } catch (\RuntimeException $exception) {
-            return $this->fail($exception->getMessage(), 409);
+            return $this->failWith($exception, 409);
         }
     }
 
@@ -233,7 +233,7 @@ class ProfileController extends BaseController
         $code = trim((string)($json->code ?? ''));
 
         if ($password === '' && $code === '') {
-            return $this->fail('Password or authenticator code is required');
+            return $this->fail('Password or authenticator code is required', 400, 'credentials_required');
         }
 
         $userModel = new UserModel();
@@ -284,12 +284,12 @@ class ProfileController extends BaseController
         $password = $json->password ?? '';
         $oldPassword = $json->old_password ?? '';
 
-        if (!$password) return $this->fail('Password required');
-        if (!$oldPassword) return $this->fail('Current password required');
+        if (!$password) return $this->fail('Password required', 400, 'credentials_required');
+        if (!$oldPassword) return $this->fail('Current password required', 400, 'credentials_required');
 
         $passwordError = PasswordPolicy::validate((string)$password);
         if ($passwordError !== null) {
-            return $this->fail($passwordError);
+            return $this->fail($passwordError, 400, 'password_policy');
         }
 
         $username = SessionAccount::localUsername();

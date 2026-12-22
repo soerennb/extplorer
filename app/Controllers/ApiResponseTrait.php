@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\ApiErrorResponder;
+use App\Services\PublicException;
 use CodeIgniter\API\ResponseTrait;
 
 /**
@@ -11,6 +12,11 @@ use CodeIgniter\API\ResponseTrait;
 trait ApiResponseTrait
 {
     use ResponseTrait { fail as protected responseTraitFail; }
+
+    protected function failWith(\Throwable $exception, int $status = 400)
+    {
+        return $this->fail($exception->getMessage(), $status, $exception instanceof PublicException ? $exception->errorKey : null);
+    }
 
     protected function fail($messages, int $status = 400, ?string $code = null, string $customMessage = '')
     {
@@ -30,7 +36,7 @@ trait ApiResponseTrait
         ));
 
         $publicMessages = [
-            'error' => ApiErrorResponder::message($messages, $status, $errorCode),
+            'error' => ApiErrorResponder::message($messages, $status, $code),
         ];
 
         // Preserve intentionally structured, non-exception details for clients

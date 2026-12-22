@@ -1566,7 +1566,15 @@ const app = createApp({
                     closeMobileActions();
                     return;
                 }
-                if (editorFile.value && !isI) { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveFile(); } return; }
+                if (editorFile.value) {
+                    // The editor's own text field has the focus while typing.
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        if (editorDirty.value && !editorLoading.value) saveFile();
+                        return;
+                    }
+                    if (!isI) return;
+                }
                 if (isI) return;
                 if (e.key === 'Delete') { e.preventDefault(); deleteSelected(); }
                 else if (e.key === 'F2') { e.preventDefault(); renameSelected(); }

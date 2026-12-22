@@ -128,7 +128,7 @@ class UserAdminController extends BaseController
 
         try { $this->userModel->deleteRole($name, (string)session('username')); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
-        catch (\RuntimeException $exception) { return $this->fail($exception->getMessage(), 409); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Delete Role', $name);
         return $this->respond(['status' => 'success']);
     }
@@ -181,7 +181,7 @@ class UserAdminController extends BaseController
 
         try { $this->userModel->saveGroup($name, $roles, (string)session('username')); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
-        catch (\RuntimeException $exception) { return $this->fail($exception->getMessage(), 409); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Save Group', $name);
         return $this->respond(['status' => 'success']);
     }
@@ -208,7 +208,7 @@ class UserAdminController extends BaseController
 
         try { $this->userModel->deleteGroup($name, (string)session('username')); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
-        catch (\RuntimeException $exception) { return $this->fail($exception->getMessage(), 409); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Delete Group', $name);
         return $this->respond(['status' => 'success']);
     }
@@ -253,7 +253,7 @@ class UserAdminController extends BaseController
         $blockedExt = $json->blocked_extensions ?? '';
 
         if (!is_string($username) || !is_string($password) || $username === '' || $password === '') {
-            return $this->fail('Username and Password required');
+            return $this->fail('Username and Password required', 400, 'credentials_required');
         }
         if (!$this->userModel->isValidUsername($username)) {
             return $this->fail('Invalid username format');
@@ -261,7 +261,7 @@ class UserAdminController extends BaseController
 
         $passwordError = PasswordPolicy::validate((string)$password);
         if ($passwordError !== null) {
-            return $this->fail($passwordError);
+            return $this->fail($passwordError, 400, 'password_policy');
         }
         $roles = $this->userModel->getRoles();
         if (!is_string($role) || !isset($roles[$role])) {
@@ -349,11 +349,11 @@ class UserAdminController extends BaseController
         }
         if (isset($data['password'])) {
             if (!is_string($data['password'])) {
-                return $this->fail('Invalid password');
+                return $this->fail('Invalid password', 400, 'password_policy');
             }
             $passwordError = PasswordPolicy::validate($data['password']);
             if ($passwordError !== null) {
-                return $this->fail($passwordError);
+                return $this->fail($passwordError, 400, 'password_policy');
             }
             $data['must_change_password'] = true;
         }
@@ -382,7 +382,7 @@ class UserAdminController extends BaseController
             }
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) {
-            return $this->fail($exception->getMessage(), 409);
+            return $this->failWith($exception, 409);
         }
 
         return $this->failNotFound('User not found');
@@ -416,7 +416,7 @@ class UserAdminController extends BaseController
             }
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) {
-            return $this->fail($exception->getMessage(), 409);
+            return $this->failWith($exception, 409);
         }
 
         return $this->failNotFound('User not found');

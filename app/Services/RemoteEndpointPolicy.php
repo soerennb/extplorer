@@ -25,7 +25,7 @@ final class RemoteEndpointPolicy
     public function assertDirectLoginEnabled(): void
     {
         if (!$this->directLoginEnabled()) {
-            throw new RuntimeException('Direct remote login is disabled by administrator policy.');
+            throw new PublicException('Direct remote login is disabled by administrator policy.', 'remote_login_disabled');
         }
     }
 
@@ -83,21 +83,21 @@ final class RemoteEndpointPolicy
         ]);
 
         if (!$this->endpointIsAllowlisted($protocol, $host, $port)) {
-            throw new RuntimeException('Remote endpoint is not allowlisted.');
+            throw new PublicException('Remote endpoint is not allowlisted.', 'remote_not_allowlisted');
         }
 
         $ips = $this->resolveHostIps($host);
         if ($ips === []) {
-            throw new RuntimeException('Remote endpoint could not be resolved.');
+            throw new PublicException('Remote endpoint could not be resolved.', 'remote_connect_failed');
         }
 
         $allowPrivate = $this->privateTargetsEnabled();
         foreach ($ips as $ip) {
             if ($this->isReservedOrNonRoutable($ip)) {
-                throw new RuntimeException('Remote endpoint resolves to a reserved target.');
+                throw new PublicException('Remote endpoint resolves to a reserved target.', 'remote_private_target');
             }
             if (!$allowPrivate && $this->isPrivate($ip)) {
-                throw new RuntimeException('Remote endpoint resolves to a private target.');
+                throw new PublicException('Remote endpoint resolves to a private target.', 'remote_private_target');
             }
         }
 

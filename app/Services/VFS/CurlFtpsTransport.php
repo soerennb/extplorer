@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\VFS;
 
+use App\Services\PublicException;
 use RuntimeException;
 
 /**
@@ -187,13 +188,13 @@ final class CurlFtpsTransport implements FtpTransport
         $failed = $this->curl;
         $this->curl = $this->newHandle();
         if ($exceeded) throw new RuntimeException('Remote file or directory exceeds the configured resource limit.');
-        if ($error === self::LOGIN_DENIED) throw new RuntimeException('FTP Login failed.');
+        if ($error === self::LOGIN_DENIED) throw new PublicException('FTP Login failed.', 'remote_login_rejected');
         // libcurl can report a refused data connection as an unexpected reply; the verification result remains.
         if (in_array($error, self::UNVERIFIED, true) || curl_getinfo($failed, CURLINFO_SSL_VERIFYRESULT) !== 0) {
             log_message('error', 'FTPS verification failed: {message}', ['message' => curl_error($failed)]);
-            throw new RuntimeException('FTPS certificate verification failed.');
+            throw new PublicException('FTPS certificate verification failed.', 'remote_certificate_failed');
         }
-        throw new RuntimeException('Could not complete the FTPS request: ' . curl_strerror($error));
+        throw new PublicException('Could not complete the FTPS request: ' . curl_strerror($error), 'remote_connect_failed');
     }
 
     private function newHandle(): \CurlHandle

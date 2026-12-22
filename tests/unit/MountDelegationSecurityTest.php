@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Controllers\ApiShareController;
+use App\Controllers\TransferController;
 use App\Models\UserModel;
 use App\Services\AtomicFileStore;
 use App\Services\AuthorizationState;
@@ -155,6 +156,35 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
 
         $this->assertSame(403, $response->getStatusCode());
         $this->assertNotNull((new ShareService())->getShareRaw($share['hash']));
+    }
+
+    public function testDeletingTransfersNeedsTheSamePermissionThroughBothEndpoints(): void
+    {
+        $service = new ShareService();
+        foreach (['share', 'transfer'] as $endpoint) {
+            $relative = bin2hex(random_bytes(8));
+            $directory = $service->resolveTransferDirectory($relative);
+            mkdir($directory, 0700, true);
+            file_put_contents($directory . '/file.txt', 'content');
+            $hash = $service->createShare($relative, 'bob', null, null, 'read', ['source' => 'transfer', 'is_transfer' => true])['hash'];
+
+            $this->actAs('bob', ['read']);
+            $this->assertSame(403, $this->deleteTransfer($endpoint, $hash), $endpoint);
+            $this->assertFileExists($directory . '/file.txt');
+
+            $this->actAs('bob', ['read', 'delete']);
+            $this->assertSame(200, $this->deleteTransfer($endpoint, $hash), $endpoint);
+            $this->assertNull($service->getShareRaw($hash));
+            $this->assertDirectoryDoesNotExist($directory);
+        }
+    }
+
+    private function deleteTransfer(string $endpoint, string $hash): int
+    {
+        if ($endpoint === 'share') return $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode();
+        $controller = new TransferController();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        return $controller->delete($hash)->getStatusCode();
     }
 
     private function endpoint(): array

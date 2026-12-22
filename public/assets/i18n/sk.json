@@ -58,6 +58,7 @@
     "login_remote_disabled": "Priame FTP/SFTP prihlásenie je vypnuté politikou správcu.",
     "login_remote_protocol_disabled": "Tento vzdialený protokol je vypnutý bezpečnostnou politikou.",
     "login_remote_host_key_fingerprint_required": "Bezpečnostná politika vyžaduje overenie kľúča hostiteľa SFTP.",
+    "login_remote_key_invalid": "Kľúč SFTP alebo jeho prístupová fráza sú neplatné, alebo súkromný a verejný kľúč k sebe nepatria.",
     "login_remote_rejected": "Server bol dosiahnutý, ale používateľské meno alebo heslo bolo odmietnuté.",
     "login_remote_connect_failed": "Nie je možné pripojiť sa k vzdialenému serveru. Skontrolujte hostiteľa, port, protokol a pravidlá firewallu.",
     "login_remote_certificate_failed": "TLS certifikát servera sa nepodarilo overiť. Skontrolujte názov hostiteľa, dôveryhodnú certifikačnú autoritu a odtlačok certifikátu.",

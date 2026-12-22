@@ -334,7 +334,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
       response.url().endsWith("/api/save") &&
       response.request().method() === "POST",
   );
-  await page.locator("#editorModal .modal-footer .btn-primary").click();
+  await page.locator("#aceEditor .ace_text-input").press("Control+s");
   expect((await saveResponsePromise).status()).toBe(200);
   await expect(page.locator("#editorModal")).toBeHidden();
   await expect(page.locator(".swal2-success")).toBeVisible();

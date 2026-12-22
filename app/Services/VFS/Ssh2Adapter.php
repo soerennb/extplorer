@@ -5,6 +5,7 @@ namespace App\Services\VFS;
 use App\Services\AccountFilePolicy;
 
 use App\Services\FileNamePolicy;
+use App\Services\PublicException;
 use App\Services\ResourcePolicy;
 use App\Services\RemoteEndpointPolicy;
 use App\Services\RemoteSecurityPolicy;
@@ -16,34 +17,64 @@ use phpseclib4\Net\SFTP\StatusCode;
 use RuntimeException;
 
 /** SFTP transport with negotiated host-key verification and atomic stream activation. */
-class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
+class Ssh2Adapter implements RemoteFileSystem
 {
-    private SFTP $sftp;
+    use ObservesConnection;
+
+    private ?SFTP $sftp = null;
     private string $root;
     private ResourcePolicy $policy;
 
-    public function __construct(string $host, string $user, string $pass, int $port = 22, string $root = '/',
-        string $hostKeyFingerprint = '', string $privateKey = '', string $publicKey = '', string $privateKeyPassphrase = '')
+    public function __construct(private readonly string $host, private readonly string $user, private readonly string $pass,
+        private readonly int $port = 22, string $root = '/', private readonly string $hostKeyFingerprint = '',
+        private readonly string $privateKey = '', private readonly string $publicKey = '', private readonly string $privateKeyPassphrase = '')
     {
         $this->policy = new ResourcePolicy();
         $this->root = RemotePathPolicy::normalizeRoot($root);
-        $endpoint = (new RemoteEndpointPolicy())->authorize('sftp', $host, $port, $hostKeyFingerprint);
-        $this->sftp = new SFTP($endpoint['connect_host'], $port, $this->policy->remoteTimeoutSeconds());
-        $this->sftp->setTimeout($this->policy->remoteTimeoutSeconds());
-        $this->sftp->disableStatCache();
-        $hostKey = $this->sftp->getServerPublicHostKey();
-        if (!is_string($hostKey)) throw new RuntimeException('Unable to obtain the negotiated SFTP host key.');
-        (new RemoteSecurityPolicy())->assertSshHostKey($hostKey, $hostKeyFingerprint);
-        $credential = $pass;
-        if ($privateKey !== '' || $publicKey !== '') {
-            if ($privateKey === '' || $publicKey === '') throw new RuntimeException('SFTP private and public keys are required.');
-            $key = PublicKeyLoader::load($privateKey, $privateKeyPassphrase === '' ? null : $privateKeyPassphrase);
-            if (!$key instanceof PrivateKey) throw new RuntimeException('SFTP private key is invalid.');
-            $expected = PublicKeyLoader::loadPublicKey($publicKey)->toString('OpenSSH');
-            if ($key->getPublicKey()->toString('OpenSSH') !== $expected) throw new RuntimeException('SFTP public and private keys do not match.');
-            $credential = $key;
+    }
+
+    public function connect(): void
+    {
+        $this->sftp();
+    }
+
+    public function protocol(): string
+    {
+        return 'ssh2';
+    }
+
+    private function sftp(): SFTP
+    {
+        return $this->sftp ??= $this->observed(function (): SFTP {
+            $endpoint = (new RemoteEndpointPolicy())->authorize('sftp', $this->host, $this->port, $this->hostKeyFingerprint);
+            try {
+                $sftp = new SFTP($endpoint['connect_host'], $this->port, $this->policy->remoteTimeoutSeconds());
+                $sftp->setTimeout($this->policy->remoteTimeoutSeconds());
+                $sftp->disableStatCache();
+                $hostKey = $sftp->getServerPublicHostKey();
+            } catch (\Throwable $error) {
+                throw new PublicException('Could not connect to the SFTP server.', 'remote_connect_failed', $error);
+            }
+            if (!is_string($hostKey)) throw new PublicException('Unable to obtain the negotiated SFTP host key.', 'remote_connect_failed');
+            (new RemoteSecurityPolicy())->assertSshHostKey($hostKey, $this->hostKeyFingerprint);
+            if (!$sftp->login($this->user, $this->credential())) throw new PublicException('SSH authentication failed.', 'remote_login_rejected');
+            return $sftp;
+        });
+    }
+
+    private function credential(): string|PrivateKey
+    {
+        if ($this->privateKey === '' && $this->publicKey === '') return $this->pass;
+        if ($this->privateKey === '' || $this->publicKey === '') throw new PublicException('SFTP private and public keys are required.', 'remote_credentials_required');
+        try {
+            $key = PublicKeyLoader::load($this->privateKey, $this->privateKeyPassphrase === '' ? null : $this->privateKeyPassphrase);
+            $expected = PublicKeyLoader::loadPublicKey($this->publicKey)->toString('OpenSSH');
+        } catch (\Throwable $error) {
+            throw new PublicException('The SFTP key or its passphrase is invalid.', 'remote_key_invalid', $error);
         }
-        if (!$this->sftp->login($user, $credential)) throw new RuntimeException('SSH authentication failed.');
+        if (!$key instanceof PrivateKey) throw new PublicException('SFTP private key is invalid.', 'remote_key_invalid');
+        if ($key->getPublicKey()->toString('OpenSSH') !== $expected) throw new PublicException('SFTP public and private keys do not match.', 'remote_key_invalid');
+        return $key;
     }
 
     private function remotePath(string $path): string
@@ -53,7 +84,7 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
 
     public function listDirectory(string $path, bool $showHidden = true): array
     {
-        $items = $this->sftp->rawlist($this->remotePath($path));
+        $items = $this->sftp()->rawlist($this->remotePath($path));
         $this->policy->assertDirectoryEntries(count($items));
         $budget = $this->policy->startOperation();
         $results = [];
@@ -69,7 +100,7 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
     public function getMetadata(string $path): ?array
     {
         try {
-            return $this->metadata($path, $this->sftp->lstat($this->remotePath($path)));
+            return $this->metadata($path, $this->sftp()->lstat($this->remotePath($path)));
         } catch (FileSystemException $error) {
             if (in_array($error->getCode(), [StatusCode::NO_SUCH_FILE, StatusCode::NO_SUCH_PATH], true)) return null;
             throw $error;
@@ -103,7 +134,7 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
         $stream = tmpfile();
         if ($stream === false) throw new RuntimeException('Unable to allocate SFTP read staging.');
         try {
-            $this->sftp->get($this->remotePath($path), $stream, 0, $limit + 1);
+            $this->sftp()->get($this->remotePath($path), $stream, 0, $limit + 1);
             $size = ftell($stream);
             if ($size === false || $size > $limit) throw new RuntimeException('Remote file exceeds the configured read limit.');
             rewind($stream);
@@ -133,11 +164,11 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
             $this->policy->copyStream($source, $buffer);
             rewind($buffer);
             try {
-                $this->sftp->put($this->remotePath($temporary), $buffer);
+                $this->sftp()->put($this->remotePath($temporary), $buffer);
                 // Unsupported atomic overwrite is a retryable failure, never a delete-before-rename fallback.
-                $this->sftp->posix_rename($this->remotePath($temporary), $this->remotePath($path));
+                $this->sftp()->posix_rename($this->remotePath($temporary), $this->remotePath($path));
             } catch (\Throwable $error) {
-                try { $this->sftp->delete($this->remotePath($temporary), false); }
+                try { $this->sftp()->delete($this->remotePath($temporary), false); }
                 catch (\Throwable $cleanupError) {
                     log_message('warning', 'Unable to remove failed SFTP staging file: {error}', ['error' => $cleanupError->getMessage()]);
                 }
@@ -152,7 +183,7 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
     public function createDirectory(string $path): bool
     {
         $this->assertWritableTarget($path);
-        $this->sftp->mkdir($this->remotePath($path), 0755, true);
+        $this->sftp()->mkdir($this->remotePath($path), 0755, true);
         return true;
     }
 
@@ -168,18 +199,18 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
         $metadata = $this->getMetadata($path);
         if ($metadata === null) return true;
         if ($metadata['type'] !== 'dir') {
-            $this->sftp->delete($this->remotePath($path), false);
+            $this->sftp()->delete($this->remotePath($path), false);
             return true;
         }
         foreach ($this->listDirectory($path) as $item) if (!$this->deleteTree($item['path'], $budget)) return false;
-        $this->sftp->rmdir($this->remotePath($path));
+        $this->sftp()->rmdir($this->remotePath($path));
         return true;
     }
 
     public function rename(string $from, string $to): bool
     {
         $this->assertWritableTarget($to);
-        $this->sftp->rename($this->remotePath($from), $this->remotePath($to));
+        $this->sftp()->rename($this->remotePath($from), $this->remotePath($to));
         return true;
     }
 
@@ -216,14 +247,14 @@ class Ssh2Adapter implements IFileSystem, StreamWritableFileSystem
 
     public function chmod(string $path, int $mode, bool $recursive = false): bool
     {
-        if ($recursive) throw new RuntimeException('Recursive chmod is unavailable on SFTP.');
-        $this->sftp->chmod($this->remotePath($path), $mode);
+        if ($recursive) throw new PublicException('Recursive chmod is unavailable on SFTP.', 'unsupported_operation');
+        $this->sftp()->chmod($this->remotePath($path), $mode);
         return true;
     }
 
-    public function chown(string $path, $user, $group, bool $recursive = false): bool { throw new RuntimeException('SFTP chown is unavailable.'); }
-    public function archive(array $sources, string $destination): bool { throw new RuntimeException('Archives are unavailable on SFTP.'); }
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool { throw new RuntimeException('Archives are unavailable on SFTP.'); }
-    public function search(string $query): array { throw new RuntimeException('Search is unavailable on SFTP.'); }
+    public function chown(string $path, $user, $group, bool $recursive = false): bool { throw new PublicException('SFTP chown is unavailable.', 'unsupported_operation'); }
+    public function archive(array $sources, string $destination): bool { throw new PublicException('Archives are unavailable on SFTP.', 'unsupported_operation'); }
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool { throw new PublicException('Archives are unavailable on SFTP.', 'unsupported_operation'); }
+    public function search(string $query): array { throw new PublicException('Search is unavailable on SFTP.', 'unsupported_operation'); }
     public function getDirectorySize(string $path): int { return 0; }
 }

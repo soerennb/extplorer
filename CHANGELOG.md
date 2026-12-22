@@ -10,10 +10,15 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Changed
 
+- Deleting a transfer from the list of shared links requires the delete permission, as it already did in the transfer history.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
 ### Fixed
 
+- Remote mounts connect when they are opened. An unreachable server no longer delays every other folder, stays visible in the overview, and is reported as healthy again after the next successful connection.
+- FTP folders list entries with owners such as `www-data`, with setuid, setgid or sticky permissions, and from servers that use the Windows format. Such entries were missing from listings and copies.
+- Error messages that name the problem, such as a required password or a missing remote host, are shown instead of a general server error. A remote sign-in with an invalid SFTP key says so.
+- `Ctrl+S` saves while the cursor is in the editor.
 - After a failed FTPS transfer, the next command no longer takes a late reply of the server for its own result. A refused data connection is always reported as a failed certificate check.
 - Settings changed while the settings page is still loading system information can be saved.
 

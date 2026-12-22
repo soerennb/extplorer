@@ -73,7 +73,7 @@ trait ApiFileOperationsTrait
                 'capabilities' => $capabilities,
             ]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -102,7 +102,7 @@ trait ApiFileOperationsTrait
             }
             return $this->respond(['content' => $content]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -136,7 +136,7 @@ trait ApiFileOperationsTrait
             LogService::log('Save File', $path);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -152,7 +152,7 @@ trait ApiFileOperationsTrait
             $versionService = new \App\Services\VersionService($username);
             return $this->respond(['versions' => $versionService->listVersions($path)]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -175,7 +175,7 @@ trait ApiFileOperationsTrait
             LogService::log('Restore Version', $path, 'Version: ' . $versionId);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -210,7 +210,7 @@ trait ApiFileOperationsTrait
             LogService::log('Move to Trash', $path);
             return $this->respond(['status' => 'success', 'trash_id' => $trashId]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -222,7 +222,7 @@ trait ApiFileOperationsTrait
             $trashService = new \App\Services\TrashService($username);
             return $this->respond(['items' => $trashService->listItems()]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -242,7 +242,7 @@ trait ApiFileOperationsTrait
             LogService::log('Restore from Trash', $id);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -262,7 +262,7 @@ trait ApiFileOperationsTrait
             LogService::log('Permanent Delete', $id);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -276,7 +276,7 @@ trait ApiFileOperationsTrait
             LogService::log('Empty Trash', 'All items');
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -296,7 +296,7 @@ trait ApiFileOperationsTrait
             LogService::log('Create Directory', $path);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -320,7 +320,7 @@ trait ApiFileOperationsTrait
             $this->moveFolderLabels((string)$from, (string)$to);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -343,7 +343,7 @@ trait ApiFileOperationsTrait
             LogService::log('Copy', $from, 'To: ' . $to);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -431,7 +431,7 @@ trait ApiFileOperationsTrait
             LogService::log('Chown' . ($recursive ? ' (Recursive)' : ''), implode(', ', $paths), 'User: ' . $user . ', Group: ' . $group);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 

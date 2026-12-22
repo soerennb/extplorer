@@ -7,6 +7,7 @@ use App\Services\RememberMeService;
 use App\Services\AuthenticationService;
 use App\Services\DeviceTrustService;
 use App\Services\LogService;
+use App\Services\PublicException;
 use App\Services\RemoteEndpointPolicy;
 
 class Login extends BaseController
@@ -409,6 +410,7 @@ class Login extends BaseController
             'login_remote_disabled',
             'login_remote_protocol_disabled',
             'login_remote_host_key_fingerprint_required',
+            'login_remote_key_invalid',
             'login_remote_rejected',
             'login_remote_connect_failed',
             'login_remote_certificate_failed',
@@ -461,27 +463,27 @@ class Login extends BaseController
     ): void
     {
         if (!in_array($mode, ['ftp', 'ftps', 'sftp'], true)) {
-            throw new \InvalidArgumentException('Select FTP, FTPS or SFTP before testing the connection.');
+            throw new PublicException('Select FTP, FTPS or SFTP before testing the connection.', 'remote_protocol_required');
         }
 
         if ($host === '' || $username === '') {
-            throw new \InvalidArgumentException('Remote host and username are required.');
+            throw new PublicException('Remote host and username are required.', 'remote_credentials_required');
         }
         if (!in_array($authMethod, ['password', 'private_key'], true)) {
-            throw new \InvalidArgumentException('Remote authentication method is invalid.');
+            throw new PublicException('Remote authentication method is invalid.', 'remote_credentials_required');
         }
         if ($authMethod === 'password' && $password === '') {
-            throw new \InvalidArgumentException('Remote password is required.');
+            throw new PublicException('Remote password is required.', 'remote_credentials_required');
         }
         if ($authMethod === 'private_key' && ($mode !== 'sftp' || $privateKey === '' || $publicKey === '')) {
-            throw new \InvalidArgumentException('SFTP private and public keys are required.');
+            throw new PublicException('SFTP private and public keys are required.', 'remote_credentials_required');
         }
         if (strlen($privateKey) > 1024 * 1024 || strlen($publicKey) > 1024 * 1024) {
-            throw new \InvalidArgumentException('SFTP key material is too large.');
+            throw new PublicException('SFTP key material is too large.', 'remote_key_invalid');
         }
 
         if ($port < 1 || $port > 65535) {
-            throw new \InvalidArgumentException('Port must be between 1 and 65535.');
+            throw new PublicException('Port must be between 1 and 65535.', 'remote_port_invalid');
         }
     }
 
@@ -500,62 +502,30 @@ class Login extends BaseController
     ): void
     {
         if ($mode === 'ftp' || $mode === 'ftps') {
-            new \App\Services\VFS\FtpAdapter($host, $username, $password, $port, '/', $mode === 'ftps', $tlsPin);
+            (new \App\Services\VFS\FtpAdapter($host, $username, $password, $port, '/', $mode === 'ftps', $tlsPin))->connect();
             return;
         }
 
-        new \App\Services\VFS\Ssh2Adapter($host, $username, $password, $port, '/', $fingerprint, $authMethod === 'private_key' ? $privateKey : '', $authMethod === 'private_key' ? $publicKey : '', $passphrase);
+        (new \App\Services\VFS\Ssh2Adapter($host, $username, $password, $port, '/', $fingerprint, $authMethod === 'private_key' ? $privateKey : '', $authMethod === 'private_key' ? $publicKey : '', $passphrase))->connect();
     }
 
     private function remoteConnectionErrorMessage(\Throwable $e, ?array $messages = null): string
     {
         $messages ??= $this->loginTranslations($this->preferredLoginLocale());
-        $message = $e->getMessage();
-
-        if (str_contains($message, 'Select FTP')) {
-            return $messages['login_remote_select_protocol'];
-        }
-
-        if (str_contains($message, 'Remote host and username') || str_contains($message, 'Remote password') || str_contains($message, 'private and public keys')) {
-            return $messages['login_remote_required'];
-        }
-
-        if (str_contains($message, 'Port must be')) {
-            return $messages['login_remote_port_range'];
-        }
-
-        if (str_contains($message, 'not allowlisted')) {
-            return $messages['login_remote_host_not_allowed'];
-        }
-
-        if (str_contains($message, 'private') || str_contains($message, 'reserved')) {
-            return $messages['login_remote_private_host'];
-        }
-
-        if (str_contains($message, 'Direct remote login is disabled')) {
-            return $messages['login_remote_disabled'];
-        }
-
-        if (str_contains($message, 'Plain FTP is disabled')) {
-            return $messages['login_remote_protocol_disabled'];
-        }
-
-        if (str_contains($message, 'FTPS certificate')) {
-            return $messages['login_remote_certificate_failed'];
-        }
-
-        if (str_contains($message, 'fingerprint')) {
-            return $messages['login_remote_host_key_fingerprint_required'];
-        }
-
-        if (stripos($message, 'login failed') !== false || stripos($message, 'authentication') !== false) {
-            return $messages['login_remote_rejected'];
-        }
-
-        if (stripos($message, 'connect') !== false || stripos($message, 'Could not') !== false) {
-            return $messages['login_remote_connect_failed'];
-        }
-
-        return $messages['login_remote_test_failed_generic'];
+        return $messages[match ($e instanceof PublicException ? $e->errorKey : '') {
+            'remote_protocol_required' => 'login_remote_select_protocol',
+            'remote_credentials_required' => 'login_remote_required',
+            'remote_port_invalid' => 'login_remote_port_range',
+            'remote_not_allowlisted' => 'login_remote_host_not_allowed',
+            'remote_private_target' => 'login_remote_private_host',
+            'remote_login_disabled' => 'login_remote_disabled',
+            'remote_protocol_disabled' => 'login_remote_protocol_disabled',
+            'remote_certificate_failed' => 'login_remote_certificate_failed',
+            'remote_fingerprint_required' => 'login_remote_host_key_fingerprint_required',
+            'remote_key_invalid' => 'login_remote_key_invalid',
+            'remote_login_rejected' => 'login_remote_rejected',
+            'remote_connect_failed' => 'login_remote_connect_failed',
+            default => 'login_remote_test_failed_generic',
+        }];
     }
 }

@@ -58,6 +58,7 @@
     "login_remote_disabled": "Direct FTP/SFTP login is disabled by administrator policy.",
     "login_remote_protocol_disabled": "This remote protocol is disabled by the security policy.",
     "login_remote_host_key_fingerprint_required": "SFTP host-key verification is required by the security policy.",
+    "login_remote_key_invalid": "The SFTP key or its passphrase is invalid, or the private and public keys do not match.",
     "login_remote_rejected": "The server was reached, but the username or password was rejected.",
     "login_remote_connect_failed": "Could not connect to the remote server. Check the host, port, protocol, and firewall rules.",
     "login_remote_certificate_failed": "The server's TLS certificate could not be verified. Check the host name, the trusted CA and the certificate pin.",

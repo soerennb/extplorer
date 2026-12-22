@@ -39,10 +39,10 @@ final class RemoteSecurityPolicy
         }
 
         if ($type === 'ftp') {
-            throw new RuntimeException(lang('Remote.ftp_strict_denied'));
+            throw new PublicException(lang('Remote.ftp_strict_denied'), 'remote_protocol_disabled');
         }
         if ($type === 'sftp' && $this->normalizeFingerprint((string)($config['host_key_fingerprint'] ?? '')) === '') {
-            throw new RuntimeException('SFTP host-key fingerprint is required in strict remote security mode.');
+            throw new PublicException('SFTP host-key fingerprint is required in strict remote security mode.', 'remote_fingerprint_required');
         }
     }
 
@@ -51,13 +51,13 @@ final class RemoteSecurityPolicy
     {
         $expected = $this->normalizeFingerprint($expected);
         if ($expected === '') {
-            if ($this->mode() === self::STRICT) throw new RuntimeException('SFTP host-key fingerprint is required in strict remote security mode.');
+            if ($this->mode() === self::STRICT) throw new PublicException('SFTP host-key fingerprint is required in strict remote security mode.', 'remote_fingerprint_required');
             return;
         }
         $parts = explode(' ', $publicKey, 3);
         $raw = isset($parts[1]) ? base64_decode($parts[1], true) : false;
         $algorithm = match (strlen($expected)) { 32 => 'md5', 40 => 'sha1', 64 => 'sha256', default => null };
-        if ($raw === false || $algorithm === null || !hash_equals($expected, hash($algorithm, $raw))) throw new RuntimeException('SFTP host-key fingerprint verification failed.');
+        if ($raw === false || $algorithm === null || !hash_equals($expected, hash($algorithm, $raw))) throw new PublicException('SFTP host-key fingerprint verification failed.', 'remote_fingerprint_required');
     }
 
     private function normalizePin(string $pin): string
@@ -90,7 +90,7 @@ final class RemoteSecurityPolicy
     public function requireTlsSpkiPin(string $pin): string
     {
         $normalized = $this->normalizePin($pin);
-        if (trim($pin) !== '' && $normalized === '') throw new RuntimeException('FTPS certificate pin is invalid.');
+        if (trim($pin) !== '' && $normalized === '') throw new PublicException('FTPS certificate pin is invalid.', 'remote_certificate_failed');
         return $normalized;
     }
 

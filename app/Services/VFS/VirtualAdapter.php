@@ -66,34 +66,13 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
     {
         $budget = (new ResourcePolicy())->startOperation();
         $path = trim($path, '/\\');
-        
+
         if ($path === '') {
             // Root: List mounts
             $result = [];
             foreach ($this->mounts as $alias => $adapter) {
                 $budget->tick();
-                $type = 'local';
-                if ($adapter instanceof FtpAdapter) $type = $adapter->isSecure() ? 'ftps' : 'ftp';
-                if ($adapter instanceof Ssh2Adapter) $type = 'ssh2';
-
-                $item = [
-                    'name' => $alias,
-                    'path' => $alias,
-                    'type' => 'dir',
-                    'is_mount' => true,
-                    'mount_type' => $type,
-                    'size' => 0, // Could sum up, but expensive
-                    'mtime' => time(),
-                    'perms' => '0755',
-                    'owner' => 'root',
-                    'group' => 'root',
-                    'mime' => 'directory',
-                    'extension' => null
-                ];
-                if (isset($this->mountMetadata[$alias])) {
-                    $item = array_merge($item, $this->mountMetadata[$alias]);
-                }
-                $result[] = $item;
+                $result[] = $this->mountEntry($alias, $adapter);
             }
             return $result;
         }
@@ -103,16 +82,16 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
 
         $items = $adapter->listDirectory($relPath, $showHidden);
         (new ResourcePolicy())->assertDirectoryEntries(count($items));
-        
+
         // Fix up paths to include the mount alias
         // $path here is full virtual path e.g. "Personal/subdir"
         // Adapter returns items relative to its root, but usually it echoes the input path in 'path' key.
         // e.g. LocalAdapter('subdir') -> returns 'subdir/file.txt'
         // We want 'Personal/subdir/file.txt'
-        
+
         // Actually, if we passed $relPath ('subdir') to adapter, it returns 'subdir/file.txt'.
         // We need to prepend the mount alias.
-        
+
         $alias = explode('/', $path, 2)[0];
 
         foreach ($items as &$item) {
@@ -121,8 +100,26 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
             $p = ltrim($item['path'], '/');
             $item['path'] = $alias . '/' . $p;
         }
-        
+
         return $items;
+    }
+
+    private function mountEntry(string $alias, IFileSystem $adapter): array
+    {
+        return array_merge([
+            'name' => $alias,
+            'path' => $alias,
+            'type' => 'dir',
+            'is_mount' => true,
+            'mount_type' => $adapter instanceof RemoteFileSystem ? $adapter->protocol() : 'local',
+            'size' => 0, // Could sum up, but expensive
+            'mtime' => time(),
+            'perms' => '0755',
+            'owner' => 'root',
+            'group' => 'root',
+            'mime' => 'directory',
+            'extension' => null,
+        ], $this->mountMetadata[$alias] ?? []);
     }
 
     public function readFile(string $path): string
@@ -153,11 +150,11 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
     {
         [$adapter, $relPath] = $this->resolveMount($path);
         if (!$adapter) throw new Exception("Path not found: $path");
-        
+
         if ($relPath === '') {
             throw new Exception("Cannot delete a mount point directly");
         }
-        
+
         return $adapter->delete($relPath);
     }
 
@@ -195,7 +192,7 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
         // Check if directory to support recursive move
         $meta = $adapterFrom->getMetadata($pathFrom);
         if (!$meta) throw new Exception("Source not found");
-        
+
         if ($meta['type'] === 'dir') {
             throw new Exception("Cross-mount directory move not implemented yet");
         }
@@ -266,31 +263,9 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
     {
         [$adapter, $relPath] = $this->resolveMount($path);
         if (!$adapter) return null;
-        
-        if ($relPath === '') {
-             // Metadata for the mount itself
-             $type = 'local';
-             if ($adapter instanceof FtpAdapter) $type = $adapter->isSecure() ? 'ftps' : 'ftp';
-             if ($adapter instanceof Ssh2Adapter) $type = 'ssh2';
 
-             $item = [
-                'name' => basename($path),
-                'path' => $path,
-                'type' => 'dir',
-                'is_mount' => true,
-                'mount_type' => $type,
-                'size' => 0,
-                'mtime' => time(),
-                'perms' => '0755',
-                'owner' => 'root',
-                'group' => 'root',
-                'mime' => 'directory',
-                'extension' => null
-            ];
-            if (isset($this->mountMetadata[$item['name']])) {
-                $item = array_merge($item, $this->mountMetadata[$item['name']]);
-            }
-            return $item;
+        if ($relPath === '') {
+            return ['path' => $path] + $this->mountEntry(basename($path), $adapter);
         }
 
         $meta = $adapter->getMetadata($relPath);

@@ -68,7 +68,7 @@ trait ApiDownloadOperationsTrait
                 ->setHeader('X-Content-Type-Options', 'nosniff')
                 ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition($disposition, $filename));
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -134,7 +134,7 @@ trait ApiDownloadOperationsTrait
             return $this->response;
 
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -152,7 +152,7 @@ trait ApiDownloadOperationsTrait
                 'total' => count($results)
             ]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -166,7 +166,7 @@ trait ApiDownloadOperationsTrait
             $size = $this->fs->getDirectorySize($path);
             return $this->respond(['size' => $size]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -199,7 +199,7 @@ trait ApiDownloadOperationsTrait
             LogService::log('Archive', $destination, 'Sources: ' . count($paths));
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -221,7 +221,7 @@ trait ApiDownloadOperationsTrait
             LogService::log('Extract', $path, 'To: ' . ($cwd ?: '/'));
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -271,7 +271,7 @@ trait ApiDownloadOperationsTrait
 
             } catch (\Throwable $e) {
 
-                return $this->fail($e->getMessage());
+                return $this->failWith($e);
 
             }
 

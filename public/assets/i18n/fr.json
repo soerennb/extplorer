@@ -58,6 +58,7 @@
     "login_remote_disabled": "La connexion FTP/SFTP directe est désactivée par la politique de l'administrateur.",
     "login_remote_protocol_disabled": "Ce protocole distant est désactivé par la politique de sécurité.",
     "login_remote_host_key_fingerprint_required": "La vérification de la clé d'hôte SFTP est requise par la politique de sécurité.",
+    "login_remote_key_invalid": "La clé SFTP ou sa phrase secrète n'est pas valide, ou les clés privée et publique ne correspondent pas.",
     "login_remote_rejected": "Le serveur a été atteint, mais le nom d'utilisateur ou le mot de passe a été refusé.",
     "login_remote_connect_failed": "Impossible de se connecter au serveur distant. Vérifiez l'hôte, le port, le protocole et les règles du pare-feu.",
     "login_remote_certificate_failed": "Le certificat TLS du serveur n'a pas pu être vérifié. Vérifiez le nom d'hôte, l'autorité de certification et l'empreinte du certificat.",

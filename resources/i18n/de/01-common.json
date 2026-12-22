@@ -58,6 +58,7 @@
     "login_remote_disabled": "Direkte FTP/SFTP-Anmeldung ist durch die Administratorrichtlinie deaktiviert.",
     "login_remote_protocol_disabled": "Dieses Remote-Protokoll ist durch die Sicherheitsrichtlinie deaktiviert.",
     "login_remote_host_key_fingerprint_required": "Die SFTP-Host-Key-Prüfung ist durch die Sicherheitsrichtlinie erforderlich.",
+    "login_remote_key_invalid": "Der SFTP-Schlüssel oder seine Passphrase ist ungültig, oder privater und öffentlicher Schlüssel passen nicht zusammen.",
     "login_remote_rejected": "Der Server wurde erreicht, aber Benutzername oder Passwort wurden abgelehnt.",
     "login_remote_connect_failed": "Keine Verbindung zum Remote-Server möglich. Prüfen Sie Host, Port, Protokoll und Firewall-Regeln.",
     "login_remote_certificate_failed": "Das TLS-Zertifikat des Servers konnte nicht verifiziert werden. Prüfen Sie Hostname, vertrauenswürdige CA und Zertifikat-Pin.",

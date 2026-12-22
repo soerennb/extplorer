@@ -17,7 +17,7 @@ trait ApiShareOperationsTrait
             $settings = $settingsService->getSettings();
             return $this->respond($this->buildSharePolicy($settings));
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -52,7 +52,7 @@ trait ApiShareOperationsTrait
         try {
             $absolutePath = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path) ?? throw new Exception('Publishing is unavailable for this storage.'); // Throws if invalid/traversal
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
 
         try {
@@ -77,7 +77,7 @@ trait ApiShareOperationsTrait
                 }
             }
             if (!empty($settings['share_require_password']) && empty($password)) {
-                return $this->fail('A password is required by policy for shared links.');
+                return $this->fail('A password is required by policy for shared links.', 422, 'share_password_required');
             }
 
             $expiresAt = $this->normalizeShareExpiry($expires, $settings);
@@ -86,7 +86,7 @@ trait ApiShareOperationsTrait
             LogService::log('Create Share', $path);
             return $this->respond(['status' => 'success', 'share' => $service->ownerView($share)]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -145,7 +145,7 @@ trait ApiShareOperationsTrait
             $newPassword = $json->password ?? null;
             if ($removePassword) {
                 if (!empty($settings['share_require_password'])) {
-                    return $this->fail('A password is required by policy for shared links.', 422);
+                    return $this->fail('A password is required by policy for shared links.', 422, 'share_password_required');
                 }
                 $data['password_hash'] = null;
             } elseif ($newPassword !== null && $newPassword !== '') {
@@ -162,7 +162,7 @@ trait ApiShareOperationsTrait
                 'share' => $service->ownerView((array)$service->getShareRaw($hash)),
             ]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -187,18 +187,15 @@ trait ApiShareOperationsTrait
                 (string)\App\Services\SessionAccount::localUsername(),
                 (string)($share['created_by'] ?? '')
             )) {
-                // If it is a transfer, delete the physical directory as well.
-                if (isset($share['source']) && $share['source'] === 'transfer') {
-                    $dir = $service->resolveTransferDirectory((string)($share['path'] ?? ''), true);
-                    $this->rrmdir($dir);
-                }
-                $service->deleteShare($hash);
+                // This also removes the stored files of a transfer.
+                if (($share['source'] ?? '') === 'transfer' && !can('delete') && !can('admin_users')) return $this->failForbidden();
+                (new \App\Services\TransferService($service))->delete($share);
                 LogService::log('Delete Share', $hash);
                 return $this->respond(['status' => 'success']);
             }
             return $this->failForbidden();
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -211,7 +208,7 @@ trait ApiShareOperationsTrait
             $shares = $service->listUserShareViews(session('username'));
             return $this->respond(['items' => $shares]);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -354,29 +351,4 @@ trait ApiShareOperationsTrait
 
         return $normalized;
     }
-
-    private function rrmdir(string $dir): void
-    {
-        if (!is_dir($dir) || is_link($dir)) {
-            return;
-        }
-
-        foreach (scandir($dir) as $object) {
-            if ($object === '.' || $object === '..') {
-                continue;
-            }
-
-            $path = $dir . DIRECTORY_SEPARATOR . $object;
-            if (is_dir($path) && !is_link($path)) {
-                $this->rrmdir($path);
-                continue;
-            }
-
-            @unlink($path);
-        }
-
-        @rmdir($dir);
-    }
-
-
 }

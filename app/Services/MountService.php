@@ -480,7 +480,7 @@ class MountService
             $root = trim((string)($config['root'] ?? '/'));
 
             if ($host === '') {
-                throw new \Exception("Remote host is required.");
+                throw new PublicException("Remote host is required.", 'remote_credentials_required');
             }
             if ($user === '') {
                 throw new \Exception("Remote username is required.");
@@ -489,7 +489,7 @@ class MountService
                 throw new \Exception('Remote authentication method is invalid.');
             }
             if ($type !== 'sftp' && $authMethod !== 'password') {
-                throw new \Exception('Private-key authentication is only supported for SFTP.');
+                throw new PublicException('Private-key authentication is only supported for SFTP.', 'remote_key_invalid');
             }
             if ($port < 1 || $port > 65535) {
                 throw new \Exception("Remote port is invalid.");
@@ -546,13 +546,13 @@ class MountService
             }
 
             if ($authMethod === 'password' && $plainPass === '') {
-                throw new \Exception($allowExistingPass && $existingType !== '' ? lang('Remote.credentials_required') : "Remote password is required.");
+                throw new PublicException($allowExistingPass && $existingType !== '' ? lang('Remote.credentials_required') : "Remote password is required.", 'remote_credentials_required');
             }
             if ($authMethod === 'private_key' && ($plainPrivateKey === '' || $plainPublicKey === '')) {
-                throw new \Exception($allowExistingPass && $existingType !== '' ? lang('Remote.credentials_required') : 'SFTP private and public keys are required.');
+                throw new PublicException($allowExistingPass && $existingType !== '' ? lang('Remote.credentials_required') : 'SFTP private and public keys are required.', 'remote_credentials_required');
             }
             if (strlen($plainPrivateKey) > 1024 * 1024 || strlen($plainPublicKey) > 1024 * 1024) {
-                throw new \Exception('SFTP key material is too large.');
+                throw new PublicException('SFTP key material is too large.', 'remote_key_invalid');
             }
 
             $config['host'] = $host;
@@ -567,7 +567,7 @@ class MountService
                 $rawPin = trim((string)($config['tls_spki_pin'] ?? ''));
                 $config['tls_spki_pin'] = (new RemoteSecurityPolicy())->normalizeTlsSpkiPin($rawPin);
                 if ($rawPin !== '' && $config['tls_spki_pin'] === '') {
-                    throw new \Exception('FTPS SPKI pin must be a SHA-256 fingerprint or sha256/ base64 pin.');
+                    throw new PublicException('FTPS SPKI pin must be a SHA-256 fingerprint or sha256/ base64 pin.', 'remote_certificate_failed');
                 }
                 unset($config['host_key_fingerprint']);
             } else {
@@ -651,7 +651,7 @@ class MountService
         foreach ($this->protectedSystemPaths() as $protectedPath) {
             $protectedReal = realpath($protectedPath);
             if ($protectedReal && $this->pathsOverlap($realPath, $protectedReal)) {
-                throw new \Exception('Local mount path overlaps a protected system or secret path.');
+                throw new PublicException('Local mount path overlaps a protected system or secret path.', 'mount_path_protected');
             }
         }
 
@@ -726,11 +726,11 @@ class MountService
         $root = (string)($config['root'] ?? '/');
 
         if ($type === 'ftp' || $type === 'ftps') {
-            new FtpAdapter($host, $user, $plainPass, $port, $root, $type === 'ftps', (string)($config['tls_spki_pin'] ?? ''));
+            (new FtpAdapter($host, $user, $plainPass, $port, $root, $type === 'ftps', (string)($config['tls_spki_pin'] ?? '')))->connect();
             return;
         }
 
-        new Ssh2Adapter(
+        (new Ssh2Adapter(
             $host,
             $user,
             $plainPass,
@@ -740,7 +740,7 @@ class MountService
             $plainPrivateKey,
             $plainPublicKey,
             $plainPassphrase
-        );
+        ))->connect();
     }
 
 }
