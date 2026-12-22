@@ -4,6 +4,7 @@ namespace App\Debug;
 
 use CodeIgniter\Debug\ExceptionHandler;
 use CodeIgniter\Debug\ExceptionHandlerInterface;
+use CodeIgniter\HTTP\Exceptions\HTTPException;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -26,6 +27,11 @@ class FriendlyExceptionHandler implements ExceptionHandlerInterface
         int $statusCode,
         int $exitCode,
     ): void {
+        // The framework reports unreadable JSON without a status code; it is a client error.
+        if ($exception instanceof HTTPException && ($exception->getTrace()[0]['function'] ?? '') === 'forInvalidJSON') {
+            $statusCode = 400;
+        }
+
         if ($this->shouldReturnJson($request)) {
             $this->sendJsonError($request, $response, $statusCode, $exception, $exitCode);
             return;
@@ -87,7 +93,9 @@ class FriendlyExceptionHandler implements ExceptionHandlerInterface
             ];
         }
 
+        // After filters do not run for exceptions, but the token was already replaced.
         $response
+            ->setHeader('X-CSRF-HASH', csrf_hash())
             ->setHeader('Content-Type', 'application/json; charset=UTF-8')
             ->setJSON($payload)
             ->send();
