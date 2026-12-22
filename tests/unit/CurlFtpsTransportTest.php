@@ -115,6 +115,8 @@ final class CurlFtpsTransportTest extends CIUnitTestCase
             } catch (RuntimeException $error) {
                 $this->assertStringContainsString('certificate verification failed', $error->getMessage());
             }
+            // A late reply to the failed transfer must not be taken for the result of the next command.
+            $this->assertFalse($transport->delete('/missing.txt'));
         }
     }
 

@@ -12,6 +12,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
+### Fixed
+
+- After a failed FTPS transfer, the next command no longer takes a late reply of the server for its own result. A refused data connection is always reported as a failed certificate check.
+
 ## [3.2.5] - 2026-12-22
 
 **Before you upgrade:** FTPS mounts and sign-ins now always verify the server certificate and host name, including in compatibility mode. If your FTPS server uses a self-signed certificate or a private certificate authority, set `EXTPLORER_FTPS_CA_FILE` to a PEM file that contains it, otherwise the connection is refused. With Docker, the file must also be mounted into the application container. See [the configuration guide](https://github.com/soerennb/extplorer/blob/v3.2.5/docs/configuration.md).

@@ -78,9 +78,7 @@ final class CurlFtpsTransport implements FtpTransport
         if ($caFile !== '') $this->options[CURLOPT_CAINFO] = $caFile;
         if ($pin !== '') $this->options[CURLOPT_PINNEDPUBLICKEY] = 'sha256//' . base64_encode((string)hex2bin($pin));
 
-        $curl = curl_init();
-        if ($curl === false) throw new RuntimeException('Could not initialize the FTPS client.');
-        $this->curl = $curl;
+        $this->curl = $this->newHandle();
         // Connect and sign in now so that callers learn about failures immediately.
         $this->request('/', [CURLOPT_NOBODY => true]);
     }
@@ -183,14 +181,26 @@ final class CurlFtpsTransport implements FtpTransport
         curl_exec($this->curl);
         $error = curl_errno($this->curl);
         if ($error === CURLE_OK) return true;
+        if (!$exceeded && in_array($error, self::REFUSED, true)) return false;
+
+        // The server may still owe replies, which the next request would take for its own.
+        $failed = $this->curl;
+        $this->curl = $this->newHandle();
         if ($exceeded) throw new RuntimeException('Remote file or directory exceeds the configured resource limit.');
-        if (in_array($error, self::REFUSED, true)) return false;
         if ($error === self::LOGIN_DENIED) throw new RuntimeException('FTP Login failed.');
-        if (in_array($error, self::UNVERIFIED, true)) {
-            log_message('error', 'FTPS verification failed: {message}', ['message' => curl_error($this->curl)]);
+        // libcurl can report a refused data connection as an unexpected reply; the verification result remains.
+        if (in_array($error, self::UNVERIFIED, true) || curl_getinfo($failed, CURLINFO_SSL_VERIFYRESULT) !== 0) {
+            log_message('error', 'FTPS verification failed: {message}', ['message' => curl_error($failed)]);
             throw new RuntimeException('FTPS certificate verification failed.');
         }
         throw new RuntimeException('Could not complete the FTPS request: ' . curl_strerror($error));
+    }
+
+    private function newHandle(): \CurlHandle
+    {
+        $curl = curl_init();
+        if ($curl === false) throw new RuntimeException('Could not initialize the FTPS client.');
+        return $curl;
     }
 
     /** Line breaks would let a name inject further FTP commands. */
