@@ -187,7 +187,7 @@ return function render(_ctx, _cache) {
                             onClick: $event => (stopShare(share))
                           }, [
                             _cache[9] || (_cache[9] = _createElementVNode("i", {
-                              class: "ri-links-slash-line",
+                              class: "ri-link-unlink",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
                             _createElementVNode("span", null, _toDisplayString(t('stop_sharing', 'Stop Sharing')), 1 /* TEXT */)
