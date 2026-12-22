@@ -15,6 +15,8 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- SFTP mounts and sign-ins set to password authentication no longer use a key that was saved earlier.
+- An administrator who tests a mount of another account no longer gets a name conflict with an own mount.
 - The sharing dialog and the public upload page apply the same list of allowed file types. The settings reject an entry that is not a plain extension; if a list held only such entries, every type was allowed.
 - Remote mounts connect when they are opened. An unreachable server no longer delays every other folder, stays visible in the overview, and is reported as healthy again after the next successful connection.
 - FTP folders list entries with owners such as `www-data`, with setuid, setgid or sticky permissions, and from servers that use the Windows format. Such entries were missing from listings and copies.

@@ -372,7 +372,7 @@ const app = createApp({
         };
         const getIcon = (f) => {
             if (f.is_mount && f.is_external) {
-                if (f.mount_type === 'ftp' || f.mount_type === 'ssh2') return 'ri-cloud-fill ft ft-mount-remote';
+                if (['ftp', 'ftps', 'ssh2'].includes(f.mount_type)) return 'ri-cloud-fill ft ft-mount-remote';
                 return 'ri-hard-drive-2-fill ft ft-mount';
             }
             if (f.type === 'dir') {

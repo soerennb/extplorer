@@ -8,6 +8,7 @@ use App\Models\UserModel;
 use App\Services\AtomicFileStore;
 use App\Services\AuthorizationState;
 use App\Services\MountService;
+use App\Services\RemoteCredentialService;
 use App\Services\ShareService;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
@@ -53,7 +54,7 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
         ]);
 
         $service = new MountService();
-        $secret = (fn(string $value): string => $this->encryptSecret($value))->call($service, 'stored-secret');
+        $secret = (new RemoteCredentialService())->protect('stored-secret');
         AtomicFileStore::transaction(config('Storage')->state . '/mounts.php', function (array &$mounts) use ($secret): void {
             foreach (['mnt_root' => 'root', 'mnt_bob' => 'bob'] as $id => $owner) {
                 $mounts[$id] = [

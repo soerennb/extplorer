@@ -8,15 +8,11 @@ use App\Services\AuthenticationService;
 use App\Services\DeviceTrustService;
 use App\Services\LogService;
 use App\Services\PublicException;
+use App\Services\RemoteConnection;
 use App\Services\RemoteEndpointPolicy;
 
 class Login extends BaseController
 {
-    private function protectConnectionSecret(string $secret): string
-    {
-        return (new \App\Services\RemoteCredentialService())->protect($secret);
-    }
-
     public function index()
     {
         if (session()->get('isLoggedIn')) {
@@ -84,54 +80,17 @@ class Login extends BaseController
         }
 
         if (in_array($mode, ['ftp', 'ftps', 'sftp'], true)) {
-            $hostValue = $this->request->getPost('remote_host');
-            $portValue = $this->request->getPost('remote_port');
-            $fingerprintValue = $this->request->getPost('remote_host_key_fingerprint');
-            $tlsPinValue = $this->request->getPost('remote_tls_spki_pin');
-            $authMethodValue = $this->request->getPost('remote_auth_method');
-            $privateKeyValue = $this->request->getPost('remote_private_key');
-            $publicKeyValue = $this->request->getPost('remote_public_key');
-            $passphraseValue = $this->request->getPost('remote_private_key_passphrase');
-            $host = is_string($hostValue) ? strtolower(trim($hostValue)) : '';
-            $port = is_scalar($portValue) ? (int)$portValue : 0;
-            $username = trim($username);
-            $fingerprint = is_string($fingerprintValue) ? trim($fingerprintValue) : '';
-            $tlsPin = is_string($tlsPinValue) ? trim($tlsPinValue) : '';
-            $authMethod = is_string($authMethodValue) ? trim($authMethodValue) : 'password';
-            $privateKey = is_string($privateKeyValue) ? $privateKeyValue : '';
-            $publicKey = is_string($publicKeyValue) ? $publicKeyValue : '';
-            $passphrase = is_string($passphraseValue) ? $passphraseValue : '';
-
             try {
                 (new RemoteEndpointPolicy())->assertDirectLoginEnabled();
-                $this->validateRemoteConnectionInput($mode, $host, $port, $username, $password, $authMethod, $privateKey, $publicKey);
-            } catch (\Throwable $e) {
-                return redirect()->back()->with('error', $this->remoteConnectionErrorMessage($e, $loginMessages));
-            }
-
-            try {
-                $this->openRemoteConnection($mode, $host, $username, $password, $port, $fingerprint, $tlsPin, $authMethod, $privateKey, $publicKey, $passphrase);
-
-                $auth = new AuthenticationService();
-                $auth->startRemoteSession($username, [
-                    'mode' => $mode,
-                    'host' => $host,
-                    'port' => $port,
-                    'user' => $username,
-                    'pass' => $this->protectConnectionSecret($password),
-                    'host_key_fingerprint' => $fingerprint,
-                    'tls_spki_pin' => $tlsPin,
-                    'auth_method' => $authMethod,
-                    'private_key' => $this->protectConnectionSecret($privateKey),
-                    'public_key' => $this->protectConnectionSecret($publicKey),
-                    'private_key_passphrase' => $this->protectConnectionSecret($passphrase),
-                    'direct_login' => true,
-                ]);
+                $connection = $this->requestedConnection();
+                $connection->fileSystem()->connect();
+                (new AuthenticationService())->startRemoteSession(trim($username),
+                    ['mode' => $connection->protocol, 'direct_login' => true] + $connection->toConfig());
                 $remember = new RememberMeService();
                 $response = redirect()->to($returnTo);
                 $remember->forget($this->request, $response);
                 return $response;
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 LogService::log('Remote Login Failed', '', 'Remote authentication or connection failed.');
                 return redirect()->back()->with('error', $this->remoteConnectionErrorMessage($e, $loginMessages));
             }
@@ -197,33 +156,9 @@ class Login extends BaseController
                 ]);
         }
 
-        $modeValue = $this->request->getPost('mode');
-        $hostValue = $this->request->getPost('remote_host');
-        $portValue = $this->request->getPost('remote_port');
-        $usernameValue = $this->request->getPost('username');
-        $passwordValue = $this->request->getPost('password');
-        $fingerprintValue = $this->request->getPost('remote_host_key_fingerprint');
-        $tlsPinValue = $this->request->getPost('remote_tls_spki_pin');
-        $authMethodValue = $this->request->getPost('remote_auth_method');
-        $privateKeyValue = $this->request->getPost('remote_private_key');
-        $publicKeyValue = $this->request->getPost('remote_public_key');
-        $passphraseValue = $this->request->getPost('remote_private_key_passphrase');
-        $mode = is_string($modeValue) ? trim($modeValue) : '';
-        $host = is_string($hostValue) ? strtolower(trim($hostValue)) : '';
-        $port = is_scalar($portValue) ? (int)$portValue : 0;
-        $username = is_string($usernameValue) ? trim($usernameValue) : '';
-        $password = is_string($passwordValue) ? $passwordValue : '';
-        $fingerprint = is_string($fingerprintValue) ? trim($fingerprintValue) : '';
-        $tlsPin = is_string($tlsPinValue) ? trim($tlsPinValue) : '';
-        $authMethod = is_string($authMethodValue) ? trim($authMethodValue) : 'password';
-        $privateKey = is_string($privateKeyValue) ? $privateKeyValue : '';
-        $publicKey = is_string($publicKeyValue) ? $publicKeyValue : '';
-        $passphrase = is_string($passphraseValue) ? $passphraseValue : '';
-
         try {
             (new RemoteEndpointPolicy())->assertDirectLoginEnabled();
-            $this->validateRemoteConnectionInput($mode, $host, $port, $username, $password, $authMethod, $privateKey, $publicKey);
-            $this->openRemoteConnection($mode, $host, $username, $password, $port, $fingerprint, $tlsPin, $authMethod, $privateKey, $publicKey, $passphrase);
+            $this->requestedConnection()->fileSystem()->connect();
 
             return $this->response->setJSON([
                 'ok' => true,
@@ -451,62 +386,13 @@ class Login extends BaseController
         return is_array($decoded) ? $decoded : [];
     }
 
-    private function validateRemoteConnectionInput(
-        string $mode,
-        string $host,
-        int $port,
-        string $username,
-        string $password,
-        string $authMethod = 'password',
-        string $privateKey = '',
-        string $publicKey = ''
-    ): void
+    private function requestedConnection(): RemoteConnection
     {
-        if (!in_array($mode, ['ftp', 'ftps', 'sftp'], true)) {
-            throw new PublicException('Select FTP, FTPS or SFTP before testing the connection.', 'remote_protocol_required');
-        }
-
-        if ($host === '' || $username === '') {
-            throw new PublicException('Remote host and username are required.', 'remote_credentials_required');
-        }
-        if (!in_array($authMethod, ['password', 'private_key'], true)) {
-            throw new PublicException('Remote authentication method is invalid.', 'remote_credentials_required');
-        }
-        if ($authMethod === 'password' && $password === '') {
-            throw new PublicException('Remote password is required.', 'remote_credentials_required');
-        }
-        if ($authMethod === 'private_key' && ($mode !== 'sftp' || $privateKey === '' || $publicKey === '')) {
-            throw new PublicException('SFTP private and public keys are required.', 'remote_credentials_required');
-        }
-        if (strlen($privateKey) > 1024 * 1024 || strlen($publicKey) > 1024 * 1024) {
-            throw new PublicException('SFTP key material is too large.', 'remote_key_invalid');
-        }
-
-        if ($port < 1 || $port > 65535) {
-            throw new PublicException('Port must be between 1 and 65535.', 'remote_port_invalid');
-        }
-    }
-
-    private function openRemoteConnection(
-        string $mode,
-        string $host,
-        string $username,
-        string $password,
-        int $port,
-        string $fingerprint = '',
-        string $tlsPin = '',
-        string $authMethod = 'password',
-        string $privateKey = '',
-        string $publicKey = '',
-        string $passphrase = ''
-    ): void
-    {
-        if ($mode === 'ftp' || $mode === 'ftps') {
-            (new \App\Services\VFS\FtpAdapter($host, $username, $password, $port, '/', $mode === 'ftps', $tlsPin))->connect();
-            return;
-        }
-
-        (new \App\Services\VFS\Ssh2Adapter($host, $username, $password, $port, '/', $fingerprint, $authMethod === 'private_key' ? $privateKey : '', $authMethod === 'private_key' ? $publicKey : '', $passphrase))->connect();
+        $fields = ['host' => 'remote_host', 'port' => 'remote_port', 'user' => 'username', 'pass' => 'password',
+            'host_key_fingerprint' => 'remote_host_key_fingerprint', 'tls_spki_pin' => 'remote_tls_spki_pin', 'auth_method' => 'remote_auth_method',
+            'private_key' => 'remote_private_key', 'public_key' => 'remote_public_key', 'private_key_passphrase' => 'remote_private_key_passphrase'];
+        $mode = $this->request->getPost('mode');
+        return RemoteConnection::fromInput(is_string($mode) ? $mode : '', array_map($this->request->getPost(...), $fields));
     }
 
     private function remoteConnectionErrorMessage(\Throwable $e, ?array $messages = null): string

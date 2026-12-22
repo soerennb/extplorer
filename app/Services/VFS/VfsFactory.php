@@ -3,14 +3,10 @@
 namespace App\Services\VFS;
 
 use App\Models\UserModel;
+use App\Services\RemoteConnection;
 
 class VfsFactory
 {
-    private static function revealConnectionSecret(string $secret): string
-    {
-        return (new \App\Services\RemoteCredentialService())->reveal($secret);
-    }
-
     public static function createFileSystem(?string $username = null, array $connection = []): IFileSystem
     {
         if ($username === null || trim($username) === '') {
@@ -120,20 +116,6 @@ class VfsFactory
 
     public static function createAdapter(string $type, array $config): RemoteFileSystem
     {
-        if ($type === 'ftp' || $type === 'ftps') {
-            return new FtpAdapter((string)($config['host'] ?? ''), (string)($config['user'] ?? ''),
-                self::revealConnectionSecret((string)($config['pass'] ?? '')), (int)($config['port'] ?? 21),
-                (string)($config['root'] ?? '/'), $type === 'ftps', (string)($config['tls_spki_pin'] ?? ''));
-        }
-        if ($type === 'sftp' || $type === 'ssh2') {
-            return new Ssh2Adapter((string)($config['host'] ?? ''), (string)($config['user'] ?? ''),
-                self::revealConnectionSecret((string)($config['pass'] ?? '')), (int)($config['port'] ?? 22),
-                (string)($config['root'] ?? '/'), (string)($config['host_key_fingerprint'] ?? ''),
-                self::revealConnectionSecret((string)($config['private_key'] ?? '')),
-                self::revealConnectionSecret((string)($config['public_key'] ?? '')),
-                self::revealConnectionSecret((string)($config['private_key_passphrase'] ?? '')));
-        }
-        throw new \RuntimeException('Persisted mount type is invalid.');
+        return RemoteConnection::fromStored($type, $config)->fileSystem();
     }
-
 }
