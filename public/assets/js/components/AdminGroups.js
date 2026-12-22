@@ -192,9 +192,11 @@ const AdminGroups = {
                 return;
             }
             this.formError = null;
+            this.error = null;
             this.isSavingGroup = true;
             try {
-                await Api.post('groups', { name, roles: this.editingGroup.roles, create: !this.editingGroup.isEdit });
+                const response = await Api.post('groups', { name, roles: this.editingGroup.roles, create: !this.editingGroup.isEdit });
+                if (await this.signInAgain(response)) return;
                 await this.loadGroups();
                 this.editingGroup = null;
                 this.error = null;
@@ -205,13 +207,13 @@ const AdminGroups = {
                     this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
                     return;
                 }
-                this.error = e.message;
-                this.toastError(this.t('admin_groups_save_failed', 'Failed to save group.'));
+                this.reportFailure(e, this.t('admin_groups_save_failed', 'Failed to save group.'));
             } finally {
                 this.isSavingGroup = false;
             }
         },
         async deleteGroup(name) {
+            this.error = null;
             try {
                 const usage = await Api.get(`groups/${encodeURIComponent(name)}/usage`);
                 this.usageByGroup[name] = usage;
@@ -237,9 +239,9 @@ const AdminGroups = {
                 await Api.delete('groups/' + name);
                 await this.loadGroups();
                 this.toastSuccess(this.t('admin_groups_deleted', 'Group deleted.'));
+                this.restoreFocus();
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_groups_delete_failed', 'Failed to delete group.'));
+                this.reportFailure(e, this.t('admin_groups_delete_failed', 'Failed to delete group.'));
             }
         }
     }

@@ -47,26 +47,33 @@ const _hoisted_18 = {
 }
 const _hoisted_19 = { class: "h6 mb-1" }
 const _hoisted_20 = { class: "small text-muted mb-0" }
-const _hoisted_21 = { class: "shared-link-card border rounded p-3 mb-2" }
+const _hoisted_21 = ["aria-labelledby"]
 const _hoisted_22 = { class: "d-flex flex-wrap justify-content-between align-items-start gap-2" }
 const _hoisted_23 = { class: "min-w-0" }
-const _hoisted_24 = { class: "fw-semibold text-break" }
-const _hoisted_25 = { class: "small text-muted text-break" }
-const _hoisted_26 = { class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle" }
-const _hoisted_27 = { class: "d-flex flex-wrap gap-3 mt-2 small text-muted" }
-const _hoisted_28 = {
+const _hoisted_24 = ["id"]
+const _hoisted_25 = {
+  key: 0,
+  class: "small text-muted"
+}
+const _hoisted_26 = {
+  key: 1,
+  class: "small text-muted text-break"
+}
+const _hoisted_27 = { class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle" }
+const _hoisted_28 = { class: "d-flex flex-wrap gap-3 mt-2 small text-muted" }
+const _hoisted_29 = {
   key: 0,
   class: "small text-danger mt-2 mb-0"
 }
-const _hoisted_29 = {
+const _hoisted_30 = {
   key: 1,
   class: "small text-danger mt-2 mb-0"
 }
-const _hoisted_30 = { class: "d-flex flex-wrap gap-2 mt-3" }
-const _hoisted_31 = ["onClick"]
-const _hoisted_32 = ["onClick"]
-const _hoisted_33 = ["onClick"]
-const _hoisted_34 = ["onClick"]
+const _hoisted_31 = { class: "d-flex flex-wrap gap-2 mt-3" }
+const _hoisted_32 = ["aria-label", "onClick"]
+const _hoisted_33 = ["aria-label", "onClick"]
+const _hoisted_34 = ["aria-label", "onClick"]
+const _hoisted_35 = ["aria-label", "onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -135,15 +142,23 @@ return function render(_ctx, _cache) {
                               _createElementVNode("p", _hoisted_20, _toDisplayString(t('shared_links_expired_desc', 'Nobody can open these links. Edit one to give it a new expiry date.')), 1 /* TEXT */)
                             ]))
                           : _createCommentVNode("v-if", true),
-                        _createElementVNode("article", _hoisted_21, [
+                        _createElementVNode("article", {
+                          class: "shared-link-card border rounded p-3 mb-2",
+                          "aria-labelledby": 'shared-link-' + share.hash
+                        }, [
                           _createElementVNode("div", _hoisted_22, [
                             _createElementVNode("div", _hoisted_23, [
-                              _createElementVNode("div", _hoisted_24, _toDisplayString(shareName(share)), 1 /* TEXT */),
-                              _createElementVNode("div", _hoisted_25, "/" + _toDisplayString(share.path), 1 /* TEXT */)
+                              _createElementVNode("h3", {
+                                class: "fs-6 fw-semibold text-break mb-0",
+                                id: 'shared-link-' + share.hash
+                              }, _toDisplayString(shareName(share)), 9 /* TEXT, PROPS */, _hoisted_24),
+                              (share.is_transfer)
+                                ? (_openBlock(), _createElementBlock("div", _hoisted_25, _toDisplayString(t('shared_links_transfer', 'File transfer')) + " · " + _toDisplayString(share.file_count === 1 ? t('shared_links_transfer_file', '1 file') : t('shared_links_transfer_files', '{count} files', { count: share.file_count })), 1 /* TEXT */))
+                                : (_openBlock(), _createElementBlock("div", _hoisted_26, "/" + _toDisplayString(share.path), 1 /* TEXT */))
                             ]),
-                            _createElementVNode("span", _hoisted_26, _toDisplayString(modeLabel(share.mode)), 1 /* TEXT */)
+                            _createElementVNode("span", _hoisted_27, _toDisplayString(modeLabel(share.mode)), 1 /* TEXT */)
                           ]),
-                          _createElementVNode("div", _hoisted_27, [
+                          _createElementVNode("div", _hoisted_28, [
                             _createElementVNode("span", null, [
                               _cache[3] || (_cache[3] = _createElementVNode("i", {
                                 class: "ri-calendar-line me-1",
@@ -167,17 +182,18 @@ return function render(_ctx, _cache) {
                             ])
                           ]),
                           (share.missing)
-                            ? (_openBlock(), _createElementBlock("p", _hoisted_28, _toDisplayString(t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.')), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("p", _hoisted_29, _toDisplayString(t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.')), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true),
                           (share.mode === 'upload' && !acceptsUploads)
-                            ? (_openBlock(), _createElementBlock("p", _hoisted_29, _toDisplayString(t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.')), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("p", _hoisted_30, _toDisplayString(t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.')), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true),
-                          _createElementVNode("div", _hoisted_30, [
+                          _createElementVNode("div", _hoisted_31, [
                             (!isExpired(share) && !share.missing)
                               ? (_openBlock(), _createElementBlock("button", {
                                   key: 0,
                                   type: "button",
                                   class: "btn btn-outline-primary btn-sm btn-icon-label",
+                                  "aria-label": t('copy', 'Copy') + ': ' + shareName(share),
                                   onClick: $event => (copyLink(share))
                                 }, [
                                   _cache[6] || (_cache[6] = _createElementVNode("i", {
@@ -185,13 +201,14 @@ return function render(_ctx, _cache) {
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createElementVNode("span", null, _toDisplayString(t('copy', 'Copy')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_31))
+                                ], 8 /* PROPS */, _hoisted_32))
                               : _createCommentVNode("v-if", true),
                             (!isExpired(share) && !share.missing)
                               ? (_openBlock(), _createElementBlock("button", {
                                   key: 1,
                                   type: "button",
                                   class: "btn btn-outline-secondary btn-sm btn-icon-label",
+                                  "aria-label": t('share_open_link', 'Open link') + ': ' + shareName(share),
                                   onClick: $event => (openLink(share))
                                 }, [
                                   _cache[7] || (_cache[7] = _createElementVNode("i", {
@@ -199,22 +216,27 @@ return function render(_ctx, _cache) {
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createElementVNode("span", null, _toDisplayString(t('share_open_link', 'Open link')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_32))
+                                ], 8 /* PROPS */, _hoisted_33))
+                              : _createCommentVNode("v-if", true),
+                            (!share.is_transfer)
+                              ? (_openBlock(), _createElementBlock("button", {
+                                  key: 2,
+                                  type: "button",
+                                  class: "btn btn-outline-secondary btn-sm btn-icon-label",
+                                  "aria-label": t('edit', 'Edit') + ': ' + shareName(share),
+                                  onClick: $event => (editShare(share))
+                                }, [
+                                  _cache[8] || (_cache[8] = _createElementVNode("i", {
+                                    class: "ri-edit-line",
+                                    "aria-hidden": "true"
+                                  }, null, -1 /* CACHED */)),
+                                  _createElementVNode("span", null, _toDisplayString(t('edit', 'Edit')), 1 /* TEXT */)
+                                ], 8 /* PROPS */, _hoisted_34))
                               : _createCommentVNode("v-if", true),
                             _createElementVNode("button", {
                               type: "button",
-                              class: "btn btn-outline-secondary btn-sm btn-icon-label",
-                              onClick: $event => (editShare(share))
-                            }, [
-                              _cache[8] || (_cache[8] = _createElementVNode("i", {
-                                class: "ri-edit-line",
-                                "aria-hidden": "true"
-                              }, null, -1 /* CACHED */)),
-                              _createElementVNode("span", null, _toDisplayString(t('edit', 'Edit')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_33),
-                            _createElementVNode("button", {
-                              type: "button",
                               class: "btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto",
+                              "aria-label": t('stop_sharing', 'Stop Sharing') + ': ' + shareName(share),
                               onClick: $event => (stopShare(share))
                             }, [
                               _cache[9] || (_cache[9] = _createElementVNode("i", {
@@ -222,9 +244,9 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createElementVNode("span", null, _toDisplayString(t('stop_sharing', 'Stop Sharing')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_34)
+                            ], 8 /* PROPS */, _hoisted_35)
                           ])
-                        ])
+                        ], 8 /* PROPS */, _hoisted_21)
                       ], 64 /* STABLE_FRAGMENT */))
                     }), 128 /* KEYED_FRAGMENT */))
                   ]))
@@ -281,6 +303,7 @@ return function render(_ctx, _cache) {
         };
 
         const shareName = (share) => {
+            if (share.is_transfer) return share.subject || t('shared_links_transfer', 'File transfer');
             const parts = String(share.path || '').split('/').filter(Boolean);
             return parts[parts.length - 1] || share.path || t('shared_item', 'Shared Item');
         };
@@ -335,7 +358,7 @@ return function render(_ctx, _cache) {
         };
 
         const stopShare = async (share) => {
-            const target = '/' + (share.path || '');
+            const target = share.is_transfer ? shareName(share) : '/' + (share.path || '');
             const confirmed = await Swal.fire({
                 icon: 'warning',
                 title: t('share_stop_confirm_title', 'Stop sharing this link?'),
@@ -350,6 +373,7 @@ return function render(_ctx, _cache) {
             if (!confirmed.isConfirmed) return;
             try {
                 await Api.post('share/delete', { hash: share.hash });
+                context.emit('change', { path: share.path, shared: false });
                 shares.value = shares.value.filter((item) => item.hash !== share.hash);
             } catch (e) {
                 Swal.fire(t('error', 'Error'), e.message, 'error');
@@ -367,7 +391,7 @@ return function render(_ctx, _cache) {
                 });
                 return;
             }
-            if (isExpired(share) || share.missing) return;
+            if (isExpired(share) || share.missing || share.is_transfer) return;
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',
@@ -386,6 +410,7 @@ return function render(_ctx, _cache) {
                     expires: share.expires_at || null,
                     mode: share.mode || 'read'
                 });
+                context.emit('change', { path: share.path, shared: true });
                 await load();
             } catch (e) {
                 Swal.fire(t('error', 'Error'), e.message, 'error');

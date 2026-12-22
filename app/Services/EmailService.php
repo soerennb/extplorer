@@ -59,30 +59,22 @@ class EmailService
             return false;
         }
 
-        $sender = filter_var($transfer['sender_email'] ?? '', FILTER_VALIDATE_EMAIL) ?: (string)($transfer['sender_name'] ?? 'Unknown');
-        $message = (string)($transfer['message'] ?? '');
-        $subject = preg_replace('/[\r\n]+/', ' ', (string)($transfer['subject'] ?? 'Files shared with you')) ?: 'Files shared with you';
-        $subject = mb_substr(trim($subject), 0, 200);
-        $safeSender = esc($sender);
-        $safeLink = esc($link);
-        
-        // Simple HTML Template
-        $body = "
-            <h2>You received files!</h2>
-            <p><strong>{$safeSender}</strong> sent you files via eXtplorer.</p>
-            <p><strong>Message:</strong><br>" . nl2br(esc($message)) . "</p>
-            <p><a href='{$safeLink}' style='padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;'>Download Files</a></p>
-            <p><small>Link: {$safeLink}</small></p>
-        ";
-
-        if (filter_var($sender, FILTER_VALIDATE_EMAIL)) {
-            $this->email->setReplyTo($sender);
+        $texts = new BundleTranslations($transfer['locale'] ?? null);
+        $address = filter_var($transfer['sender_email'] ?? '', FILTER_VALIDATE_EMAIL) ?: null;
+        $message = trim((string)($transfer['message'] ?? ''));
+        $subject = trim((string)preg_replace('/[\r\n]+/', ' ', (string)($transfer['subject'] ?? '')));
+        $link = esc($link);
+        $body = '<h2>' . esc($texts->get('mail_transfer_heading')) . '</h2>'
+            . '<p>' . esc($texts->get('mail_transfer_intro', ['sender' => $address ?? (string)($transfer['sender_name'] ?? '')])) . '</p>';
+        if ($message !== '') $body .= '<p><strong>' . esc($texts->get('mail_message')) . '</strong><br>' . nl2br(esc($message)) . '</p>';
+        $body .= "<p><a href='{$link}' style='padding: 10px 20px; background: #0b5ed7; color: white; text-decoration: none; border-radius: 5px;'>"
+            . esc($texts->get('mail_download')) . "</a></p><p><small>{$link}</small></p>";
+        if (!empty($transfer['expires_at'])) {
+            $body .= '<p><small>' . esc($texts->get('mail_expires', ['date' => $texts->date((int)$transfer['expires_at'])])) . '</small></p>';
         }
-        $this->email->setTo($transfer['recipient_email']);
-        $this->email->setSubject($subject);
-        $this->email->setMessage($body);
 
-        return $this->email->send();
+        if ($address !== null) $this->email->setReplyTo($address);
+        return $this->deliver($transfer['recipient_email'], $subject !== '' ? mb_substr($subject, 0, 200) : $texts->get('mail_transfer_subject'), $body, $texts);
     }
 
     public function sendDownloadNotification(array $share): bool
@@ -94,29 +86,54 @@ class EmailService
             log_message('warning', 'Download notification skipped: email settings are not configured.');
             return false;
         }
-
-        $subject = 'Your files were downloaded';
-        $body = "
-            <h2>Download Confirmation</h2>
-            <p>The files you sent with subject <strong>" . esc($share['subject'] ?? 'No Subject') . "</strong> have been downloaded.</p>
-        ";
-
-        $this->email->setTo($recipient);
-        $this->email->setSubject($subject);
-        $this->email->setMessage($body);
-
-        return $this->email->send();
+        return $this->notifySender($share, 'mail_downloaded');
     }
 
     public function sendExpiryReminder(array $share): bool
     {
-        $settings = $this->settingsService->getSettings();
-        if (!$this->prepare($settings)) return false;
-        $this->email->setTo($share['sender_email']);
-        $this->email->setSubject("Your files haven't been downloaded yet");
-        $this->email->setMessage('<h2>Reminder</h2><p>The files you sent with subject <strong>'
-            . esc((string)($share['subject'] ?? 'your transfer')) . '</strong> have not been downloaded yet.</p>');
+        if (!$this->prepare($this->settingsService->getSettings())) return false;
+        return $this->notifySender($share, 'mail_reminder');
+    }
+
+    /** @param string $key Prefix of the texts for the subject and the message */
+    private function notifySender(array $share, string $key): bool
+    {
+        $texts = new BundleTranslations($share['locale'] ?? null);
+        $subject = trim((string)($share['subject'] ?? '')) ?: $texts->get('mail_transfer_subject');
+        $body = '<h2>' . esc($texts->get($key . '_subject')) . '</h2><p>' . esc($texts->get($key . '_text', ['subject' => $subject])) . '</p>';
+        if ($key === 'mail_reminder' && !empty($share['expires_at'])) {
+            $body .= '<p>' . esc($texts->get('mail_expires', ['date' => $texts->date((int)$share['expires_at'])])) . '</p>';
+        }
+        return $this->deliver((string)$share['sender_email'], $texts->get($key . '_subject'), $body, $texts);
+    }
+
+    private function deliver(string $recipient, string $subject, string $body, BundleTranslations $texts): bool
+    {
+        $this->email->setTo($recipient);
+        $this->email->setSubject($subject);
+        $this->email->setMessage('<!DOCTYPE html><html lang="' . esc($texts->locale) . '"><head><meta charset="utf-8"></head><body>' . $body . '</body></html>');
         return $this->email->send();
+    }
+
+    /**
+     * Name the step at which an SMTP delivery failed. Only the class leaves this method: replies of the
+     * server and exception messages can contain credentials or details of the internal network.
+     */
+    private function failureClass(object $email, ?\Throwable $exception, string $fallback): string
+    {
+        $log = (string)$exception?->getMessage();
+        try {
+            $log .= "\n" . implode("\n", (array)(new \ReflectionProperty(\CodeIgniter\Email\Email::class, 'debugMessageRaw'))->getValue($email));
+        } catch (\Throwable) {
+            // Without the log the exception alone decides.
+        }
+        return match (true) {
+            preg_match('/certificate|SSL operation|SSL:|crypto|^starttls: [45]\d\d/mi', $log) === 1 => 'email_failed_encryption',
+            preg_match('/fsockopen|stream_socket|getaddrinfo|Connection (?:refused|timed out)/i', $log) === 1 => 'email_failed_connection',
+            preg_match('/Failed to (?:authenticate|send AUTH)|\b53[0458][ -]/i', $log) === 1 => 'email_failed_login',
+            preg_match('/^(?:from|to): 5\d\d/m', $log) === 1 => 'email_failed_address',
+            default => $fallback,
+        };
     }
 
     public function getDebugger(): string
@@ -132,12 +149,13 @@ class EmailService
         $this->email->setTo($recipient);
         $this->email->setSubject('eXtplorer Test Email');
         $this->email->setMessage('<h1>Test Email</h1><p>If you are reading this, your email settings are correct.</p>');
+        $exception = null;
         try {
             $ok = $this->email->send();
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
             $ok = false;
         }
-        return ['ok' => $ok, 'error' => $ok ? null : 'email_delivery_failed'];
+        return ['ok' => $ok, 'error' => $ok ? null : $this->failureClass($this->email, $exception, 'email_delivery_failed')];
     }
 
     public function validateConfig(array $settings): array
@@ -156,21 +174,21 @@ class EmailService
         // credentials, remote-controlled text, or internal network details.
         $email = Services::email();
         $email->initialize($config);
-        $end = null;
+        $end = $exception = null;
         try {
             $ref = new \ReflectionClass($email);
             $connect = $ref->getMethod('SMTPConnect');
             $auth = $ref->getMethod('SMTPAuthenticate');
             $end = $ref->getMethod('SMTPEnd');
             $ok = (bool)$connect->invoke($email) && (bool)$auth->invoke($email);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
             $ok = false;
         } finally {
             if ($end !== null) {
                 try { $end->invoke($email); } catch (\Throwable) {}
             }
         }
-        return ['ok' => $ok, 'error' => $ok ? null : 'email_validation_failed'];
+        return ['ok' => $ok, 'error' => $ok ? null : $this->failureClass($email, $exception, 'email_validation_failed')];
     }
 
     public function configurationError(array $settings): ?string

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Services\BundleTranslations;
 use App\Services\SharePolicy;
 use App\Services\ShareService;
 use App\Services\LogService;
@@ -26,7 +27,7 @@ class ShareController extends BaseController
         $service = new ShareService();
         $supportedLocales = config('I18n')->supportedLocales();
         $locale = $this->detectLocale($supportedLocales);
-        $translations = $this->loadTranslations($locale);
+        $translations = (new BundleTranslations($locale))->all();
         $sharePolicy = SharePolicy::current();
 
         if (!$service->isValidHash($hash)) {
@@ -123,40 +124,6 @@ class ShareController extends BaseController
         return 'en';
     }
 
-    /**
-     * Loads translations from the public i18n JSON files.
-     *
-     * @return array<string, string>
-     */
-    private function loadTranslations(string $locale): array
-    {
-        $fallbackLocale = config('I18n')->fallbackLocale;
-        $localesToTry = array_values(array_unique([$fallbackLocale, $locale]));
-        $translations = [];
-
-        foreach ($localesToTry as $loc) {
-            $path = FCPATH . 'assets/i18n/' . $loc . '.json';
-            if (!is_file($path)) {
-                continue;
-            }
-
-            $raw = file_get_contents($path);
-            if ($raw === false) {
-                continue;
-            }
-
-            $decoded = json_decode($raw, true);
-            if (!is_array($decoded)) {
-                continue;
-            }
-
-            // Later locales win, detected locale overrides English.
-            $translations = array_merge($translations, $decoded);
-        }
-
-        return $translations;
-    }
-
     public function auth(string $hash)
     {
         $service = new ShareService();
@@ -174,7 +141,7 @@ class ShareController extends BaseController
         $password = is_string($password) ? $password : '';
         $supportedLocales = config('I18n')->supportedLocales();
         $locale = $this->detectLocale($supportedLocales);
-        $translations = $this->loadTranslations($locale);
+        $translations = (new BundleTranslations($locale))->all();
         $invalidPasswordMessage = $translations['shared_invalid_password'] ?? 'Invalid Password';
 
         $share = $service->getShare($hash);
@@ -196,7 +163,20 @@ class ShareController extends BaseController
         return redirect()->back()->with('error', $invalidPasswordMessage);
     }
 
+    /** Someone who opens an old or protected download address in the browser gets the page of the link, not JSON. */
     public function download(string $hash)
+    {
+        $browser = str_contains($this->request->getHeaderLine('Accept'), 'text/html');
+        try {
+            $response = $this->sendDownload($hash);
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException $exception) {
+            if (!$browser) throw $exception;
+            return redirect()->to('/s/' . $hash);
+        }
+        return $browser && in_array($response->getStatusCode(), [403, 404], true) ? redirect()->to('/s/' . $hash) : $response;
+    }
+
+    private function sendDownload(string $hash): ResponseInterface
     {
         $service = new ShareService();
         if (!$service->isValidHash($hash)) return $this->failNotFound();
@@ -258,7 +238,13 @@ class ShareController extends BaseController
 
         if (is_dir($fullPath)) {
             // Zip directory outside the share root to avoid path resolution issues.
-            $zipName = basename($fullPath) . '.zip';
+            $name = basename($fullPath);
+            // The folder of a transfer has a random name.
+            if (($share['source'] ?? '') === 'transfer' && $subPath === '') {
+                $texts = new BundleTranslations($this->detectLocale(config('I18n')->supportedLocales()));
+                $name = trim((string)preg_replace('#[/\\\\:*?"<>|]+#', '-', (string)($share['subject'] ?? ''))) ?: $texts->get('shared_links_transfer');
+            }
+            $zipName = $name . '.zip';
             $tempZip = config('Storage')->cache . '/' . uniqid('share_', true) . '.zip';
             try {
                 $this->assertNoLinksBelow($fullPath);

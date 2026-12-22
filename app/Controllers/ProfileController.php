@@ -135,6 +135,7 @@ class ProfileController extends BaseController
             'webdav_enabled' => (new \App\Services\SettingsService())->get('webdav_enabled', true)
                 && \App\Services\ExternalAuth\ExternalWebDavPolicy::forUser($user)['enabled'],
             'webdav_username' => $user['username'],
+            'email' => $user['email'],
             'home_dir' => $user['home_dir'],
             '2fa_enabled' => $user['2fa_enabled'] ?? false,
             'allowed_extensions' => $user['allowed_extensions'] ?? '',
@@ -269,6 +270,19 @@ class ProfileController extends BaseController
         return $this->respond(['status' => 'success']);
     }
 
+    /** Address for replies to sent files and for notifications. It is not used to sign in. */
+    public function updateEmail()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        $email = is_array($json) ? UserModel::normalizeEmail($json['email'] ?? null) : null;
+        if ($email === null) return $this->fail('Please enter a valid email address.', 400, 'email_invalid');
+        if (!(new UserModel())->updateUser($username, ['email' => $email])) return $this->failNotFound('User not found');
+        LogService::log('Update Email', $username);
+        return $this->respond(['status' => 'success', 'email' => $email]);
+    }
+
     public function updatePassword()
     {
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
@@ -291,6 +305,9 @@ class ProfileController extends BaseController
         $userModel = new UserModel();
         if (!(new AuthenticationService($userModel))->verifyPassword($this->request, $username, $oldPassword)) {
             return $this->fail('Current password is incorrect', 400, 'current_password_incorrect');
+        }
+        if (hash_equals((string)$oldPassword, (string)$password)) {
+            return $this->fail('The new password must differ from the current one.', 400, 'password_unchanged');
         }
         if ($userModel->updateUser($username, [
             'password' => $password,

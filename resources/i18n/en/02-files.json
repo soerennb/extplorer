@@ -244,5 +244,10 @@
     "entry_is_cut": "cut",
     "editor_keyboard_hint": "Tab indents. {modifier}+S saves, Esc closes the editor.",
     "preview_position": "{current} of {total}",
-    "remove_recent": "Remove from the list"
+    "remove_recent": "Remove from the list",
+    "conflict_folder": "Folder",
+    "conflict_existing": "Existing",
+    "conflict_new": "New",
+    "conflict_replace_folder": "The whole folder is replaced. Its contents are not merged.",
+    "extract_conflict_replace": "“Replace” moves the existing files to the Recycle Bin."
 }

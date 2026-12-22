@@ -272,5 +272,12 @@
     "admin_users_reset_2fa_title": "Zwei-Faktor-Anmeldung ausschalten?",
     "admin_users_reset_2fa_text": "Danach genügt für die Anmeldung als {name} das Passwort. Offene Sitzungen enden, WebDAV-App-Passwörter werden widerrufen. Vergewissern Sie sich vorher, dass die Bitte wirklich von dieser Person kommt.",
     "admin_users_reset_2fa_confirm": "Ausschalten",
-    "admin_users_reset_2fa_done": "Die Zwei-Faktor-Anmeldung ist für {name} ausgeschaltet."
+    "admin_users_reset_2fa_done": "Die Zwei-Faktor-Anmeldung ist für {name} ausgeschaltet.",
+    "admin_own_account_title": "Gespeichert. Bitte melden Sie sich neu an.",
+    "admin_own_account_text": "Die Änderung betrifft Ihr eigenes Konto. Deshalb wurden alle seine Sitzungen beendet.",
+    "email_failed_connection": "Der Mailserver ist nicht erreichbar. Prüfen Sie Servername und Port.",
+    "email_failed_encryption": "Die verschlüsselte Verbindung zum Mailserver ist fehlgeschlagen. Prüfen Sie Verschlüsselung, Port und Zertifikat des Servers.",
+    "email_failed_login": "Der Mailserver hat die Anmeldung abgelehnt. Prüfen Sie Benutzername und Passwort.",
+    "email_failed_address": "Der Mailserver hat die Absender- oder Empfängeradresse abgelehnt.",
+    "admin_users_email_hint": "Optional. Für Antworten auf gesendete Dateien und für Benachrichtigungen."
 }

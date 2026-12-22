@@ -34,6 +34,11 @@ All notable changes to eXtplorer 3 are documented here.
 - Search results can be shown in their folder.
 - WebDAV moved from the sidebar to the user menu. Shared links, Recycle Bin and help stay visible at the end of the sidebar.
 - The single keys E, / and ? can be switched off in the help.
+- Accounts can have an email address, set in the profile or the user form. Replies to sent files, download notifications and expiry reminders go there. Senders choose the notification for each transfer, and the settings define what is preselected. The API has `PUT profile/email`, and `transfer/capability` returns `sender_email` and `notify_default`.
+- Files replaced by an upload or an extraction move to the Recycle Bin on local storage, as with every other "Replace". They count toward the space of the Recycle Bin.
+- `409` answers with `target_exists` describe the existing entry in `messages.details` with its type, size and date.
+- Saving a user, group or role returns `sign_in_again` when the change ends the own session.
+- New entries in the list of allowed mount folders must be absolute paths of existing folders. Existing entries stay valid.
 
 ### Fixed
 
@@ -53,7 +58,21 @@ All notable changes to eXtplorer 3 are documented here.
 - Storages such as Home no longer offer to be renamed or deleted.
 - The permissions dialog names the file, saves with Enter and has larger targets on touch screens.
 - The two-factor code has its own step at sign-in, so the password is entered only once. Recovery codes can be typed on phones, too.
-- Emails about sent files name the account instead of "Unknown". The option to be notified of downloads is hidden because accounts have no email address yet.
+- Emails about sent files name the account instead of "Unknown".
+- The question about an existing name shows the size and date of both files, and says that a folder is replaced as a whole.
+- An extraction that fails brings the files back that it had already replaced. A replaced upload keeps the permissions of the file.
+- Shared links, versions and folder colors follow files and folders renamed or moved through WebDAV.
+- The identity check confirms with Enter, stays open after a wrong password and does not report an error when it is canceled.
+- A required password change no longer ends with an error message, and the current password is not accepted as the new one.
+- Expired links are shown as expired and can be renewed with the same address. The new link has the focus, and the file list marks it at once.
+- Visitors whose download link has expired or needs a password see the page of the link instead of raw JSON.
+- Emails about sent files use the language of the sender, name the expiry date and leave out an empty message. Transfers appear with their subject in the list of shared links and as the name of the ZIP.
+- A failed test email names the cause: connection, encryption, sign-in or address. The message stays until it is closed.
+- Changing the own group or role explains why a new sign-in is needed. Error messages in the administration disappear after the next successful action.
+- The bar for selected files no longer covers open menus, and long menus scroll in low windows.
+- Saving an account without changes that affect its access no longer ends its sessions.
+- On phones the details behave like a dialog: they hold the focus, and Escape closes them.
+- Screen readers hear only the start, the end and errors of uploads to a shared link. The buttons in the list of shared links name the link.
 - Between 576 and 991 pixels the header shows the open folder and a search button instead of a squeezed search field.
 - Renaming a search result keeps it in its folder instead of moving it to the open one.
 - Changing the permissions of several items keeps the settings in which they differ. The dialog shows them with a dash.

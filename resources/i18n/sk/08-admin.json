@@ -272,5 +272,12 @@
     "admin_users_reset_2fa_title": "Vypnúť dvojfaktorové prihlásenie?",
     "admin_users_reset_2fa_text": "Potom bude na prihlásenie ako {name} stačiť heslo. Otvorené relácie sa ukončia a heslá aplikácií WebDAV sa zrušia. Najprv overte, že žiadosť naozaj pochádza od tejto osoby.",
     "admin_users_reset_2fa_confirm": "Vypnúť",
-    "admin_users_reset_2fa_done": "Dvojfaktorové prihlásenie je pre {name} vypnuté."
+    "admin_users_reset_2fa_done": "Dvojfaktorové prihlásenie je pre {name} vypnuté.",
+    "admin_own_account_title": "Uložené. Prihláste sa znova.",
+    "admin_own_account_text": "Zmena sa týka vášho vlastného účtu, preto sa ukončili všetky jeho relácie.",
+    "email_failed_connection": "Poštový server je nedostupný. Skontrolujte názov servera a port.",
+    "email_failed_encryption": "Šifrované spojenie s poštovým serverom zlyhalo. Skontrolujte šifrovanie, port a certifikát servera.",
+    "email_failed_login": "Poštový server odmietol prihlásenie. Skontrolujte používateľské meno a heslo.",
+    "email_failed_address": "Poštový server odmietol adresu odosielateľa alebo príjemcu.",
+    "admin_users_email_hint": "Voliteľné. Pre odpovede na odoslané súbory a pre upozornenia."
 }

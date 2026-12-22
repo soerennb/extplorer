@@ -272,5 +272,12 @@
     "admin_users_reset_2fa_title": "Désactiver la connexion à deux facteurs ?",
     "admin_users_reset_2fa_text": "Ensuite, le mot de passe suffira pour se connecter en tant que {name}. Les sessions ouvertes prennent fin et les mots de passe d'application WebDAV sont révoqués. Vérifiez d'abord que la demande vient bien de cette personne.",
     "admin_users_reset_2fa_confirm": "Désactiver",
-    "admin_users_reset_2fa_done": "La connexion à deux facteurs est désactivée pour {name}."
+    "admin_users_reset_2fa_done": "La connexion à deux facteurs est désactivée pour {name}.",
+    "admin_own_account_title": "Enregistré. Veuillez vous reconnecter.",
+    "admin_own_account_text": "Cette modification concerne votre propre compte. Toutes ses sessions ont donc été fermées.",
+    "email_failed_connection": "Le serveur de messagerie est injoignable. Vérifiez le nom du serveur et le port.",
+    "email_failed_encryption": "La connexion chiffrée au serveur de messagerie a échoué. Vérifiez le chiffrement, le port et le certificat du serveur.",
+    "email_failed_login": "Le serveur de messagerie a refusé la connexion. Vérifiez le nom d’utilisateur et le mot de passe.",
+    "email_failed_address": "Le serveur de messagerie a refusé l’adresse de l’expéditeur ou du destinataire.",
+    "admin_users_email_hint": "Facultatif. Pour les réponses aux fichiers envoyés et les notifications."
 }

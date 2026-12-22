@@ -130,8 +130,9 @@ class UserModel
         $this->saveData($this->usersFile, $users);
     }
 
-    public function addUser(string $username, string $password, string $role = 'user', string $homeDir = '/', array $groups = [], string $allowedExt = '', string $blockedExt = '', bool $mustChangePassword = false, ?string $actor = null): bool
+    public function addUser(string $username, string $password, string $role = 'user', string $homeDir = '/', array $groups = [], string $allowedExt = '', string $blockedExt = '', bool $mustChangePassword = false, ?string $actor = null, string $email = ''): bool
     {
+        $email = self::normalizeEmail($email) ?? throw new InvalidArgumentException('Please enter a valid email address.');
         $username = trim($username);
         if (!$this->isValidUsername($username)) {
             return false;
@@ -155,7 +156,8 @@ class UserModel
             $allowedExt,
             $blockedExt,
             $mustChangePassword,
-            $actor
+            $actor,
+            $email
         ): bool {
             foreach ($users as $user) {
                 if (($user['username'] ?? null) === $username) {
@@ -166,6 +168,7 @@ class UserModel
             $newUser = [
                 'username' => $username,
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                'email' => $email,
                 'role' => $role,
                 'home_dir' => $homeDir,
                 'groups' => $groups,
@@ -186,8 +189,19 @@ class UserModel
         });
     }
 
+    /** Trims an address. Empty means that the account has none; null means that it is not valid. */
+    public static function normalizeEmail(mixed $value): ?string
+    {
+        if (!is_string($value)) return null;
+        $value = trim($value);
+        return $value === '' || filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : null;
+    }
+
     public function updateUser(string $username, array $data, ?string $actor = null): bool
     {
+        if (array_key_exists('email', $data)) {
+            $data['email'] = self::normalizeEmail($data['email']) ?? throw new InvalidArgumentException('Please enter a valid email address.');
+        }
         if (array_key_exists('role', $data)) {
             if (!is_string($data['role']) || !array_key_exists($data['role'], $this->getRoles())) {
                 throw new InvalidArgumentException('Unknown user role.');
@@ -235,6 +249,9 @@ class UserModel
                     }
                 }
 
+                // Only for replies and notifications, so sessions stay valid.
+                if (array_key_exists('email', $data)) $user['email'] = $data['email'];
+
                 // 2FA Fields
                 if (array_key_exists('2fa_secret', $data)) {
                     $val = $data['2fa_secret'];
@@ -273,12 +290,14 @@ class UserModel
                 }
 
                 if (array_key_exists('disabled', $data)) {
+                    // Forms send every field; only a real change ends the sessions.
+                    $securityChanged = $securityChanged || $user['disabled'] !== (bool)$data['disabled'];
                     $user['disabled'] = (bool)$data['disabled'];
-                    $securityChanged = true;
                 }
                 if (array_key_exists('locked_until', $data)) {
-                    $user['locked_until'] = max(0, (int)$data['locked_until']);
-                    $securityChanged = true;
+                    $lockedUntil = max(0, (int)$data['locked_until']);
+                    $securityChanged = $securityChanged || $user['locked_until'] !== $lockedUntil;
+                    $user['locked_until'] = $lockedUntil;
                 }
                 if (array_key_exists('failed_login_count', $data)) {
                     $user['failed_login_count'] = max(0, (int)$data['failed_login_count']);
@@ -483,6 +502,7 @@ class UserModel
     private function withAuthDefaults(array $user): array
     {
         $user['auth_source'] = $user['auth_source'] ?? 'local';
+        $user['email'] = self::normalizeEmail($user['email'] ?? '') ?? '';
         $user['must_change_password'] = (bool)($user['must_change_password'] ?? false);
         $user['auth_version'] = max(1, (int)($user['auth_version'] ?? 1));
         $user['disabled'] = (bool)($user['disabled'] ?? false);

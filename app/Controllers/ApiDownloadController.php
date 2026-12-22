@@ -8,6 +8,8 @@ use App\Services\LogService;
 use App\Services\ResourcePolicy;
 use App\Services\StreamDownloadResponse;
 use App\Services\TargetConflictService;
+use App\Services\TrashService;
+use App\Services\VFS\FileCapabilities;
 use App\Services\VFS\PrivateStaging;
 use Exception;
 
@@ -260,14 +262,24 @@ final class ApiDownloadController extends ApiBaseController
 
         try {
             $mode = $this->conflictMode($json);
+            $trash = new TrashService((string)session('username'));
+            $replaced = [];
+            $setAside = function (string $file) use ($trash, &$replaced): void {
+                $replaced[] = $trash->moveToTrash((string)FileCapabilities::localPath($this->fs, $file), $file);
+            };
             $extract = fn(string $target): bool => $this->fs->extract((string)$path, $target,
-                AccountFilePolicy::forCurrentSession(), $mode === TargetConflictService::REPLACE);
+                AccountFilePolicy::forCurrentSession(), $mode === TargetConflictService::REPLACE, $setAside);
             if ($mode === TargetConflictService::KEEP_BOTH) {
                 $folder = preg_replace('/(?<=.)(\.tar\.gz|\.[^.]+)\z/i', '', basename(str_replace('\\', '/', (string)$path)));
                 $target = $this->targetConflicts()->run(($cwd ? $cwd . '/' : '') . $folder, $mode, $extract)['path'];
             } else {
                 $target = $cwd ?: '/';
-                if (!$extract($target)) throw new Exception('Unable to extract archive.');
+                try {
+                    if (!$extract($target)) throw new Exception('Unable to extract archive.');
+                } catch (\Throwable $exception) {
+                    foreach (array_reverse($replaced) as $id) $trash->restore($id, $this->fs);
+                    throw $exception;
+                }
             }
             LogService::log('Extract', $path, 'To: ' . $target);
             return $this->respond(['status' => 'success', 'path' => $target]);

@@ -244,5 +244,10 @@
     "entry_is_cut": "coupé",
     "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme l'éditeur.",
     "preview_position": "{current} sur {total}",
-    "remove_recent": "Retirer de la liste"
+    "remove_recent": "Retirer de la liste",
+    "conflict_folder": "Dossier",
+    "conflict_existing": "Existant",
+    "conflict_new": "Nouveau",
+    "conflict_replace_folder": "Le dossier entier est remplacé. Les contenus ne sont pas fusionnés.",
+    "extract_conflict_replace": "« Remplacer » déplace les fichiers existants dans la corbeille."
 }

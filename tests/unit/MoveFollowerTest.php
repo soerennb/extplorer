@@ -38,6 +38,27 @@ final class MoveFollowerTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testLinksVersionsAndColoursFollowMovesThroughWebDav(): void
+    {
+        $shares = new ShareService();
+        $folder = $shares->createShare('Home/docs', 'dana')['hash'];
+        $file = $shares->createShare('Home/docs/a.txt', 'dana')['hash'];
+        $this->assertSame(200, $this->call('save', ['path' => 'Home/docs/a.txt', 'content' => 'two'])[0]);
+        $labels = new \App\Services\FolderLabelService();
+        $labels->update('dana', ['Home/docs' => 'red']);
+        $root = $this->files . '/dana';
+        $server = new \Sabre\DAV\Server(new \App\Services\Dav\SafeDirectory($root, $root));
+        $server->addPlugin(new \App\Services\Dav\MovePlugin('dana'));
+        foreach ([['docs', 'papers'], ['papers/a.txt', 'b.txt']] as [$from, $to]) {
+            $this->assertTrue($server->emit('beforeMove', [$from, $to]));
+            $server->tree->move($from, $to);
+            $server->emit('afterMove', [$from, $to]);
+        }
+        $this->assertSame(['Home/papers', 'Home/b.txt'], [$shares->getShareRaw($folder)['path'], $shares->getShareRaw($file)['path']]);
+        $this->assertCount(1, (new VersionService('dana'))->listVersions('Home/b.txt'));
+        $this->assertSame(['Home/papers' => 'red'], $labels->forUser('dana'));
+    }
+
     public function testOwnLinksAndVersionsFollowRenamesAndUndo(): void
     {
         $shares = new ShareService();

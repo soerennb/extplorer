@@ -6,6 +6,10 @@ const AdminShared = {
     data() {
         return { savedForm: '' };
     },
+    created() {
+        this.formOpener = null;
+        if (this.$options.adminForm) this.$watch(this.$options.adminForm, (form) => { if (!form) this.restoreFocus(this.formOpener); });
+    },
     methods: {
         t(key, fallback = '', params = {}) {
             const value = i18n.t(key, params);
@@ -25,6 +29,38 @@ const AdminShared = {
         },
         toastError(message) {
             this.toast('error', message);
+        },
+        /** Report a failed change; a cancelled identity check is the user's own decision. */
+        reportFailure(error, message) {
+            if (error.cancelled) return;
+            this.error = error.message;
+            this.toastError(message);
+        },
+        /** Give the focus to this element, or to the first action of the section if it is gone. */
+        restoreFocus(element = null) {
+            const usable = (candidate) => candidate && document.contains(candidate) && candidate.getClientRects().length > 0 && !candidate.disabled;
+            const restore = () => {
+                if (document.activeElement && document.activeElement !== document.body) return;
+                const target = usable(element) ? element : this.$el.querySelector?.('.btn-primary:not([disabled]), .nav-link.active');
+                target?.focus();
+            };
+            this.$nextTick(restore);
+            // Dialogs give the focus back only after their closing animation.
+            setTimeout(restore, 300);
+        },
+        /** A change to the own rights ends every session of the account, including this one. */
+        async signInAgain(response) {
+            if (!response?.sign_in_again) return false;
+            await Swal.fire({
+                icon: 'success',
+                title: this.t('admin_own_account_title', 'Saved. Please sign in again.'),
+                text: this.t('admin_own_account_text', 'This change affects your own account, so all its sessions have ended.'),
+                confirmButtonText: this.t('sign_in_again', 'Sign in again'),
+                allowOutsideClick: false,
+                allowEscapeKey: false
+            });
+            window.location.href = Api.route('login');
+            return true;
         },
         async confirmDanger(title, text, confirmText) {
             const result = await Swal.fire({
@@ -53,6 +89,7 @@ const AdminShared = {
         },
         /** Show the form with these values, below the list or as a sheet, and move the focus into it. */
         openForm(values) {
+            this.formOpener = document.activeElement;
             this[this.$options.adminForm] = values;
             this.savedForm = JSON.stringify(values);
             this.$nextTick(() => {

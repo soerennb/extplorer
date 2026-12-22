@@ -137,7 +137,7 @@ interface IFileSystem
      * @param bool $overwrite Whether files of the archive may replace existing ones; otherwise nothing is extracted
      * @return bool True on success
      */
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool;
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool;
 
     /**
      * Search for files matching the query.

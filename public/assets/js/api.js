@@ -12,6 +12,9 @@ const Api = {
     sessionExpiredDialogOpen: false,
     stepUpDialogOpen: false,
     stepUpGrant: null,
+    escapeHtml(text) {
+        return String(text ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+    },
     genericServerError() {
         if (window.i18n && typeof window.i18n.t === 'function') {
             return window.i18n.t('unexpected_error_generic', 'An unexpected server error occurred. Please try again.');
@@ -116,6 +119,7 @@ const Api = {
                 return null;
             }
 
+            let token = null;
             const result = await Swal.fire({
                 icon: 'warning',
                 title: (window.i18n && i18n.t('step_up_title')) || 'Confirm your identity',
@@ -128,32 +132,40 @@ const Api = {
                         <input id="step-up-code" type="text" inputmode="numeric" class="form-control" autocomplete="one-time-code" maxlength="8">
                     </div>
                 `,
-                didOpen: () => document.getElementById('step-up-password')?.focus(),
+                didOpen: () => {
+                    for (const id of ['step-up-password', 'step-up-code']) {
+                        document.getElementById(id)?.addEventListener('keydown', (event) => {
+                            if (event.key !== 'Enter') return;
+                            event.preventDefault();
+                            Swal.clickConfirm();
+                        });
+                    }
+                    document.getElementById('step-up-password')?.focus();
+                },
+                showLoaderOnConfirm: true,
                 showCancelButton: true,
                 confirmButtonText: (window.i18n && i18n.t('step_up_confirm')) || 'Continue',
                 cancelButtonText: (window.i18n && i18n.t('cancel')) || 'Cancel',
                 allowOutsideClick: false,
-                preConfirm: () => {
+                preConfirm: async () => {
                     const password = document.getElementById('step-up-password')?.value || '';
                     const code = document.getElementById('step-up-code')?.value || '';
                     if (!password) {
                         Swal.showValidationMessage((window.i18n && i18n.t('step_up_password_required')) || 'Current password is required.');
                         return false;
                     }
-                    return { password, code };
+                    // A wrong password or code can be corrected here; the change is not lost.
+                    try {
+                        const response = await this.request('security/step-up', 'POST', { action, password, code }, null, true);
+                        token = typeof response.token === 'string' ? response.token : null;
+                        return true;
+                    } catch (error) {
+                        Swal.showValidationMessage(this.escapeHtml(error.message));
+                        return false;
+                    }
                 }
             });
-
-            if (!result.isConfirmed || !result.value || typeof result.value.password !== 'string') {
-                return null;
-            }
-
-            const response = await this.request('security/step-up', 'POST', {
-                action,
-                password: result.value.password,
-                code: result.value.code || ''
-            }, null, true);
-            return typeof response.token === 'string' ? response.token : null;
+            return result.isConfirmed ? token : null;
         } finally {
             this.stepUpDialogOpen = false;
         }
@@ -281,6 +293,7 @@ const Api = {
         }
         const error = new Error(this.errorFromPayload(payload, fallback || res.statusText || this.genericServerError()));
         error.code = payload?.error;
+        error.details = payload?.messages?.details;
         throw error;
     },
     refreshCsrfToken(res) {
@@ -362,7 +375,10 @@ const Api = {
                     this.stepUpGrant = token;
                     return this.request(endpoint, method, data, token, true, options);
                 }
-                throw new Error((window.i18n && i18n.t('step_up_cancelled')) || 'Authentication was cancelled. No changes were saved.');
+                const error = new Error((window.i18n && i18n.t('step_up_cancelled')) || 'Authentication was cancelled. No changes were saved.');
+                // Callers do not report what the user decided.
+                error.cancelled = true;
+                throw error;
             }
             return this.handleNonOk(res, payload);
         }
@@ -415,7 +431,7 @@ const Api = {
 
         window.addEventListener('unhandledrejection', (event) => {
             const reason = event && event.reason ? event.reason : null;
-            if (reason?.name === 'SessionExpiredError' || reason?.name === 'AbortError') return;
+            if (reason?.name === 'SessionExpiredError' || reason?.name === 'AbortError' || reason?.cancelled) return;
             const message = this.errorFromPayload(reason, this.genericServerError());
             showError(message);
             if (event && typeof event.preventDefault === 'function') {

@@ -114,6 +114,7 @@
     background: var(--bs-body-bg) !important;
 }
 .app-toolbar .btn-sm { min-height: 2.25rem; }
+.app-toolbar .dropdown-menu { max-height: calc(100dvh - 7.5rem); overflow-y: auto; }
 .app-toolbar .btn-outline-secondary,
 .app-toolbar .btn-outline-success {
     --bs-btn-bg: var(--ext-tonal-bg);
@@ -679,7 +680,7 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     position: absolute;
     right: 1rem;
     bottom: calc(100% + 0.75rem);
-    z-index: 1036;
+    z-index: 991;
     display: flex;
     align-items: center;
     gap: 0.75rem;

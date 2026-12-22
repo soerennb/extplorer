@@ -129,6 +129,7 @@ $routes->group('api', function($routes) {
     // Profile
     $routes->get('profile/details', 'ProfileController::getDetails');
     $routes->put('profile/password', 'ProfileController::updatePassword');
+    $routes->put('profile/email', 'ProfileController::updateEmail');
     $routes->get('profile/2fa/setup', 'ProfileController::setup2fa');
     $routes->post('profile/2fa/enable', 'ProfileController::enable2fa');
     $routes->post('profile/2fa/disable', 'ProfileController::disable2fa');

@@ -34,7 +34,17 @@ class TransferController extends BaseController
     {
         if (!can('read')) return $this->failForbidden();
         $status = $this->emailService->deliveryStatus();
-        return $this->respond(['available' => $status['ready'], 'reason' => $status['reason'], 'settings_url' => null]);
+        return $this->respond(['available' => $status['ready'], 'reason' => $status['reason'], 'settings_url' => null,
+            'sender_email' => $this->senderEmail(), 'notify_default' => $this->policy->notifiesByDefault()]);
+    }
+
+    /** Address of the signed-in account; a direct FTP or SFTP sign-in has none. */
+    private function senderEmail(): ?string
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return null;
+        $email = (new \App\Models\UserModel())->getUser($username)['email'] ?? '';
+        return $email !== '' ? $email : null;
     }
 
     public function status()
@@ -87,7 +97,7 @@ class TransferController extends BaseController
         $key = 'transfer-send-' . hash('sha256', (string)session('username')) . '-' . hash('sha256', $this->request->getIPAddress());
         if (\Config\Services::throttler()->check($key, 15, MINUTE) === false) return $this->fail('Too many requests. Please slow down.', 429);
         try {
-            $request = $this->policy->request($this->request->getJSON(true) ?? [], session('email'));
+            $request = $this->policy->request($this->request->getJSON(true) ?? [], $this->senderEmail());
             if (!(new MailRatePolicy())->allowTransferRecipients((string)session('username'), count($request['recipients']))) {
                 return $this->fail(lang('Mail.transfer_recipient_limit'), 429);
             }

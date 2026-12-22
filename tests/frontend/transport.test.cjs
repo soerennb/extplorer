@@ -136,3 +136,33 @@ test('dropped entries are taken before the browser empties the list', async () =
     ]);
     assert.deepEqual([result.emptyFolders, result.unreadable], [['docs/empty'], ['docs/broken.txt']]);
 });
+
+test('a wrong password can be corrected in the identity check, and the change is repeated once', async () => {
+    const answers = [
+        response('a', { error: 'step_up_required', action: 'user.update' }, 428),
+        response('b', { message: 'Wrong <password>' }, 401),
+        response('c', { token: 'grant' }),
+        response('d', { status: 'success' })
+    ];
+    const sent = [];
+    const { window } = transport();
+    const messages = [];
+    const attempts = [];
+    const swal = {
+        showValidationMessage: (text) => messages.push(text),
+        fire: async (options) => {
+            attempts.push(await options.preConfirm(), await options.preConfirm());
+            return { isConfirmed: true };
+        }
+    };
+    const context = vm.createContext({ window, fetch: async (url) => { sent.push(url.split('/api/')[1]); return answers.shift(); }, URL, DOMException, console,
+        Swal: swal, document: { getElementById: (id) => ({ value: id === 'step-up-password' ? 'secret' : '' }) } });
+    window.Swal = swal;
+    vm.runInContext(fs.readFileSync('public/assets/js/api.js', 'utf8'), context);
+    const result = await vm.runInContext('Api', context).put('users/anna', { role: 'user' });
+    assert.equal(result.status, 'success');
+    assert.deepEqual(attempts, [false, true]);
+    assert.equal(messages.length, 1);
+    assert.doesNotMatch(messages[0], /<password>/);
+    assert.deepEqual(sent, ['users/anna', 'security/step-up', 'security/step-up', 'users/anna']);
+});

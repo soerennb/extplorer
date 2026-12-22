@@ -11,6 +11,7 @@
     *   `Ctrl+Click` (Cmd+Click) for multiple selection.
     *   `Shift+Click` for range selection.
     *   With the keyboard, the arrow keys move and `Shift` extends the selection. `Ctrl` with an arrow key moves without selecting and `Space` selects. Typing goes to a name.
+    *   `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste. `Ctrl+Z` takes the last change back. The help lists all shortcuts and can switch off the single keys `E`, `/` and `?`.
     *   **Download** packs several selected files and folders into one ZIP.
 *   **Actions:** Right-click any file to see the context menu:
     *   **Open:** Opens files in the Editor or Viewer.
@@ -21,9 +22,13 @@
     *   **Extract archive:** Unpacks into the current folder.
     *   **Permissions:** Change chmod (e.g., 0755).
     *   With several items, boxes with a dash mark permissions that differ. They stay as they are unless you change them.
-*   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. When you rename, paste, drag or create an archive on local storage, the replaced item moves to the Recycle Bin. Files replaced by an upload or an extraction, or on remote storage, cannot be restored. Extraction can use a new folder instead.
+*   **New files and the folder menu:** Right-click an empty area for the menu of the open folder, for example to create a folder or a text file.
+*   **Undo:** After renaming, moving, copying or deleting, a bar offers to undo the change.
+*   **Search:** Results can be opened or shown in their folder.
+*   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. The question shows the size and date of both items; a folder is replaced as a whole, not merged. On local storage the replaced item moves to the Recycle Bin. On remote storage it cannot be restored. Extraction can use a new folder instead.
 *   **Uploading:** Choose files in the upload dialog or drop files and folders on the file list. You can close the dialog during an upload; a bar above the list shows the progress and lets you cancel.
-*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them.
+*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them. Choose a new expiry to renew an expired link with the same address.
+*   **Sending files:** If your administrator has set up email, **Send files** mails a download link. Enter your address under **Profile → General** to receive replies and, if you choose so, a message when the files are downloaded. Recipients see this address.
 
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).
@@ -41,12 +46,13 @@ Navigate to **Admin > Users**.
         *   `admin`: Full access.
         *   `user`: Standard access (defined by the role's permissions).
         *   Your own roles, for example a read-only role.
+    *   **Email address:** Optional, for replies to sent files and notifications. Users can change it in their profile.
     *   **Home Directory:** The folder inside the storage root that the user sees as Home (e.g., `/john`). The user CANNOT see outside this folder.
     *   **Groups:** Add the permissions of further roles. Groups never remove permissions.
 *   **Roles:** Define sets of permissions. For a read-only role, select only `read`; it includes downloading. Actions an account may not use are hidden in the file manager, and text files open in a read-only view.
 
 ## 5. WebDAV Access
-You can mount your eXtplorer files as a network drive on your computer.
+You can mount your eXtplorer files as a network drive on your computer. **WebDAV** in the user menu shows the address.
 
 *   **URL:** `https://your-site.com/dav`
 *   **Username:** Your eXtplorer username.

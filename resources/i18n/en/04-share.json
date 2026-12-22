@@ -160,5 +160,20 @@
     "shared_links_uploads_off": "Uploads through links are turned off on this server. This link does not accept files.",
     "share_mode_read_only_help": "Recipients can list and download files.",
     "shared_links_missing": "Nobody can open this link because the file or folder no longer exists here.",
-    "shared_link_missing_desc": "The shared content is no longer available. Ask the sender for a new link."
+    "shared_link_missing_desc": "The shared content is no longer available. Ask the sender for a new link.",
+    "share_link_expired": "This link has expired",
+    "share_link_expired_desc": "Nobody can open it. Choose a new expiry below to use the same link again.",
+    "shared_links_transfer": "File transfer",
+    "shared_links_transfer_file": "1 file",
+    "shared_links_transfer_files": "{count} files",
+    "mail_transfer_subject": "Files shared with you",
+    "mail_transfer_heading": "You received files",
+    "mail_transfer_intro": "{sender} sent you files.",
+    "mail_message": "Message",
+    "mail_download": "Download files",
+    "mail_expires": "The link works until {date}.",
+    "mail_downloaded_subject": "Your files were downloaded",
+    "mail_downloaded_text": "The files you sent with the subject “{subject}” were downloaded.",
+    "mail_reminder_subject": "Your files have not been downloaded yet",
+    "mail_reminder_text": "Nobody has downloaded the files you sent with the subject “{subject}” yet."
 }

@@ -72,5 +72,8 @@
     "transfer_email_failures_prefix": "Le lien de transfert a été créé, mais certains e-mails ont échoué : ",
     "transfer_from_server": "Depuis le serveur",
     "transfer_internal_file": "Interne",
-    "transfer_remove_file": "Retirer le fichier : {name}"
+    "transfer_remove_file": "Retirer le fichier : {name}",
+    "transfer_notify_download": "M'avertir par e-mail lorsque les fichiers sont téléchargés",
+    "transfer_sender_hint": "Les réponses et les notifications sont envoyées à {email}.",
+    "transfer_no_sender_email": "Ajoutez votre adresse e-mail dans votre profil pour recevoir les réponses et les notifications de téléchargement."
 }

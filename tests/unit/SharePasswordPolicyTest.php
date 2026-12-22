@@ -44,6 +44,19 @@ final class SharePasswordPolicyTest extends CIUnitTestCase
         $this->assertSame(200, $this->create(['path' => 'Home/report']));
     }
 
+    public function testAnExpiredLinkCanBeRenewed(): void
+    {
+        $shares = new ShareService();
+        $hash = $shares->createShare('Home/report', 'pia', null, time() - 60)['hash'];
+        $this->assertNull($shares->getShare($hash));
+        $request = Services::request(null, false);
+        $request->setBody(json_encode(['hash' => $hash, 'expires' => time() + 3600]));
+        $controller = new ApiShareController();
+        $controller->initController($request, Services::response(null, false), Services::logger());
+        $this->assertSame(200, $controller->shareUpdate()->getStatusCode());
+        $this->assertNotNull($shares->getShare($hash));
+    }
+
     public function testMalformedPasswordSubmissionIsAnOrdinaryFailure(): void
     {
         $hash = (new ShareService())->createShare('Home/report', 'pia', 'correct horse')['hash'];

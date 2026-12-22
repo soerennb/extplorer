@@ -616,7 +616,7 @@
                 </div>
             </main>
             <div v-if="detailsPaneOpen && store.isMobile" class="details-backdrop d-lg-none" @click="closeDetailsPane"></div>
-            <aside v-if="detailsPaneOpen" class="details-pane p-3" aria-labelledby="detailsPaneTitle" @click.stop>
+            <aside v-if="detailsPaneOpen" ref="detailsPane" class="details-pane p-3" aria-labelledby="detailsPaneTitle" :role="store.isMobile ? 'dialog' : null" :aria-modal="store.isMobile ? 'true' : null" @keydown.tab="trapSheetFocus" @click.stop>
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                     <h2 id="detailsPaneTitle" class="h6 mb-0">{{ t('details') }}</h2>
                     <button type="button" class="btn-close" @click="closeDetailsPane" :aria-label="t('close') || 'Close'"></button>
@@ -1046,8 +1046,8 @@
 
         <!-- Components -->
         <component :is="dialogComponents.userProfile" v-if="dialogComponents.userProfile" ref="userProfile"></component>
-        <component :is="dialogComponents.shareModal" v-if="dialogComponents.shareModal" ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile"></component>
-        <component :is="dialogComponents.sharedLinksModal" v-if="dialogComponents.sharedLinksModal" ref="sharedLinksModal" @edit-share="openShareFromRecord"></component>
+        <component :is="dialogComponents.shareModal" v-if="dialogComponents.shareModal" ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile" @change="markShared"></component>
+        <component :is="dialogComponents.sharedLinksModal" v-if="dialogComponents.sharedLinksModal" ref="sharedLinksModal" @edit-share="openShareFromRecord" @change="markShared"></component>
         <component :is="dialogComponents.uploadModal" v-if="dialogComponents.uploadModal" ref="uploadModal"></component>
         <component :is="dialogComponents.fileHistoryModal" v-if="dialogComponents.fileHistoryModal" ref="fileHistoryModal" :compare="compareVersion"></component>
         <component :is="dialogComponents.transferModal" v-if="dialogComponents.transferModal" ref="transferModal"></component>

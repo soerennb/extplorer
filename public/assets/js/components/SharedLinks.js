@@ -29,11 +29,12 @@ const SharedLinksModal = {
                             <h3 class="h6 mb-1">{{ t('shared_links_expired', 'Expired links') }}</h3>
                             <p class="small text-muted mb-0">{{ t('shared_links_expired_desc', 'Nobody can open these links. Edit one to give it a new expiry date.') }}</p>
                         </div>
-                        <article class="shared-link-card border rounded p-3 mb-2">
+                        <article class="shared-link-card border rounded p-3 mb-2" :aria-labelledby="'shared-link-' + share.hash">
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                                 <div class="min-w-0">
-                                    <div class="fw-semibold text-break">{{ shareName(share) }}</div>
-                                    <div class="small text-muted text-break">/{{ share.path }}</div>
+                                    <h3 class="fs-6 fw-semibold text-break mb-0" :id="'shared-link-' + share.hash">{{ shareName(share) }}</h3>
+                                    <div v-if="share.is_transfer" class="small text-muted">{{ t('shared_links_transfer', 'File transfer') }} · {{ share.file_count === 1 ? t('shared_links_transfer_file', '1 file') : t('shared_links_transfer_files', '{count} files', { count: share.file_count }) }}</div>
+                                    <div v-else class="small text-muted text-break">/{{ share.path }}</div>
                                 </div>
                                 <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{{ modeLabel(share.mode) }}</span>
                             </div>
@@ -45,16 +46,16 @@ const SharedLinksModal = {
                             <p v-if="share.missing" class="small text-danger mt-2 mb-0">{{ t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.') }}</p>
                             <p v-if="share.mode === 'upload' && !acceptsUploads" class="small text-danger mt-2 mb-0">{{ t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.') }}</p>
                             <div class="d-flex flex-wrap gap-2 mt-3">
-                                <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="copyLink(share)">
+                                <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" :aria-label="t('copy', 'Copy') + ': ' + shareName(share)" @click="copyLink(share)">
                                     <i class="ri-file-copy-line" aria-hidden="true"></i><span>{{ t('copy', 'Copy') }}</span>
                                 </button>
-                                <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="openLink(share)">
+                                <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('share_open_link', 'Open link') + ': ' + shareName(share)" @click="openLink(share)">
                                     <i class="ri-external-link-line" aria-hidden="true"></i><span>{{ t('share_open_link', 'Open link') }}</span>
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="editShare(share)">
+                                <button v-if="!share.is_transfer" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('edit', 'Edit') + ': ' + shareName(share)" @click="editShare(share)">
                                     <i class="ri-edit-line" aria-hidden="true"></i><span>{{ t('edit', 'Edit') }}</span>
                                 </button>
-                                <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto" @click="stopShare(share)">
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto" :aria-label="t('stop_sharing', 'Stop Sharing') + ': ' + shareName(share)" @click="stopShare(share)">
                                     <i class="ri-link-unlink" aria-hidden="true"></i><span>{{ t('stop_sharing', 'Stop Sharing') }}</span>
                                 </button>
                             </div>
@@ -112,6 +113,7 @@ const SharedLinksModal = {
         };
 
         const shareName = (share) => {
+            if (share.is_transfer) return share.subject || t('shared_links_transfer', 'File transfer');
             const parts = String(share.path || '').split('/').filter(Boolean);
             return parts[parts.length - 1] || share.path || t('shared_item', 'Shared Item');
         };
@@ -166,7 +168,7 @@ const SharedLinksModal = {
         };
 
         const stopShare = async (share) => {
-            const target = '/' + (share.path || '');
+            const target = share.is_transfer ? shareName(share) : '/' + (share.path || '');
             const confirmed = await Swal.fire({
                 icon: 'warning',
                 title: t('share_stop_confirm_title', 'Stop sharing this link?'),
@@ -181,6 +183,7 @@ const SharedLinksModal = {
             if (!confirmed.isConfirmed) return;
             try {
                 await Api.post('share/delete', { hash: share.hash });
+                context.emit('change', { path: share.path, shared: false });
                 shares.value = shares.value.filter((item) => item.hash !== share.hash);
             } catch (e) {
                 Swal.fire(t('error', 'Error'), e.message, 'error');
@@ -198,7 +201,7 @@ const SharedLinksModal = {
                 });
                 return;
             }
-            if (isExpired(share) || share.missing) return;
+            if (isExpired(share) || share.missing || share.is_transfer) return;
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',
@@ -217,6 +220,7 @@ const SharedLinksModal = {
                     expires: share.expires_at || null,
                     mode: share.mode || 'read'
                 });
+                context.emit('change', { path: share.path, shared: true });
                 await load();
             } catch (e) {
                 Swal.fire(t('error', 'Error'), e.message, 'error');

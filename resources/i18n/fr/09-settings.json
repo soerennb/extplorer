@@ -115,5 +115,7 @@
     "admin_settings_sendmail_unavailable_title": "Sendmail n’est pas disponible sur ce serveur.",
     "admin_settings_sendmail_unavailable_hint": "Passez à SMTP pour configurer l’envoi d’e-mails ou contactez l’administrateur serveur.",
     "admin_settings_use_smtp": "Passer à SMTP",
-    "admin_settings_sendmail_switch_hint": "Utilisez SMTP si vous contrôlez un serveur mail ; sinon demandez à l’administrateur d’activer un binaire Sendmail de confiance."
+    "admin_settings_sendmail_switch_hint": "Utilisez SMTP si vous contrôlez un serveur mail ; sinon demandez à l’administrateur d’activer un binaire Sendmail de confiance.",
+    "admin_settings_transfers_notify_download": "Présélectionner la notification de téléchargement",
+    "admin_settings_transfers_notify_download_hint": "Les expéditeurs peuvent changer ce choix à chaque envoi. Leur compte doit avoir une adresse e-mail."
 }

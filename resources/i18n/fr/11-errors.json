@@ -85,5 +85,7 @@
     "error_group_exists": "Un groupe portant ce nom existe déjà.",
     "error_reset_2fa_own_account": "Utilisez votre profil pour désactiver la connexion à deux facteurs de votre propre compte.",
     "error_content_changed": "Le fichier a été modifié après son ouverture.",
-    "error_archive_format": "Les archives peuvent être créées en .zip, .tar ou .tar.gz."
+    "error_archive_format": "Les archives peuvent être créées en .zip, .tar ou .tar.gz.",
+    "error_password_unchanged": "Le nouveau mot de passe doit être différent de l’actuel.",
+    "error_mount_root_invalid": "Indiquez le chemin complet d’un dossier existant sur le serveur : {path}"
 }

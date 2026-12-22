@@ -115,5 +115,7 @@
     "admin_settings_sendmail_unavailable_title": "Sendmail is not available on this server.",
     "admin_settings_sendmail_unavailable_hint": "Switch to SMTP to configure outbound mail, or contact the server operator.",
     "admin_settings_use_smtp": "Switch to SMTP",
-    "admin_settings_sendmail_switch_hint": "Use SMTP if you control a mail server; otherwise ask the server operator to enable a trusted Sendmail binary."
+    "admin_settings_sendmail_switch_hint": "Use SMTP if you control a mail server; otherwise ask the server operator to enable a trusted Sendmail binary.",
+    "admin_settings_transfers_notify_download": "Preselect download notifications",
+    "admin_settings_transfers_notify_download_hint": "Senders can change this for each transfer. It needs an email address in their account."
 }

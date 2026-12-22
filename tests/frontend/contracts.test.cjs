@@ -179,13 +179,23 @@ test('admin settings translations forward interpolation parameters', () => {
     assert.deepEqual(seen[0], ['upload_php_limit_warning', { php: '2M', configured: '100 MB' }]);
 });
 
+test('a cancelled identity check is silent and other failures are reported', () => {
+    const shown = [];
+    const { methods } = load('components/AdminUsers.js', 'AdminUsers', { window: {} });
+    const context = { error: null, toastError: (text) => shown.push(text) };
+    methods.reportFailure.call(context, Object.assign(new Error('Cancelled'), { cancelled: true }), 'Not saved');
+    assert.deepEqual([shown.length, context.error], [0, null]);
+    methods.reportFailure.call(context, new Error('Reason'), 'Not saved');
+    assert.deepEqual([...shown, context.error], ['Not saved', 'Reason']);
+});
+
 test('mail checks send only a recipient or an empty body', async () => {
     const requests = [];
     const component = load('components/AdminSettings.js', 'AdminSettings', {
         Api: { post: async (route, payload) => { requests.push([route, payload]); return {}; } }
     });
     const context = { ...component.methods, settings: { smtp_host: 'unsaved.example.test', smtp_pass: '********' },
-        promptForEmail: async () => 'recipient@example.test', toastSuccess() {}, toastError() {}, setEmailValidation() {} };
+        promptForEmail: async () => 'recipient@example.test', toastSuccess() {}, toastError() {}, setEmailValidation() {}, clearEmailValidation() {} };
     await context.testEmail();
     await context.validateEmailSettings();
     assert.equal(JSON.stringify(requests), JSON.stringify([

@@ -231,5 +231,6 @@
     "shortcut_clipboard": "Kopírovať, vystrihnúť, prilepiť",
     "shortcut_undo": "Vrátiť poslednú zmenu",
     "single_keys_enabled": "Používať samostatné klávesy (E, /, ?)",
-    "command_words_new_file": "vytvoriť dokument txt"
+    "command_words_new_file": "vytvoriť dokument txt",
+    "email_address": "E-mailová adresa"
 }

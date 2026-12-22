@@ -11,5 +11,8 @@
     "webdav_device_label": "Device name",
     "webdav_revoke_title": "Revoke app password?",
     "webdav_revoke_text": "\"{name}\" can then no longer connect. This cannot be undone.",
-    "webdav_revoked": "The app password \"{name}\" was revoked."
+    "webdav_revoked": "The app password \"{name}\" was revoked.",
+    "profile_email_desc": "Recipients of files you send can reply to this address and see it. Notifications go there, too. It is not used to sign in.",
+    "profile_email_saved": "Email address saved.",
+    "profile_email_removed": "Email address removed."
 }

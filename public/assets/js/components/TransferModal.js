@@ -161,6 +161,13 @@ const TransferModal = {
                                         </div>
                                     </div>
 
+                                    <div v-if="capability.sender_email" class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="transferNotifyDownload" v-model="form.notifyDownload" aria-describedby="transferNotifyDownloadHint">
+                                        <label class="form-check-label small" for="transferNotifyDownload">{{ t('transfer_notify_download') }}</label>
+                                        <div class="form-text" id="transferNotifyDownloadHint">{{ t('transfer_sender_hint', '', { email: capability.sender_email }) }}</div>
+                                    </div>
+                                    <p v-else class="small text-muted mb-3">{{ t('transfer_no_sender_email') }}</p>
+
                                     <button class="btn btn-primary w-100" @click="sendTransfer()" :disabled="isUploading || allFiles.length === 0">
                                         <span v-if="isUploading">
                                             <span class="spinner-border spinner-border-sm me-1"></span> {{ t('transfer_sending', 'Sending...') }} {{ uploadProgress }}%
@@ -241,6 +248,7 @@ const TransferModal = {
     `,
     data() {
         return {
+            capability: {},
             tab: 'new',
             files: [], // Browser File objects
             internalFiles: [], // Internal file objects {name, path, size}
@@ -250,7 +258,8 @@ const TransferModal = {
             form: {
                 subject: '',
                 message: '',
-                expiresIn: 7
+                expiresIn: 7,
+                notifyDownload: null
             },
             isDragOver: false,
             isUploading: false,
@@ -280,7 +289,10 @@ const TransferModal = {
     },
     mounted() {
         this.modal = new bootstrap.Modal(document.getElementById('transferModal'));
-        document.getElementById('transferModal').addEventListener('show.bs.modal', this.checkResume);
+        document.getElementById('transferModal').addEventListener('show.bs.modal', () => {
+            this.checkResume();
+            this.loadCapability();
+        });
     },
     methods: {
         t(key, fallback = '', params = {}) {
@@ -294,6 +306,15 @@ const TransferModal = {
                 return str;
             }
             return value;
+        },
+        /** The address of the account may have been added in the profile since the last time. */
+        async loadCapability() {
+            try {
+                this.capability = await Api.get('transfer/capability');
+            } catch (error) {
+                console.warn('Transfer details unavailable', error);
+            }
+            this.form.notifyDownload ??= this.capability.notify_default === true;
         },
         checkResume() {
             const saved = localStorage.getItem('extplorer_transfer_resume');
@@ -333,7 +354,7 @@ const TransferModal = {
             this.recipients = [];
             this.recipientInput = '';
             this.recipientError = '';
-            this.form = { subject: '', message: '', expiresIn: 7 };
+            this.form = { subject: '', message: '', expiresIn: 7, notifyDownload: this.capability.notify_default === true };
             this.successLink = null;
             this.lastTransfer = null;
             this.uploadProgress = 0;
@@ -552,7 +573,9 @@ const TransferModal = {
                     recipients: validRecipients,
                     subject: this.form.subject,
                     message: this.form.message,
-                    expiresIn: this.form.expiresIn
+                    expiresIn: this.form.expiresIn,
+                    notifyDownload: this.form.notifyDownload,
+                    locale: i18n.locale
                 });
 
                 this.uploadProgress = 100;

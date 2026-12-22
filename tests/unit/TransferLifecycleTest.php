@@ -105,11 +105,33 @@ final class TransferLifecycleTest extends CIUnitTestCase
         $result = (new TransferService($shares, $email, $this->staging))->send('alice', $request);
         $this->assertSame('success', $result['status']);
         $this->assertSame(['failed@example.test'], $result['email_failures']);
-        // Accounts have no address: the message names the account, and nobody can be notified of downloads.
+        // Without an address the message names the account, and nobody can be notified of downloads.
         $this->assertSame(['alice', 'alice'], $email->senders);
         $this->assertFalse((new TransferPolicy())->request(['sessionId' => $this->id, 'recipients' => ['a@example.test'], 'notifyDownload' => true], null)['notify_download']);
         $share = array_values($shares->getAllShares())[0];
         $this->assertFileExists($shares->resolveTransferDirectory($share['path'], true) . '/source.txt');
+    }
+
+    public function testTheAddressOfTheAccountReceivesRepliesAndNotifications(): void
+    {
+        helper('auth');
+        (new \App\Models\UserModel())->saveUsers([['username' => 'alice', 'role' => 'admin', 'home_dir' => '/', 'auth_version' => 1, 'email' => 'alice@example.test']]);
+        $capability = function (array $connection): array {
+            session()->set(['isLoggedIn' => true, 'username' => 'alice', 'auth_version' => 1, 'permissions' => ['read'], 'connection' => $connection]);
+            $controller = new \App\Controllers\TransferController();
+            $controller->initController(\Config\Services::request(null, false), \Config\Services::response(null, false), \Config\Services::logger());
+            return json_decode($controller->capability()->getBody(), true);
+        };
+        try {
+            $this->assertSame(['alice@example.test', false], array_values(array_intersect_key($capability(['mode' => 'local']), ['sender_email' => 1, 'notify_default' => 1])));
+            (new SettingsService())->saveSettings(['transfer_default_notify_download' => true]);
+            $this->assertTrue($capability(['mode' => 'local'])['notify_default']);
+            // A remote sign-in with the same name is another person.
+            $this->assertNull($capability(['mode' => 'ftp', 'host' => 'example.test'])['sender_email']);
+        } finally { session()->destroy(); }
+        $input = ['sessionId' => $this->id, 'recipients' => ['a@example.test']];
+        $this->assertTrue((new TransferPolicy())->request($input, 'alice@example.test')['notify_download']);
+        $this->assertFalse((new TransferPolicy())->request($input + ['notifyDownload' => false], 'alice@example.test')['notify_download']);
     }
 
     private function request(): array

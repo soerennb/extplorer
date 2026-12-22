@@ -160,5 +160,20 @@
     "shared_links_uploads_off": "Uploads über Links sind auf diesem Server abgeschaltet. Dieser Link nimmt keine Dateien an.",
     "share_mode_read_only_help": "Empfänger können Dateien ansehen und herunterladen.",
     "shared_links_missing": "Niemand kann diesen Link öffnen, weil die Datei oder der Ordner hier nicht mehr existiert.",
-    "shared_link_missing_desc": "Der freigegebene Inhalt ist nicht mehr verfügbar. Bitten Sie den Absender um einen neuen Link."
+    "shared_link_missing_desc": "Der freigegebene Inhalt ist nicht mehr verfügbar. Bitten Sie den Absender um einen neuen Link.",
+    "share_link_expired": "Dieser Link ist abgelaufen",
+    "share_link_expired_desc": "Niemand kann ihn öffnen. Wählen Sie unten eine neue Gültigkeit, um denselben Link wieder zu verwenden.",
+    "shared_links_transfer": "Dateiversand",
+    "shared_links_transfer_file": "1 Datei",
+    "shared_links_transfer_files": "{count} Dateien",
+    "mail_transfer_subject": "Dateien für Sie",
+    "mail_transfer_heading": "Sie haben Dateien erhalten",
+    "mail_transfer_intro": "{sender} hat Ihnen Dateien gesendet.",
+    "mail_message": "Nachricht",
+    "mail_download": "Dateien herunterladen",
+    "mail_expires": "Der Link funktioniert bis {date}.",
+    "mail_downloaded_subject": "Ihre Dateien wurden heruntergeladen",
+    "mail_downloaded_text": "Die Dateien, die Sie mit dem Betreff „{subject}“ gesendet haben, wurden heruntergeladen.",
+    "mail_reminder_subject": "Ihre Dateien wurden noch nicht heruntergeladen",
+    "mail_reminder_text": "Die Dateien, die Sie mit dem Betreff „{subject}“ gesendet haben, wurden noch nicht heruntergeladen."
 }

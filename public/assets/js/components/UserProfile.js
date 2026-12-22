@@ -5,7 +5,6 @@ const UserProfile = {
         id="userProfileModal"
         tabindex="-1"
         data-bs-backdrop="static"
-        :data-bs-keyboard="forcePasswordChange ? 'false' : 'true'"
         aria-labelledby="userProfileModalTitle"
         aria-modal="true"
         role="dialog"
@@ -91,6 +90,21 @@ const UserProfile = {
                             <label class="col-sm-3 col-form-label fw-bold" for="profile-home-dir">{{ t('home_dir') || 'Home Directory' }}</label>
                             <div class="col-sm-9"><input id="profile-home-dir" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.home_dir"></div>
                         </div>
+
+                        <form v-if="details.role" class="mt-4 pt-3 border-top" novalidate @submit.prevent="saveEmail">
+                            <h3 class="h6 mb-2">{{ t('email_address') }}</h3>
+                            <div class="small text-muted mb-2" id="profile-email-hint">{{ t('profile_email_desc') }}</div>
+                            <div class="row g-2 align-items-center">
+                                <label class="col-sm-3 col-form-label fw-bold" for="profile-email">{{ t('email_address') }}</label>
+                                <div class="col-sm-9">
+                                    <div class="input-group input-group-sm">
+                                        <input id="profile-email" type="email" maxlength="254" autocomplete="email" class="form-control" :class="{ 'is-invalid': emailMessage.type === 'error' }" :aria-invalid="emailMessage.type === 'error' ? 'true' : null" aria-describedby="profile-email-hint profile-email-message" v-model="email" @input="emailMessage = {}">
+                                        <button type="submit" class="btn btn-outline-primary" :disabled="emailSaving || email.trim() === (details.email || '')">{{ t('save') }}</button>
+                                    </div>
+                                    <div id="profile-email-message" class="small mt-1" :class="emailMessage.type === 'error' ? 'text-danger' : 'text-success'" role="status">{{ emailMessage.text }}</div>
+                                </div>
+                            </div>
+                        </form>
 
                         <div class="mt-4 pt-3 border-top">
                             <h3 class="h6 mb-2">{{ t('language') || 'Language' }}</h3>
@@ -279,6 +293,7 @@ const UserProfile = {
                                     <h3 class="h6 mb-2">{{ t('disable_2fa_title') || 'Disable two-factor authentication' }}</h3>
                                     <p class="small text-muted mb-3">{{ t('disable_2fa_desc') || 'Re-authenticate with your password or a current authenticator code to continue.' }}</p>
 
+                                    <form @submit.prevent="submitDisable2fa">
                                     <div class="row g-2">
                                         <div class="col-md-6">
                                             <label class="form-label small" for="disable-2fa-password">{{ t('current_password') || 'Current Password' }}</label>
@@ -306,18 +321,19 @@ const UserProfile = {
 
                                     <div class="d-flex justify-content-end gap-2 mt-3">
                                         <button type="button" class="btn btn-link btn-sm text-muted" @click="closeDisable2fa" :disabled="disable2faState.loading">{{ t('cancel') || 'Cancel' }}</button>
-                                        <button type="button" class="btn btn-danger btn-sm" @click="submitDisable2fa" :disabled="disable2faState.loading || !canSubmitDisable2fa">
+                                        <button type="submit" class="btn btn-danger btn-sm" :disabled="disable2faState.loading || !canSubmitDisable2fa">
                                             <span v-if="disable2faState.loading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                             {{ t('disable_2fa_confirm') || 'Disable 2FA' }}
                                         </button>
                                     </div>
+                                    </form>
                                 </div>
                             </div>
                         </div>
 
                         <div v-else>
                             <p class="small text-muted">{{ t('2fa_desc') || 'Protect your account by requiring a code from your mobile device when logging in.' }}</p>
-                            <button v-if="!setup.step" class="btn btn-primary btn-sm" @click="start2faSetup" :disabled="twoFaLoading">
+                            <button v-if="!setup.step" id="enable-2fa" type="button" class="btn btn-primary btn-sm" @click="start2faSetup" :disabled="twoFaLoading">
                                 <span v-if="twoFaLoading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                 {{ t('enable_2fa') || 'Enable 2FA' }}
                             </button>
@@ -336,20 +352,22 @@ const UserProfile = {
                                             {{ t('copy_code') || 'Copy code' }}
                                         </button>
                                     </div>
-                                    <div class="input-group input-group-sm mb-3 qr-input-group">
+                                    <form class="input-group input-group-sm mb-3 qr-input-group" @submit.prevent="finish2faSetup">
                                         <input
+                                            id="enable-2fa-code"
                                             type="text"
+                                            :aria-label="t('authenticator_code') || 'Authenticator Code'"
                                             class="form-control"
                                             :placeholder="t('authenticator_code_hint') || '123456'"
                                             v-model="setup.code"
                                             inputmode="numeric"
                                             autocomplete="one-time-code"
                                         >
-                                        <button class="btn btn-success" @click="finish2faSetup" :disabled="twoFaLoading || !setup.code">
+                                        <button type="submit" class="btn btn-success" :disabled="twoFaLoading || !setup.code">
                                             <span v-if="twoFaLoading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                             {{ t('verify') || 'Verify' }}
                                         </button>
-                                    </div>
+                                    </form>
                                     <button class="btn btn-link btn-sm text-muted" @click="cancel2faSetup" :disabled="twoFaLoading">{{ t('cancel') || 'Cancel' }}</button>
                                 </div>
                             </div>
@@ -357,7 +375,7 @@ const UserProfile = {
 
                         <div v-if="setup.recoveryCodes.length" class="mt-3">
                             <div class="alert alert-warning" role="alert">
-                                <h3 class="h6">{{ t('recovery_codes') || 'Recovery Codes' }}</h3>
+                                <h3 class="h6" id="recoveryCodesTitle" tabindex="-1">{{ t('recovery_codes') || 'Recovery Codes' }}</h3>
                                 <p class="small mb-2">{{ t('recovery_codes_desc') || 'Save these codes in a safe place. You can use them if you lose access to your device.' }}</p>
                                 <p class="small text-muted mb-2">{{ t('recovery_codes_once') || 'These codes will only be shown once.' }}</p>
                                 <div class="profile-recovery-list font-monospace small user-select-all mb-3" aria-live="polite">
@@ -630,6 +648,9 @@ const UserProfile = {
         const availableLocales = computed(() => i18n.availableLocaleOptions || []);
         const selectedLocale = ref(i18n.locale || (typeof i18n.preferredLocale === 'function' ? i18n.preferredLocale() : 'en'));
 
+        const email = ref('');
+        const emailSaving = ref(false);
+        const emailMessage = ref({});
         const forcePasswordChange = ref(!!window.forcePasswordChange);
         const showPassword = reactive({ current: false, new: false, confirm: false });
         const profileTabKey = 'extplorer_profile_tab';
@@ -667,11 +688,35 @@ const UserProfile = {
             loading.value = true;
             try {
                 details.value = await Api.get('profile/details');
+                email.value = details.value.email || '';
+                emailMessage.value = {};
             } catch (e) {
                 console.error(e);
             } finally {
                 loading.value = false;
             }
+        };
+
+        const saveEmail = async () => {
+            emailSaving.value = true;
+            try {
+                const saved = await Api.put('profile/email', { email: email.value.trim() });
+                details.value.email = email.value = saved.email;
+                emailMessage.value = { type: 'success', text: t(saved.email ? 'profile_email_saved' : 'profile_email_removed') };
+            } catch (error) {
+                emailMessage.value = { type: 'error', text: error.message };
+            } finally {
+                emailSaving.value = false;
+                await nextTick();
+                document.getElementById('profile-email')?.focus();
+            }
+        };
+
+        /** Until a required new password was set, the server answered everything else with an error. */
+        const reloadAccount = async () => {
+            await loadDetails();
+            if (details.value.webdav_enabled !== false) await loadWebDavCredentials();
+            if (typeof store !== 'undefined') store.reload();
         };
 
         const setTab = async (tab, options = {}) => {
@@ -684,7 +729,7 @@ const UserProfile = {
             if (nextTab === 'mounts') {
                 resetMountMessages();
                 await loadMounts();
-            } else if (nextTab === 'security' && details.value.webdav_enabled !== false) {
+            } else if (nextTab === 'security' && !forcePasswordChange.value && details.value.webdav_enabled !== false) {
                 await loadWebDavCredentials();
             }
         };
@@ -726,7 +771,7 @@ const UserProfile = {
 
         const { mountOptions, allowedTargets, mounts, mountsLoading, mountSaving, mountTesting, mountRemovingId, mountMode, editingMountId, mountMessage, mountTestResult, mountErrors, mountForm, clearMountErrors, resetMountMessages, resetMountForm, setMountMessage, loadMounts, validateMountForm, canSubmitMount, canTestMount, startEditMount, cancelEditMount, saveMount, testMount, removeMount, mountSummary, mountTypeLabel } = useProfileMounts(t);
         const { webDavCredentials, webDavLabel, webDavSecret, webDavLoading, webDavMessage, loadWebDavCredentials, createWebDavCredential, deleteWebDavCredential, copyWebDavSecret, formatCredentialDate } = useProfileWebDav(t, copyText);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText);
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText, reloadAccount);
 
         const open = async (tab = null) => {
             lastActiveElement = document.activeElement;
@@ -740,8 +785,8 @@ const UserProfile = {
             }
             if (!modalInstance) {
                 modalInstance = new bootstrap.Modal(modalEl, {
+                    // While a new password is required, the listener below keeps the dialog open.
                     backdrop: 'static',
-                    keyboard: !forcePasswordChange.value,
                 });
             }
             modalInstance.show();
@@ -779,6 +824,7 @@ const UserProfile = {
             selectedLocale,
             updateLocale,
             details,
+            email, emailSaving, emailMessage, saveEmail,
             loading,
             passwordForm,
             showPassword,

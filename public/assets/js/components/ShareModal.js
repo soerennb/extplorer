@@ -19,7 +19,11 @@ const ShareModal = {
                     <div v-if="loading" class="text-center py-3"><div class="spinner-border" role="status" :aria-label="t('loading') || 'Loading'"></div></div>
 
                     <div v-else-if="currentShare">
-                        <div class="alert alert-success border small mb-3" role="status">
+                        <div v-if="shareExpired" class="alert alert-warning border small mb-3" role="status">
+                            <strong>{{ t('share_link_expired', 'This link has expired') }}</strong>
+                            <div>{{ t('share_link_expired_desc', 'Nobody can open it. Choose a new expiry below to use the same link again.') }}</div>
+                        </div>
+                        <div v-else class="alert alert-success border small mb-3" role="status">
                             <strong>{{ t('share_link_active', 'Public link active') }}</strong>
                             <div>{{ t('share_link_active_desc', 'Anyone with access to this link can use it according to the settings below.') }}</div>
                         </div>
@@ -273,6 +277,9 @@ const ShareModal = {
             if (!currentShare.value) return '';
             return Api.route('s/' + currentShare.value.hash);
         });
+        const shareExpired = computed(() => Boolean(currentShare.value?.expires_at) && Number(currentShare.value.expires_at) * 1000 <= Date.now());
+        /** The form is replaced while it is sent, so the element that had the focus is gone. */
+        const focus = (selector) => nextTick(() => document.querySelector('#shareModal ' + selector)?.focus());
         const uploadPolicy = computed(() => policy.upload_policy || {});
         const modeOptions = computed(() => {
             const options = [
@@ -349,13 +356,17 @@ const ShareModal = {
         const resetEditForm = (share) => {
             const maxDays = Number(policy.max_expiry_days || 30);
             let days = 0;
-            if (share && share.expires_at) {
+            const expired = share && share.expires_at && Number(share.expires_at) * 1000 <= Date.now();
+            if (expired) {
+                days = Number(policy.default_expiry_days || 7);
+            } else if (share && share.expires_at) {
                 const remaining = Math.ceil((Number(share.expires_at) - Math.floor(Date.now() / 1000)) / 86400);
                 days = Math.min(maxDays, Math.max(1, remaining));
             }
             editForm.mode = share?.mode || 'read';
             editForm.expiryDays = days;
-            editForm.initialExpiryDays = days;
+            // The past date of an expired link cannot be sent again.
+            editForm.initialExpiryDays = expired ? -1 : days;
             editForm.newPassword = '';
             editForm.newPasswordConfirm = '';
             editForm.removePassword = false;
@@ -459,12 +470,14 @@ const ShareModal = {
                 knownPassword.value = form.password || '';
                 currentShare.value = res.share;
                 resetEditForm(res.share);
+                context.emit('change', { path: targetPath.value, shared: true });
             } catch (e) {
                 if (!createError.password && !createError.confirm) {
                     Swal.fire(i18n.t('error'), e.message, 'error');
                 }
             } finally {
                 loading.value = false;
+                focus(currentShare.value ? '#shareUrlInput' : createError.confirm ? '#sharePasswordConfirmInput' : createError.password ? '#sharePasswordInput' : 'form [type="submit"]');
             }
         };
 
@@ -532,6 +545,7 @@ const ShareModal = {
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
                 loading.value = false;
+                focus('form [type="submit"]');
             }
         };
 
@@ -547,10 +561,12 @@ const ShareModal = {
                 currentShare.value = res.share;
                 knownPassword.value = password || '';
                 resetEditForm(res.share);
+                context.emit('change', { path: res.share.path, shared: true });
             } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
                 loading.value = false;
+                focus('#shareUrlInput');
             }
         };
 
@@ -576,12 +592,14 @@ const ShareModal = {
                 await Api.post('share/delete', { hash: share.hash });
                 currentShare.value = null;
                 knownPassword.value = '';
+                context.emit('change', { path: share.path || targetPath.value, shared: false });
             } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
                 loading.value = false;
                 return;
             }
             loading.value = false;
+            focus('#shareModeSelect');
             const canUndo = !share.password_protected || passwordAtStop !== '';
             if (share.password_protected && passwordAtStop === '') {
                 await Swal.fire({
@@ -670,7 +688,7 @@ const ShareModal = {
 
         return {
             formatSize,
-            open, loading, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
+            open, loading, shareExpired, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
             createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,
             modeLabel, sendCopy, t

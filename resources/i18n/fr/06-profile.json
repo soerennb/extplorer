@@ -11,5 +11,8 @@
     "webdav_device_label": "Nom de l’appareil",
     "webdav_revoke_title": "Révoquer le mot de passe d’application ?",
     "webdav_revoke_text": "« {name} » ne pourra plus se connecter. Cette action est irréversible.",
-    "webdav_revoked": "Le mot de passe d’application « {name} » a été révoqué."
+    "webdav_revoked": "Le mot de passe d’application « {name} » a été révoqué.",
+    "profile_email_desc": "Les destinataires de vos fichiers voient cette adresse et peuvent y répondre. Les notifications y sont aussi envoyées. Elle ne sert pas à la connexion.",
+    "profile_email_saved": "Adresse e-mail enregistrée.",
+    "profile_email_removed": "Adresse e-mail supprimée."
 }

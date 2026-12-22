@@ -19,6 +19,20 @@ class ShareControllerSecurityTest extends CIUnitTestCase
         $method->invoke($controller, ['path' => '../../etc/passwd']);
     }
 
+    public function testADownloadThatIsGoneShowsThePageOfTheLinkInABrowser(): void
+    {
+        $hash = str_repeat('a', 32);
+        foreach (['text/html,application/xhtml+xml' => 302, 'application/json' => 404] as $accept => $status) {
+            $request = \Config\Services::request(null, false);
+            $request->setHeader('Accept', $accept);
+            $controller = new ShareController();
+            $controller->initController($request, \Config\Services::response(null, false), \Config\Services::logger());
+            $response = $controller->download($hash);
+            $this->assertSame($status, $response->getStatusCode());
+            if ($status === 302) $this->assertStringEndsWith('/s/' . $hash, $response->getHeaderLine('Location'));
+        }
+    }
+
     public function testShareUsageScanRejectsSymbolicLinks(): void
     {
         if (DIRECTORY_SEPARATOR === '\\') {

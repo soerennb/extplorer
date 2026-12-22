@@ -112,6 +112,41 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
         $this->assertTrue(password_verify('correct-password', (new UserModel())->getUser('alice')['password_hash']));
     }
 
+    public function testTheEmailAddressIsValidatedAndDoesNotEndSessions(): void
+    {
+        $save = static function (mixed $email): array {
+            $request = Services::request(null, false);
+            $request->setBody(json_encode(['email' => $email]));
+            $controller = new ProfileController();
+            $controller->initController($request, Services::response(null, false), Services::logger());
+            $response = $controller->updateEmail();
+            return [$response->getStatusCode(), json_decode($response->getBody(), true)];
+        };
+        $version = (new UserModel())->getUser('alice')['auth_version'];
+        $this->assertSame('alice@example.test', $save(' alice@example.test ')[1]['email']);
+        foreach (['not an address', "a@example.test\r\nBcc: b@example.test", ['a@example.test'], null] as $invalid) {
+            [$status, $body] = $save($invalid);
+            $this->assertSame([400, 'transfer_invalid_email'], [$status, $body['message_key']]);
+        }
+        $user = (new UserModel())->getUser('alice');
+        $this->assertSame(['alice@example.test', $version], [$user['email'], $user['auth_version']]);
+        $this->assertSame('', $save('')[1]['email']);
+        session()->set('connection', ['mode' => 'ftp']);
+        $this->assertSame(403, $save('other@example.test')[0]);
+    }
+
+    public function testTheCurrentPasswordIsNotAcceptedAsTheNewOne(): void
+    {
+        (new UserModel())->updateUser('alice', ['password' => 'Same-Password!2026', 'must_change_password' => true]);
+        session()->set('force_password_change', true);
+        Services::request()->setBody(json_encode(['password' => 'Same-Password!2026', 'old_password' => 'Same-Password!2026']));
+        $controller = new ProfileController();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $response = $controller->updatePassword();
+        $this->assertSame([400, 'error_password_unchanged'], [$response->getStatusCode(), json_decode($response->getBody(), true)['message_key']]);
+        $this->assertTrue(session('force_password_change'));
+    }
+
     public function testSuccessfulPasswordUpdateClearsForcedChangeState(): void
     {
         $model = new UserModel();

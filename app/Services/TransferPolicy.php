@@ -54,6 +54,11 @@ final class TransferPolicy
         return max(0, min(102400, (int)($this->settings['quota_per_user_mb'] ?? 0))) * 1024 * 1024;
     }
 
+    public function notifiesByDefault(): bool
+    {
+        return (bool)($this->settings['transfer_default_notify_download'] ?? false);
+    }
+
     public function request(array $input, ?string $sender): array
     {
         $id = $this->sessionId(is_scalar($input['sessionId'] ?? null) ? (string)$input['sessionId'] : '');
@@ -69,8 +74,10 @@ final class TransferPolicy
             'session_id' => $id, 'recipients' => $recipients, 'subject' => $subject, 'message' => $message,
             'expires_at' => time() + 86400 * $this->expiryDays((int)($input['expiresIn'] ?? 0)),
             // Without an address there is nobody to notify.
-            'notify_download' => $sender !== null && (bool)($input['notifyDownload'] ?? $this->settings['transfer_default_notify_download'] ?? false),
+            'notify_download' => $sender !== null && (bool)($input['notifyDownload'] ?? $this->notifiesByDefault()),
             'sender_email' => $sender,
+            // Messages use the language in which the sender works.
+            'locale' => is_string($input['locale'] ?? null) && in_array($input['locale'], config('I18n')->supportedLocales(), true) ? $input['locale'] : null,
         ];
     }
 }

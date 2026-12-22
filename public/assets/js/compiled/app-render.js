@@ -381,7 +381,7 @@ const _hoisted_235 = {
   role: "gridcell"
 }
 const _hoisted_236 = ["onClick"]
-const _hoisted_237 = ["onClick"]
+const _hoisted_237 = ["role", "aria-modal", "onKeydown", "onClick"]
 const _hoisted_238 = { class: "d-flex align-items-center justify-content-between gap-2 mb-3" }
 const _hoisted_239 = {
   id: "detailsPaneTitle",
@@ -2521,8 +2521,12 @@ return function render(_ctx, _cache) {
         detailsPaneOpen
           ? (_openBlock(), _createElementBlock("aside", {
               key: 2,
+              ref: "detailsPane",
               class: "details-pane p-3",
               "aria-labelledby": "detailsPaneTitle",
+              role: store.isMobile ? 'dialog' : null,
+              "aria-modal": store.isMobile ? 'true' : null,
+              onKeydown: _withKeys(trapSheetFocus, ["tab"]),
               onClick: _withModifiers(() => {}, ["stop"])
             }, [
               _createElementVNode("div", _hoisted_238, [
@@ -2674,7 +2678,7 @@ return function render(_ctx, _cache) {
                         : _createCommentVNode("v-if", true)
                     ])
                   ]))
-            ], 8 /* PROPS */, _hoisted_237))
+            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_237))
           : _createCommentVNode("v-if", true)
       ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_136),
       _createCommentVNode(" Footer: selection dock floats above the status bar, so selecting never shifts the file list "),
@@ -3474,15 +3478,17 @@ return function render(_ctx, _cache) {
             key: 3,
             ref: "shareModal",
             "transfer-available": transferAvailable,
-            onTransfer: openTransferWithFile
-          }, null, 40 /* PROPS, NEED_HYDRATION */, ["transfer-available", "onTransfer"]))
+            onTransfer: openTransferWithFile,
+            onChange: markShared
+          }, null, 40 /* PROPS, NEED_HYDRATION */, ["transfer-available", "onTransfer", "onChange"]))
         : _createCommentVNode("v-if", true),
       (dialogComponents.sharedLinksModal)
         ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.sharedLinksModal), {
             key: 4,
             ref: "sharedLinksModal",
-            onEditShare: openShareFromRecord
-          }, null, 40 /* PROPS, NEED_HYDRATION */, ["onEditShare"]))
+            onEditShare: openShareFromRecord,
+            onChange: markShared
+          }, null, 40 /* PROPS, NEED_HYDRATION */, ["onEditShare", "onChange"]))
         : _createCommentVNode("v-if", true),
       (dialogComponents.uploadModal)
         ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.uploadModal), {

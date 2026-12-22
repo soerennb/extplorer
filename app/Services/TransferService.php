@@ -54,7 +54,7 @@ final class TransferService
                     if ($this->policy->quotaBytes() > 0 && $this->usage($owner) + $files['bytes'] > $this->policy->quotaBytes()) throw new RuntimeException('Transfer would exceed your configured storage quota.');
                     return $this->shares->createShare($relative, $owner, null, $request['expires_at'], 'read', [
                         'is_transfer' => true, 'source' => 'transfer', 'recipients' => $request['recipients'],
-                        'sender_email' => $request['sender_email'], 'subject' => $request['subject'], 'message' => $request['message'],
+                        'sender_email' => $request['sender_email'], 'subject' => $request['subject'], 'message' => $request['message'], 'locale' => $request['locale'] ?? null,
                         'notify_download' => $request['notify_download'], 'file_count' => count($files['files']), 'total_size' => $files['bytes'],
                     ]);
                 });
@@ -64,6 +64,7 @@ final class TransferService
                         $delivered = $this->email->sendTransferNotification([
                             'sender_email' => $request['sender_email'], 'sender_name' => $owner, 'recipient_email' => $recipient,
                             'subject' => $request['subject'], 'message' => $request['message'],
+                            'locale' => $request['locale'] ?? null, 'expires_at' => $request['expires_at'],
                         ], $link);
                     } catch (\Throwable $exception) {
                         log_message('error', 'Transfer notification failed: {message}', ['message' => $exception->getMessage()]);

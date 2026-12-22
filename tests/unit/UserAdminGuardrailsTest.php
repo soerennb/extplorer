@@ -124,6 +124,24 @@ class UserAdminGuardrailsTest extends CIUnitTestCase
         $this->assertSame('protected_role', $messages['details']['reason'] ?? null);
     }
 
+    public function testAnAccountKeepsItsSessionsWhenOnlyTheEmailAddressChanges(): void
+    {
+        $model = new UserModel();
+        $name = 'alice';
+        $version = $model->getUser($name)['auth_version'];
+        foreach (['wrong' => 400, 'someone@example.test' => 200] as $email => $status) {
+            Services::request()->setBody(json_encode(['email' => $email, 'role' => 'editor', 'groups' => [], 'disabled' => false, 'locked_until' => 0, 'failed_login_count' => 0]));
+            $this->authorizeStepUp('user.update');
+            $controller = new UserAdminController();
+            $this->initController($controller);
+            $this->assertSame($status, $controller->update($name)->getStatusCode());
+        }
+        $this->assertSame(['someone@example.test', $version], [$model->getUser($name)['email'], $model->getUser($name)['auth_version']]);
+
+        $model->updateUser($name, ['disabled' => true]);
+        $this->assertSame($version + 1, $model->getUser($name)['auth_version']);
+    }
+
     private function seedRbacData(): void
     {
         $model = new UserModel();

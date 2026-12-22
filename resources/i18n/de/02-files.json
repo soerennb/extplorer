@@ -244,5 +244,10 @@
     "entry_is_cut": "ausgeschnitten",
     "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt den Editor.",
     "preview_position": "{current} von {total}",
-    "remove_recent": "Aus der Liste entfernen"
+    "remove_recent": "Aus der Liste entfernen",
+    "conflict_folder": "Ordner",
+    "conflict_existing": "Vorhanden",
+    "conflict_new": "Neu",
+    "conflict_replace_folder": "Der ganze Ordner wird ersetzt. Die Inhalte werden nicht zusammengeführt.",
+    "extract_conflict_replace": "„Ersetzen“ verschiebt die vorhandenen Dateien in den Papierkorb."
 }

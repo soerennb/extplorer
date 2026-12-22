@@ -78,7 +78,8 @@
                     <button type="button" class="btn btn-primary btn-sm" data-testid="shared-retry" @click="retryLoad">{{ t('try_again', 'Try again') }}</button>
                 </div>
                 <div v-else>
-                        <div v-if="uploadMode" class="shared-upload-panel" role="status" aria-live="polite">
+                        <div v-if="uploadMode" class="shared-upload-panel">
+                            <div class="visually-hidden" role="status">{{ uploadAnnouncement }}</div>
                             <div class="shared-upload-panel-icon">
                                 <i class="ri-upload-cloud-2-line"></i>
                             </div>
@@ -157,7 +158,7 @@
                                             </div>
                                         </div>
                                         <div class="shared-upload-queue-progress">
-                                            <div class="progress progress-compact" role="progressbar" :aria-label="queueStatusLabel(item)" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress progress-compact" role="progressbar" :aria-label="item.name" :aria-valuenow="Math.round(item.progress || 0)" :aria-valuetext="queueStatusLabel(item)" aria-valuemin="0" aria-valuemax="100">
                                                 <div class="progress-bar" :class="queueProgressBarClass(item)"></div>
                                             </div>
                                         </div>

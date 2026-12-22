@@ -158,6 +158,26 @@ final class TargetConflictTest extends CIUnitTestCase
 
         $this->assertSame(200, $this->call('extract', ['path' => 'Home/' . $name, 'cwd' => 'Home', 'conflict' => 'replace'])[0]);
         $this->assertSame('new', $this->read('a.txt'));
+        $this->assertSame(['Home/a.txt'], array_column((new TrashService('erin'))->listItems(), 'originalPath'));
+    }
+
+    public function testAFailedExtractionBringsReplacedFilesBack(): void
+    {
+        $zip = new \ZipArchive();
+        $zip->open($this->home . '/bad.zip', \ZipArchive::CREATE);
+        $zip->addFromString('a.txt', 'from the archive');
+        $zip->addFromString('dir/a.txt/x.txt', 'a file is in the way of this folder');
+        $zip->close();
+        $this->assertGreaterThanOrEqual(400, $this->call('extract', ['path' => 'Home/bad.zip', 'cwd' => 'Home', 'conflict' => 'replace'])[0]);
+        $this->assertSame(['new', 'old'], [$this->read('a.txt'), $this->read('dir/a.txt')]);
+        $this->assertSame([], (new TrashService('erin'))->listItems());
+    }
+
+    public function testAConflictNamesWhatIsInTheWay(): void
+    {
+        $details = $this->call('mv', ['from' => 'Home/a.txt', 'to' => 'Home/dir/a.txt'])[1]['messages']['details'];
+        $this->assertSame(['file', 3], [$details['type'], $details['size']]);
+        $this->assertArrayNotHasKey('perms', $details);
     }
 
     public function testUploadSessionReportsAnExistingFileBeforeTheTransfer(): void

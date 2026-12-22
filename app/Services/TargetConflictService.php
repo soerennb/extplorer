@@ -26,9 +26,11 @@ final class TargetConflictService
         return $value;
     }
 
-    public static function exists(string $path): PublicException
+    /** @param array<string, mixed>|null $existing Metadata of the entry that is in the way */
+    public static function exists(string $path, ?array $existing = null): PublicException
     {
-        return new PublicException(lang('Files.target_exists', [basename($path)]), 'target_exists', null, 409);
+        return new PublicException(lang('Files.target_exists', [basename($path)]), 'target_exists', null, 409,
+            array_intersect_key($existing ?? [], ['type' => true, 'size' => true, 'mtime' => true]));
     }
 
     /**
@@ -50,7 +52,7 @@ final class TargetConflictService
             $existing = $same && $move ? null : $this->fs->getMetadata($path);
             if ($existing === null) return $this->write($path, $write);
             if ($mode === self::KEEP_BOTH) return $this->write(self::unusedPath($this->fs, $path, ($existing['type'] ?? '') === 'dir'), $write);
-            if ($mode !== self::REPLACE) throw self::exists($path);
+            if ($mode !== self::REPLACE) throw self::exists($path, $existing);
             if ($same || !empty($existing['is_mount']) || ($source !== null && $this->nested($source, $path))) {
                 throw new PublicException(lang('Files.target_not_replaceable', [basename($path)]), 'target_not_replaceable', null, 409);
             }

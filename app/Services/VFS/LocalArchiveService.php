@@ -17,6 +17,9 @@ final class LocalArchiveService
     private ?\App\Services\OperationBudget $operationBudget = null;
     private ?AccountFilePolicy $filePolicy = null;
     private bool $overwrite = true;
+    /** Moves an existing file away before it is replaced; receives its path in this storage. */
+    private ?\Closure $setAside = null;
+    private string $destination = '';
     private int $archiveEntries = 0;
     private int $archiveBytes = 0;
 
@@ -154,10 +157,12 @@ final class LocalArchiveService
         }
     }
 
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool
     {
         $this->filePolicy = $policy;
         $this->overwrite = $overwrite;
+        $this->setAside = $setAside;
+        $this->destination = trim(str_replace('\\', '/', $destination), '/');
         $this->operationBudget = $this->resourcePolicy->startOperation();
         $fullArchive = $this->fs->resolvePath($archive);
         if (trim(str_replace('\\', '/', $destination), '/') !== '') {
@@ -350,6 +355,11 @@ final class LocalArchiveService
     private function writeEntry(string $targetPath, string $entryPath, callable $read, array &$created): void
     {
         $newFile = !file_exists($targetPath);
+        $mode = DirectoryAnchor::modeFor($targetPath);
+        if (!$newFile && $this->setAside !== null) {
+            ($this->setAside)(ltrim($this->destination . '/' . $entryPath, '/'));
+            $newFile = true;
+        }
         $written = DirectoryAnchor::replace($targetPath, function ($handle) use ($read, $entryPath): void {
             while (($chunk = $read()) !== null) {
                 $this->operationBudget?->tick();
@@ -360,7 +370,7 @@ final class LocalArchiveService
                     throw new Exception("Failed to write extracted file: {$entryPath}");
                 }
             }
-        }, DirectoryAnchor::modeFor($targetPath));
+        }, $mode);
         if (!$written) throw new Exception("Failed to write extracted file: {$entryPath}");
         if ($newFile) $created[] = $targetPath;
     }

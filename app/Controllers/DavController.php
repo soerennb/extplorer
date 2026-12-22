@@ -6,6 +6,7 @@ use Sabre\DAV\Server;
 use App\Services\Dav\SafeDirectory;
 use App\Models\UserModel;
 use App\Services\Dav\AuthBackend;
+use App\Services\Dav\MovePlugin;
 use App\Services\VFS\PathPolicy;
 use App\Services\LogService;
 use App\Services\ResourcePolicy;
@@ -139,6 +140,7 @@ class DavController extends BaseController
         // Add Auth Plugin
         $authPlugin = new AuthPlugin($authBackend);
         $server->addPlugin($authPlugin);
+        $server->addPlugin(new MovePlugin((string)$userData['username']));
 
         // Add Browser Plugin (for viewing in browser)
         $server->addPlugin(new \Sabre\DAV\Browser\Plugin());

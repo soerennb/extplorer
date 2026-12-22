@@ -72,5 +72,8 @@
     "transfer_email_failures_prefix": "Odkaz na prenos bol vytvorený, ale niektoré e-maily sa nepodarilo odoslať: ",
     "transfer_from_server": "Zo servera",
     "transfer_internal_file": "Interné",
-    "transfer_remove_file": "Odstrániť súbor: {name}"
+    "transfer_remove_file": "Odstrániť súbor: {name}",
+    "transfer_notify_download": "Upozorniť ma e-mailom, keď si niekto súbory stiahne",
+    "transfer_sender_hint": "Odpovede a upozornenia sa posielajú na {email}.",
+    "transfer_no_sender_email": "Ak chcete dostávať odpovede a upozornenia na stiahnutie, pridajte si v profile e-mailovú adresu."
 }

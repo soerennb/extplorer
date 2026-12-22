@@ -4,7 +4,7 @@ const FileHistoryModal = {
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="h5 modal-title" id="fileHistoryModalTitle"><i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}</h2>
+                    <h2 class="h5 modal-title" id="fileHistoryModalTitle"><i class="ri-history-line me-2"></i> {{ t('version_history') || 'Version History' }}<span class="d-block small fw-normal text-muted text-break">{{ fileName }}</span></h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="modal-body">
@@ -51,6 +51,7 @@ const FileHistoryModal = {
         const versions = ref([]);
         const loading = ref(false);
         const error = ref('');
+        const fileName = ref('');
         const canCompare = ref(false);
         let target = null;
         let modalInstance = null;
@@ -67,6 +68,7 @@ const FileHistoryModal = {
 
         const open = (file) => {
             target = file;
+            fileName.value = file.name;
             canCompare.value = FileTypes.opensAsText(file);
             loadVersions(file.path);
             if (!modalInstance) modalInstance = new bootstrap.Modal(document.getElementById('fileHistoryModal'));
@@ -104,6 +106,6 @@ const FileHistoryModal = {
         const formatDate = (timestamp) => i18n.formatDate(timestamp);
         const formatSize = (bytes) => formatBytes(bytes, i18n.locale);
 
-        return { open, versions, loading, error, restore, canCompare, compareWithCurrent, formatDate, canRestore: hasPermission('write'), formatSize, t: (k) => i18n.t(k) };
+        return { open, fileName, versions, loading, error, restore, canCompare, compareWithCurrent, formatDate, canRestore: hasPermission('write'), formatSize, t: (k) => i18n.t(k) };
     }
 };

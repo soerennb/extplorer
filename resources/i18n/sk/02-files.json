@@ -244,5 +244,10 @@
     "entry_is_cut": "vystrihnuté",
     "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí editor.",
     "preview_position": "{current} z {total}",
-    "remove_recent": "Odstrániť zo zoznamu"
+    "remove_recent": "Odstrániť zo zoznamu",
+    "conflict_folder": "Priečinok",
+    "conflict_existing": "Existujúce",
+    "conflict_new": "Nové",
+    "conflict_replace_folder": "Nahradí sa celý priečinok. Obsah sa nezlúči.",
+    "extract_conflict_replace": "„Nahradiť“ presunie existujúce súbory do koša."
 }

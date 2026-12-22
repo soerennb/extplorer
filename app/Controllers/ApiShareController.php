@@ -94,7 +94,8 @@ final class ApiShareController extends ApiBaseController
             if (!$service->isValidHash($hash)) {
                 return $this->failNotFound();
             }
-            $share = $service->getShare($hash);
+            // Also an expired link, so that it can get a new expiry date.
+            $share = $service->getShareRaw($hash);
             if (!$share) {
                 return $this->fail('This share has expired or is no longer available.', 404);
             }

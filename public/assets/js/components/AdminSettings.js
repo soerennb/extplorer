@@ -69,7 +69,7 @@ const AdminSettings = {
                     <div v-else class="alert alert-warning small">
                         {{ settingsDirty ? t('admin_settings_email_save_first', 'Save the email settings, then send a test email before sending files.') : t('admin_settings_email_test_required', 'Send a successful test email before sending files.') }}
                     </div>
-                    <div v-if="emailValidation.message" class="alert small" :class="emailValidation.ok ? 'alert-success' : 'alert-danger'">
+                    <div v-if="emailValidation.message" class="alert small" :role="emailValidation.ok ? 'status' : 'alert'" :class="emailValidation.ok ? 'alert-success' : 'alert-danger'">
                         {{ emailValidation.message }}
                     </div>
                     <div class="row g-3">
@@ -152,6 +152,13 @@ const AdminSettings = {
                             <input id="adminTransferMaxExpiry" name="transfer_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.transfer_max_expiry_days }" :aria-invalid="fieldErrors.transfer_max_expiry_days ? 'true' : null" aria-describedby="settingsError-transfer_max_expiry_days" v-model.number="settings.transfer_max_expiry_days" :aria-label="t('admin_settings_transfers_max_expiry', 'Max Expiry (Days)')">
                             <div v-if="fieldErrors.transfer_max_expiry_days" class="invalid-feedback" id="settingsError-transfer_max_expiry_days">{{ fieldErrors.transfer_max_expiry_days }}</div>
                             <div class="form-text">{{ t('admin_settings_transfers_max_expiry_hint', 'Upper bound for all transfers.') }}</div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="adminTransferNotifyDownload" v-model="settings.transfer_default_notify_download" aria-describedby="adminTransferNotifyDownloadHint">
+                                <label class="form-check-label small fw-bold" for="adminTransferNotifyDownload">{{ t('admin_settings_transfers_notify_download') }}</label>
+                            </div>
+                            <div class="form-text" id="adminTransferNotifyDownloadHint">{{ t('admin_settings_transfers_notify_download_hint') }}</div>
                         </div>
                     </div>
                 </div>
@@ -507,7 +514,7 @@ const AdminSettings = {
         editableSettings() {
             const fields = ['email_protocol', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_crypto',
                 'email_from', 'email_from_name', 'default_transfer_expiry', 'transfer_max_expiry_days',
-                'log_retention_count', 'session_idle_timeout_minutes',
+                'transfer_default_notify_download', 'log_retention_count', 'session_idle_timeout_minutes',
                 'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password',
                 'upload_max_file_mb', 'share_upload_allowed_extensions_text', 'share_upload_quota_mb',
                 'share_upload_max_files', 'quota_per_user_mb', 'allow_public_uploads', 'webdav_enabled',
@@ -532,10 +539,10 @@ const AdminSettings = {
                 this.settingsOriginal = JSON.parse(JSON.stringify(this.settings));
                 this.toastSuccess(this.t('admin_settings_saved', 'Settings saved.'));
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_settings_save_failed', 'Failed to save settings.'));
+                this.reportFailure(e, this.t('admin_settings_save_failed', 'Failed to save settings.'));
             } finally {
                 this.isSavingSettings = false;
+                this.restoreFocus();
             }
         },
         async showInvalidField(name) {
@@ -548,6 +555,7 @@ const AdminSettings = {
             if (!this.settings) return;
             const email = await this.promptForEmail();
             if (!email) return;
+            this.clearEmailValidation();
             this.isTestingEmail = true;
             try {
                 const response = await Api.post('settings/test-email', { email });
@@ -557,20 +565,20 @@ const AdminSettings = {
                 this.setEmailValidation(true, this.t('admin_settings_test_email_sent', 'Test email sent successfully.'));
                 this.toastSuccess(this.t('admin_settings_test_email_sent_short', 'Test email sent.'));
             } catch (e) {
-                this.setEmailValidation(false, this.t('admin_settings_test_failed_prefix', 'Test failed: ') + e.message);
-                this.toastError(this.t('admin_settings_test_email_failed', 'Test email failed.'));
+                if (!e.cancelled) this.setEmailValidation(false, this.t('admin_settings_test_failed_prefix', 'Test failed: ') + e.message);
             } finally {
                 this.isTestingEmail = false;
             }
         },
         async validateEmailSettings() {
             if (!this.settings) return;
+            this.clearEmailValidation();
             this.isValidatingEmail = true;
             try {
                 const res = await Api.post('settings/validate-email', {});
                 this.setEmailValidation(true, res.message || this.t('admin_settings_validation_success', 'Validation successful'));
             } catch (e) {
-                this.setEmailValidation(false, this.t('admin_settings_validation_failed_prefix', 'Validation failed: ') + e.message);
+                if (!e.cancelled) this.setEmailValidation(false, this.t('admin_settings_validation_failed_prefix', 'Validation failed: ') + e.message);
             } finally {
                 this.isValidatingEmail = false;
             }
@@ -579,7 +587,8 @@ const AdminSettings = {
             this.clearEmailValidation();
             this.emailValidation.ok = ok;
             this.emailValidation.message = message;
-            this.emailValidation.timeoutId = setTimeout(() => {
+            // What went wrong stays until the next check.
+            if (ok) this.emailValidation.timeoutId = setTimeout(() => {
                 this.clearEmailValidation();
             }, 5000);
         },

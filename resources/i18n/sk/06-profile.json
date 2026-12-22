@@ -11,5 +11,8 @@
     "webdav_device_label": "Názov zariadenia",
     "webdav_revoke_title": "Zrušiť heslo aplikácie?",
     "webdav_revoke_text": "„{name}“ sa už nebude môcť pripojiť. Túto akciu nemožno vrátiť späť.",
-    "webdav_revoked": "Heslo aplikácie „{name}“ bolo zrušené."
+    "webdav_revoked": "Heslo aplikácie „{name}“ bolo zrušené.",
+    "profile_email_desc": "Príjemcovia vašich súborov túto adresu vidia a môžu na ňu odpovedať. Posielajú sa na ňu aj upozornenia. Na prihlásenie sa nepoužíva.",
+    "profile_email_saved": "E-mailová adresa bola uložená.",
+    "profile_email_removed": "E-mailová adresa bola odstránená."
 }

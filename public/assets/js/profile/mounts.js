@@ -210,7 +210,7 @@ function useProfileMounts(t) {
             await loadMounts();
             store.reload();
         } catch (e) {
-            setMountMessage('error', e.message || (t('mount_save_failed') || 'Failed to save mount'));
+            if (!e.cancelled) setMountMessage('error', e.message || (t('mount_save_failed') || 'Failed to save mount'));
         } finally {
             mountSaving.value = false;
         }
@@ -236,6 +236,7 @@ function useProfileMounts(t) {
                 mountForm.config.path = res.config.path;
             }
         } catch (e) {
+            if (e.cancelled) return;
             mountTestResult.type = 'error';
             mountTestResult.text = e.message || (t('mount_test_failed') || 'Connection failed.');
         } finally {
@@ -262,7 +263,7 @@ function useProfileMounts(t) {
             await loadMounts();
             store.reload();
         } catch (e) {
-            setMountMessage('error', e.message || (t('mount_remove_failed') || 'Failed to remove mount'));
+            if (!e.cancelled) setMountMessage('error', e.message || (t('mount_remove_failed') || 'Failed to remove mount'));
         } finally {
             mountRemovingId.value = '';
         }

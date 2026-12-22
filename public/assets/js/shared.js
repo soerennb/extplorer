@@ -380,6 +380,11 @@ function createSharedApp(config) {
                 return Math.round(total / active.length);
             });
 
+            /** Only the start and the end of an upload are read out, not every percent. */
+            const uploadAnnouncement = computed(() => {
+                const current = uploadQueue.value.find((item) => item.status === 'uploading');
+                return current ? t('shared_status_uploading', 'Uploading') + ': ' + current.name : uploadMessage.value;
+            });
             const queueCounts = computed(() => uploadQueue.value.reduce((acc, item) => {
                 acc.total += 1;
                 acc[item.status] = (acc[item.status] || 0) + 1;
@@ -622,7 +627,7 @@ function createSharedApp(config) {
                 fileInput,
                 dropzoneActive,
                 uploading,
-                uploadMessage,
+                uploadMessage, uploadAnnouncement,
                 uploadError,
                 policyMaxFileBytes,
                 acceptsUploads,

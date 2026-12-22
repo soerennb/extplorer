@@ -41,6 +41,14 @@ class UserAdminController extends BaseController
         return $this->fail(lang('Admin.delegation_denied'), 403, 'admin_delegation_denied');
     }
 
+    /** A change to the own rights ends the own session with the next request; the client says so. */
+    private function saved()
+    {
+        $user = $this->userModel->getUser((string)session('username'));
+        $ended = $user !== null && (int)session('auth_version') > 0 && (int)($user['auth_version'] ?? 1) !== (int)session('auth_version');
+        return $this->respond(['status' => 'success', 'sign_in_again' => $ended]);
+    }
+
     // --- Roles ---
 
     public function getRoles()
@@ -82,7 +90,7 @@ class UserAdminController extends BaseController
         catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (PublicException $exception) { return $this->failWith($exception); }
         LogService::log('Save Role', $name);
-        return $this->respond(['status' => 'success']);
+        return $this->saved();
     }
 
     public function deleteRole($name = null)
@@ -173,7 +181,7 @@ class UserAdminController extends BaseController
         catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Save Group', $name);
-        return $this->respond(['status' => 'success']);
+        return $this->saved();
     }
 
     public function deleteGroup($name = null)
@@ -242,6 +250,7 @@ class UserAdminController extends BaseController
         $allowedExt = $json->allowed_extensions ?? '';
         $blockedExt = $json->blocked_extensions ?? '';
         $groups = $json->groups ?? [];
+        $email = UserModel::normalizeEmail($json->email ?? '');
 
         if (!is_string($username) || !is_string($password) || $username === '' || $password === '') {
             return $this->fail('Username and Password required', 400, 'credentials_required');
@@ -254,6 +263,7 @@ class UserAdminController extends BaseController
         if ($passwordError !== null) {
             return $this->fail($passwordError, 400, 'password_policy');
         }
+        if ($email === null) return $this->fail('Please enter a valid email address.', 400, 'email_invalid');
         $roles = $this->userModel->getRoles();
         if (!is_string($role) || !isset($roles[$role])) {
             return $this->fail('Invalid role');
@@ -273,7 +283,7 @@ class UserAdminController extends BaseController
         }
 
         try {
-            $created = $this->userModel->addUser($username, $password, $role, $homeDir, $groups, $allowedExt, $blockedExt, true, (string)session('username'));
+            $created = $this->userModel->addUser($username, $password, $role, $homeDir, $groups, $allowedExt, $blockedExt, true, (string)session('username'), $email);
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         if ($created) {
             LogService::log('Create User', $username);
@@ -321,11 +331,15 @@ class UserAdminController extends BaseController
             'locked_until',
             'failed_login_count',
             'password',
+            'email',
         ];
         $data = array_intersect_key($data, array_flip($allowed));
         $existingUser = $this->userModel->getUser($username);
         if (!$existingUser) {
             return $this->failNotFound('User not found');
+        }
+        if (array_key_exists('email', $data) && UserModel::normalizeEmail($data['email']) === null) {
+            return $this->fail('Please enter a valid email address.', 400, 'email_invalid');
         }
         if (isset($data['role'])) {
             if (!is_string($data['role']) || !isset($this->userModel->getRoles()[$data['role']])) {
@@ -376,14 +390,16 @@ class UserAdminController extends BaseController
                     'password', 'disabled', 'locked_until', 'role', 'home_dir',
                     'groups', 'allowed_extensions', 'blocked_extensions',
                 ];
-                if (array_intersect($credentialAffectingFields, array_keys($data)) !== []) {
+                $changed = array_filter($credentialAffectingFields, static fn(string $field): bool => array_key_exists($field, $data)
+                    && ($field === 'password' || ($existingUser[$field] ?? null) !== $data[$field]));
+                if ($changed !== []) {
                     (new AuthenticationService($this->userModel))->revokeUserTokens($username);
                 }
                 if (isset($data['password'])) {
                     (new WebDavCredentialService())->revokeUser($username);
                 }
                 LogService::log('Update User', $username);
-                return $this->respond(['status' => 'success']);
+                return $this->saved();
             }
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) {

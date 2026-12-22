@@ -231,5 +231,6 @@
     "shortcut_clipboard": "Copy, cut, paste",
     "shortcut_undo": "Undo the last change",
     "single_keys_enabled": "Use single keys (E, /, ?)",
-    "command_words_new_file": "create document txt"
+    "command_words_new_file": "create document txt",
+    "email_address": "Email address"
 }

@@ -85,5 +85,7 @@
     "error_group_exists": "Skupina s týmto názvom už existuje.",
     "error_reset_2fa_own_account": "Dvojfaktorové prihlásenie pre vlastný účet vypnite vo svojom profile.",
     "error_content_changed": "Súbor bol po otvorení zmenený.",
-    "error_archive_format": "Archívy možno vytvoriť vo formáte .zip, .tar alebo .tar.gz."
+    "error_archive_format": "Archívy možno vytvoriť vo formáte .zip, .tar alebo .tar.gz.",
+    "error_password_unchanged": "Nové heslo sa musí líšiť od súčasného.",
+    "error_mount_root_invalid": "Zadajte úplnú cestu k existujúcemu priečinku na serveri: {path}"
 }

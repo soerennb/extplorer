@@ -160,5 +160,20 @@
     "shared_links_uploads_off": "Nahrávanie cez odkazy je na tomto serveri vypnuté. Tento odkaz neprijíma súbory.",
     "share_mode_read_only_help": "Príjemcovia môžu súbory zobraziť a stiahnuť.",
     "shared_links_missing": "Tento odkaz nikto neotvorí, pretože súbor alebo priečinok tu už neexistuje.",
-    "shared_link_missing_desc": "Zdieľaný obsah už nie je dostupný. Požiadajte odosielateľa o nový odkaz."
+    "shared_link_missing_desc": "Zdieľaný obsah už nie je dostupný. Požiadajte odosielateľa o nový odkaz.",
+    "share_link_expired": "Platnosť tohto odkazu vypršala",
+    "share_link_expired_desc": "Nikto ho nemôže otvoriť. Ak chcete použiť ten istý odkaz znova, vyberte nižšie novú platnosť.",
+    "shared_links_transfer": "Odoslanie súborov",
+    "shared_links_transfer_file": "1 súbor",
+    "shared_links_transfer_files": "Súbory: {count}",
+    "mail_transfer_subject": "Súbory pre vás",
+    "mail_transfer_heading": "Dostali ste súbory",
+    "mail_transfer_intro": "{sender} vám posiela súbory.",
+    "mail_message": "Správa",
+    "mail_download": "Stiahnuť súbory",
+    "mail_expires": "Odkaz funguje do {date}.",
+    "mail_downloaded_subject": "Vaše súbory boli stiahnuté",
+    "mail_downloaded_text": "Súbory, ktoré ste odoslali s predmetom „{subject}“, boli stiahnuté.",
+    "mail_reminder_subject": "Vaše súbory ešte neboli stiahnuté",
+    "mail_reminder_text": "Súbory, ktoré ste odoslali s predmetom „{subject}“, ešte nikto nestiahol."
 }

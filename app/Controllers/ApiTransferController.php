@@ -80,7 +80,7 @@ final class ApiTransferController extends ApiBaseController
             $conflict = $policy->conflict($this->uploadJsonString($input, 'conflict', 'replace'));
             // Report an existing file before the client sends its data; activation checks again.
             $target = $policy->target($base, $filename, $relative)['path'];
-            if ($conflict === 'fail' && $this->fs->getMetadata($target) !== null) throw TargetConflictService::exists($target);
+            if ($conflict === 'fail' && ($existing = $this->fs->getMetadata($target)) !== null) throw TargetConflictService::exists($target, $existing);
             $sessions = new UploadSessionService();
             $session = $sessions->create((string)session('username'), $base, $relative, $filename, $size, (int)($input['chunkSize'] ?? 1024 * 1024),
                 $count === false ? null : $count, $conflict);

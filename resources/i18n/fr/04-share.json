@@ -160,5 +160,20 @@
     "shared_links_uploads_off": "Les envois par lien sont désactivés sur ce serveur. Ce lien n’accepte pas de fichiers.",
     "share_mode_read_only_help": "Les destinataires peuvent voir et télécharger les fichiers.",
     "shared_links_missing": "Personne ne peut ouvrir ce lien, car le fichier ou le dossier n'existe plus à cet endroit.",
-    "shared_link_missing_desc": "Le contenu partagé n'est plus disponible. Demandez un nouveau lien à l'expéditeur."
+    "shared_link_missing_desc": "Le contenu partagé n'est plus disponible. Demandez un nouveau lien à l'expéditeur.",
+    "share_link_expired": "Ce lien a expiré",
+    "share_link_expired_desc": "Personne ne peut l’ouvrir. Choisissez ci-dessous une nouvelle expiration pour réutiliser le même lien.",
+    "shared_links_transfer": "Envoi de fichiers",
+    "shared_links_transfer_file": "1 fichier",
+    "shared_links_transfer_files": "{count} fichiers",
+    "mail_transfer_subject": "Des fichiers pour vous",
+    "mail_transfer_heading": "Vous avez reçu des fichiers",
+    "mail_transfer_intro": "{sender} vous a envoyé des fichiers.",
+    "mail_message": "Message",
+    "mail_download": "Télécharger les fichiers",
+    "mail_expires": "Le lien fonctionne jusqu’au {date}.",
+    "mail_downloaded_subject": "Vos fichiers ont été téléchargés",
+    "mail_downloaded_text": "Les fichiers que vous avez envoyés avec l’objet « {subject} » ont été téléchargés.",
+    "mail_reminder_subject": "Vos fichiers n’ont pas encore été téléchargés",
+    "mail_reminder_text": "Personne n’a encore téléchargé les fichiers que vous avez envoyés avec l’objet « {subject} »."
 }

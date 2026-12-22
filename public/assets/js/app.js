@@ -278,14 +278,25 @@ const app = createApp({
 
         // --- Core Actions ---
         const goUp = () => { if (store.isTrashMode) store.exitTrash(); else if (!store.isLoading && store.cwd) { const p = store.cwd.split('/'); p.pop(); store.loadPath(p.join('/')); } };
+        const detailsPane = ref(null);
+        let detailsOpener = null;
         const toggleDetailsPane = () => {
             detailsPaneOpen.value = !detailsPaneOpen.value;
             localStorage.setItem('extplorer_details_pane', detailsPaneOpen.value ? 'true' : 'false');
+            // Small screens show the details as a dialog above the files.
+            if (!detailsPaneOpen.value || !store.isMobile) return;
+            detailsOpener = document.activeElement;
+            nextTick(() => detailsPane.value?.querySelector('.btn-close')?.focus());
         };
         const closeDetailsPane = () => {
             detailsPaneOpen.value = false;
             localStorage.setItem('extplorer_details_pane', 'false');
-            settle();
+            const opener = detailsOpener;
+            detailsOpener = null;
+            nextTick(() => {
+                if (opener && opener !== document.body && document.contains(opener) && opener.getClientRects().length > 0) opener.focus();
+                else settle();
+            });
         };
         const toggleBookmark = (file) => {
             store.toggleBookmark(file);
@@ -297,13 +308,18 @@ const app = createApp({
             mobileActionsOpen.value = true;
             Vue.nextTick(() => mobileActionsSheet.value?.querySelector('.btn-close')?.focus());
         };
-        /** Keep the Tab key inside the open sheet. */
+        /** Keep the Tab key inside the open sheet or the details that cover the files. */
         const trapSheetFocus = (event) => {
-            const controls = [...mobileActionsSheet.value.querySelectorAll('button:not([disabled]), summary, a[href]')].filter((element) => element.matches('summary') || !element.closest('details:not([open])'));
+            if (event.currentTarget === detailsPane.value && !store.isMobile) return;
+            const controls = [...event.currentTarget.querySelectorAll('button:not([disabled]), summary, a[href]')].filter((element) => element.matches('summary') || !element.closest('details:not([open])'));
             const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
             if (document.activeElement !== edge) return;
             event.preventDefault();
             (event.shiftKey ? controls[controls.length - 1] : controls[0]).focus();
+        };
+        /** Show the state of a link in the list without loading it again. */
+        const markShared = ({ path, shared }) => {
+            for (const file of [...store.files, ...store.selectedItems]) if (file.path === path) file.is_shared = shared;
         };
         const openSharedLinks = () => { closeMobileActions(); return withDialog('sharedLinksModal', (dialog) => dialog.open()); };
         const openShareFromRecord = (share) => {
@@ -472,7 +488,10 @@ const app = createApp({
             editor: { isOpen: () => Boolean(editorFile.value), save: saveChangedFile },
             palette: { isOpen: () => commandPaletteOpen.value, open: openCommandPalette, handleKey: handlePaletteKey },
             menu: { handleKey: handleMenuKey },
-            sheet: { isOpen: () => mobileActionsOpen.value, close: closeMobileActions },
+            sheet: {
+                isOpen: () => mobileActionsOpen.value || (detailsPaneOpen.value && store.isMobile),
+                close: () => (mobileActionsOpen.value ? closeMobileActions() : closeDetailsPane())
+            },
             undo: { available: () => Boolean(store.undoOffer), run: undoLast }
         });
 
@@ -576,7 +595,7 @@ const app = createApp({
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
             goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
-            toggleDetailsPane, closeDetailsPane, toggleBookmark,
+            detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
             transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint,

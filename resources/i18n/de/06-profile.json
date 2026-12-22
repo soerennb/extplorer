@@ -11,5 +11,8 @@
     "webdav_device_label": "Gerätename",
     "webdav_revoke_title": "App-Passwort widerrufen?",
     "webdav_revoke_text": "„{name}“ kann sich danach nicht mehr verbinden. Das lässt sich nicht rückgängig machen.",
-    "webdav_revoked": "Das App-Passwort „{name}“ wurde widerrufen."
+    "webdav_revoked": "Das App-Passwort „{name}“ wurde widerrufen.",
+    "profile_email_desc": "An diese Adresse können Empfänger Ihrer Dateien antworten; sie sehen sie auch. Benachrichtigungen gehen ebenfalls dorthin. Zum Anmelden dient sie nicht.",
+    "profile_email_saved": "E-Mail-Adresse gespeichert.",
+    "profile_email_removed": "E-Mail-Adresse entfernt."
 }

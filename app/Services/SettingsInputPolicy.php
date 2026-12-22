@@ -33,6 +33,12 @@ final class SettingsInputPolicy
                 ? (is_array($input[$key]) ? $input[$key] : $this->parseTextList($input[$key]))
                 : $this->parseExtensions($input[$key]);
         }
+        // Entries that are already stored stay, for example a drive that is not connected right now.
+        foreach (array_diff($input['mount_root_allowlist'] ?? [], $current['mount_root_allowlist'] ?? []) as $root) {
+            if (!is_string($root) || preg_match('#\A(?:/|[A-Za-z]:[\\\\/])#', $root) !== 1 || !is_dir($root)) {
+                throw new SettingsValidationException('Allowed mount root is not an absolute path to an existing folder: ' . (is_string($root) ? $root : ''), 422);
+            }
+        }
         $remoteKey = array_key_exists('remote_endpoint_allowlist_text', $input) ? 'remote_endpoint_allowlist_text' : 'remote_endpoint_allowlist';
         if (array_key_exists($remoteKey, $input)) {
             try {

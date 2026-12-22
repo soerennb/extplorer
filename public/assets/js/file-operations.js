@@ -33,7 +33,7 @@ function useFileOperations(reload, openEditor) {
                 try {
                     const result = to === item.path
                         ? await send('keep_both')
-                        : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities) }, send);
+                        : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities), incoming: item }, send);
                     if (result.status === 'canceled') break;
                     if (result.status !== 'skipped') {
                         const path = result.path || to;
@@ -176,7 +176,7 @@ function useFileOperations(reload, openEditor) {
             const targetPath = (parent ? parent + '/' : '') + newName;
             try {
                 const result = await conflictHandler({ single: true })(
-                    { name: newName, path: parent, permanent: !keepsReplaced(file.capabilities || store.capabilities) },
+                    { name: newName, path: parent, permanent: !keepsReplaced(file.capabilities || store.capabilities), incoming: file },
                     (conflict) => Api.post('mv', { from: file.path, to: targetPath, conflict })
                 );
                 if (result.status === 'canceled') return;
@@ -281,8 +281,9 @@ function useFileOperations(reload, openEditor) {
                 single: true,
                 title: i18n.t('extract_conflict_title'),
                 text: i18n.t('extract_conflict_text', { path: '/' + (cwd || '') }),
+                replaceNote: i18n.t('extract_conflict_replace'),
                 keepBothText: i18n.t('extract_conflict_new_folder')
-            })({ permanent: true }, (conflict) => Api.post('extract', { path, cwd, conflict }));
+            })({}, (conflict) => Api.post('extract', { path, cwd, conflict }));
             if (result.status === 'canceled') return;
             reload();
             store.refreshTree();

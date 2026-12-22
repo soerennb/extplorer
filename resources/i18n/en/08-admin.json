@@ -272,5 +272,12 @@
     "admin_users_reset_2fa_title": "Turn off two-factor sign-in?",
     "admin_users_reset_2fa_text": "Afterwards the password alone is enough to sign in as {name}. Open sessions end and WebDAV app passwords are revoked. First make sure that the request really comes from this person.",
     "admin_users_reset_2fa_confirm": "Turn off",
-    "admin_users_reset_2fa_done": "Two-factor sign-in is off for {name}."
+    "admin_users_reset_2fa_done": "Two-factor sign-in is off for {name}.",
+    "admin_own_account_title": "Saved. Please sign in again.",
+    "admin_own_account_text": "This change affects your own account, so all its sessions have ended.",
+    "email_failed_connection": "The mail server could not be reached. Check the server name and the port.",
+    "email_failed_encryption": "The encrypted connection to the mail server failed. Check the encryption setting, the port and the certificate of the server.",
+    "email_failed_login": "The mail server rejected the sign-in. Check the user name and the password.",
+    "email_failed_address": "The mail server refused the sender or recipient address.",
+    "admin_users_email_hint": "Optional. For replies to sent files and for notifications."
 }

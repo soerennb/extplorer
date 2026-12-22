@@ -85,6 +85,8 @@ async function completeRequiredPasswordChange(page) {
 }
 
 async function restoreInitialPassword(page) {
+  // The current password is not accepted as a new one.
+  if (password === initialPassword) return;
   await page.getByTestId("user-menu").click();
   await page.locator(".dropdown-menu.show a.dropdown-item").first().click();
   await page.locator("#profile-tab-security").click();
@@ -521,8 +523,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   );
   await page.locator('button[title="Paste"]').click();
   await copyResponse;
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await expect(page.locator(".swal2-toast")).toContainText("Copied!");
+  await expect(page.getByTestId("undo-bar")).toContainText("Copied!");
   await expect(fileItem(page, sourceName)).toBeVisible();
 
   await fileItem(page, sourceName).dblclick();

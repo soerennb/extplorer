@@ -123,12 +123,18 @@ const AppDialogs = (() => {
      * Ask what to do with an existing entry. `choice` is replace, keep_both or skip, and null when the user cancels.
      * Keeping both is the default because it never loses data.
      */
-    const askConflict = async ({ title, text, replaceNote, keepBothText, single = false }) => {
+    const describeEntry = (label, entry) => {
+        const facts = [entry.type === 'dir' ? i18n.t('conflict_folder') : formatBytes(Number(entry.size) || 0, i18n.locale), entry.mtime ? i18n.formatDate(entry.mtime) : ''];
+        return `<dt class="col-4">${escapeHtml(label)}</dt><dd class="col-8 mb-1">${escapeHtml(facts.filter(Boolean).join(' · '))}</dd>`;
+    };
+    const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, single = false }) => {
+        const facts = existing?.type && incoming ? `<dl class="row small text-start mb-2" data-testid="conflict-facts">${describeEntry(i18n.t('conflict_existing'), existing)}${describeEntry(i18n.t('conflict_new'), incoming)}</dl>` : '';
+        const notes = [replaceNote, existing?.type === 'dir' ? i18n.t('conflict_replace_folder') : ''];
         let all = false;
         const result = await Swal.fire({
             icon: 'warning',
             title: title || i18n.t('conflict_title'),
-            text: `${text} ${replaceNote}`,
+            html: `<p class="mb-2">${escapeHtml(text)}</p>${facts}<p class="small mb-0">${escapeHtml(notes.filter(Boolean).join(' '))}</p>`,
             showCloseButton: true,
             showDenyButton: hasPermission('delete'),
             showCancelButton: true,
@@ -151,17 +157,21 @@ const AppDialogs = (() => {
      */
     const conflictHandler = (options = {}) => {
         let remembered = null;
-        return async ({ name, path, permanent = false }, send) => {
+        return async ({ name, path, permanent = false, incoming }, send) => {
+            let existing;
             try {
                 return await send(['replace', 'keep_both'].includes(remembered) ? remembered : 'fail');
             } catch (error) {
                 if (error.code !== 'target_exists') throw error;
+                existing = error.details;
             }
             let choice = remembered;
             if (!choice) {
                 const answer = await askConflict({
                     text: i18n.t('conflict_text', { name, path: '/' + (path || '') }),
                     replaceNote: i18n.t(permanent ? 'conflict_replace_permanent' : 'conflict_replace_trash'),
+                    existing,
+                    incoming,
                     ...options
                 });
                 choice = answer.choice;

@@ -229,6 +229,7 @@ class AuthFilter implements FilterInterface
                     'status' => 'error',
                     'code' => 'password_change_required',
                     'message' => 'Password change is required before continuing.',
+                    'message_key' => 'password_change_required_api',
                 ]);
         }
 

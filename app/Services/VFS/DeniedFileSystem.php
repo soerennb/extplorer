@@ -90,7 +90,7 @@ final class DeniedFileSystem implements IFileSystem
         return $this->deny();
     }
 
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true): bool
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool
     {
         return $this->deny();
     }

@@ -110,7 +110,8 @@ body, html { height: 100%; overflow: hidden; }
     bottom: calc(100% + 0.75rem);
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1035;
+    /* Below open menus (1000), which may reach down to it. */
+    z-index: 990;
     display: flex;
     align-items: center;
     gap: 0.5rem;

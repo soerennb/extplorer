@@ -135,6 +135,23 @@ const AdminUsers = {
                         </div>
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label small" for="adminUserEmail">{{ t('email_address') }}</label>
+                        <input
+                            id="adminUserEmail"
+                            type="email"
+                            maxlength="254"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': fieldErrors.email }"
+                            :aria-invalid="fieldErrors.email ? 'true' : 'false'"
+                            :aria-describedby="fieldErrors.email ? 'adminUserEmailError' : 'adminUserEmailHint'"
+                            v-model="editingUser.email"
+                            autocomplete="off"
+                            @input="clearFieldError('email')"
+                        >
+                        <div v-if="fieldErrors.email" id="adminUserEmailError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.email }}</div>
+                        <div v-else id="adminUserEmailHint" class="form-text">{{ t('admin_users_email_hint') }}</div>
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label small" for="adminUserHome">
                             {{ t('admin_users_field_home', 'Home Dir') }} <span class="text-danger" aria-hidden="true">*</span>
                         </label>
@@ -251,7 +268,7 @@ const AdminUsers = {
             isNew: false,
             isSavingUser: false,
             formError: null,
-            fieldErrors: { username: '', password: '', home_dir: '' },
+            fieldErrors: { username: '', password: '', email: '', home_dir: '' },
             passwordVisible: false,
             effectivePermissions: { username: null, perms: [], loading: false },
             currentUsername: window.username
@@ -350,11 +367,12 @@ const AdminUsers = {
             if (!(await this.confirmDiscard())) return;
             this.isNew = true;
             this.formError = null;
-            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.fieldErrors = { username: '', password: '', email: '', home_dir: '' };
             this.passwordVisible = false;
             this.openForm({
                 username: '',
                 password: '',
+                email: '',
                 role: 'user',
                 home_dir: '',
                 groups: [],
@@ -367,11 +385,12 @@ const AdminUsers = {
             if (!(await this.confirmDiscard())) return;
             this.isNew = false;
             this.formError = null;
-            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.fieldErrors = { username: '', password: '', email: '', home_dir: '' };
             this.passwordVisible = false;
             this.openForm({
                 ...user,
                 password: '',
+                email: user.email || '',
                 groups: [...(user.groups || [])],
                 allowed_extensions: user.allowed_extensions || '',
                 blocked_extensions: user.blocked_extensions || ''
@@ -382,14 +401,14 @@ const AdminUsers = {
             await this.closeForm();
             if (this.editingUser) return;
             this.formError = null;
-            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.fieldErrors = { username: '', password: '', email: '', home_dir: '' };
             this.passwordVisible = false;
             this.effectivePermissions = { username: null, perms: [], loading: false };
         },
         async saveUser() {
             if (!this.editingUser) return;
             this.formError = null;
-            const errors = { username: '', password: '', home_dir: '' };
+            const errors = { username: '', password: '', email: '', home_dir: '' };
             const username = String(this.editingUser.username || '').trim();
             const password = String(this.editingUser.password || '');
             const homeDir = String(this.editingUser.home_dir ?? '').trim();
@@ -406,10 +425,14 @@ const AdminUsers = {
             if ((this.isNew || this.editingUser.home_dir !== undefined) && !homeDir) {
                 errors.home_dir = this.t('admin_users_home_required', 'Home directory is required.');
             }
+            this.editingUser.email = String(this.editingUser.email || '').trim();
+            if (this.editingUser.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.editingUser.email)) {
+                errors.email = this.t('transfer_invalid_email');
+            }
             this.fieldErrors = errors;
-            if (errors.username || errors.password || errors.home_dir) {
+            if (Object.values(errors).some(Boolean)) {
                 this.formError = null;
-                const firstInvalid = errors.username ? 'adminUserUsername' : (errors.password ? 'adminUserPassword' : 'adminUserHome');
+                const firstInvalid = errors.username ? 'adminUserUsername' : (errors.password ? 'adminUserPassword' : (errors.email ? 'adminUserEmail' : 'adminUserHome'));
                 this.$nextTick(() => {
                     const el = document.getElementById(firstInvalid);
                     if (el && typeof el.focus === 'function') el.focus();
@@ -432,17 +455,16 @@ const AdminUsers = {
                         delete payload.role;
                         delete payload.groups;
                     }
-                    await Api.put('users/' + this.editingUser.username, payload);
+                    if (await this.signInAgain(await Api.put('users/' + this.editingUser.username, payload))) return;
                 }
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_saved', 'User saved.'));
                 this.editingUser = null;
                 this.formError = null;
-                this.fieldErrors = { username: '', password: '', home_dir: '' };
+                this.fieldErrors = { username: '', password: '', email: '', home_dir: '' };
             } catch (e) {
-                this.formError = e.message;
-                this.error = e.message;
-                this.toastError(this.t('admin_users_save_failed', 'Failed to save user.'));
+                if (!e.cancelled) this.formError = e.message;
+                this.reportFailure(e, this.t('admin_users_save_failed', 'Failed to save user.'));
             } finally {
                 this.isSavingUser = false;
             }
@@ -460,7 +482,7 @@ const AdminUsers = {
                 if (this.editingUser?.username === name) this.editingUser['2fa_enabled'] = false;
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_reset_2fa_done', 'Two-factor sign-in is off for {name}.', { name }));
-            } catch (e) { this.formError = e.message; }
+            } catch (e) { if (!e.cancelled) this.formError = e.message; }
         },
         async deleteUser(user) {
             const confirmed = await this.confirmDanger(
@@ -469,13 +491,14 @@ const AdminUsers = {
                 this.t('admin_users_delete_confirm', 'Delete account')
             );
             if (!confirmed) return;
+            this.error = null;
             try {
                 await Api.delete('users/' + user.username);
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_deleted', 'User deleted.'));
+                this.restoreFocus();
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_users_delete_failed', 'Failed to delete user.'));
+                this.reportFailure(e, this.t('admin_users_delete_failed', 'Failed to delete user.'));
             }
         },
         async loadEffectivePermissions(username) {

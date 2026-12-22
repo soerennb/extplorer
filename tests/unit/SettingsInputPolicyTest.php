@@ -21,6 +21,22 @@ final class SettingsInputPolicyTest extends CIUnitTestCase
         $this->assertSame(['jpg', 'txt'], $result['share_upload_allowed_extensions']);
     }
 
+    public function testNewMountRootsMustBeExistingAbsoluteFolders(): void
+    {
+        $policy = new SettingsInputPolicy();
+        $current = ['mount_root_allowlist' => ['/not/connected/now']];
+        $this->assertSame(['/not/connected/now', sys_get_temp_dir()],
+            $policy->normalize(['mount_root_allowlist_text' => "/not/connected/now\n" . sys_get_temp_dir()], $current)['mount_root_allowlist']);
+        foreach (['srv/data', '/does/not/exist', '../tmp'] as $path) {
+            try {
+                $policy->normalize(['mount_root_allowlist_text' => $path], $current);
+                $this->fail($path . ' must be rejected.');
+            } catch (\App\Services\SettingsValidationException $exception) {
+                $this->assertSame(['key' => 'error_mount_root_invalid', 'params' => ['path' => $path]], \App\Services\ApiErrorCatalog::identify($exception->getMessage()));
+            }
+        }
+    }
+
     public function testChangingMaximumCannotInvalidateTheExistingDefault(): void
     {
         $this->expectException(SettingsValidationException::class);

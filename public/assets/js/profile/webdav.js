@@ -34,6 +34,7 @@ function useProfileWebDav(t, copyText) {
             webDavLabel.value = '';
             await loadWebDavCredentials();
         } catch (e) {
+            if (e.cancelled) return;
             webDavMessage.type = 'error';
             webDavMessage.text = e.message || (t('webdav_create_failed') || 'Failed to create WebDAV credential.');
         } finally {
@@ -56,6 +57,7 @@ function useProfileWebDav(t, copyText) {
             webDavMessage.type = 'success';
             webDavMessage.text = i18n.t('webdav_revoked', { name: label });
         } catch (e) {
+            if (e.cancelled) return;
             webDavMessage.type = 'error';
             webDavMessage.text = e.message || (t('webdav_delete_failed') || 'Failed to revoke WebDAV credential.');
         } finally {

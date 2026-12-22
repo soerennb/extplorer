@@ -72,5 +72,8 @@
     "transfer_email_failures_prefix": "Der Transfer-Link wurde erstellt, aber einige E-Mails konnten nicht gesendet werden: ",
     "transfer_from_server": "Vom Server",
     "transfer_internal_file": "Intern",
-    "transfer_remove_file": "Datei entfernen: {name}"
+    "transfer_remove_file": "Datei entfernen: {name}",
+    "transfer_notify_download": "Per E-Mail benachrichtigen, wenn die Dateien heruntergeladen werden",
+    "transfer_sender_hint": "Antworten und Benachrichtigungen gehen an {email}.",
+    "transfer_no_sender_email": "Tragen Sie im Profil Ihre E-Mail-Adresse ein, um Antworten und Download-Benachrichtigungen zu erhalten."
 }

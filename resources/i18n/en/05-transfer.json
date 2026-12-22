@@ -72,5 +72,8 @@
     "transfer_email_failures_prefix": "The transfer link was created, but some emails failed: ",
     "transfer_from_server": "From server",
     "transfer_internal_file": "Internal",
-    "transfer_remove_file": "Remove file: {name}"
+    "transfer_remove_file": "Remove file: {name}",
+    "transfer_notify_download": "Email me when the files are downloaded",
+    "transfer_sender_hint": "Replies and notifications go to {email}.",
+    "transfer_no_sender_email": "Add your email address in your profile to receive replies and download notifications."
 }

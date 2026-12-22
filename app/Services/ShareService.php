@@ -318,7 +318,7 @@ class ShareService
     {
         $fields = [
             'hash', 'path', 'type', 'created_at', 'expires_at', 'mode',
-            'downloads', 'source', 'is_transfer', 'file_count', 'total_size',
+            'downloads', 'source', 'is_transfer', 'subject', 'file_count', 'total_size',
         ];
         $view = [];
         foreach ($fields as $field) {

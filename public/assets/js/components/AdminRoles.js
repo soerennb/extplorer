@@ -302,10 +302,12 @@ const AdminRoles = {
                 return;
             }
             this.formError = null;
+            this.error = null;
             this.isSavingRole = true;
             try {
                 const perms = [...this.editingRole.perms];
-                await Api.post('roles', { name, permissions: perms, create: !this.editingRole.isEdit });
+                const response = await Api.post('roles', { name, permissions: perms, create: !this.editingRole.isEdit });
+                if (await this.signInAgain(response)) return;
                 await this.loadRoles();
                 this.editingRole = null;
                 this.error = null;
@@ -316,13 +318,13 @@ const AdminRoles = {
                     this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                     return;
                 }
-                this.error = e.message;
-                this.toastError(this.t('admin_roles_save_failed', 'Failed to save role.'));
+                this.reportFailure(e, this.t('admin_roles_save_failed', 'Failed to save role.'));
             } finally {
                 this.isSavingRole = false;
             }
         },
         async deleteRole(name) {
+            this.error = null;
             try {
                 const usage = await Api.get(`roles/${encodeURIComponent(name)}/usage`);
                 this.usageByRole[name] = usage;
@@ -368,9 +370,9 @@ const AdminRoles = {
                 await Api.delete('roles/' + name);
                 await this.loadRoles();
                 this.toastSuccess(this.t('admin_roles_deleted', 'Role deleted.'));
+                this.restoreFocus();
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_roles_delete_failed', 'Failed to delete role.'));
+                this.reportFailure(e, this.t('admin_roles_delete_failed', 'Failed to delete role.'));
             }
         }
     }

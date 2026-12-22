@@ -605,7 +605,8 @@ return function render(_ctx, _cache) {
                         onProgress: (fraction) => { item.progress = Math.min(99, Math.round(fraction * 100)); }
                     });
                     const payload = conflictMode.value === 'ask'
-                        ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: true }, send)
+                        ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: store.capabilities?.trash === false,
+                            incoming: { type: 'file', size: item.file.size, mtime: Math.floor(item.file.lastModified / 1000) } }, send)
                         : await send(conflictMode.value);
                     if (payload.status === 'canceled') throw new DOMException('Upload canceled', 'AbortError');
                     item.progress = 100;
