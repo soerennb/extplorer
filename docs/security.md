@@ -67,9 +67,24 @@ source checks run in Quality. The normal browser smoke verifies the reported
 extensionless-upload/chmod/mail attack. `tests/integration/mail/run.sh` tests
 real operator-owned Sendmail execution without a network, including shell
 quoting and refusal of a PHP-owned executable. Remote-protocol tests run with
-disposable FTP/FTPS/SFTP servers; strict mode refuses legacy FTPS because PHP's
-FTP extension does not authenticate the actual login connection. A successful
-TLS preflight on another connection cannot replace that check.
+disposable FTP/FTPS/SFTP servers; the unit suite adds a hostile
+FTPS server with untrusted, mismatched and swapped certificates, a missing TLS
+offer, passive-address redirects and endless responses.
+
+`node tests/security/http-fuzz.cjs [seconds] [seed]` starts a disposable instance
+and lets two tenants run random operation sequences with hostile paths, wrong
+types, damaged archives and images, public shares and parallel anonymous
+uploads. It fails on server errors, disclosed content of another tenant or from
+outside the storage, changed outside files and exceeded share limits. A failure
+prints the seed; with two parallel tenants the order of requests can still
+differ between runs. The weekly security workflow runs it for two minutes.
+
+`LocalAdapterRaceTest` replaces managed folders with symbolic links while
+operations run. Reads, writes, copies and deletions of the local adapter detect
+the swap. Moves between folders protect only the receiving folder, and
+downloads, thumbnails, permission changes and archives still open files by path
+after the check. Exploiting that window requires write access to the storage
+outside the application. Do not give untrusted local accounts such access.
 
 Run `sh scripts/security-source.sh` for pinned Semgrep and reviewed local PHP
 and JavaScript rules. The rule fixtures test positive and negative matches.

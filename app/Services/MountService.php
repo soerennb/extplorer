@@ -578,8 +578,7 @@ class MountService
                 $type,
                 $host,
                 $port,
-                (string)($config['host_key_fingerprint'] ?? ''),
-                $type === 'ftps'
+                (string)($config['host_key_fingerprint'] ?? '')
             );
             $config['pass'] = $encryptedPass;
             $config['private_key'] = $encryptedPrivateKey;

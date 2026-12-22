@@ -10,7 +10,7 @@ use RuntimeException;
  *
  * Allowlist entries are exact endpoint URIs, one per line, for example:
  *   sftp://files.example.com:22
- *   ftps://ftp.example.com:990
+ *   ftps://ftp.example.com:21
  */
 final class RemoteEndpointPolicy
 {
@@ -46,15 +46,14 @@ final class RemoteEndpointPolicy
         string $protocol,
         string $host,
         int $port,
-        string $fingerprint = '',
-        bool $tlsVerified = false
+        string $fingerprint = ''
     ): array
     {
         $requestedProtocol = strtolower(trim($protocol));
         $requestedHost = $this->normalizeHost($host);
 
         try {
-            return $this->authorizeEndpoint($requestedProtocol, $requestedHost, $port, $fingerprint, $tlsVerified);
+            return $this->authorizeEndpoint($requestedProtocol, $requestedHost, $port, $fingerprint);
         } catch (\Throwable $exception) {
             LogService::log(
                 'Remote Endpoint Denied',
@@ -66,7 +65,7 @@ final class RemoteEndpointPolicy
     }
 
     /** @return array{protocol: string, host: string, connect_host: string, port: int} */
-    private function authorizeEndpoint(string $protocol, string $host, int $port, string $fingerprint, bool $tlsVerified): array
+    private function authorizeEndpoint(string $protocol, string $host, int $port, string $fingerprint): array
     {
         if ($protocol === 'ssh2') {
             $protocol = 'sftp';
@@ -81,7 +80,6 @@ final class RemoteEndpointPolicy
 
         (new RemoteSecurityPolicy())->assertProtocolAllowed($protocol, [
             'host_key_fingerprint' => $fingerprint,
-            'tls_verified' => $tlsVerified,
         ]);
 
         if (!$this->endpointIsAllowlisted($protocol, $host, $port)) {

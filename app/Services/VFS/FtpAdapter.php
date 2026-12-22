@@ -5,12 +5,13 @@ namespace App\Services\VFS;
 use App\Services\AccountFilePolicy;
 use App\Services\FileNamePolicy;
 use App\Services\RemoteEndpointPolicy;
+use App\Services\RemoteSecurityPolicy;
 use App\Services\ResourcePolicy;
 use Exception;
 
 class FtpAdapter implements IFileSystem, StreamWritableFileSystem
 {
-    private $conn;
+    private FtpTransport $transport;
     private string $root;
     private bool $secure;
 
@@ -24,55 +25,16 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         string $tlsSpkiPin = ''
     )
     {
-        if (!$secure && !function_exists('ftp_connect')) {
-            throw new Exception("FTP extension not installed");
-        }
-        if ($secure && !function_exists('ftp_ssl_connect')) {
-            throw new Exception("FTPS is not available on this server");
-        }
         $this->secure = $secure;
         $this->root = RemotePathPolicy::normalizeRoot($root);
 
-        $endpoint = (new RemoteEndpointPolicy())->authorize($secure ? 'ftps' : 'ftp', $host, $port, '', $secure);
-        if ($secure) {
-            (new \App\Services\RemoteSecurityPolicy())->verifyFtpsCertificate(
-                $endpoint['host'],
-                $endpoint['connect_host'],
-                $port,
-                ['spki_pin' => $tlsSpkiPin]
-            );
-        }
-
-        $connectHost = $endpoint['connect_host'];
-        $timeout = (new ResourcePolicy())->remoteTimeoutSeconds();
-        $this->conn = $secure
-            ? ftp_ssl_connect($connectHost, $port, $timeout)
-            : ftp_connect($connectHost, $port, $timeout);
-        if (!$this->conn) throw new Exception("Could not connect to FTP host: $host");
-
-        if (defined('FTP_TIMEOUT_SEC')) {
-            ftp_set_option($this->conn, FTP_TIMEOUT_SEC, $timeout);
-        }
-        // An allowlisted FTP server must not redirect the data connection to
-        // loopback, metadata services or another unapproved PASV address.
-        if (!ftp_set_option($this->conn, FTP_USEPASVADDRESS, false)) {
-            throw new Exception(lang('Remote.passive_address_denied'));
-        }
-
-        if (!@ftp_login($this->conn, $user, $pass)) {
-            throw new Exception("FTP Login failed for user: $user");
-        }
-
-        if (!ftp_pasv($this->conn, true)) {
-            throw new Exception('Could not enable passive FTP mode.');
-        }
-    }
-
-    public function __destruct()
-    {
-        if ($this->conn) {
-            try { @ftp_close($this->conn); } catch (\Throwable) {}
-        }
+        $endpoint = (new RemoteEndpointPolicy())->authorize($secure ? 'ftps' : 'ftp', $host, $port);
+        $policy = new ResourcePolicy();
+        $this->transport = $secure
+            ? new CurlFtpsTransport($endpoint['host'], $endpoint['connect_host'], $port, $user, $pass, $policy->remoteTimeoutSeconds(),
+                $policy->maxDirectoryEntries(), (new RemoteSecurityPolicy())->requireTlsSpkiPin($tlsSpkiPin),
+                trim((string)(getenv('EXTPLORER_FTPS_CA_FILE') ?: '')))
+            : new NativeFtpTransport($host, $endpoint['connect_host'], $port, $user, $pass, $policy->remoteTimeoutSeconds());
     }
 
     private function resolvePath(string $path): string
@@ -95,8 +57,8 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
     {
         $budget = (new ResourcePolicy())->startOperation();
         $fullPath = $this->resolvePath($path);
-        $raw = ftp_rawlist($this->conn, $fullPath);
-        if ($raw === false) return [];
+        $raw = $this->transport->listLines($fullPath);
+        if ($raw === null) return [];
         (new ResourcePolicy())->assertDirectoryEntries(count($raw));
 
         $results = [];
@@ -157,17 +119,10 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
 
     private function download(string $path, int $limit)
     {
-        $this->assertRemoteSize($path, $limit);
         $temp = tmpfile();
         if ($temp === false) throw new Exception('Unable to allocate FTP download stream.');
         try {
-            if (!ftp_fget($this->conn, $temp, $this->resolvePath($path), FTP_BINARY)) {
-                throw new Exception("Could not open FTP file: {$path}");
-            }
-            $stats = fstat($temp);
-            if ($stats === false || (int)$stats['size'] > $limit) {
-                throw new Exception('Remote file exceeds the configured resource limit.');
-            }
+            $this->transport->download($this->resolvePath($path), $temp, $limit);
             rewind($temp);
             return $temp;
         } catch (\Throwable $error) {
@@ -195,15 +150,17 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         $temporary = ($directory === '.' ? '' : $directory . '/') . '.extplorer-write-' . bin2hex(random_bytes(16));
         $buffer = tmpfile();
         if ($buffer === false) throw new Exception('Unable to stage remote write.');
+        $activated = false;
         try {
             (new ResourcePolicy())->copyStream($source, $buffer);
-            rewind($buffer);
-            if (!ftp_fput($this->conn, $this->remotePath($temporary), $buffer, FTP_BINARY)) throw new Exception('Unable to write remote staging file.');
-            if (!ftp_rename($this->conn, $this->remotePath($temporary), $this->remotePath($relative))) throw new Exception('Remote server could not activate the staged file.');
-            return true;
+            if (!$this->transport->upload($this->remotePath($temporary), $buffer)) throw new Exception('Unable to write remote staging file.');
+            if (!$this->transport->rename($this->remotePath($temporary), $this->remotePath($relative))) throw new Exception('Remote server could not activate the staged file.');
+            return $activated = true;
         } finally {
             fclose($buffer);
-            @ftp_delete($this->conn, $this->remotePath($temporary));
+            if (!$activated) {
+                try { $this->transport->delete($this->remotePath($temporary)); } catch (\Throwable) {}
+            }
         }
     }
 
@@ -217,23 +174,23 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         $budget->tick();
         $metadata = $this->getMetadata($path);
         if ($metadata === null) return false;
-        if ($metadata['type'] !== 'dir') return ftp_delete($this->conn, $this->remotePath($path));
+        if ($metadata['type'] !== 'dir') return $this->transport->delete($this->remotePath($path));
         foreach ($this->listDirectory($path) as $item) {
             if (!$this->deleteTree($item['path'], $budget)) return false;
         }
-        return ftp_rmdir($this->conn, $this->remotePath($path));
+        return $this->transport->removeDirectory($this->remotePath($path));
     }
 
     public function createDirectory(string $path): bool
     {
         $this->assertWritableTarget($path);
-        return (bool)@ftp_mkdir($this->conn, $this->resolvePath($path));
+        return $this->transport->createDirectory($this->resolvePath($path));
     }
 
     public function rename(string $from, string $to): bool
     {
         $this->assertWritableTarget($to);
-        return ftp_rename($this->conn, $this->remotePath($from), $this->remotePath($to));
+        return $this->transport->rename($this->remotePath($from), $this->remotePath($to));
     }
 
     public function move(string $from, string $to): bool
@@ -295,14 +252,6 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         return RemotePathPolicy::normalizeRelative($path);
     }
 
-    private function assertRemoteSize(string $path, int $limit): void
-    {
-        $size = @ftp_size($this->conn, $this->resolvePath($path));
-        if ($size >= 0 && $size > $limit) {
-            throw new Exception('Remote file exceeds the configured resource limit.');
-        }
-    }
-
     private function assertWritableTarget(string $path): void
     {
         $normalized = trim(str_replace('\\', '/', $path), '/');
@@ -327,7 +276,7 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
     public function chmod(string $path, int $mode, bool $recursive = false): bool
     {
         if ($recursive) throw new Exception("Recursive chmod not supported on FTP");
-        return (bool)ftp_chmod($this->conn, $mode, $this->remotePath($path));
+        return $this->transport->chmod($this->remotePath($path), $mode);
     }
 
     public function chown(string $path, $user, $group, bool $recursive = false): bool

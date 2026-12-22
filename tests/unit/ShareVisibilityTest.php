@@ -64,6 +64,22 @@ final class ShareVisibilityTest extends CIUnitTestCase
         $this->assertNotContains('.notes', $names);
     }
 
+    public function testEmptyMissingAndUnsafeSharedFoldersAreHandled(): void
+    {
+        mkdir($this->box . '/empty');
+        $empty = (new ShareService())->createShare('Home/box/empty', 'olga')['hash'];
+        $this->assertSame(200, $this->controller([])->download($empty)->getStatusCode());
+
+        $whole = (new ShareService())->createShare('Home/box', 'olga')['hash'];
+        symlink(sys_get_temp_dir(), $this->box . '/link');
+        $this->assertSame(422, $this->controller([])->download($whole)->getStatusCode());
+        $this->assertSame(404, $this->controller(['path' => "a\0b"])->download($whole)->getStatusCode());
+
+        rmdir($this->box . '/empty');
+        $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
+        $this->controller([])->download($empty);
+    }
+
     public function testFolderArchiveOmitsHiddenEntries(): void
     {
         $zipPath = config('Storage')->cache . '/visibility-test.zip';
