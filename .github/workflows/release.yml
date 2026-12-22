@@ -136,32 +136,11 @@ jobs:
       - name: Ensure Ace assets
         run: bash ./scripts/ensure-ace-assets.sh
 
-      - name: Create archive
-        run: |
-          VERSION="$APP_VERSION"
-          mkdir -p release/writable/cache/thumbs release/writable/cache/dav
-          mkdir -p release/writable/config
-          mkdir -p release/writable/logs
-          mkdir -p release/writable/session
-          mkdir -p release/writable/uploads/temp release/writable/uploads/shares release/writable/uploads/chunks
-          mkdir -p release/writable/file_manager_root
-          mkdir -p release/writable/shared
-          mkdir -p release/writable/trash
-          mkdir -p release/writable/versions release/writable/runtime release/writable/backups
-          cp writable/.htaccess writable/index.html release/writable/
-          cp -r app release/
-          cp -r public release/
-          cp -r vendor release/
-          cp -r examples release/
-          mkdir -p release/docs
-          cp docs/authentication.md release/docs/
-          cp LICENSE.md README.md spark .htaccess nginx.conf.example release/
-          cd release && zip -r "../eXtplorer-${VERSION}-release.zip" .
+      - name: Create and verify archive
+        run: bash scripts/build-release-archive.sh "eXtplorer-${APP_VERSION}-release.zip"
 
-      - name: Verify archive and create checksum
+      - name: Create checksum
         run: |
-          unzip -t "eXtplorer-${GITHUB_REF_NAME#v}-release.zip"
-          php scripts/check-release-i18n.php "eXtplorer-${GITHUB_REF_NAME#v}-release.zip"
           sha256sum "eXtplorer-${GITHUB_REF_NAME#v}-release.zip" > "eXtplorer-${GITHUB_REF_NAME#v}-release.zip.sha256"
 
       - name: Setup Node.js for native archive routing verification

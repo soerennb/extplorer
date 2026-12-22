@@ -229,6 +229,60 @@ jobs:
       - name: Verify OIDC and website login, lifecycle events, provider logout and HTTPS WebDAV
         run: node tests/e2e/external-auth.cjs
 
+  native-archive:
+    name: Native archive routing and upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5"
+          extensions: zip, json, gd, ftp, intl, mbstring, curl
+          tools: composer:2.11.4
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      # Same script and checks as the Release workflow, so that a stale check
+      # fails here instead of after the version tag has been pushed.
+      - name: Build the release archive
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          bash scripts/ensure-ace-assets.sh
+          bash scripts/build-release-archive.sh native-release.zip
+
+      - name: Verify all four native archive URL layouts
+        run: |
+          npm ci
+          npm run e2e:install
+          node tests/e2e/native-routing.cjs native-release.zip
+
+      - name: Verify upgrades from the published v3.1.1 and v3.1.4 ZIPs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v3.1.1 --repo "$GITHUB_REPOSITORY" --pattern eXtplorer-3.1.1-release.zip --dir baseline
+          gh release download v3.1.4 --repo "$GITHUB_REPOSITORY" --pattern eXtplorer-3.1.4-release.zip --dir baseline
+          node tests/e2e/release-upgrade.cjs baseline/eXtplorer-3.1.1-release.zip native-release.zip
+          node tests/e2e/release-upgrade.cjs baseline/eXtplorer-3.1.4-release.zip native-release.zip --baseline tests/release/baseline-3.1.4.json --output build/release-upgrade-3.1.4-results.json
+
+      - name: Upload routing failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-archive-diagnostics
+          path: build/native-routing-failure.png
+          if-no-files-found: ignore
+          retention-days: 7
+
   frontend:
     name: Frontend build and CSP source checks
     runs-on: ubuntu-latest
