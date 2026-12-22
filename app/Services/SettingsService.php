@@ -51,6 +51,12 @@ class SettingsService
         return $settings[$key] ?? $default;
     }
 
+    /** @return list<string> every setting the application knows */
+    public function knownKeys(): array
+    {
+        return array_keys($this->getDefaultSettings());
+    }
+
     private function getDefaultSettings(): array
     {
         return [

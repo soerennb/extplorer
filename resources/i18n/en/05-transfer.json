@@ -69,5 +69,10 @@
     "transfer_email_configure": "Configure email delivery",
     "transfer_email_unavailable": "File sending is unavailable until email delivery is configured and tested.",
     "transfer_email_admin_required": "Ask an administrator to configure and test email delivery before sending files.",
-    "transfer_email_test_required": "Save the email settings and send a successful test email before sending files."
+    "transfer_email_test_required": "Save the email settings and send a successful test email before sending files.",
+    "transfer_require_recipient": "Please enter at least one valid recipient email.",
+    "transfer_email_failures_prefix": "The transfer link was created, but some emails failed: ",
+    "transfer_from_server": "From server",
+    "transfer_internal_file": "Internal",
+    "transfer_remove_file": "Remove file: {name}"
 }

@@ -69,5 +69,10 @@
     "transfer_email_configure": "Configurer l’envoi d’e-mails",
     "transfer_email_unavailable": "L’envoi de fichiers est indisponible tant que l’envoi d’e-mails n’est pas configuré et testé.",
     "transfer_email_admin_required": "Demandez à un administrateur de configurer et tester l’envoi d’e-mails avant d’envoyer des fichiers.",
-    "transfer_email_test_required": "Enregistrez les paramètres e-mail et envoyez un e-mail de test réussi avant d’envoyer des fichiers."
+    "transfer_email_test_required": "Enregistrez les paramètres e-mail et envoyez un e-mail de test réussi avant d’envoyer des fichiers.",
+    "transfer_require_recipient": "Veuillez saisir au moins une adresse e-mail valide.",
+    "transfer_email_failures_prefix": "Le lien de transfert a été créé, mais certains e-mails ont échoué : ",
+    "transfer_from_server": "Depuis le serveur",
+    "transfer_internal_file": "Interne",
+    "transfer_remove_file": "Retirer le fichier : {name}"
 }

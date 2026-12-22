@@ -4,6 +4,22 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- API endpoints reject JSON fields of the wrong type with a clear `422` error, and unknown settings are no longer stored.
+
+### Added
+
+- Phones show the size and date of each item below its name in list view, and the arrow that opens a folder sits at the right edge.
+
+### Changed
+
+- The bundled Nginx and Apache configurations compress scripts, styles and translations and let browsers cache versioned assets for a year. Update your own Nginx configuration from `nginx.conf.example`; it now contains a `map` block that belongs in the `http` context.
+
+### Fixed
+
+- Upload shares, the transfer dialog and the version history showed some texts only in English.
+
 ## [3.2.4] - 2026-12-22
 
 This release contains all changes prepared for 3.2.3, which was tagged but not published.

@@ -110,6 +110,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'content'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $content = $json->content ?? null;
 
@@ -159,6 +160,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'version_id'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $versionId = $json->version_id ?? null;
 
@@ -181,6 +183,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('delete')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path'])) !== null) return $invalid;
         $path = $json->path ?? null;
 
         if (!$path) return $this->fail('Path required');
@@ -227,6 +230,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('delete')) return $this->failForbidden(); // Restore implies write/delete permission
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['id'])) !== null) return $invalid;
         $id = $json->id ?? null;
 
         if (!$id) return $this->fail('ID required');
@@ -246,6 +250,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('delete')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['id'])) !== null) return $invalid;
         $id = $json->id ?? null;
 
         if (!$id) return $this->fail('ID required');
@@ -279,6 +284,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path'])) !== null) return $invalid;
         $path = $json->path ?? null;
 
         if (!$path) return $this->fail('Path required');
@@ -298,6 +304,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('write') || !can('rename')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['from', 'to'])) !== null) return $invalid;
         $from = $json->from ?? null;
         $to = $json->to ?? null;
 
@@ -320,6 +327,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['from', 'to'])) !== null) return $invalid;
         $from = $json->from ?? null;
         $to = $json->to ?? null;
 
@@ -393,6 +401,7 @@ trait ApiFileOperationsTrait
     {
         if (!can('admin_users')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'user', 'group'], ['paths'])) !== null) return $invalid;
         $paths = $json->paths ?? [$json->path ?? null];
         $user = $json->user ?? null;
         $group = $json->group ?? null;

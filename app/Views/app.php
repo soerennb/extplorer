@@ -6,9 +6,9 @@
     <meta name="description" content="eXtplorer 3 web file manager">
     <title>eXtplorer</title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/sweetalert2.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css?v=' . config('App')->version) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/sweetalert2.min.css?v=' . config('App')->version) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <style <?= csp_style_nonce() ?>>
@@ -1022,10 +1022,10 @@
         window.webdavEnabled = <?= json_encode($webdavEnabled) ?>;
         window.cspStyleNonce = <?= json_encode(service('csp')->getStyleNonce(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
-    <script src="<?= base_url('assets/js/vue.runtime.global.prod.js') ?>"></script>
-    <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
-    <script src="<?= base_url('assets/js/sweetalert2.min.js') ?>"></script>
-    <script src="<?= base_url('assets/js/safe-alerts.js') ?>"></script>
+    <script src="<?= base_url('assets/js/vue.runtime.global.prod.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/bootstrap.bundle.min.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/sweetalert2.min.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/safe-alerts.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/lazy-assets.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-upload-client.js?v=' . config('App')->version) ?>"></script>

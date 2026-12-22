@@ -8,6 +8,7 @@ use App\Services\VFS\VfsFactory;
 abstract class ApiBaseController extends BaseController
 {
     use ApiResponseTrait;
+    use JsonInputTrait;
 
     protected IFileSystem $fs;
 

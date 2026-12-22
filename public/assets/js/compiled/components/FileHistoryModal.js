@@ -30,7 +30,8 @@ const _hoisted_10 = { key: 2 }
 const _hoisted_11 = { class: "small text-muted mb-3" }
 const _hoisted_12 = { class: "table table-sm table-hover small" }
 const _hoisted_13 = { class: "text-end" }
-const _hoisted_14 = ["onClick"]
+const _hoisted_14 = { class: "text-end" }
+const _hoisted_15 = ["onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -68,7 +69,7 @@ return function render(_ctx, _cache) {
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('date')), 1 /* TEXT */),
                           _createElementVNode("th", null, _toDisplayString(t('size')), 1 /* TEXT */),
-                          _cache[3] || (_cache[3] = _createElementVNode("th", { class: "text-end" }, "Action", -1 /* CACHED */))
+                          _createElementVNode("th", _hoisted_13, _toDisplayString(t('action')), 1 /* TEXT */)
                         ])
                       ]),
                       _createElementVNode("tbody", null, [
@@ -76,11 +77,11 @@ return function render(_ctx, _cache) {
                           return (_openBlock(), _createElementBlock("tr", { key: v.id }, [
                             _createElementVNode("td", null, _toDisplayString(v.date), 1 /* TEXT */),
                             _createElementVNode("td", null, _toDisplayString(formatSize(v.size)), 1 /* TEXT */),
-                            _createElementVNode("td", _hoisted_13, [
+                            _createElementVNode("td", _hoisted_14, [
                               _createElementVNode("button", {
                                 class: "btn btn-outline-success btn-sm py-0",
                                 onClick: $event => (restore(v.id))
-                              }, _toDisplayString(t('restore') || 'Restore'), 9 /* TEXT, PROPS */, _hoisted_14)
+                              }, _toDisplayString(t('restore') || 'Restore'), 9 /* TEXT, PROPS */, _hoisted_15)
                             ])
                           ]))
                         }), 128 /* KEYED_FRAGMENT */))

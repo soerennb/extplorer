@@ -70,11 +70,7 @@ const _hoisted_43 = { class: "fw-bold" }
 const _hoisted_44 = { class: "badge bg-secondary" }
 const _hoisted_45 = { class: "list-group list-group-flush overflow-auto transfer-files-list" }
 const _hoisted_46 = ["title"]
-const _hoisted_47 = {
-  key: 0,
-  class: "badge bg-info-subtle text-info-emphasis me-1",
-  title: "From Server"
-}
+const _hoisted_47 = ["title"]
 const _hoisted_48 = ["onClick", "aria-label"]
 const _hoisted_49 = ["onClick"]
 const _hoisted_50 = { class: "col-md-6" }
@@ -356,7 +352,11 @@ return function render(_ctx, _cache) {
                                               class: _normalizeClass([getIcon(f.name), "me-1"])
                                             }, null, 2 /* CLASS */),
                                             (f.path)
-                                              ? (_openBlock(), _createElementBlock("span", _hoisted_47, "Internal"))
+                                              ? (_openBlock(), _createElementBlock("span", {
+                                                  key: 0,
+                                                  class: "badge bg-info-subtle text-info-emphasis me-1",
+                                                  title: t('transfer_from_server', 'From server')
+                                                }, _toDisplayString(t('transfer_internal_file', 'Internal')), 9 /* TEXT, PROPS */, _hoisted_47))
                                               : _createCommentVNode("v-if", true),
                                             _createTextVNode(" " + _toDisplayString(f.name), 1 /* TEXT */)
                                           ], 8 /* PROPS */, _hoisted_46),
@@ -364,7 +364,7 @@ return function render(_ctx, _cache) {
                                             type: "button",
                                             class: "btn btn-link btn-sm p-0 text-danger",
                                             onClick: $event => (removeFile(idx)),
-                                            "aria-label": 'Remove file: ' + f.name
+                                            "aria-label": t('transfer_remove_file', 'Remove file: {name}', { name: f.name })
                                           }, [...(_cache[7] || (_cache[7] = [
                                             _createElementVNode("i", {
                                               class: "ri-close-line",

@@ -6,9 +6,9 @@
     <meta name="description" content="eXtplorer 3 administration console">
     <title>eXtplorer Admin</title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/sweetalert2.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css?v=' . config('App')->version) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/sweetalert2.min.css?v=' . config('App')->version) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <style <?= csp_style_nonce() ?>>
@@ -289,10 +289,10 @@
         window.adminPage = true;
     </script>
 
-    <script src="<?= base_url('assets/js/vue.runtime.global.prod.js') ?>"></script>
-    <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
-    <script src="<?= base_url('assets/js/sweetalert2.min.js') ?>"></script>
-    <script src="<?= base_url('assets/js/safe-alerts.js') ?>"></script>
+    <script src="<?= base_url('assets/js/vue.runtime.global.prod.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/bootstrap.bundle.min.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/sweetalert2.min.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/safe-alerts.js?v=' . config('App')->version) ?>"></script>
     <script <?= csp_script_nonce() ?>>
         (function() {
             if (!window.cspStyleNonce) return;

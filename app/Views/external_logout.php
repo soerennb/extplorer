@@ -9,8 +9,8 @@ if (!isset($logout_request) || !$logout_request instanceof \App\Services\Externa
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= esc(lang('ExternalAuth.logout_title')) ?></title>
-    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
-    <script src="<?= base_url('assets/js/external-logout.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
+    <script src="<?= base_url('assets/js/external-logout.js?v=' . config('App')->version) ?>" defer></script>
 </head>
 <body class="bg-body-tertiary">
     <main class="container py-5">

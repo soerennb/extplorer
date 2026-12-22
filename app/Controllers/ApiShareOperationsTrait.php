@@ -26,6 +26,7 @@ trait ApiShareOperationsTrait
         if (!can('read')) return $this->failForbidden();
 
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'password', 'expires', 'mode'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $password = $json->password ?? null;
         $expires = $json->expires ?? null; // Timestamp or ISO string? Let's assume timestamp from frontend
@@ -94,6 +95,7 @@ trait ApiShareOperationsTrait
         if (!can('read')) return $this->failForbidden();
 
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['hash', 'password', 'expires', 'mode'])) !== null) return $invalid;
         $hash = isset($json->hash) && is_scalar($json->hash) ? (string)$json->hash : null;
         if (!$hash) return $this->fail('Hash required');
 
@@ -169,6 +171,7 @@ trait ApiShareOperationsTrait
         if (!can('read')) return $this->failForbidden();
 
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['hash'])) !== null) return $invalid;
         $hash = isset($json->hash) && is_scalar($json->hash) ? (string)$json->hash : null;
         if (!$hash) return $this->fail('Hash required');
 

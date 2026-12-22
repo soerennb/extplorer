@@ -188,5 +188,8 @@
     "help_concept_permissions": "Les permissions comme 755 contrôlent qui peut lire, écrire ou exécuter un fichier. La boîte de dialogue affiche un aperçu en langage clair.",
     "help_concept_share": "Les liens de partage gardent la même adresse lorsque vous modifiez l’expiration, le mot de passe ou le mode. Arrêter le partage révoque l’accès immédiatement.",
     "help_concept_webdav": "WebDAV permet de connecter eXtplorer à votre gestionnaire de fichiers ou bureau avec un mot de passe d’application depuis votre profil.",
-    "help_concept_trash": "La Corbeille conserve les éléments 30 jours. La restauration les remet dans leur dossier d’origine lorsque possible."
+    "help_concept_trash": "La Corbeille conserve les éléments 30 jours. La restauration les remet dans leur dossier d’origine lorsque possible.",
+    "warning": "Avertissement",
+    "saving": "Enregistrement…",
+    "action": "Action"
 }

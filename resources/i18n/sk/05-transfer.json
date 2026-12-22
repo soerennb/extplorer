@@ -69,5 +69,10 @@
     "transfer_email_configure": "Nastaviť odosielanie e-mailov",
     "transfer_email_unavailable": "Odosielanie súborov nie je dostupné, kým nebude odosielanie e-mailov nastavené a otestované.",
     "transfer_email_admin_required": "Pred odosielaním súborov požiadajte administrátora o nastavenie a otestovanie e-mailov.",
-    "transfer_email_test_required": "Uložte nastavenia e-mailu a pred odoslaním súborov odošlite úspešný testovací e-mail."
+    "transfer_email_test_required": "Uložte nastavenia e-mailu a pred odoslaním súborov odošlite úspešný testovací e-mail.",
+    "transfer_require_recipient": "Zadajte aspoň jednu platnú e-mailovú adresu príjemcu.",
+    "transfer_email_failures_prefix": "Odkaz na prenos bol vytvorený, ale niektoré e-maily sa nepodarilo odoslať: ",
+    "transfer_from_server": "Zo servera",
+    "transfer_internal_file": "Interné",
+    "transfer_remove_file": "Odstrániť súbor: {name}"
 }
