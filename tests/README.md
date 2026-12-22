@@ -116,3 +116,10 @@ Be sure to modify the test case (or create your own) to point to your seed and m
 and include any additional steps to be run before tests in the `setUp()` method.
 See [Testing Your Database](https://codeigniter.com/user_guide/testing/database.html)
 for details.
+
+## Test storage
+
+`tests/bootstrap.php` gives every PHPUnit process its own temporary writable
+directory and removes it afterwards. Tests therefore never change `writable/`,
+and test files can be split over several processes. For parallel runs, add
+`--no-logging` and a separate `--cache-directory` for each process.
