@@ -1,4 +1,11 @@
-# Release 3.2.3 validation
+# Release 3.2.4 validation
+
+Version 3.2.4 replaces 3.2.3, which was tagged but not published. Its [release
+run](https://github.com/soerennb/extplorer/actions/runs/50906493375) stopped in
+the native routing check because the browser test still expected a confirmation
+dialog instead of the upload toast. The test now expects the toast; the
+application is otherwise unchanged. The unused `3.2.3` container version tags
+remain in the registry, and no stable alias points to them.
 
 Tracking issue `ex3-fq9`. The update includes Symfony HTTP Client 7.4.27,
 phpseclib 4.0.5, PHP-FPM 8.5.14 and Nginx 1.31.11 with the Alpine security fixes, Composer 2.11.4,
