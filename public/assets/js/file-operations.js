@@ -153,49 +153,6 @@ function useFileOperations(reload) {
         }
     };
 
-    const performUpload = async (files, targetPath = null, silent = false) => {
-        const path = targetPath !== null ? targetPath : store.cwd;
-        try {
-            if (!silent) {
-                store.isLoading = true;
-                store.uploadTotal = files.length;
-                store.uploadCurrent = 0;
-            }
-            for (let file of files) {
-                store.uploadFileName = file.name;
-                store.uploadProgress = 0;
-                await FileUploadClient.upload(file, {
-                    path, relativePath: file.webkitRelativePath || '',
-                    onProgress: (fraction) => { store.uploadProgress = Math.round(fraction * 100); }
-                });
-                store.uploadCurrent++;
-            }
-            if (!silent) {
-                reload();
-                store.refreshTree();
-                showToast(i18n.t('uploaded') || 'Uploaded!');
-            }
-        } catch (e) {
-            if (!silent) showError(e);
-            throw e; // Rethrow to let caller know
-        }
-        finally {
-            if (!silent) {
-                store.isLoading = false;
-                resetUploadProgress();
-            }
-        }
-    };
-
-    const resetUploadProgress = () => {
-        setTimeout(() => {
-            store.uploadProgress = 0;
-            store.uploadCurrent = 0;
-            store.uploadTotal = 0;
-            store.uploadFileName = '';
-        }, 1000);
-    };
-
     const fillClipboard = (mode, message) => {
         const count = store.selectedItems.length;
         if (!count) return;
@@ -350,7 +307,7 @@ function useFileOperations(reload) {
     );
 
     return {
-        selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, performUpload, resetUploadProgress, copySelected, cutSelected, clearClipboard,
+        selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, copySelected, cutSelected, clearClipboard,
         paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected, compareVersion, diffNames
     };
 }

@@ -45,5 +45,7 @@
     "upload_php_limit_warning": "Der Server nimmt höchstens {php} pro Anfrage an. Das begrenzt Uploads über Links; im Dateimanager gilt das konfigurierte Limit von {configured}.",
     "upload_exceeds_limit": "Die Datei überschreitet die maximale Upload-Größe von {size}.",
     "upload_summary": "{done} hochgeladen, {failed} fehlgeschlagen",
-    "upload_blocked_notice": "Als blockiert markierte Dateien werden nicht hochgeladen."
+    "upload_blocked_notice": "Als blockiert markierte Dateien werden nicht hochgeladen.",
+    "upload_tray_progress": "{current} von {total} wird hochgeladen:",
+    "upload_unreadable": "Diese Datei konnte nicht gelesen werden."
 }

@@ -28,7 +28,7 @@ const _hoisted_8 = {
   role: "alert",
   "data-testid": "upload-summary"
 }
-const _hoisted_9 = ["onDragover", "onDragleave", "onDrop"]
+const _hoisted_9 = ["onDragover", "onDragleave", "onDrop", "onClick"]
 const _hoisted_10 = ["onChange", "aria-label"]
 const _hoisted_11 = ["onChange", "aria-label"]
 const _hoisted_12 = { class: "fw-semibold upload-drop-hint" }
@@ -136,7 +136,8 @@ return function render(_ctx, _cache) {
               class: _normalizeClass(["upload-dropzone p-4 border border-2 border-dashed rounded text-center mb-3 bg-body-tertiary", {'border-primary bg-primary-subtle': dragOver}]),
               onDragover: _withModifiers($event => (dragOver = true), ["prevent"]),
               onDragleave: _withModifiers($event => (dragOver = false), ["prevent"]),
-              onDrop: _withModifiers(handleDrop, ["prevent"])
+              onDrop: _withModifiers(handleDrop, ["prevent"]),
+              onClick: browseFromArea
             }, [
               _createElementVNode("input", {
                 id: "uploadFileInput",
@@ -268,7 +269,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("div", null, _toDisplayString(t('upload_blocked_notice', 'Files marked as blocked are not uploaded.')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
-            (canUploadHere && files.length === 0)
+            (files.length === 0 && canUploadHere)
               ? (_openBlock(), _createElementBlock("div", _hoisted_34, [
                   _cache[9] || (_cache[9] = _createElementVNode("i", {
                     class: "ri-inbox-line fs-2 d-block mb-2",
@@ -276,7 +277,7 @@ return function render(_ctx, _cache) {
                   }, null, -1 /* CACHED */)),
                   _createTextVNode(" " + _toDisplayString(t('upload_empty_queue', 'No files queued yet.')), 1 /* TEXT */)
                 ]))
-              : canUploadHere
+              : (files.length)
                 ? (_openBlock(), _createElementBlock("div", _hoisted_35, [
                     (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(files, (item) => {
                       return (_openBlock(), _createElementBlock("div", {
@@ -301,7 +302,14 @@ return function render(_ctx, _cache) {
                                     title: item.relativePath
                                   }, _toDisplayString(item.relativePath), 9 /* TEXT, PROPS */, _hoisted_40))
                                 : _createCommentVNode("v-if", true),
-                              _createElementVNode("div", _hoisted_41, _toDisplayString(formatSize(item.file.size)), 1 /* TEXT */)
+                              _createElementVNode("div", _hoisted_41, [
+                                _createTextVNode(_toDisplayString(formatSize(item.file.size)), 1 /* TEXT */),
+                                (item.target !== store.cwd)
+                                  ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                                      _createTextVNode(" · " + _toDisplayString(t('upload_target_folder', 'Uploading to: {path}', { path: '/' + item.target })), 1 /* TEXT */)
+                                    ], 64 /* STABLE_FRAGMENT */))
+                                  : _createCommentVNode("v-if", true)
+                              ])
                             ])
                           ]),
                           _createElementVNode("div", _hoisted_42, [
@@ -387,7 +395,7 @@ return function render(_ctx, _cache) {
               type: "button",
               class: "btn btn-primary",
               onClick: startUpload,
-              disabled: !canUploadHere || uploading || uploadableCount === 0,
+              disabled: uploading || uploadableCount === 0,
               "data-testid": "upload-submit"
             }, [
               uploading
@@ -403,7 +411,7 @@ return function render(_ctx, _cache) {
 }
 })(Vue),
     setup() {
-        const { ref, reactive, computed, onMounted } = Vue;
+        const { ref, reactive, computed, onMounted, watchEffect } = Vue;
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
@@ -422,6 +430,7 @@ return function render(_ctx, _cache) {
         let modalEl = null;
         let lastFocus = null;
         let nextId = 1;
+        let canceledAll = false;
 
         const loadConfig = async () => {
             configLoading.value = true;
@@ -448,15 +457,15 @@ return function render(_ctx, _cache) {
         const tooLarge = (file) => effectiveMaxBytes.value > 0 && file.size > effectiveMaxBytes.value
             && t('upload_exceeds_limit', 'File exceeds the maximum upload size of {size}.', { size: formatSize(effectiveMaxBytes.value) });
 
-        const addFiles = (fileList) => {
+        const addFiles = (entries, target = store.cwd) => {
             hasRun.value = false;
-            for (const file of Array.from(fileList)) {
-                const relativePath = file.webkitRelativePath || '';
-                const check = tooLarge(file) || isAllowed(file.name);
+            for (const { file, relativePath, unreadable } of entries) {
+                const check = unreadable ? t('upload_unreadable', 'This file could not be read.') : tooLarge(file) || isAllowed(file.name);
                 files.value.push({
                     id: nextId++,
                     file,
                     relativePath,
+                    target,
                     displayPath: relativePath || file.name,
                     valid: check === true,
                     error: check === true ? null : check,
@@ -474,15 +483,42 @@ return function render(_ctx, _cache) {
 
         const handleDrop = (e) => {
             dragOver.value = false;
-            if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+            const target = store.cwd;
+            if (canUploadHere.value) DroppedFiles.collect(e.dataTransfer).then((dropped) => addDropped(dropped, target));
+        };
+
+        const addDropped = async ({ files: found, emptyFolders, unreadable }, target) => {
+            addFiles(found, target);
+            addFiles(unreadable.map((path) => ({ file: { name: path.split('/').pop(), size: 0 }, relativePath: path, unreadable: true })), target);
+            // Uploads create the folders of their files; only folders without files need a request.
+            for (const folder of emptyFolders) {
+                let path = target;
+                for (const name of folder.split('/')) {
+                    path += '/' + name;
+                    try { await Api.post('mkdir', { path }); }
+                    catch (error) { if (error.code !== 'target_exists') { AppDialogs.showError(error); return; } }
+                }
+            }
+        };
+
+        /** Upload files that were dropped on the file list, without opening the dialog. */
+        const enqueue = async (dropped, target) => {
+            if (!uploading.value) files.value = files.value.filter(isFailed);
+            await loadConfig();
+            await addDropped(dropped, target);
+            await runQueue();
+            if (dropped.emptyFolders.length && !dropped.files.length) await store.reload();
         };
 
         const handleFileSelect = (e) => {
-            if (e.target.files.length) addFiles(e.target.files);
+            addFiles(Array.from(e.target.files, (file) => ({ file, relativePath: file.webkitRelativePath || '' })));
             e.target.value = '';
         };
 
         const triggerPicker = () => fileInput.value?.click();
+        const browseFromArea = (event) => {
+            if (canUploadHere.value && !event.target.closest('button, input')) triggerPicker();
+        };
         const triggerFolderPicker = () => folderInput.value?.click();
         const removeFile = (item) => {
             if (item.status === 'uploading') return;
@@ -492,6 +528,14 @@ return function render(_ctx, _cache) {
             if (item.controller) item.controller.abort();
             item.status = 'canceled';
             item.errorMessage = t('upload_canceled', 'Canceled');
+        };
+        /** Stop everything that is not finished, or put away the result of the last run. */
+        const cancelAll = () => {
+            if (!uploading.value) { files.value = []; return; }
+            files.value = files.value.filter((item) => item.status !== 'pending');
+            files.value.filter((item) => item.status === 'uploading').forEach(cancelFile);
+            AppDialogs.showToast(t('upload_canceled', 'Canceled'), 'info');
+            canceledAll = true;
         };
         const retryFile = (item) => {
             item.status = item.valid ? 'pending' : 'blocked';
@@ -528,18 +572,20 @@ return function render(_ctx, _cache) {
             if (!effectiveMaxBytes.value) return t('upload_max_size_unlimited', 'No size limit configured');
             return t('upload_max_size', 'Max file size: {size}', { size: formatSize(effectiveMaxBytes.value) });
         });
-        const startUpload = async () => {
-            if (!canUploadHere.value) {
-                Swal.fire(i18n.t('upload_files'), t('upload_select_target_folder', 'Open a writable folder before uploading files.'), 'info');
-                return;
-            }
-            if (uploading.value || uploadableCount.value === 0) return;
-            uploading.value = true;
-            const path = store.cwd;
-            const pending = files.value.filter(f => f.valid && ['pending', 'error', 'canceled'].includes(f.status));
+        const startUpload = () => {
+            files.value.filter((f) => f.valid && ['error', 'canceled'].includes(f.status)).forEach(retryFile);
+            return runQueue();
+        };
 
+        /** Upload until nothing is pending. Files that are added meanwhile join the run. */
+        const runQueue = async () => {
+            const next = () => files.value.find((f) => f.valid && f.status === 'pending');
+            if (uploading.value || !next()) return;
+            uploading.value = true;
+            canceledAll = false;
             const resolveConflict = AppDialogs.conflictHandler();
-            for (const item of pending) {
+            for (let item = next(); item; item = next()) {
+                const path = item.target;
                 if (tooLarge(item.file)) {
                     item.status = 'error';
                     item.errorMessage = tooLarge(item.file);
@@ -575,33 +621,24 @@ return function render(_ctx, _cache) {
 
             uploading.value = false;
             hasRun.value = true;
+            if (canceledAll) files.value = [];
             if (failedCount.value > 0) {
                 files.value = [...files.value.filter(isFailed), ...files.value.filter((item) => !isFailed(item))];
                 body.value?.scrollTo({ top: 0 });
             }
-            if (typeof store.reload === 'function') {
-                await store.reload();
-            } else {
-                await store.loadPath(store.cwd);
-                store.refreshTree();
-            }
+            await store.reload();
+            store.refreshTree();
             if (files.value.length > 0 && completedCount.value === files.value.length) {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: i18n.t('uploaded') || 'Uploaded!',
-                    timer: 2600,
-                    showConfirmButton: false,
-                    timerProgressBar: true
-                });
+                AppDialogs.showToast(i18n.t('uploaded'));
             }
         };
 
         const open = () => {
-            files.value = [];
-            hasRun.value = false;
-            conflictMode.value = 'ask';
+            if (!uploading.value && !failedCount.value) {
+                files.value = [];
+                hasRun.value = false;
+                conflictMode.value = 'ask';
+            }
             loadConfig();
             if (!modalEl) modalEl = document.getElementById('uploadModal');
             if (!modalInstance && modalEl) modalInstance = new bootstrap.Modal(modalEl);
@@ -646,7 +683,19 @@ return function render(_ctx, _cache) {
         onMounted(() => {
             modalEl = document.getElementById('uploadModal');
             if (!modalEl) return;
+            window.addEventListener('beforeunload', (event) => { if (uploading.value) event.preventDefault(); });
+            watchEffect(() => Object.assign(store.uploadQueue, {
+                active: uploading.value,
+                name: files.value.find((item) => item.status === 'uploading')?.file.name || '',
+                done: completedCount.value,
+                failed: failedCount.value,
+                total: files.value.length,
+                progress: totalProgress.value
+            }));
+            modalEl.addEventListener('show.bs.modal', () => { store.uploadQueue.dialogOpen = true; });
             modalEl.addEventListener('hidden.bs.modal', () => {
+                store.uploadQueue.dialogOpen = false;
+                if (!uploading.value) files.value = [];
                 const fallback = document.querySelector('[data-testid="upload"], [data-testid="toolbar-more-actions"], [data-testid="user-menu"]');
                 if (lastFocus && document.contains(lastFocus) && lastFocus.getClientRects().length > 0) {
                     lastFocus.focus();
@@ -660,7 +709,7 @@ return function render(_ctx, _cache) {
             store,
             dragOver, files, fileInput, folderInput, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
             completedCount, failedCount, hasRun, body, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
-            triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open,
+            triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll, browseFromArea,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
             maxSizeLabel
         };

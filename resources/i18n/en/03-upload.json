@@ -45,5 +45,7 @@
     "upload_php_limit_warning": "The server accepts at most {php} per request. This limits uploads through links; in the file manager the configured limit of {configured} applies.",
     "upload_exceeds_limit": "File exceeds the maximum upload size of {size}.",
     "upload_summary": "{done} uploaded, {failed} failed",
-    "upload_blocked_notice": "Files marked as blocked are not uploaded."
+    "upload_blocked_notice": "Files marked as blocked are not uploaded.",
+    "upload_tray_progress": "Uploading {current} of {total}:",
+    "upload_unreadable": "This file could not be read."
 }

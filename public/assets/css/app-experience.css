@@ -651,3 +651,18 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     .command-palette,
     .mobile-actions-sheet { animation: ext-fade-in 160ms linear; }
 }
+
+/* Upload queue outside of its dialog */
+.upload-tray {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.upload-tray-text { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-tray .progress { min-width: 6rem; }
+.upload-dropzone { cursor: pointer; }

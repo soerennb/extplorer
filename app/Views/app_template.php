@@ -292,6 +292,19 @@
             </template>
         </div>
 
+        <!-- Upload queue while its dialog is closed -->
+        <div v-if="(store.uploadQueue.active || store.uploadQueue.failed > 0) && !store.uploadQueue.dialogOpen" class="upload-tray" role="region" :aria-label="t('upload_files')" data-testid="upload-tray">
+            <template v-if="store.uploadQueue.active">
+                <span class="upload-tray-text">{{ t('upload_tray_progress', { current: Math.min(store.uploadQueue.done + store.uploadQueue.failed + 1, store.uploadQueue.total), total: store.uploadQueue.total }) }} <strong>{{ store.uploadQueue.name }}</strong></span>
+                <div class="progress progress-compact flex-grow-1" role="progressbar" :aria-label="t('upload_total_progress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="store.uploadQueue.progress">
+                    <div class="progress-bar" :class="'progress-w-' + Math.round(store.uploadQueue.progress / 5) * 5"></div>
+                </div>
+            </template>
+            <span v-else class="upload-tray-text text-danger-emphasis me-auto" role="alert"><i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ t('upload_summary', { done: store.uploadQueue.done, failed: store.uploadQueue.failed }) }}</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" @click="uploadFile">{{ t('details') }}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" @click="cancelUpload">{{ store.uploadQueue.active ? t('cancel') : t('close') }}</button>
+        </div>
+
         <!-- Main -->
         <div class="main-container"
              :class="{'drag-over': store.isDraggingOver}"
@@ -431,17 +444,7 @@
                     </div>
                     <button type="button" class="btn btn-link btn-sm p-0" @click="clearSearch">{{ t('clear_search') || 'Clear search' }}</button>
                 </div>
-                <div v-if="store.uploadProgress > 0" class="mb-3">
-                    <div class="d-flex justify-content-between small text-muted mb-1">
-                        <span>{{ t('uploading') || 'Uploading...' }} <strong>{{ store.uploadFileName }}</strong></span>
-                        <span v-if="store.uploadTotal > 1">{{ store.uploadCurrent + 1 }} / {{ store.uploadTotal }}</span>
-                    </div>
-                    <div class="progress progress-thin">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" :aria-label="t('uploading')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="store.uploadProgress" :class="'progress-w-' + Math.round(store.uploadProgress / 5) * 5"></div>
-                    </div>
-                </div>
-
-                <div v-if="store.isLoading && store.uploadProgress === 0" class="position-absolute top-50 start-50 translate-middle">
+                <div v-if="store.isLoading" class="position-absolute top-50 start-50 translate-middle">
                     <div class="spinner-border text-primary" role="status" :aria-label="t('loading')"></div>
                 </div>
 

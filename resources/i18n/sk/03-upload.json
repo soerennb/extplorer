@@ -45,5 +45,7 @@
     "upload_php_limit_warning": "Server prijíma najviac {php} na jednu požiadavku. Obmedzuje to nahrávanie cez odkazy; v správcovi súborov platí nastavený limit {configured}.",
     "upload_exceeds_limit": "Súbor prekračuje maximálnu veľkosť {size}.",
     "upload_summary": "Nahrané: {done}, neúspešné: {failed}",
-    "upload_blocked_notice": "Súbory označené ako blokované sa nenahrajú."
+    "upload_blocked_notice": "Súbory označené ako blokované sa nenahrajú.",
+    "upload_tray_progress": "Nahráva sa {current} z {total}:",
+    "upload_unreadable": "Tento súbor sa nepodarilo prečítať."
 }

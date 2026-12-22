@@ -325,8 +325,16 @@ const Api = {
             return response.ok;
         } catch (error) { return false; /* The next request will report an unavailable connection. */ }
     },
+    /**
+     * Another tab may have replaced the CSRF token. The server refuses such a request before it does anything
+     * and sends the current token along, so it is safe to send it once more.
+     */
+    async sendWithFreshToken(send) {
+        const first = await send();
+        return first.res.status === 403 && first.payload?.error === 'csrf_mismatch' ? send() : first;
+    },
     async request(endpoint, method, data = {}, stepUpToken = null, stepUpRetried = false, options = {}) {
-        const { res, payload } = await this.serializeMutation(async () => {
+        const { res, payload } = await this.serializeMutation(() => this.sendWithFreshToken(async () => {
             const headers = { 'Content-Type': options.contentType || 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
             if (window.csrfHash) headers['X-CSRF-TOKEN'] = window.csrfHash;
             // The step-up token lives only in memory; the session alone cannot use the grant.
@@ -344,7 +352,7 @@ const Api = {
             }
             this.refreshCsrfToken(res);
             return { res, payload: await this.parseResponseBody(res) };
-        });
+        }));
         if (!res.ok) {
             // The network queue is released before prompting: step-up itself is a mutation.
             if (!stepUpRetried && this.isStepUpRequiredPayload(payload, res.status)) {
@@ -361,7 +369,7 @@ const Api = {
         return payload ?? {};
     },
     async upload(endpoint, form, { signal, onProgress = () => {} } = {}) {
-        const { res, payload } = await this.serializeMutation(() => new Promise((resolve, reject) => {
+        const { res, payload } = await this.serializeMutation(() => this.sendWithFreshToken(() => new Promise((resolve, reject) => {
             if (signal?.aborted) { reject(new DOMException('Upload canceled', 'AbortError')); return; }
             const xhr = new XMLHttpRequest();
             const abort = () => xhr.abort();
@@ -387,7 +395,7 @@ const Api = {
             xhr.onabort = async () => { cleanup(); await this.recoverCsrf(); reject(new DOMException('Upload canceled', 'AbortError')); };
             signal?.addEventListener('abort', abort, { once: true });
             xhr.send(form);
-        }));
+        })));
         if (!res.ok) return this.handleNonOk(res, payload);
         return payload;
     },

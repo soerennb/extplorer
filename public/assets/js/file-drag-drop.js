@@ -1,4 +1,4 @@
-function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, reload) {
+function useFileDragDrop({ transferItems }, queueUpload) {
     const { ref } = Vue;
     const dragIndicatorMode = ref(null);
 
@@ -51,33 +51,6 @@ function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, 
         }
     };
 
-    const traverseFileTree = async (item, path) => {
-        if (item.isFile) {
-            const file = await new Promise((resolve, reject) => item.file(resolve, reject));
-            await performUpload([file], path, true);
-        } else if (item.isDirectory) {
-            const newPath = (path ? path + '/' : '') + item.name;
-            try { await Api.post('mkdir', { path: newPath }); } catch(e) {} // Ignore if exists
-            const dirReader = item.createReader();
-            const entries = await readAllEntries(dirReader);
-            for (let entry of entries) {
-                await traverseFileTree(entry, newPath);
-            }
-        }
-    };
-
-    const countEntries = async (item) => {
-        if (item.isFile) return 1;
-        if (item.isDirectory) {
-            let count = 0;
-            const dirReader = item.createReader();
-            const entries = await new Promise(resolve => dirReader.readEntries(resolve));
-            for (let entry of entries) count += await countEntries(entry);
-            return count;
-        }
-        return 0;
-    };
-
     const onDrop = async (e, target) => {
         e.preventDefault();
         store.isDraggingOver = false;
@@ -86,34 +59,12 @@ function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, 
         if (!mayDrop(e)) return;
 
         // 1. External Files/Folders (Upload)
-        const items = e.dataTransfer.items;
-        if (items && items.length > 0 && items[0].kind === 'file') {
+        if (isExternalFileDrag(e)) {
             const targetPath = target ? target.path : store.cwd;
-            store.isLoading = true;
-            store.uploadProgress = 0;
-            store.uploadCurrent = 0;
-            store.uploadTotal = 0;
-
-            // Scan for total items first
-            try {
-                for (let i = 0; i < items.length; i++) {
-                    const entry = items[i].webkitGetAsEntry();
-                    if (entry) store.uploadTotal += await countEntries(entry);
-                }
-
-                for (let i = 0; i < items.length; i++) {
-                    const entry = items[i].webkitGetAsEntry();
-                    if (entry) await traverseFileTree(entry, targetPath);
-                }
-                AppDialogs.showToast(i18n.t('uploaded'));
-            } catch (e) {
-                Swal.fire(i18n.t('error'), e.message, 'error');
-            } finally {
-                store.isLoading = false;
-                resetUploadProgress();
-                reload();
-                store.refreshTree();
-            }
+            // Start reading before anything else; the drop data is gone after the first wait.
+            const dropped = DroppedFiles.collect(e.dataTransfer);
+            try { await queueUpload(await dropped, targetPath); }
+            catch (error) { AppDialogs.showError(error); }
             return;
         }
 
@@ -131,13 +82,5 @@ function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, 
             store.selectedItems = [];
         } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
     };
-    async function readAllEntries(reader) {
-        const entries = [];
-        while (true) {
-            const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
-            if (batch.length === 0) return entries;
-            entries.push(...batch);
-        }
-    }
     return { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop };
 }

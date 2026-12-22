@@ -385,6 +385,8 @@ const app = createApp({
         const uploadFile = () => {
             withDialog('uploadModal', (dialog) => dialog.open());
         };
+        const queueUpload = (dropped, target) => withDialog('uploadModal', (dialog) => dialog.enqueue(dropped, target));
+        const cancelUpload = () => withDialog('uploadModal', (dialog) => dialog.cancelAll());
 
         const openShare = () => {
             withDialog('shareModal', (dialog) => dialog.open(store.selectedItems[0]));
@@ -456,7 +458,7 @@ const app = createApp({
         };
 
         const { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop } =
-            useFileDragDrop(operations, reload);
+            useFileDragDrop(operations, queueUpload);
 
         const sortOptions = [['name', 'name'], ['size', 'size'], ['mtime', 'date']].map(([key, label]) => ({ key, label }));
         const setSort = (k) => {
@@ -534,7 +536,7 @@ const app = createApp({
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
-            supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
+            supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
             transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, commandPaletteTooltip,

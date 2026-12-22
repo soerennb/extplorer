@@ -79,5 +79,6 @@
     "error_page_failed_title": "Une erreur est survenue",
     "error_page_failed_text": "Le serveur n’a pas pu traiter votre demande. Réessayez dans quelques minutes.",
     "error_page_request_title": "La demande n’a pas pu être traitée",
-    "error_page_request_text": "Vérifiez l’adresse ou revenez en arrière et réessayez."
+    "error_page_request_text": "Vérifiez l’adresse ou revenez en arrière et réessayez.",
+    "error_csrf_mismatch": "Cette page n'était plus à jour. Veuillez réessayer."
 }

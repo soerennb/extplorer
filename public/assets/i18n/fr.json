@@ -488,6 +488,8 @@
     "upload_exceeds_limit": "Le fichier dépasse la taille maximale de {size}.",
     "upload_summary": "{done} envoyés, {failed} en échec",
     "upload_blocked_notice": "Les fichiers marqués comme bloqués ne sont pas envoyés.",
+    "upload_tray_progress": "Téléversement {current} sur {total} :",
+    "upload_unreadable": "Ce fichier n'a pas pu être lu.",
     "share_title": "Partager",
     "share_desc": "Créer un lien public pour cet élément.",
     "shared_page_title": "Partage - eXtplorer",
@@ -1329,5 +1331,6 @@
     "error_page_failed_title": "Une erreur est survenue",
     "error_page_failed_text": "Le serveur n’a pas pu traiter votre demande. Réessayez dans quelques minutes.",
     "error_page_request_title": "La demande n’a pas pu être traitée",
-    "error_page_request_text": "Vérifiez l’adresse ou revenez en arrière et réessayez."
+    "error_page_request_text": "Vérifiez l’adresse ou revenez en arrière et réessayez.",
+    "error_csrf_mismatch": "Cette page n'était plus à jour. Veuillez réessayer."
 }

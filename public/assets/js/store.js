@@ -33,10 +33,8 @@ const store = Vue.reactive({
     navigationGeneration: 0,
     isDraggingOver: false,
     treeVersion: 0,
-    uploadProgress: 0,
-    uploadCurrent: 0,
-    uploadTotal: 0,
-    uploadFileName: '',
+    /** State of the upload queue for the bar outside of its dialog. */
+    uploadQueue: { active: false, dialogOpen: false, name: '', done: 0, failed: 0, total: 0, progress: 0 },
     error: null,
     
     // Trash State

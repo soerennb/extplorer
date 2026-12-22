@@ -33,6 +33,7 @@ final class ApiErrorCatalog
     private const BY_MESSAGE = [
         'unexpected_error_generic' => ['An unexpected server error occurred. Please try again.'],
         'error_forbidden' => ['Forbidden', 'Access denied', 'You do not have permission to perform this action.', 'Permission denied.', 'Share owner no longer has the required permission.'],
+        'error_csrf_mismatch' => ['This page was out of date. Please try again.'],
         'error_not_found' => ['Not Found', 'The requested resource was not found.', 'Source not found', 'File not found', 'Item not found in trash index.', 'Version not found.', 'Mount not found.'],
         'error_too_many_requests' => ['Too many requests. Please slow down.', 'Too many requests. Please try again shortly.', 'Too many re-authentication attempts. Please try again later.'],
         'error_reauth_failed' => ['Re-authentication failed.', 'Re-authentication failed', 'Two-factor authentication failed.'],

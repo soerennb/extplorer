@@ -76,10 +76,12 @@ class FriendlyExceptionHandler implements ExceptionHandlerInterface
             $response->setStatusCode($statusCode);
         }
 
-        $message = $this->friendlyMessageFor($statusCode);
+        // Clients repeat the request with the new token instead of reporting a missing permission.
+        $outdated = $exception instanceof \App\Filters\CsrfMismatchException;
+        $message = $outdated ? 'This page was out of date. Please try again.' : $this->friendlyMessageFor($statusCode);
         $payload = [
             'status' => $statusCode,
-            'error' => $response->getReasonPhrase(),
+            'error' => $outdated ? 'csrf_mismatch' : $response->getReasonPhrase(),
             'message' => $message,
             'messages' => [
                 'error' => $message,

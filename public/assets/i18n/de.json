@@ -488,6 +488,8 @@
     "upload_exceeds_limit": "Die Datei überschreitet die maximale Upload-Größe von {size}.",
     "upload_summary": "{done} hochgeladen, {failed} fehlgeschlagen",
     "upload_blocked_notice": "Als blockiert markierte Dateien werden nicht hochgeladen.",
+    "upload_tray_progress": "{current} von {total} wird hochgeladen:",
+    "upload_unreadable": "Diese Datei konnte nicht gelesen werden.",
     "share_title": "Teilen",
     "share_desc": "Erstellen Sie einen öffentlichen Link für dieses Element.",
     "shared_page_title": "Freigabe - eXtplorer",
@@ -1329,5 +1331,6 @@
     "error_page_failed_title": "Etwas ist schiefgelaufen",
     "error_page_failed_text": "Der Server konnte Ihre Anfrage nicht ausführen. Versuchen Sie es in einigen Minuten erneut.",
     "error_page_request_title": "Die Anfrage konnte nicht verarbeitet werden",
-    "error_page_request_text": "Prüfen Sie die Adresse oder gehen Sie zurück und versuchen Sie es erneut."
+    "error_page_request_text": "Prüfen Sie die Adresse oder gehen Sie zurück und versuchen Sie es erneut.",
+    "error_csrf_mismatch": "Diese Seite war nicht mehr aktuell. Bitte versuchen Sie es erneut."
 }
