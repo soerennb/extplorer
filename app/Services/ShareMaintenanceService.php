@@ -42,6 +42,9 @@ final class ShareMaintenanceService
             });
             foreach ($result as $key => $count) $stats[$key] += $count;
         }
+        foreach (['.share-cleanup-*', 'share-upload-*', '.upload-target-*'] as $pattern) {
+            OperationLock::removeUnused(config('Storage')->runtime . '/' . $pattern . '.lock');
+        }
         return $stats;
     }
 }

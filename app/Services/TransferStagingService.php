@@ -171,6 +171,7 @@ final class TransferStagingService
                 });
             }
         }
+        OperationLock::removeUnused($this->root . '/*/.session-*.lock');
         $this->resources->cleanupExpired();
         return $removed;
     }

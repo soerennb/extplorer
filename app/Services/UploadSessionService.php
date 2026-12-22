@@ -472,6 +472,7 @@ final class UploadSessionService
                 $removed++;
             }
         }
+        OperationLock::removeUnused($this->root . '/.lock-*');
 
         return $removed;
     }
@@ -483,23 +484,7 @@ final class UploadSessionService
         if (is_link($this->directory($id))) {
             throw new RuntimeException('Upload session storage uses a symbolic link.');
         }
-        $lockPath = $this->root . DIRECTORY_SEPARATOR . '.lock-' . $id;
-        $lock = @fopen($lockPath, 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            if (is_resource($lock)) {
-                fclose($lock);
-            }
-            throw new RuntimeException('Unable to lock upload session.');
-        }
-
-        try {
-            return $callback();
-        } finally {
-            flock($lock, LOCK_UN);
-            fclose($lock);
-            // Keep the lock inode: unlinking can let a third process acquire
-            // a different lock while a waiting process still owns this one.
-        }
+        return OperationLock::run($this->root . '/.lock-' . $id, $callback);
     }
 
     /** @param array<string, mixed> $manifest */

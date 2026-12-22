@@ -160,7 +160,8 @@ trash and version history remain unavailable on remote storage.
 Use `infected`, `error` or `expired` to reject a payload. Quarantine capacity
 and retention are bounded by `EXTPLORER_UPLOAD_QUARANTINE_MAX_MB`,
 `EXTPLORER_UPLOAD_QUARANTINE_MAX_FILES` and
-`EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS`. The default is `off` for backward
+`EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS`. The result of a scan stays readable
+for the same period; then `shares:cleanup` removes it. The default is `off` for backward
 compatibility. A scanner must treat the payload as untrusted bytes and must
 not execute it. WebDAV and direct downloads never expose the quarantine path.
 

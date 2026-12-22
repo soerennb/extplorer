@@ -11,7 +11,9 @@ use App\Services\VFS\LocalAdapter;
 use App\Services\VFS\PathPolicy;
 use App\Services\DownloadHeaders;
 use App\Services\FileNamePolicy;
+use App\Services\OperationLock;
 use App\Services\ResourcePolicy;
+use CodeIgniter\HTTP\ResponseInterface;
 
 class ShareController extends BaseController
 {
@@ -414,8 +416,9 @@ class ShareController extends BaseController
                 return $this->fail('File type not allowed.' . ($label === '' ? '' : " Allowed types: {$label}."), 422);
             }
 
-            $lock = $this->openShareUploadLock($hash);
-            try {
+            $pending = [];
+            $lock = config('Storage')->runtime . '/share-upload-' . $hash . '.lock';
+            $rejected = OperationLock::run($lock, function () use ($sharePolicy, $basePath, $share, $fileSize, $subPath, $name, $file, $hash, &$pending): ?ResponseInterface {
                 $policy = $this->uploadLimits($sharePolicy, $basePath, $share);
                 $quotaBytes = (int)$policy['quota_bytes'];
                 $quotaUsed = (int)$policy['quota_used_bytes'];
@@ -465,9 +468,9 @@ class ShareController extends BaseController
                 } elseif (!$this->storeUpload($file, $targetDir . DIRECTORY_SEPARATOR . $name)) {
                     return $this->fail('Unable to store uploaded file.', 500);
                 }
-            } finally {
-                $this->closeShareUploadLock($lock);
-            }
+                return null;
+            });
+            if ($rejected !== null) return $rejected;
             $postPolicy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             if (($pending['status'] ?? '') === 'pending') {
@@ -669,27 +672,5 @@ class ShareController extends BaseController
             }
             $current = dirname($current);
         }
-    }
-
-    /** @return resource */
-    private function openShareUploadLock(string $hash)
-    {
-        $lockPath = config('Storage')->runtime . DIRECTORY_SEPARATOR . 'share-upload-' . $hash . '.lock';
-        $lock = @fopen($lockPath, 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            if (is_resource($lock)) {
-                fclose($lock);
-            }
-            throw new \RuntimeException('Unable to reserve share upload quota.');
-        }
-
-        return $lock;
-    }
-
-    /** @param resource $lock */
-    private function closeShareUploadLock($lock): void
-    {
-        flock($lock, LOCK_UN);
-        fclose($lock);
     }
 }

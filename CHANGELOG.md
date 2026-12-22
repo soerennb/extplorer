@@ -15,6 +15,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- `shares:cleanup` removes unused lock files and the records of scanned uploads. Records remain for `EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS` after the result.
 - Toolbar, context menu, mobile menu and command palette offer the same actions. The palette no longer lists deleting on storage without a recycle bin, and the mobile menu no longer offers the version history of folders.
 - SFTP mounts and sign-ins set to password authentication no longer use a key that was saved earlier.
 - An administrator who tests a mount of another account no longer gets a name conflict with an own mount.

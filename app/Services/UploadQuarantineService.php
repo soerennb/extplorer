@@ -234,7 +234,12 @@ final class UploadQuarantineService
             $removed += OperationLock::run($this->root . '/.item-' . $id . '.lock', function () use ($id): int {
                 try { $manifest = $this->get($id); }
                 catch (RuntimeException) { return 0; }
-                if (($manifest['status'] ?? '') !== 'pending' || (int)($manifest['expires_at'] ?? 0) > time()) return 0;
+                if (($manifest['status'] ?? '') !== 'pending') {
+                    // Results stay readable for one more retention period.
+                    if ((int)($manifest['result_at'] ?? 0) <= time() - $this->ttl()) unlink($this->manifestPath($id));
+                    return 0;
+                }
+                if ((int)($manifest['expires_at'] ?? 0) > time()) return 0;
                 $payload = $this->payloadPath($id);
                 if (is_file($payload)) unlink($payload);
                 $manifest['status'] = 'expired';
@@ -253,6 +258,7 @@ final class UploadQuarantineService
                 }
             }
         });
+        OperationLock::removeUnused($this->root . '/.item-*.lock');
         (new RemoteUploadCredentials())->cleanupExpired();
         return $removed;
     }
