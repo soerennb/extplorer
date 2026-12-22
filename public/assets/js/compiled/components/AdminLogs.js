@@ -6,7 +6,30 @@ const LOG_ACTIONS = [
     'Permanent Delete', 'Empty Trash', 'Archive', 'Extract', 'Chmod', 'Chmod (Recursive)', 'Chown', 'Chown (Recursive)',
     'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Add Mount',
     'Update Mount', 'Remove Mount', 'Create WebDAV credential', 'Delete WebDAV credential', 'WebDAV Login', 'WebDAV Auth Failed',
-    'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings'
+    'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings',
+    'Update Email', 'User Locked', 'Installation Claim', 'Installation Claim Failed', 'Remote Endpoint Denied', 'Share Auth Throttled',
+    'Share Upload Throttled', 'Share Upload Forbidden', 'Share Upload Quarantined', 'WebDAV Access Forbidden', 'WebDAV Auth Required',
+    'WebDAV Request Denied'
+];
+// Details that the server records in English. An empty key: the action already says it.
+const LOG_DETAILS = {
+    'System Settings Updated': '', 'All items': '', 'Sensitive action authorized': '', 'Sensitive action rejected': '',
+    'Sensitive action rate limit exceeded': '', 'Authenticator enrollment completed': '', 'Authenticator enrollment removed': '',
+    'Password changed': '', 'Recovery code consumed': '', 'Invalid password attempt': '', 'Failed login attempt': '',
+    'Public share auth rate limit exceeded': '', 'Public share upload rate limit exceeded': '', 'Initial administrator created.': '',
+    'Invalid or unsuccessful installation claim.': '', 'Remote authentication or connection failed.': '',
+    'Account temporarily locked after repeated failed logins.': 'log_detail_locked',
+    'Remembered device': 'log_detail_remembered', 'Remote connection': 'log_detail_remote', 'Unknown username': 'log_detail_unknown_user',
+    'Wrong password or blocked account': 'log_detail_wrong_password', 'Wrong two-factor code': 'log_detail_wrong_code',
+    'Insufficient permissions': 'log_detail_no_permission', 'Missing or invalid credentials': 'log_detail_no_credentials',
+    'Upload blocked: password not verified': 'log_detail_password_missing', 'Upload blocked: share is not upload mode': 'log_detail_not_upload',
+    'Share owner or namespace is no longer authorized': 'log_detail_owner'
+};
+const LOG_DETAIL_VALUES = [
+    [/^To: (?<value>.+)$/, 'log_detail_to'], [/^Mode: (?<value>.+)$/, 'log_detail_mode'], [/^Version: (?<value>.+)$/, 'log_detail_version'],
+    [/^Sources: (?<count>\d+)$/, 'log_detail_sources'], [/^Hash: (?<value>\w+), Files: (?<count>\d+)$/, 'log_detail_transfer'],
+    [/^Type: (?<value>.+)$/, 'log_detail_type'], [/^File: (?<value>.+)$/, 'log_detail_file'],
+    [/^User: (?<user>.*), Group: (?<group>.*)$/, 'log_detail_owner_group']
 ];
 const AdminLogs = {
     mixins: [AdminShared],
@@ -238,7 +261,7 @@ return function render(_ctx, _cache) {
                   class: "text-nowrap",
                   "data-label": t('admin_logs_col_date', 'Date')
                 }, _toDisplayString(formatDate(log.timestamp)), 9 /* TEXT, PROPS */, _hoisted_32),
-                _createElementVNode("td", { "data-label": t('admin_logs_col_user', 'User') }, _toDisplayString(log.user), 9 /* TEXT, PROPS */, _hoisted_33),
+                _createElementVNode("td", { "data-label": t('admin_logs_col_user', 'User') }, _toDisplayString(logUser(log.user)), 9 /* TEXT, PROPS */, _hoisted_33),
                 _createElementVNode("td", { "data-label": t('admin_logs_col_action', 'Action') }, [
                   _createElementVNode("strong", null, _toDisplayString(actionLabel(log.action)), 1 /* TEXT */)
                 ], 8 /* PROPS */, _hoisted_34),
@@ -335,7 +358,19 @@ return function render(_ctx, _cache) {
             return LOG_ACTIONS.includes(name) ? this.t('log_action_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, ''), name) : name;
         },
         logDetails(log) {
-            return [log.path, log.details].filter(Boolean).join(' · ');
+            return [log.path, log.details].map((text) => this.logText(text)).filter(Boolean).join(' · ');
+        },
+        logText(text) {
+            if (Object.hasOwn(LOG_DETAILS, text)) return LOG_DETAILS[text] && this.t(LOG_DETAILS[text]);
+            for (const [pattern, key] of LOG_DETAIL_VALUES) {
+                const match = pattern.exec(text || '');
+                if (match) return this.t(key, '', { ...match.groups });
+            }
+            return text;
+        },
+        /** Visitors of shared links and unknown accounts have no name. */
+        logUser(user) {
+            return ['Public', 'Anonymous'].includes(user) ? this.t('log_user_public') : user;
         },
         async loadLogs() {
             this.isLoadingLogs = true;

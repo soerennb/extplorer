@@ -134,7 +134,7 @@ class ShareController extends BaseController
         $authThrottleKey = 'share-auth-' . $hash . '-' . hash('sha256', $this->request->getIPAddress());
         if ($throttler->check($authThrottleKey, 10, MINUTE) === false) {
             LogService::log('Share Auth Throttled', $hash, 'Public share auth rate limit exceeded', 'Public');
-            return redirect()->back()->with('error', 'Too many requests. Please slow down.');
+            return redirect()->back()->with('error', (new BundleTranslations($this->detectLocale(config('I18n')->supportedLocales())))->get('error_too_many_requests'));
         }
 
         $password = $this->request->getPost('password');

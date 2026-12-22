@@ -115,10 +115,7 @@ const i18n = Vue.reactive({
         if (str === key && typeof window !== 'undefined' && window.appEnvironment === 'development') {
             console.warn(`Missing translation: ${key}`);
         }
-        Object.keys(params).forEach(k => {
-            str = str.split(`{${k}}`).join(params[k]);
-        });
-        return str;
+        return formatMessage(str, params, this.locale);
     },
     formatDate(timestamp, options = {}) {
         const value = Number(timestamp);

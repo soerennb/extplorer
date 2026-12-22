@@ -73,6 +73,10 @@ All notable changes to eXtplorer 3 are documented here.
 - Saving an account without changes that affect its access no longer ends its sessions.
 - On phones the details behave like a dialog: they hold the focus, and Escape closes them.
 - Screen readers hear only the start, the end and errors of uploads to a shared link. The buttons in the list of shared links name the link.
+- German uses one word for each thing, such as Freigabelink, Einhängepunkt and Protokolle, addresses people as "Sie" throughout and shows Strg and Entf. Slovak and French texts have wrong and mixed terms corrected.
+- Numbers select the right word form, also in Slovak.
+- The audit log shows all actions, their details and visitors in the language of the interface. The page for a protected link says in that language how long to wait after too many attempts.
+- Empty files show "0 B". Links that only accept uploads no longer claim to contain 0 items, and an unlimited memory limit is not shown as -1.
 - Between 576 and 991 pixels the header shows the open folder and a search button instead of a squeezed search field.
 - Renaming a search result keeps it in its folder instead of moving it to the open one.
 - Changing the permissions of several items keeps the settings in which they differ. The dialog shows them with a dash.

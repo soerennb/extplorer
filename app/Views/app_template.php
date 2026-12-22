@@ -605,10 +605,10 @@
 
                             <!-- List View Meta -->
                             <template v-if="store.viewMode === 'list'">
-                                <div class="file-meta-col size-col tabular-nums" role="gridcell">{{ formatSize(file.size) }}</div>
+                                <div class="file-meta-col size-col tabular-nums" role="gridcell">{{ file.type === 'dir' ? '' : formatSize(file.size) }}</div>
                                 <div class="file-meta-col date-col tabular-nums" role="gridcell">{{ formatDate(file.mtime) }}</div>
                             </template>
-                            <div v-if="store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size" class="grid-file-meta small text-muted tabular-nums" role="gridcell">{{ formatSize(file.size) }}</div>
+                            <div v-if="store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size != null" class="grid-file-meta small text-muted tabular-nums" role="gridcell">{{ formatSize(file.size) }}</div>
                         </div>
                         </div>
                         </div>
@@ -644,7 +644,7 @@
                         <dd class="col-8 text-truncate" :title="detailsItem.mime || ''">{{ detailsTypeLabel }}</dd>
                         <template v-if="detailsItem.type !== 'dir' && detailsItem.type !== 'multiple'">
                             <dt class="col-4">{{ t('size') }}</dt>
-                            <dd class="col-8">{{ formatSize(detailsItem.size || 0) || '—' }}</dd>
+                            <dd class="col-8">{{ detailsItem.type === 'dir' ? '—' : formatSize(detailsItem.size) }}</dd>
                         </template>
                         <dt class="col-4">{{ t('date') }}</dt>
                         <dd class="col-8">{{ detailsItem.mtime ? formatDate(detailsItem.mtime) : '-' }}</dd>

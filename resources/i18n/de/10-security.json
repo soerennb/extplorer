@@ -1,6 +1,6 @@
 {
     "change_password": "Passwort ändern",
-    "password_change_required": "Passwortaenderung erforderlich",
+    "password_change_required": "Passwortänderung erforderlich",
     "password_change_required_desc": "Vor dem Fortfahren muss das Passwort geändert werden.",
     "password_change_required_api": "Vor dem Fortfahren muss das Passwort geändert werden.",
     "current_password": "Aktuelles Passwort",
@@ -57,7 +57,7 @@
     "external_auth_sign_in": "Anmelden mit",
     "external_auth_managed": "Anmeldung, Passwort und Zwei-Faktor-Authentifizierung werden von Ihrem Identitätsanbieter verwaltet.",
     "external_auth_confirm": "Bestätigen Sie Ihre Identität beim Anmeldeanbieter in einem separaten Fenster. Ihre Änderungen bleiben hier geöffnet.",
-    "external_auth_popup_blocked": "Erlaube Pop-up-Fenster für diese Website und versuche es erneut.",
+    "external_auth_popup_blocked": "Erlauben Sie Pop-up-Fenster für diese Website und versuchen Sie es erneut.",
     "external_auth_failed": "Die Identität konnte nicht bestätigt werden. Versuchen Sie es erneut.",
     "external_auth_block_account": "Kontozugriff sperren",
     "external_auth_waiting": "Bestätigen Sie Ihre Identität im geöffneten Fenster. Hier können Sie abbrechen.",

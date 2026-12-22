@@ -34,7 +34,7 @@
     "error_share_password_required": "Zdieľané odkazy na tomto serveri vyžadujú heslo.",
     "error_share_password_short": "Heslo musí mať aspoň {count} znakov.",
     "error_share_expiry_past": "Vyberte dátum vypršania v budúcnosti.",
-    "error_share_expiry_max": "Odkazy môžu platiť najviac {days} dní.",
+    "error_share_expiry_max": "Odkazy môžu platiť najviac {days} {days|deň|dni|dní}.",
     "error_share_types": "Tento typ súboru sa neprijíma. Povolené: {types}",
     "error_user_exists": "Toto používateľské meno je už obsadené.",
     "error_user_missing": "Tento používateľ už neexistuje.",

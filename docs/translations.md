@@ -14,6 +14,10 @@ composer i18n:build
 composer i18n:check
 ```
 
+For a word that depends on a number, list its forms after the placeholder: `{count} {count|file|files}`. English, German
+and French need the forms for one and for all other numbers; Slovak needs three: `{count} {count|súbor|súbory|súborov}`
+for 1, for 2 to 4, and for all others. The check command verifies the number of forms.
+
 If a translation is not known yet, copy the English value temporarily instead of leaving the key empty or missing.
 
 ## Adding New Text
@@ -69,3 +73,19 @@ The checker exits nonzero on failure and removes its temporary files on success 
 workflow packages the committed bundles validated by Quality and checks its final ZIP before generating the checksum or
 publishing. The archive check always runs, including releases that reuse successful checks for the same commit.
 A failed archive check blocks release; a passing checkout translation check alone does not verify the deployed package.
+
+## German Terms
+
+Use one word for each thing:
+
+| English | German |
+| :--- | :--- |
+| share, shared link | Freigabe, Freigabelink (verb: teilen) |
+| mount | Einhängepunkt |
+| audit log | Protokoll, Protokolle |
+| transfer, send files | Versand, Dateien senden |
+| root folder | Start |
+| home directory | Home-Verzeichnis |
+| Recycle Bin | Papierkorb |
+
+Address people as "Sie". Avoid terms such as allowlist, endpoint or chunk; describe what is allowed or done instead.

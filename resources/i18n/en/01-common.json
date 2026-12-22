@@ -185,7 +185,7 @@
     "help_quick_trash_title": "Find and restore deleted items",
     "help_quick_trash_desc": "Deleted items move to Recycle Bin for 30 days. Open it from the sidebar to see each item’s original path, restore it, or empty the bin.",
     "help_quick_shortcuts_title": "Work faster with the keyboard",
-    "help_quick_shortcuts_desc": "Press Ctrl/⌘+K for commands, ? for this help, F2 to rename, Delete to move to Recycle Bin, and arrow keys to move through files.",
+    "help_quick_shortcuts_desc": "Press {modifier}+K for commands, ? for this help, F2 to rename, Delete to move to Recycle Bin, and arrow keys to move through files.",
     "help_concepts_title": "Good to know",
     "help_concept_permissions": "Permissions like 755 control who may read, write, or execute a file. The permissions dialog shows a plain-language preview.",
     "help_concept_share": "Share links keep the same address when you change expiry, password, or mode. Stop sharing revokes access immediately.",
@@ -232,5 +232,9 @@
     "shortcut_undo": "Undo the last change",
     "single_keys_enabled": "Use single keys (E, /, ?)",
     "command_words_new_file": "create document txt",
-    "email_address": "Email address"
+    "email_address": "Email address",
+    "key_ctrl": "Ctrl",
+    "key_delete": "Delete",
+    "key_enter": "Enter",
+    "key_escape": "Esc"
 }

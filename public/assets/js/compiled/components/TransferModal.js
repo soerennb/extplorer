@@ -345,7 +345,7 @@ return function render(_ctx, _cache) {
                                   ]))
                                 : (_openBlock(), _createElementBlock("div", _hoisted_41, [
                                     _createElementVNode("div", _hoisted_42, [
-                                      _createElementVNode("span", _hoisted_43, _toDisplayString(allFiles.length) + " " + _toDisplayString(t('transfer_files_badge', 'Files')), 1 /* TEXT */),
+                                      _createElementVNode("span", _hoisted_43, _toDisplayString(t('shared_links_transfer_files', '', { count: allFiles.length })), 1 /* TEXT */),
                                       _createElementVNode("span", _hoisted_44, _toDisplayString(formatSize(totalSize)), 1 /* TEXT */)
                                     ]),
                                     _createElementVNode("div", _hoisted_45, [

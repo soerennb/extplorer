@@ -20,7 +20,7 @@
     "password_update_failed": "Nepodarilo sa aktualizovať heslo.",
     "two_factor_auth": "Dvojfaktorová autentifikácia",
     "2fa_active": "2FA je v súčasnosti povolená.",
-    "2fa_desc": "Ochránite si konto vyžadovaním kódu z mobilného zariadenia pri prihlásení.",
+    "2fa_desc": "Chráňte svoj účet kódom z mobilného zariadenia pri prihlásení.",
     "2fa_enabled_note": "Váš účet je zabezpečený pomocou časovo závislého jednorazového hesla.",
     "enable_2fa": "Aktivovať 2FA",
     "authenticator_code": "Kód autentifikátora",

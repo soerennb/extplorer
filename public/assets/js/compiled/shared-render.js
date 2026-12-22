@@ -292,7 +292,7 @@ return function render(_ctx, _cache) {
                     _createTextVNode(_toDisplayString(shareCreatedBy), 1 /* TEXT */)
                   ]))
                 : _createCommentVNode("v-if", true),
-            (!isFile && !loading)
+            (summaryText && !loading)
               ? (_openBlock(), _createElementBlock("span", _hoisted_13, [
                   _cache[5] || (_cache[5] = _createElementVNode("i", { class: "ri-folders-line me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(summaryText), 1 /* TEXT */)

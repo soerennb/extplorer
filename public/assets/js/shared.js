@@ -9,12 +9,7 @@ function createSharedApp(config) {
         if (typeof value !== 'string' || value.length === 0) {
             value = fallback || key;
         }
-        if (params && typeof params === 'object') {
-            for (const [paramKey, paramValue] of Object.entries(params)) {
-                value = value.replaceAll(`{${paramKey}}`, String(paramValue));
-            }
-        }
-        return value;
+        return formatMessage(value, params, locale);
     };
     window.i18n = { t: (key, params) => t(key, '', params) };
 
@@ -497,13 +492,11 @@ function createSharedApp(config) {
             });
 
             const summaryText = computed(() => {
-                if (isFile) return '';
+                // Visitors who may only upload do not see what is stored, so there is nothing to count.
+                if (isFile || uploadMode) return '';
                 const count = filteredFiles.value.length;
                 const size = filteredFiles.value.reduce((acc, f) => acc + (f.type === 'dir' ? 0 : (Number(f.size) || 0)), 0);
-                const countLabel = count === 1
-                    ? t('shared_item_singular', 'item')
-                    : t('shared_item_plural', 'items');
-                return `${count} ${countLabel}` + (size > 0 ? ` · ${formatSize(size)}` : '');
+                return (count === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count })) + (size > 0 ? ` · ${formatSize(size)}` : '');
             });
 
             const fileExtLabel = (name) => {
@@ -591,7 +584,7 @@ function createSharedApp(config) {
                 return 'ri-file-line text-secondary';
             };
 
-            const formatSize = (bytes) => bytes ? formatBytes(bytes, locale) : t('shared_none', '-');
+            const formatSize = (bytes) => bytes || bytes === 0 ? formatBytes(bytes, locale) : t('shared_none', '-');
             const formatDate = (t) => {
                 try {
                     return new Intl.DateTimeFormat(locale || 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(t * 1000));

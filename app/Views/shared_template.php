@@ -25,7 +25,7 @@
                     <span v-else-if="shareCreatedBy" class="badge shared-meta-pill">
                         <i class="ri-user-3-line me-1"></i>{{ shareCreatedBy }}
                     </span>
-                    <span v-if="!isFile && !loading" class="badge shared-meta-pill">
+                    <span v-if="summaryText && !loading" class="badge shared-meta-pill">
                         <i class="ri-folders-line me-1"></i>{{ summaryText }}
                     </span>
                 </div>

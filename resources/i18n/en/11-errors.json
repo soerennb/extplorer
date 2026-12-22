@@ -34,7 +34,7 @@
     "error_share_password_required": "Shared links need a password on this server.",
     "error_share_password_short": "Use at least {count} characters for the password.",
     "error_share_expiry_past": "Choose an expiry date in the future.",
-    "error_share_expiry_max": "Links may be valid for {days} days at most.",
+    "error_share_expiry_max": "Links may be valid for {days} {days|day|days} at most.",
     "error_share_types": "This file type is not accepted. Allowed: {types}",
     "error_user_exists": "This username is already taken.",
     "error_user_missing": "This user no longer exists.",

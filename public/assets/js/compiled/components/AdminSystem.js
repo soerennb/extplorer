@@ -52,7 +52,7 @@ return function render(_ctx, _cache) {
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_memory', 'Memory Limit')), 1 /* TEXT */),
-                  _createElementVNode("td", null, _toDisplayString(system.memory_limit), 1 /* TEXT */)
+                  _createElementVNode("td", null, _toDisplayString(String(system.memory_limit) === '-1' ? t('admin_system_unlimited') : system.memory_limit), 1 /* TEXT */)
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_upload', 'Upload Limit')), 1 /* TEXT */),

@@ -32,7 +32,7 @@ const app = createApp({
 
         let webdavModal = null;
         const isMac = /Mac|iPhone|iPad|iPod/.test((typeof navigator !== 'undefined' && (navigator.platform || navigator.userAgent)) || '');
-        const shortcutModifier = isMac ? '⌘' : 'Ctrl';
+        const shortcutModifier = computed(() => (isMac ? '⌘' : i18n.t('key_ctrl')));
 
         const { i18nText } = AppDialogs;
         const {
@@ -126,15 +126,15 @@ const app = createApp({
                 fileAction('properties', 'properties', 'ri-information-line', someItems),
                 fileAction('perms', 'perms', 'ri-lock-2-line', someItems),
                 fileAction('download', 'download', 'ri-download-line', someItems),
-                fileAction('copy', 'copy', 'ri-file-copy-line', someItems, shortcutModifier + '+C'),
-                fileAction('cut', 'cut', 'ri-scissors-cut-line', someItems, shortcutModifier + '+X'),
-                fileAction('paste', 'paste', 'ri-clipboard-line', unavailable, shortcutModifier + '+V'),
+                fileAction('copy', 'copy', 'ri-file-copy-line', someItems, shortcutModifier.value + '+C'),
+                fileAction('cut', 'cut', 'ri-scissors-cut-line', someItems, shortcutModifier.value + '+X'),
+                fileAction('paste', 'paste', 'ri-clipboard-line', unavailable, shortcutModifier.value + '+V'),
                 fileAction('archive', 'archive', 'ri-file-zip-line', someItems),
                 fileAction('extract', 'extract', 'ri-folder-zip-line', i18n.t('command_requires_archive')),
                 fileAction('diff', 'compare', 'ri-git-merge-line', i18n.t('command_requires_two_files')),
                 fileAction('history', 'version_history', 'ri-history-line', oneItem),
                 fileAction('show-in-folder', 'show_in_folder', 'ri-folder-open-line', unavailable),
-                { id: 'undo', label: i18n.t('undo'), icon: 'ri-arrow-go-back-line', shortcut: shortcutModifier + '+Z', enabled: Boolean(store.undoOffer), reason: unavailable, action: () => undoLast() },
+                { id: 'undo', label: i18n.t('undo'), icon: 'ri-arrow-go-back-line', shortcut: shortcutModifier.value + '+Z', enabled: Boolean(store.undoOffer), reason: unavailable, action: () => undoLast() },
                 { id: 'go-up', label: i18n.t('up_one_level'), icon: 'ri-arrow-up-line', enabled: Boolean(store.cwd) || store.isTrashMode, reason: unavailable, action: goUp },
                 { id: 'refresh', label: i18n.t('refresh'), icon: 'ri-refresh-line', enabled: true, action: reload },
                 { id: 'details', label: i18n.t('command_toggle_details'), icon: 'ri-layout-right-line', enabled: true, action: toggleDetailsPane },
@@ -232,7 +232,7 @@ const app = createApp({
             const place = store.isTrashMode ? i18n.t('trash') : store.activeQuery ? i18n.t('search_files') : store.cwd.split('/').pop() || i18n.t('root_folder');
             return `${place}: ${itemsCountLabel.value}`;
         });
-        const commandPaletteTooltip = computed(() => `${i18n.t('command_palette')} (${shortcutModifier}+K)`);
+        const commandPaletteTooltip = computed(() => `${i18n.t('command_palette')} (${shortcutModifier.value}+K)`);
 
         const emptyStateIcon = computed(() => {
             if (store.isTrashMode) return 'ri-delete-bin-7-line';
@@ -447,7 +447,7 @@ const app = createApp({
             withDialog('fileHistoryModal', (dialog) => dialog.open(store.selectedItems[0]));
         };
 
-        const openHelp = () => showHelpDialog(shortcutModifier);
+        const openHelp = () => showHelpDialog(shortcutModifier.value);
         const closeMobileActions = () => {
             if (!mobileActionsOpen.value) return;
             mobileActionsOpen.value = false;

@@ -11,7 +11,7 @@ const AdminSystem = {
                     <tr><th>{{ t('admin_system_php', 'PHP Version') }}</th><td>{{ system.php_version }}</td></tr>
                     <tr><th>{{ t('admin_system_os', 'OS') }}</th><td>{{ system.server_os }}</td></tr>
                     <tr><th>{{ t('admin_system_server_software', 'Server Software') }}</th><td>{{ system.server_software }}</td></tr>
-                    <tr><th>{{ t('admin_system_memory', 'Memory Limit') }}</th><td>{{ system.memory_limit }}</td></tr>
+                    <tr><th>{{ t('admin_system_memory', 'Memory Limit') }}</th><td>{{ String(system.memory_limit) === '-1' ? t('admin_system_unlimited') : system.memory_limit }}</td></tr>
                     <tr><th>{{ t('admin_system_upload', 'Upload Limit') }}</th><td>{{ system.upload_max_filesize }}</td></tr>
                     <tr><th>{{ t('admin_system_post', 'POST Limit') }}</th><td>{{ system.post_max_size }}</td></tr>
                     <tr><th>{{ t('admin_system_disk_free', 'Disk Free') }}</th><td>{{ formatSize(system.disk_free) }}</td></tr>

@@ -82,7 +82,7 @@ const TransferModal = {
 
                                         <div v-else class="text-start w-100">
                                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <span class="fw-bold">{{ allFiles.length }} {{ t('transfer_files_badge', 'Files') }}</span>
+                                                <span class="fw-bold">{{ t('shared_links_transfer_files', '', { count: allFiles.length }) }}</span>
                                                 <span class="badge bg-secondary">{{ formatSize(totalSize) }}</span>
                                             </div>
                                             <div class="list-group list-group-flush overflow-auto transfer-files-list">

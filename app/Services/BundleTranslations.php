@@ -32,9 +32,22 @@ final class BundleTranslations
     /** @param array<string, string|int> $params */
     public function get(string $key, array $params = []): string
     {
+        $text = (string)($this->texts[$key] ?? $key);
         $replace = [];
-        foreach ($params as $name => $value) $replace['{' . $name . '}'] = (string)$value;
-        return strtr((string)($this->texts[$key] ?? $key), $replace);
+        foreach ($params as $name => $value) {
+            $replace['{' . $name . '}'] = (string)$value;
+            // Word forms as in formatMessage() of the browser: {count|one|other} or {count|one|few|other}.
+            $text = (string)preg_replace_callback('/\\{' . preg_quote($name, '/') . '((?:\\|[^{}|]*)+)\\}/',
+                fn(array $match): string => $this->form(explode('|', substr($match[1], 1)), (int)$value), $text);
+        }
+        return strtr($text, $replace);
+    }
+
+    /** @param list<string> $forms */
+    private function form(array $forms, int $number): string
+    {
+        if ($number === 1 || ($number === 0 && $this->locale === 'fr')) return $forms[0];
+        return count($forms) > 2 && $number >= 2 && $number <= 4 ? $forms[1] : $forms[count($forms) - 1];
     }
 
     public function date(int $timestamp): string

@@ -4,12 +4,12 @@ async function showHelpDialog(shortcutModifier) {
         [i18n.t('shortcut_search'), '/'],
         [i18n.t('shortcut_rename'), 'F2'],
         [i18n.t('shortcut_edit'), 'E'],
-        [i18n.t('shortcut_delete'), 'Delete'],
+        [i18n.t('shortcut_delete'), i18n.t('key_delete')],
         [i18n.t('shortcut_clipboard'), `${shortcutModifier}+C, X, V`],
         [i18n.t('shortcut_undo'), `${shortcutModifier}+Z`],
         [i18n.t('shortcut_select_all'), `${shortcutModifier}+A`],
-        [i18n.t('shortcut_open'), 'Enter'],
-        [i18n.t('shortcut_escape'), 'Esc'],
+        [i18n.t('shortcut_open'), i18n.t('key_enter')],
+        [i18n.t('shortcut_escape'), i18n.t('key_escape')],
         [i18n.t('shortcut_save'), `${shortcutModifier}+S`],
         [i18n.t('shortcut_help'), '?']
     ];
@@ -23,7 +23,7 @@ async function showHelpDialog(shortcutModifier) {
         [i18n.t('help_quick_upload_title'), i18n.t('help_quick_upload_desc')],
         [i18n.t('help_quick_share_title'), i18n.t('help_quick_share_desc')],
         [i18n.t('help_quick_trash_title'), i18n.t('help_quick_trash_desc')],
-        [i18n.t('help_quick_shortcuts_title'), i18n.t('help_quick_shortcuts_desc')]
+        [i18n.t('help_quick_shortcuts_title'), i18n.t('help_quick_shortcuts_desc', { modifier: shortcutModifier })]
     ];
     const concepts = [
         i18n.t('help_concept_permissions'),

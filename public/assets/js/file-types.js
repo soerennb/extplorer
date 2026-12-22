@@ -62,7 +62,7 @@ const FileTypes = (() => {
     const isArchive = (f) => f.type !== 'dir' && ['zip','tar','gz'].includes(f.extension?.toLowerCase());
     const getThumbUrl = (f) => (window.routeBaseUrl || window.baseUrl) + 'api/thumb?path=' + encodeURIComponent(f.path);
     // Empty for zero: folders carry no size of their own.
-    const formatSize = (bytes) => bytes ? formatBytes(bytes, i18n.locale) : bytes === 0 ? '' : '-';
+    const formatSize = (bytes) => bytes || bytes === 0 ? formatBytes(bytes, i18n.locale) : '-';
     const formatDate = (t) => t ? i18n.formatDate(t) : '-';
     // Phones hide the size and date columns, so rows carry both in a second line.
     const mobileMetaLine = (file) => [

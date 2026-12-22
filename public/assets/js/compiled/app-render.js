@@ -2495,11 +2495,11 @@ return function render(_ctx, _cache) {
                                 _createCommentVNode(" List View Meta "),
                                 (store.viewMode === 'list')
                                   ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                                      _createElementVNode("div", _hoisted_233, _toDisplayString(formatSize(file.size)), 1 /* TEXT */),
+                                      _createElementVNode("div", _hoisted_233, _toDisplayString(file.type === 'dir' ? '' : formatSize(file.size)), 1 /* TEXT */),
                                       _createElementVNode("div", _hoisted_234, _toDisplayString(formatDate(file.mtime)), 1 /* TEXT */)
                                     ], 64 /* STABLE_FRAGMENT */))
                                   : _createCommentVNode("v-if", true),
-                                (store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size)
+                                (store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size != null)
                                   ? (_openBlock(), _createElementBlock("div", _hoisted_235, _toDisplayString(formatSize(file.size)), 1 /* TEXT */))
                                   : _createCommentVNode("v-if", true)
                               ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["tabindex", "aria-selected", "data-file-name", "data-file-path", "onDragstart", "onDragend", "onDragover", "onDragleave", "onDrop", "onClick", "onTouchstartPassive", "onTouchmovePassive", "onTouchend", "onTouchcancel", "onDblclick", "onContextmenu", "onFocus", "onKeydown"]))
@@ -2590,7 +2590,7 @@ return function render(_ctx, _cache) {
                       (detailsItem.type !== 'dir' && detailsItem.type !== 'multiple')
                         ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
                             _createElementVNode("dt", _hoisted_253, _toDisplayString(t('size')), 1 /* TEXT */),
-                            _createElementVNode("dd", _hoisted_254, _toDisplayString(formatSize(detailsItem.size || 0) || '—'), 1 /* TEXT */)
+                            _createElementVNode("dd", _hoisted_254, _toDisplayString(detailsItem.type === 'dir' ? '—' : formatSize(detailsItem.size)), 1 /* TEXT */)
                           ], 64 /* STABLE_FRAGMENT */))
                         : _createCommentVNode("v-if", true),
                       _createElementVNode("dt", _hoisted_255, _toDisplayString(t('date')), 1 /* TEXT */),

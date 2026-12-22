@@ -66,3 +66,14 @@ test('sizes use the number format of the language', () => {
     assert.equal(formatBytes(1.5 * 1024 ** 2, 'en'), '1.5 MB');
     assert.equal(formatBytes(0, 'de'), '0 B');
 });
+
+test('numbers select the word form of the language', () => {
+    const context = vm.createContext({ Intl });
+    vm.runInContext(read('format.js'), context);
+    const format = vm.runInContext('formatMessage', context);
+    const sk = '{count} {count|deň|dni|dní}';
+    assert.deepEqual([0, 1, 2, 4, 5, 22].map((count) => format(sk, { count }, 'sk')), ['0 dní', '1 deň', '2 dni', '4 dni', '5 dní', '22 dní']);
+    assert.equal(format('{count} {count|fichier|fichiers}', { count: 0 }, 'fr'), '0 fichier');
+    assert.equal(format('{count} {count|Datei|Dateien}', { count: '1' }, 'de'), '1 Datei');
+    assert.equal(format('{name} in {path}', { name: '$& {path}', path: 'x' }, 'en').startsWith('$& '), true);
+});

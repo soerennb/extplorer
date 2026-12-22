@@ -39,13 +39,13 @@
     "upload_conflict_replace_short": "Remplacer",
     "upload_conflict_skip_short": "Ignorer",
     "upload_conflict_keep_both_short": "Garder les deux",
-    "upload_target_folder": "Envoi vers : {path}",
+    "upload_target_folder": "Téléversement vers : {path}",
     "upload_max_size": "Taille maximale : {size}",
     "upload_max_size_unlimited": "Aucune limite de taille configurée",
-    "upload_php_limit_warning": "Le serveur accepte au maximum {php} par requête. Cela limite les envois par lien ; dans le gestionnaire de fichiers, la limite configurée de {configured} s’applique.",
+    "upload_php_limit_warning": "Le serveur accepte au maximum {php} par requête. Cela limite les téléversements par lien ; dans le gestionnaire de fichiers, la limite configurée de {configured} s’applique.",
     "upload_exceeds_limit": "Le fichier dépasse la taille maximale de {size}.",
-    "upload_summary": "{done} envoyés, {failed} en échec",
-    "upload_blocked_notice": "Les fichiers marqués comme bloqués ne sont pas envoyés.",
+    "upload_summary": "{done} téléversés, {failed} en échec",
+    "upload_blocked_notice": "Les fichiers marqués comme bloqués ne sont pas téléversés.",
     "upload_tray_progress": "Téléversement {current} sur {total} :",
     "upload_unreadable": "Ce fichier n'a pas pu être lu."
 }

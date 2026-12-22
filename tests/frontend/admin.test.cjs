@@ -61,3 +61,18 @@ test('password rules match the server and repeated characters are weak', () => {
     assert.equal(rules.strength('aaaaaaaaaaaa'), 1);
     assert.equal(rules.strength('Kork-Zebra-92-Mantel'), 4);
 });
+
+test('the audit log shows actions, details and visitors in the language of the interface', () => {
+    const component = vm.createContext({ window: {}, i18n: { t: (key, params) => key + (params && Object.keys(params).length ? JSON.stringify(params) : '') }, Api: {}, Swal: {} });
+    for (const file of ['admin-shared.js', 'components/AdminLogs.js']) vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), component);
+    const { methods } = vm.runInContext('AdminLogs', component);
+    const context = { ...methods, t: (key, fallback, params) => key + (params ? JSON.stringify(params) : '') };
+    assert.equal(context.logDetails({ path: 'System Settings Updated', details: '' }), '');
+    assert.equal(context.logDetails({ path: 'Home/a', details: 'To: Home/b' }), 'Home/a · log_detail_to{"value":"Home/b"}');
+    assert.equal(context.logDetails({ path: 'Home/a', details: 'Something else' }), 'Home/a · Something else');
+    assert.deepEqual([context.logUser('Public'), context.logUser('anna')], ['log_user_public', 'anna']);
+    const messages = JSON.parse(fs.readFileSync('public/assets/i18n/en.json', 'utf8'));
+    for (const action of vm.runInContext('LOG_ACTIONS', component)) assert.ok(messages[context.actionLabel(action)], action);
+    const details = vm.runInContext('[...Object.values(LOG_DETAILS), ...LOG_DETAIL_VALUES.map(([, key]) => key)].filter(Boolean)', component);
+    for (const key of details) assert.ok(messages[key], key);
+});
