@@ -236,5 +236,10 @@
     "key_ctrl": "Ctrl",
     "key_delete": "Delete",
     "key_enter": "Enter",
-    "key_escape": "Esc"
+    "key_escape": "Esc",
+    "shortcut_select": "Pridať položku do výberu alebo ju odobrať",
+    "shortcut_select_range": "Vybrať viac položiek",
+    "shortcut_menu": "Otvoriť ponuku položky",
+    "key_space": "Medzerník",
+    "key_shift": "Shift"
 }

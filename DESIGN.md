@@ -32,13 +32,14 @@ deliberate highlights. It is never a second primary color.
   because Segoe UI does not exist on Linux or Android, where the UI used to fall back to DejaVu Sans.
   The font is recorded in `scripts/vendor-assets.json` and in the inventory in
   `docs/dependency-updates.md`.
-- **Type scale:** body 15px (`0.9375rem`), line-height 1.55; small text 13px; dialog titles 18px at
-  weight 700; headings use `letter-spacing: -0.018em` and `text-wrap: balance`. Section labels
+- **Type scale:** body 15px (`0.9375rem`), line-height 1.55; controls 14px; small text 13px; badges and
+  notes 12px; dialog titles 18px at weight 700; headings use `letter-spacing: -0.018em` and `text-wrap: balance`. Section labels
   (`.dropdown-header`, sidebar headings) are 11px, uppercase, tracking 0.08em. Sizes, counts and
   dates use tabular figures.
-- **Radii:** `--app-radius-sm` 9px (controls), `--app-radius` 12px (tiles, alerts), `--app-radius-lg`
+- **Radii:** `--app-radius-xs` 6px (small controls, badges, focus frames), `--app-radius-sm` 9px (controls), `--app-radius` 12px (tiles, alerts, menus), `--app-radius-lg`
   16px (file cards), `--app-radius-xl` 22px (dialogs, sheets, the offcanvas). Pills (999px) are
-  reserved for search, the selection dock and status chips.
+  reserved for search, the selection dock and status chips. The Bootstrap radius variables point to these
+  tokens; do not write other values.
 - **Elevation:** `--app-shadow-sm` and `--app-shadow-md` for surfaces; `--ext-overlay-shadow` for
   dialogs and sheets. Use either a border or a shadow, not both. In the dark theme, overlays sit on
   `--ext-elevated` (`#131d31`) with a 6% white outline, because shadows vanish on navy.

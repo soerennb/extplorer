@@ -352,11 +352,12 @@ const UserProfile = {
                                             {{ t('copy_code') || 'Copy code' }}
                                         </button>
                                     </div>
-                                    <form class="input-group input-group-sm mb-3 qr-input-group" @submit.prevent="finish2faSetup">
+                                    <form class="mb-3 qr-input-group text-start" @submit.prevent="finish2faSetup">
+                                        <label class="form-label small" for="enable-2fa-code">{{ t('authenticator_code') || 'Authenticator Code' }}</label>
+                                        <div class="input-group input-group-sm">
                                         <input
                                             id="enable-2fa-code"
                                             type="text"
-                                            :aria-label="t('authenticator_code') || 'Authenticator Code'"
                                             class="form-control"
                                             :placeholder="t('authenticator_code_hint') || '123456'"
                                             v-model="setup.code"
@@ -367,6 +368,7 @@ const UserProfile = {
                                             <span v-if="twoFaLoading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                             {{ t('verify') || 'Verify' }}
                                         </button>
+                                        </div>
                                     </form>
                                     <button class="btn btn-link btn-sm text-muted" @click="cancel2faSetup" :disabled="twoFaLoading">{{ t('cancel') || 'Cancel' }}</button>
                                 </div>

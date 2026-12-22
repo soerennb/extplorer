@@ -236,5 +236,10 @@
     "key_ctrl": "Ctrl",
     "key_delete": "Suppr",
     "key_enter": "Entrée",
-    "key_escape": "Échap"
+    "key_escape": "Échap",
+    "shortcut_select": "Ajouter l'élément à la sélection ou le retirer",
+    "shortcut_select_range": "Sélectionner plusieurs éléments",
+    "shortcut_menu": "Ouvrir le menu de l'élément",
+    "key_space": "Espace",
+    "key_shift": "Maj"
 }

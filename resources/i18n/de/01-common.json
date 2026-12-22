@@ -2,7 +2,7 @@
     "app_name": "eXtplorer 3",
     "cut": "Ausschneiden",
     "paste": "Einfügen",
-    "share": "Freigeben",
+    "share": "Teilen",
     "created": "Erstellt!",
     "renamed": "Umbenannt!",
     "error": "Fehler",
@@ -236,5 +236,10 @@
     "key_ctrl": "Strg",
     "key_delete": "Entf",
     "key_enter": "Eingabe",
-    "key_escape": "Esc"
+    "key_escape": "Esc",
+    "shortcut_select": "Element zur Auswahl hinzufügen oder entfernen",
+    "shortcut_select_range": "Mehrere Elemente auswählen",
+    "shortcut_menu": "Menü des Elements öffnen",
+    "key_space": "Leertaste",
+    "key_shift": "Umschalt"
 }

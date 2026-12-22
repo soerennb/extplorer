@@ -100,6 +100,8 @@ function useFileEditor(reload) {
     const saveFile = async () => {
         if (!editorFile.value || !aceEditor || editorReadOnly.value) return false;
         const content = aceEditor.getValue();
+        // The same text twice in a row is not announced again.
+        editorSaveStatus.value = '';
         try {
             const saved = await storeContent(editorFile.value, content);
             if (!saved) return false;

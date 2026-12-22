@@ -59,9 +59,9 @@ const AdminApp = {
                             <li><a class="dropdown-item" :href="baseUrl + '?open=profile'"><i class="ri-user-settings-line me-2" aria-hidden="true"></i>{{ t('profile_settings', 'Profile & Settings') }}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><div class="dropdown-header">{{ t('appearance', 'Appearance') }}</div></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'light'}" @click="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}</button></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'dark'}" @click="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}</button></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'auto'}" @click="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}</button></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'light'}" :aria-pressed="theme === 'light' ? 'true' : 'false'" @click="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}<i v-if="theme === 'light'" class="ri-check-line ms-auto" aria-hidden="true"></i></button></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'dark'}" :aria-pressed="theme === 'dark' ? 'true' : 'false'" @click="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}<i v-if="theme === 'dark'" class="ri-check-line ms-auto" aria-hidden="true"></i></button></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'auto'}" :aria-pressed="theme === 'auto' ? 'true' : 'false'" @click="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}<i v-if="theme === 'auto'" class="ri-check-line ms-auto" aria-hidden="true"></i></button></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><button type="button" class="dropdown-item text-danger" @click="logout" data-testid="admin-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout', 'Logout') }}</button></li>
                         </ul>
@@ -153,6 +153,9 @@ const AdminApp = {
             if (!meta) return '';
             return this.t(meta.descriptionKey, meta.descriptionFallback);
         }
+    },
+    watch: {
+        activeLabel: { immediate: true, handler(label) { document.title = `${label} - eXtplorer`; } }
     },
     mounted() {
         this.applyHash();

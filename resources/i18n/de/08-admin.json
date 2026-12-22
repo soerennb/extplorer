@@ -121,7 +121,7 @@
     "admin_logs_empty": "Kein Eintrag entspricht Ihren Filtern.",
     "admin_logs_empty_filtered_hint": "Ändern Sie die Filter oder setzen Sie sie zurück, um mehr Einträge zu sehen.",
     "admin_logs_empty_unfiltered": "Es wurden noch keine Aktivitäten aufgezeichnet.",
-    "admin_logs_empty_unfiltered_hint": "Aktivität erscheint hier, nachdem Benutzer sich anmelden, Dateien ändern, Elemente freigeben oder Einstellungen aktualisieren.",
+    "admin_logs_empty_unfiltered_hint": "Aktivität erscheint hier, nachdem Benutzer sich anmelden, Dateien ändern, Elemente teilen oder Einstellungen aktualisieren.",
     "admin_logs_paging": "Seite {page} von {totalPages} ({total} gesamt)",
     "admin_logs_page_size": "Seitengröße",
     "admin_logs_export_started": "Export gestartet.",

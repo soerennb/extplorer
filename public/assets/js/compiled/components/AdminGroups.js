@@ -135,7 +135,7 @@ return function render(_ctx, _cache) {
                           title: t('admin_groups_assigned_users_title', 'Assigned users: ') + groupUsage(name).assigned_users_count
                         }, _toDisplayString(t('admin_groups_users_badge', 'Users')) + " " + _toDisplayString(groupUsage(name).assigned_users_count), 9 /* TEXT, PROPS */, _hoisted_15),
                         _createElementVNode("span", {
-                          class: "badge text-bg-info",
+                          class: "badge text-bg-primary",
                           title: t('admin_groups_roles_granted_title', 'Roles granted: ') + groupUsage(name).roles_count
                         }, _toDisplayString(t('admin_groups_roles_badge', 'Roles')) + " " + _toDisplayString(groupUsage(name).roles_count), 9 /* TEXT, PROPS */, _hoisted_16)
                       ]),
@@ -147,12 +147,12 @@ return function render(_ctx, _cache) {
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(roles, (r) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: r,
-                          class: "badge bg-info-subtle text-info-emphasis border border-info-subtle me-1"
+                          class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1"
                         }, _toDisplayString(r), 1 /* TEXT */))
                       }), 128 /* KEYED_FRAGMENT */))
                     ], 8 /* PROPS */, _hoisted_18),
                     _createElementVNode("td", {
-                      class: "text-end",
+                      class: "text-end text-nowrap",
                       "data-label": t('admin_actions', 'Actions')
                     }, [
                       _createElementVNode("button", {

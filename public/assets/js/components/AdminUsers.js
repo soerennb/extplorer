@@ -44,7 +44,7 @@ const AdminUsers = {
                             <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1">{{ g }}</span>
                         </td>
                         <td class="text-muted small" :data-label="t('admin_users_col_home', 'Home Dir')">{{ user.home_dir }}</td>
-                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
+                        <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editUser(user)" :title="t('admin_users_edit_prefix', 'Edit User: ') + user.username" :aria-label="t('admin_users_edit_prefix', 'Edit User: ') + user.username">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
@@ -280,7 +280,7 @@ const AdminUsers = {
         },
         passwordStrength() {
             const score = PasswordRules.strength(this.editingUser && this.editingUser.password);
-            const tones = [['bg-danger', 'text-danger'], ['bg-danger', 'text-danger'], ['bg-warning', 'text-warning-emphasis'], ['bg-info', 'text-info-emphasis'], ['bg-success', 'text-success']];
+            const tones = [['bg-danger', 'text-danger'], ['bg-danger', 'text-danger'], ['bg-warning', 'text-warning-emphasis'], ['bg-primary', 'text-primary-emphasis'], ['bg-success', 'text-success']];
             return { score, label: this.t('password_strength_' + score), colorClass: tones[score][0], textClass: tones[score][1] };
         },
         roleNames() {

@@ -236,5 +236,10 @@
     "key_ctrl": "Ctrl",
     "key_delete": "Delete",
     "key_enter": "Enter",
-    "key_escape": "Esc"
+    "key_escape": "Esc",
+    "shortcut_select": "Add item to selection or remove it",
+    "shortcut_select_range": "Select several items",
+    "shortcut_menu": "Open menu of the item",
+    "key_space": "Space",
+    "key_shift": "Shift"
 }

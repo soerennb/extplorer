@@ -82,6 +82,10 @@ All notable changes to eXtplorer 3 are documented here.
 - Text dropped on a folder from another program is ignored.
 - The header shortens deep paths instead of wrapping, and phones show the name of the current folder. The bar for the selection no longer covers the folder tree.
 - On phones the action sheet hides empty groups, messages stay above the buttons of a dialog, and folder arrows are no extra tab stops.
+- After a wrong password the cursor is in the password field.
+- The active theme, view and recycle bin carry a check mark or bar and tell screen readers their state. Every save in the editor is announced, the sidebar is a landmark with headings, and pages have titles of their own.
+- The help lists the keys for selecting several entries and for the menu. Focus marks of the folder colours and the command palette are clearly visible, and high contrast mode shows the folder colours.
+- Corner radii, font sizes and badge colours follow the design tokens.
 - German uses one word for each thing, such as Freigabelink, Einhängepunkt and Protokolle, addresses people as "Sie" throughout and shows Strg and Entf. Slovak and French texts have wrong and mixed terms corrected.
 - Numbers select the right word form, also in Slovak.
 - The audit log shows all actions, their details and visitors in the language of the interface. The page for a protected link says in that language how long to wait after too many attempts.

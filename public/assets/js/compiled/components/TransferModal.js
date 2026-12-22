@@ -364,7 +364,7 @@ return function render(_ctx, _cache) {
                                             (f.path)
                                               ? (_openBlock(), _createElementBlock("span", {
                                                   key: 0,
-                                                  class: "badge bg-info-subtle text-info-emphasis me-1",
+                                                  class: "badge bg-primary-subtle text-primary-emphasis me-1",
                                                   title: t('transfer_from_server', 'From server')
                                                 }, _toDisplayString(t('transfer_internal_file', 'Internal')), 9 /* TEXT, PROPS */, _hoisted_47))
                                               : _createCommentVNode("v-if", true),

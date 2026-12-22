@@ -138,7 +138,7 @@ const FileTree = {
              @focus.self="store.treeFocus = path"
              @keydown.self="onKey">
             <div class="d-flex align-items-center rounded tree-item-interactive"
-                 :class="{'bg-primary text-white': isSelected, 'bg-info-subtle': isDragOver}"
+                 :class="{'bg-primary text-white': isSelected, 'bg-primary-subtle': isDragOver}"
                  @dragover="onDragOver"
                  @dragleave="onDragLeave"
                  @drop.stop="onDrop">

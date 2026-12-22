@@ -36,15 +36,30 @@ const _hoisted_29 = { class: "d-none d-sm-inline ms-1" }
 const _hoisted_30 = { class: "dropdown-menu dropdown-menu-end shadow" }
 const _hoisted_31 = ["href"]
 const _hoisted_32 = { class: "dropdown-header" }
-const _hoisted_33 = ["onClick"]
-const _hoisted_34 = ["onClick"]
-const _hoisted_35 = ["onClick"]
-const _hoisted_36 = ["onClick"]
-const _hoisted_37 = { class: "admin-main-body" }
+const _hoisted_33 = ["aria-pressed", "onClick"]
+const _hoisted_34 = {
+  key: 0,
+  class: "ri-check-line ms-auto",
+  "aria-hidden": "true"
+}
+const _hoisted_35 = ["aria-pressed", "onClick"]
+const _hoisted_36 = {
+  key: 0,
+  class: "ri-check-line ms-auto",
+  "aria-hidden": "true"
+}
+const _hoisted_37 = ["aria-pressed", "onClick"]
+const _hoisted_38 = {
+  key: 0,
+  class: "ri-check-line ms-auto",
+  "aria-hidden": "true"
+}
+const _hoisted_39 = ["onClick"]
+const _hoisted_40 = { class: "admin-main-body" }
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, renderList: _renderList, Fragment: _Fragment, openBlock: _openBlock, createElementBlock: _createElementBlock, normalizeClass: _normalizeClass, withModifiers: _withModifiers, createTextVNode: _createTextVNode, resolveComponent: _resolveComponent, createBlock: _createBlock, createCommentVNode: _createCommentVNode } = _Vue
+    const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, renderList: _renderList, Fragment: _Fragment, openBlock: _openBlock, createElementBlock: _createElementBlock, normalizeClass: _normalizeClass, withModifiers: _withModifiers, createTextVNode: _createTextVNode, createCommentVNode: _createCommentVNode, resolveComponent: _resolveComponent, createBlock: _createBlock } = _Vue
 
     const _component_admin_users = _resolveComponent("admin-users")
     const _component_admin_groups = _resolveComponent("admin-groups")
@@ -195,41 +210,53 @@ return function render(_ctx, _cache) {
                 _createElementVNode("li", null, [
                   _createElementVNode("button", {
                     type: "button",
-                    class: _normalizeClass(["dropdown-item", {active: theme === 'light'}]),
+                    class: _normalizeClass(["dropdown-item d-flex align-items-center", {active: theme === 'light'}]),
+                    "aria-pressed": theme === 'light' ? 'true' : 'false',
                     onClick: $event => (setTheme('light'))
                   }, [
                     _cache[4] || (_cache[4] = _createElementVNode("i", {
                       class: "ri-sun-line me-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
-                    _createTextVNode(_toDisplayString(t('theme_light', 'Light')), 1 /* TEXT */)
+                    _createTextVNode(_toDisplayString(t('theme_light', 'Light')), 1 /* TEXT */),
+                    (theme === 'light')
+                      ? (_openBlock(), _createElementBlock("i", _hoisted_34))
+                      : _createCommentVNode("v-if", true)
                   ], 10 /* CLASS, PROPS */, _hoisted_33)
                 ]),
                 _createElementVNode("li", null, [
                   _createElementVNode("button", {
                     type: "button",
-                    class: _normalizeClass(["dropdown-item", {active: theme === 'dark'}]),
+                    class: _normalizeClass(["dropdown-item d-flex align-items-center", {active: theme === 'dark'}]),
+                    "aria-pressed": theme === 'dark' ? 'true' : 'false',
                     onClick: $event => (setTheme('dark'))
                   }, [
                     _cache[5] || (_cache[5] = _createElementVNode("i", {
                       class: "ri-moon-line me-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
-                    _createTextVNode(_toDisplayString(t('theme_dark', 'Dark')), 1 /* TEXT */)
-                  ], 10 /* CLASS, PROPS */, _hoisted_34)
+                    _createTextVNode(_toDisplayString(t('theme_dark', 'Dark')), 1 /* TEXT */),
+                    (theme === 'dark')
+                      ? (_openBlock(), _createElementBlock("i", _hoisted_36))
+                      : _createCommentVNode("v-if", true)
+                  ], 10 /* CLASS, PROPS */, _hoisted_35)
                 ]),
                 _createElementVNode("li", null, [
                   _createElementVNode("button", {
                     type: "button",
-                    class: _normalizeClass(["dropdown-item", {active: theme === 'auto'}]),
+                    class: _normalizeClass(["dropdown-item d-flex align-items-center", {active: theme === 'auto'}]),
+                    "aria-pressed": theme === 'auto' ? 'true' : 'false',
                     onClick: $event => (setTheme('auto'))
                   }, [
                     _cache[6] || (_cache[6] = _createElementVNode("i", {
                       class: "ri-computer-line me-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
-                    _createTextVNode(_toDisplayString(t('theme_auto', 'System Default')), 1 /* TEXT */)
-                  ], 10 /* CLASS, PROPS */, _hoisted_35)
+                    _createTextVNode(_toDisplayString(t('theme_auto', 'System Default')), 1 /* TEXT */),
+                    (theme === 'auto')
+                      ? (_openBlock(), _createElementBlock("i", _hoisted_38))
+                      : _createCommentVNode("v-if", true)
+                  ], 10 /* CLASS, PROPS */, _hoisted_37)
                 ]),
                 _cache[9] || (_cache[9] = _createElementVNode("li", null, [
                   _createElementVNode("hr", { class: "dropdown-divider" })
@@ -246,13 +273,13 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('logout', 'Logout')), 1 /* TEXT */)
-                  ], 8 /* PROPS */, _hoisted_36)
+                  ], 8 /* PROPS */, _hoisted_39)
                 ])
               ])
             ])
           ])
         ]),
-        _createElementVNode("div", _hoisted_37, [
+        _createElementVNode("div", _hoisted_40, [
           (activeSection === 'users')
             ? (_openBlock(), _createBlock(_component_admin_users, {
                 key: 0,
@@ -361,6 +388,9 @@ return function render(_ctx, _cache) {
             if (!meta) return '';
             return this.t(meta.descriptionKey, meta.descriptionFallback);
         }
+    },
+    watch: {
+        activeLabel: { immediate: true, handler(label) { document.title = `${label} - eXtplorer`; } }
     },
     mounted() {
         this.applyHash();

@@ -5,6 +5,7 @@ $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ??
 $second_step ??= null;
 $recovery ??= false;
 $login_has_error = (bool) session()->getFlashdata('error');
+$login_username = (string)(old('username') ?? session()->getFlashdata('login_username') ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="<?= esc($login_locale ?? 'en') ?>">
@@ -41,7 +42,7 @@ $login_has_error = (bool) session()->getFlashdata('error');
         }
         .login-shell {
             width: min(1020px, 96vw);
-            border-radius: 22px;
+            border-radius: var(--app-radius-xl);
             overflow: hidden;
             border: 1px solid var(--bs-border-color);
             box-shadow: var(--app-shadow-md);
@@ -114,7 +115,7 @@ $login_has_error = (bool) session()->getFlashdata('error');
         @media (max-width: 991.98px) {
             body { min-height: 100%; height: auto; padding: 1rem; }
             .login-side { display: none !important; }
-            .login-shell { border-radius: 16px; }
+            .login-shell { border-radius: var(--app-radius-lg); }
             .login-mobile-brand { display: flex; }
         }
     </style>
@@ -201,14 +202,14 @@ $login_has_error = (bool) session()->getFlashdata('error');
                             <label class="form-label" for="login_username"><?= esc($lt('username', 'Username')) ?></label>
                             <div class="input-group">
                                 <span class="input-group-text" aria-hidden="true"><i class="ri-user-line"></i></span>
-                                <input type="text" name="username" id="login_username" class="form-control" value="<?= esc((string)(old('username') ?? session()->getFlashdata('login_username') ?? '')) ?>" required autofocus autocomplete="username">
+                                <input type="text" name="username" id="login_username" class="form-control" value="<?= esc($login_username) ?>" required<?= $login_username === '' ? ' autofocus' : '' ?> autocomplete="username">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="login_password"><?= esc($lt('password', 'Password')) ?></label>
                             <div class="input-group">
                                 <span class="input-group-text" aria-hidden="true"><i class="ri-lock-line"></i></span>
-                                <input type="password" name="password" id="login_password" class="form-control" required autocomplete="current-password">
+                                <input type="password" name="password" id="login_password" class="form-control" required<?= $login_username === '' ? '' : ' autofocus' ?> autocomplete="current-password">
                             </div>
                         </div>
                     </div>

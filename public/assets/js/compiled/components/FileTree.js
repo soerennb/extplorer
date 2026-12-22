@@ -159,7 +159,7 @@ return function render(_ctx, _cache) {
       onKeydown: _withModifiers(onKey, ["self"])
     }, [
       _createElementVNode("div", {
-        class: _normalizeClass(["d-flex align-items-center rounded tree-item-interactive", {'bg-primary text-white': isSelected, 'bg-info-subtle': isDragOver}]),
+        class: _normalizeClass(["d-flex align-items-center rounded tree-item-interactive", {'bg-primary text-white': isSelected, 'bg-primary-subtle': isDragOver}]),
         onDragover: onDragOver,
         onDragleave: onDragLeave,
         onDrop: _withModifiers(onDrop, ["stop"])

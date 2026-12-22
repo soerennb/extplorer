@@ -47,7 +47,7 @@
         .admin-sidebar-kicker { color: #a9b9d6; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
         .admin-sidebar-nav { padding: 0.65rem 0.55rem; gap: 0.2rem; }
         .admin-sidebar-nav .nav-link {
-            border-radius: 0.6rem;
+            border-radius: var(--app-radius-sm);
             color: rgba(232, 239, 250, 0.82);
             padding: 0.55rem 0.75rem;
             border-left: 3px solid transparent;
@@ -156,9 +156,9 @@
             margin: 0;
         }
         .admin-settings-tablist .nav-link {
-            border-radius: 0.45rem;
+            border-radius: var(--app-radius-xs);
             padding: 0.35rem 0.65rem;
-            font-size: 0.85rem;
+            font-size: 0.8125rem;
         }
         .admin-settings-tablist .nav-link:hover { background: var(--bs-tertiary-bg); }
         .admin-settings-tablist .nav-link.active { background: var(--ext-blue-600); color: #fff; font-weight: 600; }
@@ -218,7 +218,7 @@
             .admin-stack-table thead { display: none; }
             .admin-stack-table tr {
                 border: 1px solid var(--bs-border-color);
-                border-radius: 0.5rem;
+                border-radius: var(--app-radius-sm);
                 margin-bottom: 0.75rem;
                 padding: 0.5rem 0.75rem;
                 background: var(--bs-body-bg);
@@ -257,7 +257,7 @@
         .admin-pw-score-2 { width: 50%; }
         .admin-pw-score-3 { width: 75%; }
         .admin-pw-score-4 { width: 100%; }
-        .admin-pw-rules { padding-left: 1.1rem; font-size: 0.78rem; }
+        .admin-pw-rules { padding-left: 1.1rem; font-size: 0.75rem; }
         .admin-note { font-size: 0.75rem; }
         .admin-badge { font-size: 0.75rem; }
         .admin-main .table.small .badge { font-size: 0.75rem; }

@@ -186,7 +186,7 @@ return function render(_ctx, _cache) {
                     : (_openBlock(), _createElementBlock("span", _hoisted_19, "—"))
                 ], 8 /* PROPS */, _hoisted_16),
                 _createElementVNode("td", {
-                  class: "text-end",
+                  class: "text-end text-nowrap",
                   "data-label": t('admin_actions', 'Actions')
                 }, [
                   _createElementVNode("button", {

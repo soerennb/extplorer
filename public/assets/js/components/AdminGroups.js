@@ -37,7 +37,7 @@ const AdminGroups = {
                                 <span class="badge text-bg-secondary" :title="t('admin_groups_assigned_users_title', 'Assigned users: ') + groupUsage(name).assigned_users_count">
                                     {{ t('admin_groups_users_badge', 'Users') }} {{ groupUsage(name).assigned_users_count }}
                                 </span>
-                                <span class="badge text-bg-info" :title="t('admin_groups_roles_granted_title', 'Roles granted: ') + groupUsage(name).roles_count">
+                                <span class="badge text-bg-primary" :title="t('admin_groups_roles_granted_title', 'Roles granted: ') + groupUsage(name).roles_count">
                                     {{ t('admin_groups_roles_badge', 'Roles') }} {{ groupUsage(name).roles_count }}
                                 </span>
                             </div>
@@ -46,9 +46,9 @@ const AdminGroups = {
                             </div>
                         </td>
                         <td :data-label="t('admin_groups_col_roles', 'Assigned Roles')">
-                            <span v-for="r in roles" :key="r" class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">{{ r }}</span>
+                            <span v-for="r in roles" :key="r" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">{{ r }}</span>
                         </td>
-                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
+                        <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editGroup(name, roles)" :title="t('admin_groups_group_label', 'Group: ') + name" :aria-label="t('admin_groups_group_label', 'Group: ') + name">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>

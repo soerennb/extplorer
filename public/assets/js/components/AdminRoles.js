@@ -57,7 +57,7 @@ const AdminRoles = {
                             </div>
                             <span v-else class="text-muted small">—</span>
                         </td>
-                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
+                        <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editRole(name, perms)" :title="t('admin_roles_role_label', 'Role: ') + name" :aria-label="t('admin_roles_role_label', 'Role: ') + name">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>

@@ -89,14 +89,14 @@
                             <li><button type="button" class="dropdown-item d-flex align-items-center" @click="openHelp"><i class="ri-question-line me-2" aria-hidden="true"></i><span class="flex-grow-1">{{ t('help') || 'Help' }} &amp; {{ t('keyboard_shortcuts') || 'Keyboard shortcuts' }}</span><kbd>?</kbd></button></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><div class="dropdown-header">{{ t('appearance') || 'Appearance' }}</div></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'light'}" @click="setTheme('light')">
-                                <i class="ri-sun-line me-2" aria-hidden="true"></i> {{ t('theme_light') }}
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'light'}" :aria-pressed="theme === 'light' ? 'true' : 'false'" @click="setTheme('light')">
+                                <i class="ri-sun-line me-2" aria-hidden="true"></i> {{ t('theme_light') }}<i v-if="theme === 'light'" class="ri-check-line ms-auto" aria-hidden="true"></i>
                             </button></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'dark'}" @click="setTheme('dark')">
-                                <i class="ri-moon-line me-2" aria-hidden="true"></i> {{ t('theme_dark') }}
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'dark'}" :aria-pressed="theme === 'dark' ? 'true' : 'false'" @click="setTheme('dark')">
+                                <i class="ri-moon-line me-2" aria-hidden="true"></i> {{ t('theme_dark') }}<i v-if="theme === 'dark'" class="ri-check-line ms-auto" aria-hidden="true"></i>
                             </button></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'auto'}" @click="setTheme('auto')">
-                                <i class="ri-computer-line me-2" aria-hidden="true"></i> {{ t('theme_auto') }}
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'auto'}" :aria-pressed="theme === 'auto' ? 'true' : 'false'" @click="setTheme('auto')">
+                                <i class="ri-computer-line me-2" aria-hidden="true"></i> {{ t('theme_auto') }}<i v-if="theme === 'auto'" class="ri-check-line ms-auto" aria-hidden="true"></i>
                             </button></li>
                             <li><hr class="dropdown-divider"></li>
                             <li v-if="externalLogoutEnabled"><button type="button" class="dropdown-item" @click="logout(true)" data-testid="provider-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('external_logout_title') }}</button></li>
@@ -141,6 +141,7 @@
                         role="combobox"
                         aria-autocomplete="list"
                         aria-controls="commandPaletteList"
+                        :aria-expanded="filteredCommandActions.length ? 'true' : 'false'"
                         :aria-activedescendant="commandPaletteActiveId"
                         @keydown.down.prevent="moveCommandSelection(1)"
                         @keydown.up.prevent="moveCommandSelection(-1)"
@@ -278,7 +279,7 @@
                         </button></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><div class="dropdown-header">{{ t('section_view') || 'View' }}</div></li>
-                        <li><button type="button" class="dropdown-item d-flex align-items-center" role="menuitemcheckbox" :aria-checked="store.showHidden ? 'true' : 'false'" @click="store.toggleHidden()">
+                        <li><button type="button" class="dropdown-item d-flex align-items-center" :aria-pressed="store.showHidden ? 'true' : 'false'" @click="store.toggleHidden()">
                             <i class="me-2" :class="store.showHidden ? 'ri-eye-line' : 'ri-eye-off-line'" aria-hidden="true"></i>
                             <span class="flex-grow-1">{{ t('show_hidden') }}</span>
                             <i v-if="store.showHidden" class="ri-check-line ms-2" aria-hidden="true"></i>
@@ -335,7 +336,7 @@
             </div>
 
             <!-- Sidebar -->
-            <div class="sidebar offcanvas-lg offcanvas-start p-2" id="sidebarOffcanvas" tabindex="-1" :aria-label="t('menu') || 'Menu'">
+            <nav class="sidebar offcanvas-lg offcanvas-start p-2" id="sidebarOffcanvas" tabindex="-1" :aria-label="t('menu') || 'Menu'">
                  <div class="offcanvas-header d-lg-none">
                      <h2 class="h5 offcanvas-title">{{ t('menu') || 'Menu' }}</h2>
                      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas" :aria-label="t('close') || 'Close'"></button>
@@ -347,7 +348,7 @@
                          </button>
                      </div>
 
-                     <div v-if="showTransferHint" class="small text-muted px-2 mb-3 d-flex align-items-start gap-2">
+                     <div v-if="showTransferHint" class="small text-muted px-2 mb-3 d-flex align-items-start gap-2 transfer-hint">
                          <div>
                              <p class="mb-1">{{ t('transfer_email_unavailable') }}</p>
                              <a :href="transferSettingsUrl">{{ t('transfer_email_configure') }}</a>
@@ -358,7 +359,7 @@
                      <!-- Bookmarks -->
                      <div class="mb-4">
                          <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-                             <div class="h6 small fw-bold text-uppercase text-muted mb-0">{{ t('bookmarks') }}</div>
+                             <h2 class="h6 small fw-bold text-uppercase text-muted mb-0">{{ t('bookmarks') }}</h2>
                              <button class="btn btn-link btn-sm p-0 text-decoration-none" @click="toggleBookmark(currentFolderBookmark)" :aria-label="t('bookmark_current_folder')" :title="t('bookmark_current_folder')">
                                  <i :class="store.isBookmarked(currentFolderBookmark) ? 'ri-star-fill' : 'ri-star-line'" aria-hidden="true"></i>
                              </button>
@@ -379,7 +380,7 @@
                      <!-- Recent Files -->
                      <div v-if="store.recentFiles.length > 0" class="mb-4">
                          <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-                             <div class="h6 small fw-bold text-uppercase text-muted mb-0">{{ t('recent_files') }}</div>
+                             <h2 class="h6 small fw-bold text-uppercase text-muted mb-0">{{ t('recent_files') }}</h2>
                              <button class="btn btn-link btn-sm p-0 text-decoration-none" @click="store.clearRecent()" :aria-label="t('clear_recent') || 'Clear recent files'" :title="t('clear_recent') || 'Clear recent files'">
                                  <i class="ri-delete-bin-7-line" aria-hidden="true"></i>
                              </button>
@@ -396,7 +397,7 @@
                          </div>
                      </div>
 
-                     <div class="h6 small fw-bold text-uppercase text-muted mb-2 px-2">{{ t('explorer') || 'Explorer' }}</div>
+                     <h2 class="h6 small fw-bold text-uppercase text-muted mb-2 px-2">{{ t('explorer') || 'Explorer' }}</h2>
                      <div role="tree" class="pb-3" :aria-label="t('folders')"><file-tree path="" :name="t('root_folder_short')" :root="true" @click="store.isMobile ? closeOffcanvas() : null"></file-tree></div>
 
                      <div class="sidebar-places px-2 d-grid gap-1">
@@ -407,7 +408,7 @@
                              <span>{{ t('shared_links') || 'Shared links' }}</span>
                          </button>
                          <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
-                              :class="{'bg-danger-subtle text-danger-emphasis': store.isTrashMode}"
+                              :aria-current="store.isTrashMode ? 'true' : null"
                               @click="toggleTrash"
                               data-testid="trash-toggle"
                               data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas">
@@ -421,7 +422,7 @@
                          </button>
                      </div>
                  </div>
-            </div>
+            </nav>
 
             <!-- Content -->
             <main id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0}" @click.stop="clickEmpty" @contextmenu.prevent.stop="showFolderMenu">
@@ -1134,14 +1135,14 @@
                     <details class="mobile-actions-group" :open="store.isTrashMode">
                         <summary>{{ t('section_view') || 'View' }}</summary>
                         <div class="mobile-actions-grid">
-                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="store.toggleHidden()">
-                                <i :class="store.showHidden ? 'ri-eye-line' : 'ri-eye-off-line'" aria-hidden="true"></i>{{ t('show_hidden') }}
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-pressed="store.showHidden ? 'true' : 'false'" @click="store.toggleHidden()">
+                                <i :class="store.showHidden ? 'ri-eye-line' : 'ri-eye-off-line'" aria-hidden="true"></i>{{ t('show_hidden') }}<i v-if="store.showHidden" class="ri-check-line ms-auto" aria-hidden="true"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="store.toggleViewMode('grid')">
-                                <i class="ri-grid-fill" aria-hidden="true"></i>{{ t('grid_view') || 'Grid view' }}
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-pressed="store.viewMode === 'grid' ? 'true' : 'false'" @click="store.toggleViewMode('grid')">
+                                <i class="ri-grid-fill" aria-hidden="true"></i>{{ t('grid_view') || 'Grid view' }}<i v-if="store.viewMode === 'grid'" class="ri-check-line ms-auto" aria-hidden="true"></i>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="store.toggleViewMode('list')">
-                                <i class="ri-list-check" aria-hidden="true"></i>{{ t('list_view') || 'List view' }}
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-pressed="store.viewMode === 'list' ? 'true' : 'false'" @click="store.toggleViewMode('list')">
+                                <i class="ri-list-check" aria-hidden="true"></i>{{ t('list_view') || 'List view' }}<i v-if="store.viewMode === 'list'" class="ri-check-line ms-auto" aria-hidden="true"></i>
                             </button>
                         </div>
                     </details>

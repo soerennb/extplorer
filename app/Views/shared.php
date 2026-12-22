@@ -15,8 +15,9 @@
     <?php
         $translations = is_array($translations ?? null) ? $translations : [];
         $sharedPageTitle = $translations['shared_page_title'] ?? 'Shared - eXtplorer';
+        $sharedName = trim((string)($share['subject'] ?? '')) ?: trim((string)($filename ?? $share['display_name'] ?? ''));
     ?>
-    <title><?= esc($sharedPageTitle) ?></title>
+    <title><?= esc($sharedName === '' ? $sharedPageTitle : $sharedName . ' - eXtplorer') ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
@@ -77,15 +78,15 @@
         .select-auto-width { width: auto; }
         .shared-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding: 0.25rem 0.25rem 0.5rem 0.25rem; }
         .shared-breadcrumbs .btn { padding: 0; }
-        .shared-upload-panel { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; border: 1px dashed var(--bs-warning); background: rgba(255, 193, 7, 0.08); border-radius: 0.75rem; margin: 0.25rem 0.25rem 0.75rem 0.25rem; }
+        .shared-upload-panel { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; border: 1px dashed var(--bs-warning); background: rgba(255, 193, 7, 0.08); border-radius: var(--app-radius); margin: 0.25rem 0.25rem 0.75rem 0.25rem; }
         .shared-upload-panel-icon { font-size: 1.6rem; color: var(--bs-warning); line-height: 1; }
         .shared-upload-panel-title { font-weight: 600; margin-bottom: 0.15rem; }
-        .shared-upload-panel-note { font-size: 0.85rem; color: var(--bs-secondary-color); margin-top: 0.35rem; }
-        .shared-dropzone { margin-top: 0.6rem; border: 1px dashed var(--bs-border-color); border-radius: 0.75rem; background: var(--bs-body-bg); padding: 1rem; text-align: center; transition: border-color 0.15s ease, background-color 0.15s ease; }
+        .shared-upload-panel-note { font-size: 0.8125rem; color: var(--bs-secondary-color); margin-top: 0.35rem; }
+        .shared-dropzone { margin-top: 0.6rem; border: 1px dashed var(--bs-border-color); border-radius: var(--app-radius); background: var(--bs-body-bg); padding: 1rem; text-align: center; transition: border-color 0.15s ease, background-color 0.15s ease; }
         .shared-dropzone.active { border-color: var(--bs-primary); background: rgba(13, 110, 253, 0.05); }
         .shared-dropzone-title { font-weight: 600; }
-        .shared-dropzone-subtitle { font-size: 0.9rem; color: var(--bs-secondary-color); margin-top: 0.15rem; }
-        .shared-upload-meta { font-size: 0.8rem; color: var(--bs-secondary-color); margin-top: 0.5rem; }
+        .shared-dropzone-subtitle { font-size: 0.875rem; color: var(--bs-secondary-color); margin-top: 0.15rem; }
+        .shared-upload-meta { font-size: 0.8125rem; color: var(--bs-secondary-color); margin-top: 0.5rem; }
         .shared-upload-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.75rem; }
         .shared-upload-limits { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
         .shared-upload-limit-pill { background: var(--bs-tertiary-bg); color: var(--bs-body-color); border: 1px solid var(--bs-border-color); font-weight: 500; }
@@ -93,19 +94,19 @@
         .shared-upload-queue-item { padding: 0.55rem 0; border-bottom: 1px dashed var(--bs-border-color); }
         .shared-upload-queue-item:last-child { border-bottom: none; }
         .shared-upload-queue-name { font-weight: 600; word-break: break-word; }
-        .shared-upload-queue-meta { font-size: 0.8rem; color: var(--bs-secondary-color); }
+        .shared-upload-queue-meta { font-size: 0.8125rem; color: var(--bs-secondary-color); }
         .shared-upload-queue-status { min-width: 90px; text-align: right; }
         .shared-upload-queue-progress { margin-top: 0.35rem; }
         .progress-compact { height: 6px; }
         .file-item { display: flex; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid var(--bs-border-color); }
         .file-item:hover { background-color: var(--bs-tertiary-bg); }
         .shared-file-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.25rem; border: 0; background: transparent; color: inherit; text-align: left; padding: 0.5rem 0.75rem; cursor: pointer; }
-        .shared-file-open:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; border-radius: 0.35rem; }
+        .shared-file-open:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; border-radius: var(--app-radius-xs); }
         .file-item-name { flex: 1; min-width: 0; }
         .file-name { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .file-submeta { font-size: 0.8rem; color: var(--bs-secondary-color); margin-top: 0.1rem; }
+        .file-submeta { font-size: 0.8125rem; color: var(--bs-secondary-color); margin-top: 0.1rem; }
         .file-icon { font-size: 1.5rem; margin-right: 1rem; color: var(--bs-secondary-color); }
-        .file-meta { font-size: 0.85rem; color: var(--bs-secondary-color); white-space: nowrap; }
+        .file-meta { font-size: 0.8125rem; color: var(--bs-secondary-color); white-space: nowrap; }
         .shared-folder-icon { color: var(--ext-blue-500); }
         .file-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.5rem; }
         .file-actions .btn { opacity: 0.85; }
@@ -153,7 +154,7 @@
             .shared-file-open .file-icon { margin-right: 0.5rem; }
             .file-item-name { flex-basis: calc(100% - 3rem); }
             .file-name { white-space: normal; overflow-wrap: anywhere; }
-            .shared-file-open .file-meta { font-size: 0.8rem; }
+            .shared-file-open .file-meta { font-size: 0.8125rem; }
             .shared-file-open .file-item-name + .file-meta { margin-left: 2.25rem; }
             .shared-actions .btn,
             .shared-toolbar .btn,
@@ -232,7 +233,7 @@
             text-align: left;
             white-space: pre-wrap;
             word-break: break-word;
-            font-size: 0.85rem;
+            font-size: 0.8125rem;
             line-height: 1.55;
             background: var(--bs-tertiary-bg);
             border: 1px solid var(--bs-border-color);
@@ -256,7 +257,7 @@
                 box-shadow: none;
             }
             .shared-header { box-shadow: inset 0 3px 0 var(--ext-orange-500); }
-            .file-preview-text { font-size: 0.8rem; }
+            .file-preview-text { font-size: 0.8125rem; }
         }
     </style>
 </head>

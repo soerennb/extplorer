@@ -314,7 +314,7 @@ return function render(_ctx, _cache) {
                   "data-label": t('admin_users_col_home', 'Home Dir')
                 }, _toDisplayString(user.home_dir), 9 /* TEXT, PROPS */, _hoisted_16),
                 _createElementVNode("td", {
-                  class: "text-end",
+                  class: "text-end text-nowrap",
                   "data-label": t('admin_actions', 'Actions')
                 }, [
                   _createElementVNode("button", {
@@ -715,7 +715,7 @@ return function render(_ctx, _cache) {
         },
         passwordStrength() {
             const score = PasswordRules.strength(this.editingUser && this.editingUser.password);
-            const tones = [['bg-danger', 'text-danger'], ['bg-danger', 'text-danger'], ['bg-warning', 'text-warning-emphasis'], ['bg-info', 'text-info-emphasis'], ['bg-success', 'text-success']];
+            const tones = [['bg-danger', 'text-danger'], ['bg-danger', 'text-danger'], ['bg-warning', 'text-warning-emphasis'], ['bg-primary', 'text-primary-emphasis'], ['bg-success', 'text-success']];
             return { score, label: this.t('password_strength_' + score), colorClass: tones[score][0], textClass: tones[score][1] };
         },
         roleNames() {
