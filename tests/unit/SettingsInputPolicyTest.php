@@ -39,4 +39,10 @@ final class SettingsInputPolicyTest extends CIUnitTestCase
             $this->assertSame(100, $settings['upload_max_file_mb']);
         } finally { $sandbox->close(); }
     }
+
+    public function testUnusableUploadExtensionsAreRejectedInsteadOfAllowingEveryType(): void
+    {
+        $this->expectException(SettingsValidationException::class);
+        (new SettingsInputPolicy())->normalize(['share_upload_allowed_extensions_text' => 'c++'], []);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Services\SharePolicy;
 use App\Services\ShareService;
 use App\Services\LogService;
 use App\Services\StreamDownloadResponse;
@@ -24,9 +25,7 @@ class ShareController extends BaseController
         $supportedLocales = config('I18n')->supportedLocales();
         $locale = $this->detectLocale($supportedLocales);
         $translations = $this->loadTranslations($locale);
-        $settingsService = new \App\Services\SettingsService();
-        $settings = $settingsService->getSettings();
-        $uploadMaxFileMb = (int)($settings['upload_max_file_mb'] ?? 0);
+        $sharePolicy = SharePolicy::current();
 
         if (!$service->isValidHash($hash)) {
             return $this->renderShareUnavailable('invalid', $locale, $translations);
@@ -60,7 +59,7 @@ class ShareController extends BaseController
         }
 
         $isUploadMode = ($share['mode'] ?? 'read') === 'upload';
-        $uploadPolicy = $isUploadMode ? $this->buildUploadPolicy($settings, $basePath, $share) : [];
+        $uploadPolicy = $isUploadMode ? $this->uploadLimits($sharePolicy, $basePath, $share) : [];
 
         if (is_file($root)) {
             // Direct download/preview for single file share?
@@ -73,7 +72,7 @@ class ShareController extends BaseController
                 'hash' => $hash,
                 'locale' => $locale,
                 'translations' => $translations,
-                'uploadMaxFileMb' => $uploadMaxFileMb,
+                'uploadMaxFileMb' => $sharePolicy->describe()['upload_policy']['max_file_mb'],
                 'uploadPolicy' => $uploadPolicy,
             ]);
         }
@@ -89,7 +88,7 @@ class ShareController extends BaseController
             'hash' => $hash,
             'locale' => $locale,
             'translations' => $translations,
-            'uploadMaxFileMb' => $uploadMaxFileMb,
+            'uploadMaxFileMb' => $sharePolicy->describe()['upload_policy']['max_file_mb'],
             'uploadPolicy' => $uploadPolicy,
         ]);
     }
@@ -337,9 +336,7 @@ class ShareController extends BaseController
             }, $items);
             $policy = null;
             if ($isUploadMode) {
-                $settingsService = new \App\Services\SettingsService();
-                $settings = $settingsService->getSettings();
-                $policy = $this->buildUploadPolicy($settings, $basePath, $share);
+                $policy = $this->uploadLimits(SharePolicy::current(), $basePath, $share);
             }
             return $this->respond([
                 'items' => $items,
@@ -380,8 +377,8 @@ class ShareController extends BaseController
             return $this->failForbidden('Uploads are not allowed for this share.');
         }
 
-        $settings = (new \App\Services\SettingsService())->getSettings();
-        if (empty($settings['allow_public_uploads'])) {
+        $sharePolicy = SharePolicy::current();
+        if (!$sharePolicy->allowsUploads()) {
             return $this->failForbidden('Public uploads are disabled.');
         }
 
@@ -404,39 +401,22 @@ class ShareController extends BaseController
         }
 
         try {
-            $policy = $this->buildUploadPolicy($settings, $basePath, $share);
+            $policy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             $fileSize = (int)$file->getSize();
-            $maxMb = (int)($settings['upload_max_file_mb'] ?? 0);
-            if ($maxMb > 0) {
-                $maxBytes = $maxMb * 1024 * 1024;
-                if ($fileSize > $maxBytes) {
-                    return $this->fail("File exceeds the maximum allowed upload size of {$maxMb} MB.");
-                }
+            if ($policy['max_file_bytes'] > 0 && $fileSize > $policy['max_file_bytes']) {
+                return $this->fail("File exceeds the maximum allowed upload size of {$policy['max_file_mb']} MB.");
             }
 
             $name = $this->sanitizePublicUploadFilename((string)$file->getClientName());
             if (!(new FileNamePolicy())->isAllowed($name, $policy['allowed_extensions'])) {
-                return $this->fail('File type not allowed.', 422);
-            }
-
-            $allowedExts = $policy['allowed_extensions'];
-            if (!empty($allowedExts)) {
-                $ext = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-                if ($ext === '' || !in_array($ext, $allowedExts, true)) {
-                    $allowedLabel = $policy['allowed_extensions_label'];
-                    return $this->fail(
-                        $allowedLabel !== ''
-                            ? "File type not allowed. Allowed types: {$allowedLabel}."
-                            : 'File type not allowed.',
-                        400
-                    );
-                }
+                $label = $policy['allowed_extensions_label'];
+                return $this->fail('File type not allowed.' . ($label === '' ? '' : " Allowed types: {$label}."), 422);
             }
 
             $lock = $this->openShareUploadLock($hash);
             try {
-                $policy = $this->buildUploadPolicy($settings, $basePath, $share);
+                $policy = $this->uploadLimits($sharePolicy, $basePath, $share);
                 $quotaBytes = (int)$policy['quota_bytes'];
                 $quotaUsed = (int)$policy['quota_used_bytes'];
                 if ($quotaBytes > 0 && ($quotaUsed + $fileSize) > $quotaBytes) {
@@ -488,7 +468,7 @@ class ShareController extends BaseController
             } finally {
                 $this->closeShareUploadLock($lock);
             }
-            $postPolicy = $this->buildUploadPolicy($settings, $basePath, $share);
+            $postPolicy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             if (($pending['status'] ?? '') === 'pending') {
                 LogService::log('Share Upload Quarantined', $hash, 'File: ' . $subPath . '/' . $name, 'Public');
@@ -532,80 +512,10 @@ class ShareController extends BaseController
         return $paths;
     }
 
-    /**
-     * Build the upload policy/limits payload for the shared page.
-     *
-     * @param array<string, mixed> $settings
-     * @param array<string, mixed> $share
-     * @return array<string, mixed>
-     */
-    private function buildUploadPolicy(array $settings, string $basePath, array $share): array
+    /** @return array<string, mixed> */
+    private function uploadLimits(SharePolicy $policy, string $basePath, array $share): array
     {
-        $maxFileMb = (int)($settings['upload_max_file_mb'] ?? 0);
-        $maxFileBytes = $maxFileMb > 0 ? $maxFileMb * 1024 * 1024 : 0;
-
-        $allowedExtensions = $this->normalizeAllowedExtensions($settings['share_upload_allowed_extensions'] ?? []);
-        $allowedLabel = '';
-        if (!empty($allowedExtensions)) {
-            $allowedLabel = implode(', ', array_map(static fn (string $ext): string => '.' . $ext, $allowedExtensions));
-        }
-
-        $quotaMb = (int)($settings['share_upload_quota_mb'] ?? 0);
-        $quotaBytes = $quotaMb > 0 ? $quotaMb * 1024 * 1024 : 0;
-
-        $maxFiles = (int)($settings['share_upload_max_files'] ?? 0);
-
-        $usage = $this->collectUsageStats($basePath);
-        $quotaRemaining = $quotaBytes > 0 ? max(0, $quotaBytes - $usage['bytes']) : null;
-        $filesRemaining = $maxFiles > 0 ? max(0, $maxFiles - $usage['files']) : null;
-
-        return [
-            'mode' => $share['mode'] ?? 'read',
-            'max_file_mb' => $maxFileMb,
-            'max_file_bytes' => $maxFileBytes,
-            'allowed_extensions' => $allowedExtensions,
-            'allowed_extensions_label' => $allowedLabel,
-            'quota_mb' => $quotaMb,
-            'quota_bytes' => $quotaBytes,
-            'quota_used_bytes' => $usage['bytes'],
-            'quota_remaining_bytes' => $quotaRemaining,
-            'max_files' => $maxFiles,
-            'files_used' => $usage['files'],
-            'files_remaining' => $filesRemaining,
-        ];
-    }
-
-    /**
-     * Normalize allowed extension configuration from settings.
-     *
-     * @param mixed $raw
-     * @return array<int, string>
-     */
-    private function normalizeAllowedExtensions($raw): array
-    {
-        $extensions = [];
-
-        if (is_string($raw)) {
-            $parts = preg_split('/[\s,;]+/', $raw) ?: [];
-            $extensions = $parts;
-        } elseif (is_array($raw)) {
-            $extensions = $raw;
-        }
-
-        $normalized = [];
-        foreach ($extensions as $ext) {
-            $ext = strtolower((string)$ext);
-            $ext = ltrim($ext, '.');
-            if ($ext === '') {
-                continue;
-            }
-            $normalized[] = $ext;
-        }
-
-        $normalized = array_values(array_unique($normalized));
-        sort($normalized);
-
-        return $normalized;
+        return $policy->uploadLimits((string)($share['mode'] ?? 'read'), $this->collectUsageStats($basePath));
     }
 
     /**

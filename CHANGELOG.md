@@ -15,6 +15,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- The sharing dialog and the public upload page apply the same list of allowed file types. The settings reject an entry that is not a plain extension; if a list held only such entries, every type was allowed.
 - Remote mounts connect when they are opened. An unreachable server no longer delays every other folder, stays visible in the overview, and is reported as healthy again after the next successful connection.
 - FTP folders list entries with owners such as `www-data`, with setuid, setgid or sticky permissions, and from servers that use the Windows format. Such entries were missing from listings and copies.
 - Error messages that name the problem, such as a required password or a missing remote host, are shown instead of a general server error. A remote sign-in with an invalid SFTP key says so.

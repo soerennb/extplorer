@@ -102,10 +102,8 @@ final class SettingsInputPolicy
                 continue;
             }
 
-            // Keep extensions reasonably strict and predictable.
-            if (!preg_match('/^[a-z0-9]+$/', $ext)) {
-                continue;
-            }
+            // Dropping an entry could empty the list, and an empty list allows every type.
+            if (!preg_match('/^[a-z0-9]+$/', $ext)) throw new SettingsValidationException('Invalid upload extension list.');
 
             $normalized[] = $ext;
         }

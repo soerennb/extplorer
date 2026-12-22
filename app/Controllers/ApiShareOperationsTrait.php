@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\LogService;
-use App\Services\ShareService;
+use App\Services\SharePolicy;
 use Exception;
 
 trait ApiShareOperationsTrait
@@ -13,9 +13,7 @@ trait ApiShareOperationsTrait
         if (!can('read')) return $this->failForbidden();
 
         try {
-            $settingsService = new \App\Services\SettingsService();
-            $settings = $settingsService->getSettings();
-            return $this->respond($this->buildSharePolicy($settings));
+            return $this->respond(SharePolicy::current()->describe());
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -56,12 +54,8 @@ trait ApiShareOperationsTrait
         }
 
         try {
-            $settingsService = new \App\Services\SettingsService();
-            $settings = $settingsService->getSettings();
-            $policy = $this->buildSharePolicy($settings);
-
-            $allowedModes = $policy['available_modes'] ?? ['read'];
-            if (!in_array($mode, $allowedModes, true)) {
+            $policy = SharePolicy::current();
+            if (!in_array($mode, $policy->modes(), true)) {
                 return $this->fail('Share mode is not allowed by policy.');
             }
 
@@ -69,18 +63,14 @@ trait ApiShareOperationsTrait
                 return $this->fail('Upload-mode shares must target a folder.');
             }
 
-            if ($password !== null && $password !== '') {
-                // Public links are guessed online from many addresses; the
-                // per-address throttle alone does not protect trivial values.
-                if (!is_string($password) || trim($password) === '' || mb_strlen($password) < ShareService::MIN_PASSWORD_LENGTH) {
-                    return $this->fail(lang('Files.share_password_too_short', [ShareService::MIN_PASSWORD_LENGTH]), 422);
-                }
+            if ($password !== null && $password !== '' && ($passwordError = SharePolicy::passwordError($password)) !== null) {
+                return $this->fail($passwordError, 422, 'share_password_policy');
             }
-            if (!empty($settings['share_require_password']) && empty($password)) {
+            if ($policy->requiresPassword() && empty($password)) {
                 return $this->fail('A password is required by policy for shared links.', 422, 'share_password_required');
             }
 
-            $expiresAt = $this->normalizeShareExpiry($expires, $settings);
+            $expiresAt = $policy->expiresAt($expires);
             $service = new \App\Services\ShareService();
             $share = $service->createShare($normalizedPath, session('username'), $password, $expiresAt, $mode);
             LogService::log('Create Share', $path);
@@ -115,11 +105,9 @@ trait ApiShareOperationsTrait
                 return $this->failForbidden();
             }
 
-            $settings = (new \App\Services\SettingsService())->getSettings();
-            $policy = $this->buildSharePolicy($settings);
-            $allowedModes = $policy['available_modes'] ?? ['read'];
+            $policy = SharePolicy::current();
             $mode = strtolower(trim((string)($json->mode ?? ($share['mode'] ?? 'read'))));
-            if (!in_array($mode, $allowedModes, true)) {
+            if (!in_array($mode, $policy->modes(), true)) {
                 return $this->fail('Share mode is not allowed by policy.');
             }
             if ($mode === 'upload' && ($share['type'] ?? '') !== 'dir') {
@@ -134,7 +122,7 @@ trait ApiShareOperationsTrait
             $unchangedExpiry = ($existingExpiresAt !== null && $expiresInput !== null && (int)$expiresInput === $existingExpiresAt);
             $normalizedExpiresAt = $unchangedExpiry
                 ? $existingExpiresAt
-                : $this->normalizeShareExpiry($expiresInput, $settings);
+                : $policy->expiresAt($expiresInput);
 
             $data = [
                 'mode' => $mode,
@@ -144,13 +132,13 @@ trait ApiShareOperationsTrait
             $removePassword = !empty($json->remove_password);
             $newPassword = $json->password ?? null;
             if ($removePassword) {
-                if (!empty($settings['share_require_password'])) {
+                if ($policy->requiresPassword()) {
                     return $this->fail('A password is required by policy for shared links.', 422, 'share_password_required');
                 }
                 $data['password_hash'] = null;
             } elseif ($newPassword !== null && $newPassword !== '') {
-                if (!is_string($newPassword) || trim($newPassword) === '' || mb_strlen($newPassword) < ShareService::MIN_PASSWORD_LENGTH) {
-                    return $this->fail(lang('Files.share_password_too_short', [ShareService::MIN_PASSWORD_LENGTH]), 422);
+                if (($passwordError = SharePolicy::passwordError($newPassword)) !== null) {
+                    return $this->fail($passwordError, 422, 'share_password_policy');
                 }
                 $data['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
             }
@@ -210,145 +198,5 @@ trait ApiShareOperationsTrait
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
-    }
-
-    /**
-     * Normalizes and enforces share expiry policies.
-     *
-     * @param mixed $expires A timestamp or strtotime-compatible string.
-     * @param array $settings Settings array from SettingsService.
-     */
-    private function normalizeShareExpiry($expires, array $settings): ?int
-    {
-        $now = time();
-        $maxDays = (int)($settings['share_max_expiry_days'] ?? 30);
-        if ($maxDays < 1) {
-            $maxDays = 1;
-        }
-        if ($maxDays > 365) {
-            $maxDays = 365;
-        }
-
-        $defaultDays = (int)($settings['share_default_expiry_days'] ?? 7);
-        if ($defaultDays < 1) {
-            $defaultDays = 1;
-        }
-        if ($defaultDays > $maxDays) {
-            $defaultDays = $maxDays;
-        }
-
-        $requireExpiry = !empty($settings['share_require_expiry']);
-
-        $expiresAt = null;
-        if ($expires !== null && $expires !== '') {
-            if (is_numeric($expires)) {
-                $expiresAt = (int)$expires;
-            } else {
-                $ts = strtotime((string)$expires);
-                if ($ts === false) {
-                    throw new Exception('Share expiry is not a valid date.');
-                }
-                $expiresAt = $ts;
-            }
-        }
-
-        if ($expiresAt === null && $requireExpiry) {
-            $expiresAt = $now + ($defaultDays * 86400);
-        }
-
-        if ($expiresAt !== null && $expiresAt <= $now) {
-            throw new Exception('Share expiry must be in the future.');
-        }
-
-        if ($expiresAt !== null) {
-            $maxTimestamp = $now + ($maxDays * 86400);
-            if ($expiresAt > $maxTimestamp) {
-                throw new Exception("Share expiry exceeds the maximum allowed of {$maxDays} days.");
-            }
-        }
-
-        return $expiresAt;
-    }
-
-    private function buildSharePolicy(array $settings): array
-    {
-        $maxDays = (int)($settings['share_max_expiry_days'] ?? 30);
-        if ($maxDays < 1) {
-            $maxDays = 1;
-        }
-        if ($maxDays > 365) {
-            $maxDays = 365;
-        }
-
-        $defaultDays = (int)($settings['share_default_expiry_days'] ?? 7);
-        if ($defaultDays < 1) {
-            $defaultDays = 1;
-        }
-        if ($defaultDays > $maxDays) {
-            $defaultDays = $maxDays;
-        }
-
-        $allowUploadMode = !empty($settings['allow_public_uploads']);
-        $availableModes = ['read'];
-        if ($allowUploadMode) {
-            $availableModes[] = 'upload';
-        }
-
-        $allowedExtensions = $this->normalizeAllowedExtensions($settings['share_upload_allowed_extensions'] ?? []);
-        $allowedExtensionsLabel = '';
-        if (!empty($allowedExtensions)) {
-            $allowedExtensionsLabel = implode(', ', array_map(static fn (string $ext): string => '.' . $ext, $allowedExtensions));
-        }
-
-        return [
-            'require_password' => !empty($settings['share_require_password']),
-            'require_expiry' => !empty($settings['share_require_expiry']),
-            'default_expiry_days' => $defaultDays,
-            'max_expiry_days' => $maxDays,
-            'allow_upload_mode' => $allowUploadMode,
-            'available_modes' => $availableModes,
-            'upload_policy' => [
-                'max_file_mb' => (int)($settings['upload_max_file_mb'] ?? 0),
-                'allowed_extensions' => $allowedExtensions,
-                'allowed_extensions_label' => $allowedExtensionsLabel,
-                'quota_mb' => (int)($settings['share_upload_quota_mb'] ?? 0),
-                'max_files' => (int)($settings['share_upload_max_files'] ?? 0),
-            ],
-        ];
-    }
-
-    /**
-     * Normalize allowed extensions from settings input.
-     *
-     * @param mixed $raw
-     * @return array<int, string>
-     */
-    private function normalizeAllowedExtensions($raw): array
-    {
-        $extensions = [];
-
-        if (is_string($raw)) {
-            $extensions = preg_split('/[\s,;]+/', $raw) ?: [];
-        } elseif (is_array($raw)) {
-            $extensions = $raw;
-        }
-
-        $normalized = [];
-        foreach ($extensions as $ext) {
-            $ext = strtolower(trim((string)$ext));
-            $ext = ltrim($ext, '.');
-            if ($ext === '') {
-                continue;
-            }
-            if (!preg_match('/^[a-z0-9]+$/', $ext)) {
-                continue;
-            }
-            $normalized[] = $ext;
-        }
-
-        $normalized = array_values(array_unique($normalized));
-        sort($normalized);
-
-        return $normalized;
     }
 }
