@@ -58,9 +58,11 @@ node tests/e2e/native-routing.cjs builds/extplorer3-3.1.1.zip
 It creates an isolated installation and writable state for each layout, removes
 translation sources, and checks a large binary chunk upload plus the settings
 step-up flow. API requests must use the configured index prefix. Results and the
-ZIP checksum are written to `build/native-routing-results.json`. The Release
-workflow runs this gate against the actual ZIP even when earlier CI checks are
-reused.
+ZIP checksum are written to `build/native-routing-results.json`. Quality
+runs this gate and the native upgrade checks on every pull request with a ZIP
+from `scripts/build-release-archive.sh`. The Release workflow packages with the
+same script and repeats the gate against the actual ZIP even when earlier CI
+checks are reused.
 
 For each layout:
 
