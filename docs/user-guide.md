@@ -7,9 +7,11 @@
 ## 2. File Operations
 *   **Navigation:** Click folders to enter. Use the breadcrumb bar to jump back.
 *   **Selection:**
-    *   Click to select a file.
+    *   Click to select a file, double-click to open it. On phones and tablets a tap opens; a long press or **Select** selects.
     *   `Ctrl+Click` (Cmd+Click) for multiple selection.
     *   `Shift+Click` for range selection.
+    *   With the keyboard, the arrow keys move and `Shift` extends the selection. `Ctrl` with an arrow key moves without selecting and `Space` selects. Typing goes to a name.
+    *   **Download** packs several selected files and folders into one ZIP.
 *   **Actions:** Right-click any file to see the context menu:
     *   **Open:** Opens files in the Editor or Viewer.
     *   **Rename:** Change file name.
@@ -23,7 +25,7 @@
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).
 *   **Syntax Highlighting:** Automatically detects file type.
-*   **Save:** `Ctrl+S` (Cmd+S).
+*   **Save:** `Ctrl+S` (Cmd+S). The editor stays open and shows "Saved"; closing it with unsaved changes asks first.
 *   **Search:** `Ctrl+F` (Cmd+F).
 
 ## 4. User Management (Admin Only)
