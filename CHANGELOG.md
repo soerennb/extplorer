@@ -22,6 +22,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- The icon of the selected Root entry in the folder tree is visible in the light theme.
 - Share pages follow the browser language again instead of always appearing in English.
 - The button that stops sharing in the shared links list shows its icon.
 - Upload shares, the transfer dialog and the version history showed some texts only in English.

@@ -906,8 +906,6 @@
             background-color: #1d4ed8 !important;
             color: #ffffff !important;
         }
-        .tree-item-interactive.bg-primary .tree-select-btn,
-        .tree-item-interactive.bg-primary .tree-select-btn i { color: #ffffff !important; }
         .version-label { color: var(--bs-secondary-color) !important; font-weight: 500 !important; }
         .app-statusbar { background: var(--bs-body-bg) !important; }
         .empty-state-icon {
