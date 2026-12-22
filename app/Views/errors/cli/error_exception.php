@@ -2,6 +2,11 @@
 
 use CodeIgniter\CLI\CLI;
 
+/**
+ * @var Throwable $exception
+ * @var string $message
+ */
+
 // The main Exception
 CLI::write('[' . $exception::class . ']', 'light_gray', 'red');
 CLI::write($message);
@@ -31,7 +36,7 @@ if (defined('SHOW_DEBUG_BACKTRACE') && SHOW_DEBUG_BACKTRACE) {
     foreach ($backtraces as $i => $error) {
         $padFile  = '    '; // 4 spaces
         $padClass = '       '; // 7 spaces
-        $c        = str_pad($i + 1, 3, ' ', STR_PAD_LEFT);
+        $c        = str_pad((string) ($i + 1), 3, ' ', STR_PAD_LEFT);
 
         if (isset($error['file'])) {
             $filepath = clean_path($error['file']) . ':' . $error['line'];
@@ -46,7 +51,7 @@ if (defined('SHOW_DEBUG_BACKTRACE') && SHOW_DEBUG_BACKTRACE) {
         if (isset($error['class'])) {
             $type = ($error['type'] === '->') ? '()' . $error['type'] : $error['type'];
             $function .= $padClass . $error['class'] . $type . $error['function'];
-        } elseif (! isset($error['class']) && isset($error['function'])) {
+        } else {
             $function .= $padClass . $error['function'];
         }
 
@@ -55,7 +60,7 @@ if (defined('SHOW_DEBUG_BACKTRACE') && SHOW_DEBUG_BACKTRACE) {
             is_array($value)  => $value !== [] ? '[...]' : '[]',
             $value === null   => 'null', // return the lowercased version
             default           => var_export($value, true),
-        }, array_values($error['args'] ?? [])));
+        }, $error['args'] ?? []));
 
         $function .= '(' . $args . ')';
 

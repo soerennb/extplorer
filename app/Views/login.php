@@ -1,5 +1,6 @@
 <?php
-$login_t = $login_t ?? [];
+/** @var array<string, string>|null $login_t */
+$login_t ??= [];
 $lt = static fn(string $key, string $fallback = ''): string => $login_t[$key] ?? $fallback ?: $key;
 $login_has_error = (bool) session()->getFlashdata('error');
 ?>
@@ -294,7 +295,7 @@ $login_has_error = (bool) session()->getFlashdata('error');
     </main>
 
     <script <?= csp_script_nonce() ?>>
-        const loginMessages = <?= json_encode($login_t ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const loginMessages = <?= json_encode($login_t, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const remoteFields = document.getElementById('remote_fields');
         const port = document.getElementById('remote_port');
         const authMethod = document.getElementById('remote_auth_method');
