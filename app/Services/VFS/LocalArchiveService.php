@@ -4,6 +4,7 @@ namespace App\Services\VFS;
 
 use App\Services\AccountFilePolicy;
 use App\Services\FileNamePolicy;
+use App\Services\PublicException;
 use App\Services\ResourcePolicy;
 use App\Services\TargetConflictService;
 use Exception;
@@ -40,7 +41,7 @@ final class LocalArchiveService
         }
 
         if (!in_array($ext, ['zip', 'tar', 'tar.gz'], true)) {
-            throw new Exception("Unsupported archive format: $ext");
+            throw new PublicException(lang('Files.archive_format'), 'archive_format_unsupported', null, 422);
         }
 
         // The archive libraries open files by name, so sources and result stay private until the end.

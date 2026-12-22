@@ -230,5 +230,19 @@
     "editor_conflict_text": "{name} bol po otvorení zmenený, presunutý alebo odstránený. Uložte svoj text ako kópiu alebo súbor prepíšte.",
     "editor_conflict_versions": "Pri prepísaní zostane druhý text v histórii verzií.",
     "editor_conflict_copy": "Uložiť ako kópiu",
-    "editor_conflict_overwrite": "Prepísať"
+    "editor_conflict_overwrite": "Prepísať",
+    "new_text_file": "Nový textový súbor",
+    "new_text_file_name": "Nový textový súbor",
+    "input_file_name": "Názov súboru",
+    "file_created": "Súbor „{name}“ bol vytvorený",
+    "show_in_folder": "Zobraziť v priečinku",
+    "select_all_pages": "Vybrať všetkých {count}",
+    "archive_formats": "Možné prípony: .zip, .tar a .tar.gz. Bez prípony sa doplní .zip.",
+    "trash_open_restore": "Táto položka je v koši. Ak ju chcete otvoriť, obnovte ju do {path}.",
+    "back_to_folder": "Späť do {name}",
+    "root_actions_hint": "Ak chcete nahrávať súbory alebo vytvárať priečinky, otvorte úložisko, napríklad Home.",
+    "entry_is_cut": "vystrihnuté",
+    "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí editor.",
+    "preview_position": "{current} z {total}",
+    "remove_recent": "Odstrániť zo zoznamu"
 }

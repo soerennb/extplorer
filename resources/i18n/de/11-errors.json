@@ -16,7 +16,7 @@
     "error_archive_limits": "Das Archiv ist zu groß oder enthält zu viele Dateien.",
     "error_archive_unreadable": "Das Archiv lässt sich nicht lesen. Es ist vielleicht beschädigt oder hat ein nicht unterstütztes Format.",
     "error_copy_into_itself": "Ein Ordner kann nicht in sich selbst kopiert oder verschoben werden.",
-    "error_delete_mount": "Ein Mount kann hier nicht gelöscht werden. Entfernen Sie ihn in Ihrem Profil.",
+    "error_delete_mount": "Ein Speicherort kann hier nicht gelöscht werden.",
     "error_no_writable_folder": "Öffnen Sie zuerst einen Ordner. Auf der obersten Ebene können keine Dateien gespeichert werden.",
     "error_content_too_large": "Diese Datei ist zu groß, um sie hier zu öffnen. Laden Sie sie stattdessen herunter.",
     "error_download_too_large": "Diese Datei überschreitet die Downloadgrenze dieses Servers.",
@@ -84,5 +84,6 @@
     "error_role_exists": "Eine Rolle mit diesem Namen gibt es bereits.",
     "error_group_exists": "Eine Gruppe mit diesem Namen gibt es bereits.",
     "error_reset_2fa_own_account": "Schalten Sie die Zwei-Faktor-Anmeldung für Ihr eigenes Konto im Profil aus.",
-    "error_content_changed": "Die Datei wurde geändert, nachdem sie geöffnet wurde."
+    "error_content_changed": "Die Datei wurde geändert, nachdem sie geöffnet wurde.",
+    "error_archive_format": "Archive lassen sich als .zip, .tar oder .tar.gz erstellen."
 }

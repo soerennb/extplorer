@@ -42,8 +42,8 @@ const app = createApp({
         const reload = () => store.reload();
         const { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
         const { propFile, propertiesTargetSummary, showProperties, saveChown, calcDirSize } = useFileProperties(reload);
-        const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch();
-        const operations = useFileOperations(reload);
+        const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch(() => settle());
+        const operations = useFileOperations(reload, openEditor);
 
         // --- Watchers ---
         watch(() => [store.cwd, store.isTrashMode], ([newCwd, isTrash]) => {
@@ -66,6 +66,8 @@ const app = createApp({
 
         const webDavUrl = computed(() => Api.route('dav'));
         const canUploadHere = computed(() => Boolean(store.cwd && store.cwd !== '/' && store.capabilities?.upload !== false));
+        /** The text being typed has not been searched for yet. */
+        const searchPending = computed(() => !store.isTrashMode && Boolean(store.searchQuery.trim()) && store.searchQuery.trim() !== store.activeQuery);
         const filteredFiles = computed(() => {
             const sortItems = (items) => {
                 const key = store.sortBy;
@@ -83,13 +85,14 @@ const app = createApp({
                 return sortItems(store.trashItems);
             }
 
-            if (store.searchQuery) {
+            // The server has already compared the names of its results.
+            if (searchPending.value) {
                 const lower = store.searchQuery.toLowerCase();
                 const result = store.files.filter(f => f.name.toLowerCase().includes(lower));
                 return sortItems(result);
             }
 
-            return store.files;
+            return store.activeQuery ? sortItems(store.files) : store.files;
         });
 
         const { focusItem, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, selectOnly, toggle, selectTo } = useListNavigation(filteredFiles, (file) => open(file));
@@ -103,7 +106,7 @@ const app = createApp({
 
         const totalPages = computed(() => Math.max(1, Math.ceil(store.pagination.total / store.pagination.pageSize)));
         // Commands that people look for under other names as well.
-        const COMMANDS_WITH_WORDS = ['trash', 'archive', 'extract', 'diff', 'history', 'perms', 'new-folder', 'share', 'profile', 'theme', 'help'];
+        const COMMANDS_WITH_WORDS = ['trash', 'archive', 'extract', 'diff', 'history', 'perms', 'new-folder', 'new-file', 'share', 'profile', 'theme', 'help'];
         const commandActions = computed(() => {
             const unavailable = i18n.t('command_unavailable');
             const oneItem = i18n.t('command_requires_one_selection');
@@ -114,6 +117,7 @@ const app = createApp({
                 { id: 'search', label: i18n.t('command_open_search'), icon: 'ri-search-line', shortcut: '/', enabled: !store.isTrashMode, reason: unavailable, action: focusSearch },
                 fileAction('upload', 'upload', 'ri-upload-cloud-2-line', i18n.t('upload_select_target_folder')),
                 fileAction('new-folder', 'new_folder', 'ri-folder-add-line', i18n.t('new_folder_select_target')),
+                fileAction('new-file', 'new_text_file', 'ri-file-add-line', i18n.t('new_folder_select_target')),
                 { id: 'send-files', label: i18n.t('send_files'), icon: 'ri-send-plane-line', enabled: transferAvailable.value === true, reason: i18n.t('transfer_email_test_required'), action: openTransfer },
                 fileAction('share', 'share', 'ri-share-line', oneItem),
                 fileAction('edit', 'edit', 'ri-file-edit-line', i18n.t('command_requires_editable_file'), 'E'),
@@ -122,25 +126,27 @@ const app = createApp({
                 fileAction('properties', 'properties', 'ri-information-line', someItems),
                 fileAction('perms', 'perms', 'ri-lock-2-line', someItems),
                 fileAction('download', 'download', 'ri-download-line', someItems),
-                fileAction('copy', 'copy', 'ri-file-copy-line', someItems),
-                fileAction('cut', 'cut', 'ri-scissors-cut-line', someItems),
-                fileAction('paste', 'paste', 'ri-clipboard-line', unavailable),
+                fileAction('copy', 'copy', 'ri-file-copy-line', someItems, shortcutModifier + '+C'),
+                fileAction('cut', 'cut', 'ri-scissors-cut-line', someItems, shortcutModifier + '+X'),
+                fileAction('paste', 'paste', 'ri-clipboard-line', unavailable, shortcutModifier + '+V'),
                 fileAction('archive', 'archive', 'ri-file-zip-line', someItems),
                 fileAction('extract', 'extract', 'ri-folder-zip-line', i18n.t('command_requires_archive')),
                 fileAction('diff', 'compare', 'ri-git-merge-line', i18n.t('command_requires_two_files')),
                 fileAction('history', 'version_history', 'ri-history-line', oneItem),
-                { id: 'go-up', label: i18n.t('up_one_level'), icon: 'ri-arrow-up-line', enabled: Boolean(store.cwd), reason: unavailable, action: goUp },
+                fileAction('show-in-folder', 'show_in_folder', 'ri-folder-open-line', unavailable),
+                { id: 'undo', label: i18n.t('undo'), icon: 'ri-arrow-go-back-line', shortcut: shortcutModifier + '+Z', enabled: Boolean(store.undoOffer), reason: unavailable, action: () => undoLast() },
+                { id: 'go-up', label: i18n.t('up_one_level'), icon: 'ri-arrow-up-line', enabled: Boolean(store.cwd) || store.isTrashMode, reason: unavailable, action: goUp },
                 { id: 'refresh', label: i18n.t('refresh'), icon: 'ri-refresh-line', enabled: true, action: reload },
                 { id: 'details', label: i18n.t('command_toggle_details'), icon: 'ri-layout-right-line', enabled: true, action: toggleDetailsPane },
                 { id: 'trash', label: i18n.t('command_toggle_trash'), icon: 'ri-delete-bin-7-line', enabled: true, action: toggleTrash },
-                { id: 'grid', label: i18n.t('command_grid_view'), icon: 'ri-grid-fill', enabled: store.viewMode !== 'grid', reason: unavailable, action: () => store.toggleViewMode('grid') },
-                { id: 'list', label: i18n.t('command_list_view'), icon: 'ri-list-check', enabled: store.viewMode !== 'list', reason: unavailable, action: () => store.toggleViewMode('list') },
+                { id: 'grid', label: i18n.t('command_grid_view'), icon: 'ri-grid-fill', enabled: store.viewMode !== 'grid', reason: unavailable, action: () => setViewMode('grid') },
+                { id: 'list', label: i18n.t('command_list_view'), icon: 'ri-list-check', enabled: store.viewMode !== 'list', reason: unavailable, action: () => setViewMode('list') },
                 { id: 'theme', label: i18n.t('command_toggle_theme'), icon: 'ri-contrast-2-line', enabled: true, action: toggleTheme },
                 { id: 'profile', label: i18n.t('command_open_profile'), icon: 'ri-user-settings-line', enabled: true, action: openProfile },
                 { id: 'help', label: i18n.t('help'), icon: 'ri-question-line', shortcut: '?', enabled: true, action: openHelp },
                 { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } }
             ].filter((command) => permitted(command.id)).map((command) => (
-                { ...command, words: COMMANDS_WITH_WORDS.includes(command.id) ? i18n.t('command_words_' + command.id.replace('-', '_')) : '' }
+                { ...command, words: COMMANDS_WITH_WORDS.includes(command.id) ? i18n.t('command_words_' + command.id.replaceAll('-', '_')) : '' }
             ));
         });
         const paginationPages = computed(() => {
@@ -271,7 +277,7 @@ const app = createApp({
         const toggleTheme = () => { const next = { 'auto': 'light', 'light': 'dark', 'dark': 'auto' }; setTheme(next[theme.value]); };
 
         // --- Core Actions ---
-        const goUp = () => { if (!store.isLoading && store.cwd) { const p = store.cwd.split('/'); p.pop(); store.loadPath(p.join('/')); } };
+        const goUp = () => { if (store.isTrashMode) store.exitTrash(); else if (!store.isLoading && store.cwd) { const p = store.cwd.split('/'); p.pop(); store.loadPath(p.join('/')); } };
         const toggleDetailsPane = () => {
             detailsPaneOpen.value = !detailsPaneOpen.value;
             localStorage.setItem('extplorer_details_pane', detailsPaneOpen.value ? 'true' : 'false');
@@ -321,6 +327,34 @@ const app = createApp({
             if (instance) instance.hide();
         };
 
+        const clearSelection = () => { store.clearSelection(); settle(); };
+        /** In the selection mode only "Clear" and Escape drop what was collected. */
+        const clickEmpty = () => {
+            if (!store.selectionMode) store.clearSelection();
+            hideContextMenu();
+        };
+        const showFolderMenu = (event) => {
+            if (store.isTrashMode || store.isLoading || store.selectionMode) hideContextMenu();
+            else showContextMenu(event, null);
+        };
+        const selectPage = () => { hideContextMenu(); store.selectedItems = [...filteredFiles.value]; settle(); };
+        const pageSelected = computed(() => !store.isTrashMode && !store.activeQuery && store.files.length > 0
+            && store.pagination.total > store.files.length && store.selectedItems.length === store.files.length);
+        const selectAllPages = async () => {
+            try { await store.selectAllPages(); } catch (e) { AppDialogs.showError(e); }
+            settle();
+        };
+        const setViewMode = (mode) => { store.toggleViewMode(mode); settle(); };
+        const trashReturnLabel = computed(() => i18n.t('back_to_folder', { name: store.cwd.split('/').pop() || i18n.t('root_folder') }));
+
+        // The offer to undo stays while someone is on it or a dialog covers it.
+        let undoSeconds = 0;
+        let undoHeld = false;
+        const holdUndo = (held) => { undoHeld = held; };
+        watch(() => store.undoOffer, (offer) => { undoSeconds = 10; undoHeld = false; if (offer) announce(offer.message); });
+        const dismissUndo = () => { if (store.undoOffer) store.undoOffer.visible = false; settle(); };
+        const undoLast = async () => { await AppDialogs.runUndo(); settle(); };
+
         let lastTapOpened = 0;
         const handleItemClick = (e, file) => {
             // A finger opens entries, as in other phone apps. A long press or the selection mode selects them.
@@ -368,6 +402,7 @@ const app = createApp({
         };
 
         const open = async (file) => {
+            if (store.isTrashMode && store.trashItems.includes(file)) { await offerRestore(file); return; }
             if (file.type === 'dir') {
                 store.loadPath(file.path);
                 closeOffcanvas();
@@ -402,11 +437,13 @@ const app = createApp({
             mobileActionsOpen.value = false;
             mobileActionsOpener?.focus();
         };
-        const { toggleTrash, restoreSelected, restoreTrashItem, deletePermanent, emptyTrash } = useTrash(operations.selectedTargetSummary, closeOffcanvas);
+        const { toggleTrash, restoreSelected, restoreTrashItem, offerRestore, deletePermanent, emptyTrash } = useTrash(operations.selectedTargetSummary, closeOffcanvas);
         const { can, permitted, run } = useFileActions(canUploadHere, {
             open: () => open(store.selectedItems[0]),
             upload: uploadFile,
             'new-folder': operations.createFolder,
+            'new-file': operations.createTextFile,
+            'show-in-folder': () => operations.showInFolder(),
             paste: operations.paste,
             download: operations.downloadSelected,
             edit: () => openEditor(store.selectedItems[0]),
@@ -428,14 +465,15 @@ const app = createApp({
             commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, commandPaletteActiveId,
             filteredCommandActions, commandPaletteHiddenUnavailable, openCommandPalette, closeCommandPalette,
             moveCommandSelection, runCommand, runSelectedCommand, handlePaletteKey
-        } = useCommandPalette(commandActions);
+        } = useCommandPalette(commandActions, settle);
 
         const handleShortcut = useKeyboardShortcuts({
             can, run, openHelp, focusSearch, files: filteredFiles,
             editor: { isOpen: () => Boolean(editorFile.value), save: saveChangedFile },
             palette: { isOpen: () => commandPaletteOpen.value, open: openCommandPalette, handleKey: handlePaletteKey },
             menu: { handleKey: handleMenuKey },
-            sheet: { isOpen: () => mobileActionsOpen.value, close: closeMobileActions }
+            sheet: { isOpen: () => mobileActionsOpen.value, close: closeMobileActions },
+            undo: { available: () => Boolean(store.undoOffer), run: undoLast }
         });
 
         // --- Remote/Auth ---
@@ -523,6 +561,10 @@ const app = createApp({
             });
 
             window.addEventListener('keydown', handleShortcut, true);
+            setInterval(() => {
+                if (!store.undoOffer?.visible || undoHeld || document.querySelector('.modal.show, .swal2-popup:not(.swal2-toast)')) return;
+                if (--undoSeconds <= 0) store.undoOffer.visible = false;
+            }, 1000);
         });
 
         return {
@@ -543,6 +585,8 @@ const app = createApp({
             contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
+            searchPending, clearSelection, clickEmpty, showFolderMenu, selectPage, pageSelected, selectAllPages, setViewMode, trashReturnLabel,
+            holdUndo, dismissUndo, undoLast, showInFolder: operations.showInFolder, targetSummary: operations.selectedTargetSummary, shortcutModifier,
             setSort, sortOptions, isImage, getThumbUrl,
             editorFile, propFile, propertiesTargetSummary, saveChown, calcDirSize,
             toggleTrash, emptyTrash,

@@ -631,14 +631,16 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     .app-statusbar-pagination .page-link { min-width: 2.75rem; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
 
     .swal2-container.swal2-bottom { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
-    body:has(.selection-dock) .swal2-container.swal2-bottom { padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)); }
+    body:has(.selection-dock) .swal2-container.swal2-bottom { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
 }
 /* Very little height (phone on its side, strong zoom): the whole page scrolls instead of a small window in it. */
 @media (max-height: 480px) {
     html, body { height: auto; min-height: 100%; overflow: auto; }
     #app { height: auto; min-height: 100vh; }
     .main-container, .content-area { overflow: visible; }
+    html { scroll-padding-block: 3rem 5rem; }
     .content-area.has-selection-dock { padding-bottom: 5rem; }
+    .undo-bar { position: fixed; bottom: 4rem; }
     .selection-dock { position: fixed; bottom: 0.5rem; flex-wrap: nowrap; padding: 0.3rem 0.4rem 0.3rem 0.75rem; }
     .selection-dock .selection-dock-actions { width: auto; flex: 0 1 auto; margin-left: auto; }
     .selection-dock .selection-dock-actions .selection-dock-label,
@@ -671,3 +673,64 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
 .upload-tray-text { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .upload-tray .progress { min-width: 6rem; }
 .upload-dropzone { cursor: pointer; }
+
+/* Offer to undo the last change */
+.undo-bar {
+    position: absolute;
+    right: 1rem;
+    bottom: calc(100% + 0.75rem);
+    z-index: 1036;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(28rem, calc(100vw - 1rem));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--app-radius-md, 0.75rem);
+    background: var(--ext-elevated);
+    box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, 0.18);
+}
+.undo-bar-text { min-width: 0; overflow-wrap: anywhere; }
+.selection-dock ~ .undo-bar { bottom: calc(100% + 4.5rem); }
+.main-container:has(+ .app-footer .undo-bar) .content-area { padding-bottom: 5rem; scroll-padding-bottom: 5rem; }
+.main-container:has(+ .app-footer .selection-dock ~ .undo-bar) .content-area { padding-bottom: 8.5rem; scroll-padding-bottom: 8.5rem; }
+@media (max-width: 767.98px) {
+    .undo-bar { right: 0.5rem; left: 0.5rem; max-width: none; }
+    .undo-bar-text { flex: 1 1 auto; }
+    .undo-bar .btn { min-width: 2.75rem; min-height: 2.75rem; }
+    .undo-bar .btn-close { flex: 0 0 auto; box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.75rem; }
+    .selection-dock ~ .undo-bar { bottom: calc(100% + 8rem); }
+    .main-container:has(+ .app-footer .selection-dock ~ .undo-bar) .content-area { padding-bottom: 13rem; scroll-padding-bottom: 13rem; }
+    .grid-view .trash-restore-btn { max-width: 100%; justify-content: center; font-size: 0.75rem; }
+    /* The menu behind the three dots offers it as well. */
+    .selection-dock .selection-dock-rename { display: none; }
+}
+/* Seven labelled actions do not fit beside each other on smaller screens. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .selection-dock-actions .btn:not(.btn-primary) .selection-dock-label { display: none; }
+}
+
+/* List view: selection marks have their own place beside the icon. */
+.list-view.is-selecting { --list-icon: 60px; }
+.list-view.is-selecting .file-icon { width: 56px; justify-content: flex-end; gap: 0.4rem; flex-direction: row-reverse; }
+.list-view.is-selecting .file-select-mark { position: static; box-shadow: none; }
+
+.file-result-path { padding: 0; border: 0; background: none; text-align: left; }
+.file-result-path:hover { text-decoration: underline; }
+.context-menu .dropdown-header:first-child { max-width: 16rem; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+
+/* Places at the lower end of the sidebar stay in view while the tree is long. */
+.sidebar-places { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding-block: 0.5rem; border-top: 1px solid var(--bs-border-color); background: var(--bs-body-bg); }
+@media (min-width: 992px) {
+    .sidebar .offcanvas-body { min-height: 100%; }
+    .sidebar-places { bottom: -0.75rem; }
+}
+
+/* The whole cell switches a permission. */
+.perm-cell { display: flex; align-items: center; justify-content: center; min-height: 2rem; cursor: pointer; }
+.perm-cell .form-check-input { margin: 0; }
+@media (pointer: coarse) {
+    .perm-cell { min-height: 2.75rem; }
+    .perm-cell .form-check-input { width: 1.5rem; height: 1.5rem; }
+    .editor-hint { display: none; }
+}

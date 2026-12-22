@@ -4,6 +4,7 @@ const FileTree = {
         path: String,
         name: String,
         root: Boolean,
+        depth: { type: Number, default: 0 },
         item: Object
     },
     data() {
@@ -45,8 +46,8 @@ const FileTree = {
         async loadChildren() {
             this.isLoading = true;
             try {
-                const res = await Api.get('ls', { path: this.path });
-                this.children = res.items.filter(item => item.type === 'dir');
+                const res = await Api.get('ls', { path: this.path, type: 'dir', showHidden: this.store.showHidden });
+                this.children = res.items;
                 this.children.sort((a, b) => a.name.localeCompare(b.name));
             } catch (e) {
                 console.error("Tree load error:", e);
@@ -133,14 +134,9 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 const _hoisted_1 = ["tabindex", "aria-label", "aria-expanded", "aria-selected", "aria-current", "onFocus", "onKeydown"]
 const _hoisted_2 = ["onDragover", "onDragleave", "onDrop"]
 const _hoisted_3 = ["aria-label", "onClick"]
-const _hoisted_4 = ["onClick"]
+const _hoisted_4 = ["title", "onClick"]
 const _hoisted_5 = { class: "text-truncate" }
 const _hoisted_6 = {
-  key: 0,
-  role: "group",
-  class: "ms-2 border-start border-secondary-subtle ps-1"
-}
-const _hoisted_7 = {
   key: 0,
   class: "ps-3 py-1 small text-muted"
 }
@@ -152,7 +148,7 @@ return function render(_ctx, _cache) {
     const _component_file_tree = _resolveComponent("file-tree", true)
 
     return (_openBlock(), _createElementBlock("div", {
-      class: _normalizeClass(["file-tree-item", {'tree-indent': !root}]),
+      class: "file-tree-item",
       role: "treeitem",
       tabindex: isTabStop ? 0 : -1,
       "aria-label": name,
@@ -186,6 +182,7 @@ return function render(_ctx, _cache) {
         _createElementVNode("button", {
           type: "button",
           class: "tree-select-btn flex-grow-1 d-flex align-items-center",
+          title: path ? '/' + path : null,
           tabindex: "-1",
           onClick: select
         }, [
@@ -197,9 +194,13 @@ return function render(_ctx, _cache) {
         ], 8 /* PROPS */, _hoisted_4)
       ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_2),
       isOpen
-        ? (_openBlock(), _createElementBlock("div", _hoisted_6, [
+        ? (_openBlock(), _createElementBlock("div", {
+            key: 0,
+            role: "group",
+            class: _normalizeClass({'tree-level': depth < 5})
+          }, [
             (isLoading && children.length === 0)
-              ? (_openBlock(), _createElementBlock("div", _hoisted_7, _toDisplayString(t('loading', 'Loading')) + "…", 1 /* TEXT */))
+              ? (_openBlock(), _createElementBlock("div", _hoisted_6, _toDisplayString(t('loading', 'Loading')) + "…", 1 /* TEXT */))
               : _createCommentVNode("v-if", true),
             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(children, (child) => {
               return (_openBlock(), _createBlock(_component_file_tree, {
@@ -208,12 +209,13 @@ return function render(_ctx, _cache) {
                 key: child.path,
                 path: child.path,
                 name: child.name,
-                item: child
-              }, null, 8 /* PROPS */, ["path", "name", "item"]))
+                item: child,
+                depth: depth + 1
+              }, null, 8 /* PROPS */, ["path", "name", "item", "depth"]))
             }), 128 /* KEYED_FRAGMENT */))
-          ]))
+          ], 2 /* CLASS */))
         : _createCommentVNode("v-if", true)
-    ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_1))
+    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_1))
   }
 }
 })(Vue)

@@ -5,6 +5,8 @@ async function showHelpDialog(shortcutModifier) {
         [i18n.t('shortcut_rename'), 'F2'],
         [i18n.t('shortcut_edit'), 'E'],
         [i18n.t('shortcut_delete'), 'Delete'],
+        [i18n.t('shortcut_clipboard'), `${shortcutModifier}+C, X, V`],
+        [i18n.t('shortcut_undo'), `${shortcutModifier}+Z`],
         [i18n.t('shortcut_select_all'), `${shortcutModifier}+A`],
         [i18n.t('shortcut_open'), 'Enter'],
         [i18n.t('shortcut_escape'), 'Esc'],
@@ -55,13 +57,20 @@ async function showHelpDialog(shortcutModifier) {
         tbody.append(row);
     });
     table.append(tbody);
+    const singleKeys = el('div', 'form-check mb-3');
+    const singleKeysBox = el('input', 'form-check-input');
+    Object.assign(singleKeysBox, { type: 'checkbox', id: 'helpSingleKeys', checked: store.singleKeys });
+    singleKeysBox.addEventListener('change', () => store.setSingleKeys(singleKeysBox.checked));
+    const singleKeysLabel = el('label', 'form-check-label', i18n.t('single_keys_enabled'));
+    singleKeysLabel.htmlFor = singleKeysBox.id;
+    singleKeys.append(singleKeysBox, singleKeysLabel);
     const docs = el('a', '', i18n.t('open_documentation'));
     docs.href = 'https://github.com/soerennb/extplorer/blob/main/docs/user-guide.md';
     docs.target = '_blank';
     docs.rel = 'noopener noreferrer';
     const docsLine = el('p', 'small mb-0');
     docsLine.append(docs);
-    content.append(table, docsLine);
+    content.append(table, singleKeys, docsLine);
     await Swal.fire({
         title: i18n.t('help_title') || i18n.t('keyboard_shortcuts'),
         showCloseButton: true,

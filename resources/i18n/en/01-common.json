@@ -225,5 +225,11 @@
     "login_second_step_recovery_hint": "Each recovery code works once.",
     "login_second_step_restart": "Sign in with another account",
     "login_second_step_expired": "The sign-in took too long or the account was changed. Enter your password again.",
-    "login_second_step_failed": "Too many wrong codes. Enter your password again."
+    "login_second_step_failed": "Too many wrong codes. Enter your password again.",
+    "undone": "Undone",
+    "select_all": "Select all",
+    "shortcut_clipboard": "Copy, cut, paste",
+    "shortcut_undo": "Undo the last change",
+    "single_keys_enabled": "Use single keys (E, /, ?)",
+    "command_words_new_file": "create document txt"
 }

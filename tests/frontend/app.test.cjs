@@ -137,7 +137,7 @@ function withServer(app, existing, answers) {
     };
     app.Swal.getInput = () => ({ checked: app.applyToAll });
     app.Swal.fire = async (options) => {
-        if (options.toast) return { isConfirmed: Boolean(app.undo) };
+        if (options.toast) return {};
         if (options.input === 'text') return { isConfirmed: true, value: app.newName };
         dialogs.push(options);
         options.willClose?.();
@@ -182,11 +182,96 @@ test('closing the question stops the operation and keeps the remaining items', a
 
 test('undoing a rename restores the file it replaced', async () => {
     const app = loadApp();
-    Object.assign(app, { newName: 'b', undo: true });
+    app.newName = 'b';
     const { requests } = withServer(app, ['Target/b'], [REPLACE]);
     app.store.selectedItems = [file('a', { path: 'Target/a' })];
     await act(app, 'rename');
+    assert.equal(app.store.undoOffer.visible, true);
+    await app.bindings.undoLast();
     assert.deepEqual(requests, ['mv Target/a Target/b fail', 'mv Target/a Target/b replace', 'mv Target/b Target/a', 'trash/restore old']);
+    assert.equal(app.store.undoOffer, null);
+});
+
+test('undoing a copy removes it and restores what it replaced', async () => {
+    const app = loadApp();
+    const { requests } = withServer(app, ['Target/a'], [REPLACE]);
+    app.store.clipboard = { mode: 'copy', items: [file('a'), file('b')] };
+    await act(app, 'paste');
+    requests.length = 0;
+    await app.bindings.undoLast();
+    assert.deepEqual(requests, ['rm Target/b', 'rm Target/a', 'trash/restore old']);
+});
+
+test('a copy on a storage without recycle bin offers no undo', async () => {
+    const app = loadApp();
+    withServer(app, [], []);
+    app.store.capabilities = { trash: false };
+    app.store.clipboard = { mode: 'copy', items: [file('a')] };
+    await act(app, 'paste');
+    assert.equal(app.store.undoOffer, null);
+});
+
+test('the name dialog stays open and shows why a folder could not be created', async () => {
+    const app = loadApp();
+    withServer(app, [], []);
+    const shown = [];
+    app.Api.post = async () => { throw new Error('taken <b>'); };
+    app.Swal.showValidationMessage = (message) => shown.push(message);
+    app.Swal.fire = async (options) => ({ isConfirmed: await options.preConfirm('x') !== false });
+    await act(app, 'new-folder');
+    assert.deepEqual(shown, ['taken &lt;b&gt;']);
+});
+
+test('an archive name without a known ending becomes a ZIP file', async () => {
+    for (const [entered, name] of [['backup', 'backup.zip'], ['v1.2', 'v1.2.zip'], ['a.tar.gz', 'a.tar.gz']]) {
+        const app = loadApp();
+        withServer(app, [], []);
+        app.newName = entered;
+        const sent = [];
+        app.Api.post = async (endpoint, data) => { sent.push(data.name); return {}; };
+        app.store.selectedItems = [file('a.txt')];
+        await act(app, 'archive');
+        assert.deepEqual(sent, [name]);
+    }
+});
+
+test('the storages in the overview can be opened but not renamed, cut or deleted', () => {
+    const { bindings: { can }, store } = loadApp();
+    store.selectedItems = [file('Home', { path: 'Home', type: 'dir', is_mount: true })];
+    assert.deepEqual(['open', 'copy', 'rename', 'cut', 'delete', 'archive'].filter(can), ['open', 'copy']);
+});
+
+test('bookmarks and recent files follow a renamed folder', () => {
+    const { store } = loadApp();
+    store.bookmarks = [{ name: 'Old', path: 'Home/Old', type: 'dir' }, { name: 'Older', path: 'Home/Older', type: 'dir' }];
+    store.recentFiles = [file('a.txt', { path: 'Home/Old/a.txt' })];
+    store.followMove('Home/Old', 'Home/New');
+    assert.deepEqual(Array.from(store.bookmarks, (item) => [item.name, item.path].join()), ['New,Home/New', 'Older,Home/Older']);
+    assert.equal(store.recentFiles[0].path, 'Home/New/a.txt');
+    store.followMove('Home/New/a.txt', 'Home/New/b.md');
+    assert.deepEqual([store.recentFiles[0].name, store.recentFiles[0].extension], ['b.md', 'md']);
+});
+
+test('clicking beside the entries keeps what the selection mode collected', () => {
+    const { bindings, store } = loadApp();
+    store.selectedItems = [file('a.txt')];
+    store.selectionMode = true;
+    bindings.clickEmpty();
+    assert.equal(store.selectedItems.length, 1);
+    store.selectionMode = false;
+    bindings.clickEmpty();
+    assert.equal(store.selectedItems.length, 0);
+});
+
+test('a search is pending until its results are shown', () => {
+    const { bindings, store } = loadApp();
+    store.files = [file('Notes.txt')];
+    store.searchQuery = 'zz';
+    assert.equal(bindings.searchPending.value, true);
+    // Results of the server stay visible even if they match in a way the browser would not.
+    Object.assign(store, { searchQuery: 'é', activeQuery: 'é' });
+    assert.equal(bindings.searchPending.value, false);
+    assert.equal(bindings.filteredFiles.value.length, 1);
 });
 
 test('replacing is only offered with the delete permission', async () => {
@@ -208,7 +293,8 @@ function shortcuts(app, { cover = false, editing = false } = {}) {
     const none = { isOpen: () => false, handleKey: () => false, close() {} };
     const handle = vm.runInContext('useKeyboardShortcuts', app.context)({
         can: () => true, run: (id) => calls.push(id), files: { value: [] }, openHelp: () => calls.push('help'), focusSearch: () => calls.push('search'),
-        editor: { isOpen: () => editing, save: () => calls.push('save') }, palette: { ...none, open: () => calls.push('palette') }, menu: none, sheet: none
+        editor: { isOpen: () => editing, save: () => calls.push('save') }, palette: { ...none, open: () => calls.push('palette') }, menu: none, sheet: none,
+        undo: { available: () => true, run: () => calls.push('undo') }
     });
     const press = (key, extra = {}) => handle({ key, target: body, preventDefault() {}, ...extra });
     return { press, calls };
@@ -220,6 +306,33 @@ test('Enter on a control never opens the selected file', () => {
     assert.deepEqual(calls, []);
     press('Enter');
     assert.deepEqual(calls, ['open']);
+});
+
+test('clipboard and undo shortcuts leave marked text to the browser', () => {
+    const app = loadApp();
+    const { press, calls } = shortcuts(app);
+    for (const key of ['c', 'x', 'v', 'z']) press(key, { ctrlKey: true });
+    assert.deepEqual(calls, ['copy', 'cut', 'paste', 'undo']);
+    calls.length = 0;
+    app.context.window.getSelection = () => 'marked';
+    for (const key of ['c', 'x']) press(key, { ctrlKey: true });
+    press('Z', { ctrlKey: true, shiftKey: true });
+    assert.deepEqual(calls, []);
+});
+
+test('single keys can be switched off and E needs the file list', () => {
+    const app = loadApp();
+    const { press, calls } = shortcuts(app);
+    press('e', { target: { tagName: 'BUTTON' } });
+    assert.deepEqual(calls, []);
+    for (const key of ['e', '?', '/']) press(key);
+    assert.deepEqual(calls, ['edit', 'help', 'search']);
+    calls.length = 0;
+    app.store.setSingleKeys(false);
+    for (const key of ['e', '?', '/']) press(key);
+    assert.deepEqual(calls, []);
+    press('F2');
+    assert.deepEqual(calls, ['rename']);
 });
 
 test('shortcuts rest while a dialog or menu covers the files', () => {

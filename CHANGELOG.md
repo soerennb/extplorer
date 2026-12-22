@@ -26,8 +26,32 @@ All notable changes to eXtplorer 3 are documented here.
 - `search` accepts `path` to search below one folder.
 - The audit log records sign-ins, failed sign-ins and sign-outs. `logs/query` accepts `action_is` for an exact action, and `path_contains` also searches the details.
 
+- `ls` accepts `type=dir` for folders only, and `locate` with the name of an entry to get the page that contains it. The answer names the `offset` of the page.
+- Copying or moving a folder into itself answers `409` with the code `target_inside_source`. Archives in an unknown format answer `422` with the code `archive_format_unsupported`.
+- Ctrl+C, X and V copy, cut and paste files, and Ctrl+Z takes the last change back. Copying can be undone, too.
+- New text files can be created and open in the editor.
+- A right click beside the files opens a menu for the folder. The menu of a file also creates, extracts and compares archives and files, and names the file.
+- Search results can be shown in their folder.
+- WebDAV moved from the sidebar to the user menu. Shared links, Recycle Bin and help stay visible at the end of the sidebar.
+- The single keys E, / and ? can be switched off in the help.
+
 ### Fixed
 
+- The offer to undo stays when a dialog opens. It was lost before.
+- Selecting everything in a folder with several pages offers to include the other pages.
+- The search ignores case for umlauts and all other letters and finds names written by macOS. It no longer reports "No results" before it has run.
+- F2, Delete and E act on the focused file when nothing is selected.
+- New folders with a name that is in use, and other rejected names, no longer lose what was typed. Renaming selects the name without its extension.
+- An archive name without an ending gets ".zip".
+- Folders in the Recycle Bin offer to be restored instead of failing to open. On phones several entries can be selected there, and there is a way back from it and from empty folders.
+- Bookmarks and recent files follow a renamed or moved file. Recent files can be removed one by one.
+- The columns of the list fit beside the open details, and its selection marks no longer cover the icons.
+- The folder tree shows the names of deeply nested folders, reacts to the whole row and no longer loads the files of each folder.
+- Bars at the bottom no longer cover the file that has the focus. Buttons in dialogs show the focus, and it no longer gets lost after commands, clearing the selection and closing the search on phones.
+- The editor takes the focus when it opens and names the keys that leave it. The preview announces the file and its position.
+- Screen readers distinguish folders and files and hear which files are cut.
+- Storages such as Home no longer offer to be renamed or deleted.
+- The permissions dialog names the file, saves with Enter and has larger targets on touch screens.
 - The two-factor code has its own step at sign-in, so the password is entered only once. Recovery codes can be typed on phones, too.
 - Emails about sent files name the account instead of "Unknown". The option to be notified of downloads is hidden because accounts have no email address yet.
 - Between 576 and 991 pixels the header shows the open folder and a search button instead of a squeezed search field.

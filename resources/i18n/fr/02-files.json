@@ -230,5 +230,19 @@
     "editor_conflict_text": "{name} a été modifié, déplacé ou supprimé après son ouverture. Enregistrez votre texte comme copie ou remplacez le fichier.",
     "editor_conflict_versions": "Si vous le remplacez, l'autre texte reste dans l'historique des versions.",
     "editor_conflict_copy": "Enregistrer une copie",
-    "editor_conflict_overwrite": "Remplacer"
+    "editor_conflict_overwrite": "Remplacer",
+    "new_text_file": "Nouveau fichier texte",
+    "new_text_file_name": "Nouveau fichier texte",
+    "input_file_name": "Nom du fichier",
+    "file_created": "Fichier « {name} » créé",
+    "show_in_folder": "Afficher dans le dossier",
+    "select_all_pages": "Sélectionner les {count}",
+    "archive_formats": "Extensions possibles : .zip, .tar et .tar.gz. Sans extension, .zip est ajouté.",
+    "trash_open_restore": "Cet élément est dans la corbeille. Restaurez-le vers {path} pour l'ouvrir.",
+    "back_to_folder": "Retour à {name}",
+    "root_actions_hint": "Ouvrez un espace de stockage comme Home pour envoyer des fichiers ou créer des dossiers.",
+    "entry_is_cut": "coupé",
+    "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme l'éditeur.",
+    "preview_position": "{current} sur {total}",
+    "remove_recent": "Retirer de la liste"
 }

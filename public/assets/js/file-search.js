@@ -1,4 +1,4 @@
-function useFileSearch() {
+function useFileSearch(settle) {
     const { ref, nextTick } = Vue;
     const mobileSearchOpen = ref(false);
     let searchTimer = null;
@@ -24,7 +24,7 @@ function useFileSearch() {
             }
         });
     };
-    const closeMobileSearch = () => { mobileSearchOpen.value = false; };
+    const closeMobileSearch = () => { mobileSearchOpen.value = false; settle(); };
     const runSearch = () => {
         if (store.isTrashMode) return;
         if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }

@@ -16,7 +16,7 @@
     "error_archive_limits": "L'archive est trop volumineuse ou contient trop de fichiers.",
     "error_archive_unreadable": "L'archive est illisible. Elle est peut-être endommagée ou dans un format non pris en charge.",
     "error_copy_into_itself": "Un dossier ne peut pas être copié ni déplacé dans lui-même.",
-    "error_delete_mount": "Un montage ne peut pas être supprimé ici. Retirez-le dans votre profil.",
+    "error_delete_mount": "Un espace de stockage ne peut pas être supprimé ici.",
     "error_no_writable_folder": "Ouvrez d'abord un dossier. Aucun fichier ne peut être enregistré à la racine.",
     "error_content_too_large": "Ce fichier est trop volumineux pour être ouvert ici. Téléchargez-le plutôt.",
     "error_download_too_large": "Ce fichier dépasse la limite de téléchargement de ce serveur.",
@@ -84,5 +84,6 @@
     "error_role_exists": "Un rôle portant ce nom existe déjà.",
     "error_group_exists": "Un groupe portant ce nom existe déjà.",
     "error_reset_2fa_own_account": "Utilisez votre profil pour désactiver la connexion à deux facteurs de votre propre compte.",
-    "error_content_changed": "Le fichier a été modifié après son ouverture."
+    "error_content_changed": "Le fichier a été modifié après son ouverture.",
+    "error_archive_format": "Les archives peuvent être créées en .zip, .tar ou .tar.gz."
 }

@@ -35,6 +35,21 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         }
     };
 
+    /** Entries in the recycle bin cannot be opened, only brought back. */
+    const offerRestore = async (item) => {
+        store.selectedItems = [item];
+        const result = await Swal.fire({
+            icon: 'info',
+            title: item.name,
+            text: i18n.t('trash_open_restore', { path: '/' + (item.originalPath || item.name) }),
+            showConfirmButton: hasPermission('delete'),
+            confirmButtonText: i18n.t('restore'),
+            showCancelButton: true,
+            cancelButtonText: i18n.t('close')
+        });
+        if (result.isConfirmed) await restoreTrashItem(item);
+    };
+
     const deletePermanent = async () => {
         if (!store.selectedItems.length) return;
         const target = selectedTargetSummary();
@@ -70,5 +85,5 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
             showToast(i18n.t('trash_emptied'));
         } catch(e) { showError(e); }
     };
-    return { toggleTrash, restoreSelected, restoreTrashItem, deletePermanent, emptyTrash };
+    return { toggleTrash, restoreSelected, restoreTrashItem, offerRestore, deletePermanent, emptyTrash };
 }

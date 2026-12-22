@@ -831,6 +831,12 @@ kbd {
     transition: background-color var(--ext-dur-fast) ease, transform var(--ext-dur-fast) var(--ext-ease-out), box-shadow var(--ext-dur-fast) ease;
 }
 .swal2-popup:not(.swal2-toast) .swal2-styled:active { transform: scale(0.97); }
+.swal2-popup .swal2-styled:focus-visible,
+.swal2-popup .swal2-close:focus-visible {
+    outline: 2px solid var(--ext-blue-500) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
 .swal2-popup .swal2-styled.swal2-cancel { color: var(--bs-body-color); }
 .swal2-popup .swal2-styled.swal2-cancel:hover { background: var(--ext-tonal-bg-hover); }
 [data-bs-theme="dark"] .swal2-popup .swal2-styled.swal2-confirm { color: #06101f; }

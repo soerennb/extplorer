@@ -12,6 +12,10 @@ const store = Vue.reactive({
     capabilities: {},
     selectedItems: [],
     selectionMode: false,
+    /** The last change that can be taken back: { message, visible, run }. */
+    undoOffer: null,
+    /** Whether the keys E, / and ? work without a modifier. */
+    singleKeys: localStorage.getItem('extplorer_single_keys') !== 'false',
     searchQuery: '',
     sortBy: ['name', 'size', 'mtime'].includes(localStorage.getItem('extplorer_sort_by')) ? localStorage.getItem('extplorer_sort_by') : 'name',
     sortDesc: localStorage.getItem('extplorer_sort_desc') === 'true',
@@ -92,6 +96,7 @@ const store = Vue.reactive({
         this.showHidden = !this.showHidden;
         localStorage.setItem('extplorer_show_hidden', this.showHidden);
         this.loadPath(this.cwd);
+        this.refreshTree();
     },
 
     setPageSize(size) {
@@ -187,6 +192,26 @@ const store = Vue.reactive({
         }
     },
 
+    removeRecent(path) {
+        this.recentFiles = this.recentFiles.filter((file) => file.path !== path);
+        localStorage.setItem('extplorer_recent_files', JSON.stringify(this.recentFiles));
+    },
+
+    /** What this browser remembers about an entry follows it to its new place. */
+    followMove(from, to) {
+        this.moveFolderColors(from, to);
+        const follow = (entry) => {
+            if (entry.path !== from && !entry.path.startsWith(from + '/')) return entry;
+            const path = to + entry.path.slice(from.length);
+            const name = path.split('/').pop();
+            return { ...entry, path, name, ...(entry.type === 'dir' ? {} : { extension: name.includes('.') ? name.split('.').pop() : '' }) };
+        };
+        this.bookmarks = this.bookmarks.map(follow);
+        this.saveBookmarks();
+        this.recentFiles = this.recentFiles.map(follow);
+        localStorage.setItem('extplorer_recent_files', JSON.stringify(this.recentFiles));
+    },
+
     // Mirrors the server, which moves the stored labels itself when a folder (or one of its ancestors) moves.
     moveFolderColors(from, to) {
         const source = String(from || '');
@@ -249,7 +274,13 @@ const store = Vue.reactive({
         return Boolean(file && this.bookmarks.some((item) => item.path === file.path));
     },
 
-    async loadPath(path, page = 1) {
+    setSingleKeys(enabled) {
+        this.singleKeys = enabled;
+        localStorage.setItem('extplorer_single_keys', String(enabled));
+    },
+
+    /** @param {string} [locate] Name of an entry; its page is shown instead of `page`. */
+    async loadPath(path, page = 1, locate = '') {
         const generation = ++this.navigationGeneration;
         this.isLoading = true;
         this.cwd = path;
@@ -270,10 +301,16 @@ const store = Vue.reactive({
                 limit: this.pagination.pageSize,
                 offset: offset,
                 sortBy: this.sortBy,
-                sortDesc: this.sortDesc
+                sortDesc: this.sortDesc,
+                ...(locate ? { locate } : {})
             });
             
             if (generation !== this.navigationGeneration) return;
+            if (locate && res.offset > 0) {
+                page = Math.floor(res.offset / this.pagination.pageSize) + 1;
+                this.pagination.page = page;
+                this.onNavigate?.(this.location());
+            }
             this.capabilities = res.capabilities || {};
             const items = res.items;
             this.pagination.total = res.total;
@@ -370,6 +407,13 @@ const store = Vue.reactive({
 
     clearSelection() {
         this.selectedItems = [];
+    },
+
+    /** Add the entries on the other pages of the folder to the selection. */
+    async selectAllPages() {
+        const generation = this.navigationGeneration;
+        const res = await Api.get('ls', { path: this.cwd, showHidden: this.showHidden, sortBy: this.sortBy, sortDesc: this.sortDesc });
+        if (generation === this.navigationGeneration) this.selectedItems = res.items;
     }
 });
 

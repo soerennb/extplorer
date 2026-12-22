@@ -230,5 +230,19 @@
     "editor_conflict_text": "{name} was changed, moved or deleted after you opened it. Save your text as a copy, or overwrite the file.",
     "editor_conflict_versions": "If you overwrite it, the other text stays in the version history.",
     "editor_conflict_copy": "Save as copy",
-    "editor_conflict_overwrite": "Overwrite"
+    "editor_conflict_overwrite": "Overwrite",
+    "new_text_file": "New text file",
+    "new_text_file_name": "New text file",
+    "input_file_name": "File name",
+    "file_created": "File “{name}” created",
+    "show_in_folder": "Show in folder",
+    "select_all_pages": "Select all {count}",
+    "archive_formats": "Possible endings: .zip, .tar and .tar.gz. Without one, .zip is added.",
+    "trash_open_restore": "This item is in the Recycle Bin. Restore it to {path} to open it.",
+    "back_to_folder": "Back to {name}",
+    "root_actions_hint": "Open a storage such as Home to upload files or create folders.",
+    "entry_is_cut": "cut",
+    "editor_keyboard_hint": "Tab indents. {modifier}+S saves, Esc closes the editor.",
+    "preview_position": "{current} of {total}",
+    "remove_recent": "Remove from the list"
 }

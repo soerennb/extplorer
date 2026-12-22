@@ -12,7 +12,7 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
         const extension = file.type === 'dir' ? '' : String(file.name || '').split('.').pop().toLowerCase();
         return Object.keys(types).find((type) => types[type].includes(extension));
     };
-    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '' });
+    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '' });
     let modal;
     let element;
     let opener;
@@ -23,6 +23,8 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
         if (!file) return;
         stopMedia();
         previewState.filename = file.name;
+        previewState.position = previewState.list.length > 1
+            ? i18n.t('preview_position', { current: previewState.index + 1, total: previewState.list.length }) : '';
         previewState.src = source(file);
         previewState.type = mediaType(file);
     };

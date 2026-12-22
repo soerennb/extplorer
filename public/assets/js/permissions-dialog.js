@@ -1,9 +1,10 @@
 /**
  * Permissions that differ between the items start undecided and stay as they are unless the user changes them.
  * @param {string[]} modes Octal modes of the selected items
+ * @param {string} target What the permissions belong to
  * @returns {Promise<[(mode: string) => string, boolean]|undefined>} New mode for an old one, and whether it applies recursively
  */
-async function askFilePermissions(modes) {
+async function askFilePermissions(modes, target) {
     const mixed = new Set(modes.map((mode) => mode.slice(-3))).size > 1;
     const { escapeHtml, i18nText } = AppDialogs;
     const e = escapeHtml;
@@ -21,11 +22,12 @@ async function askFilePermissions(modes) {
     const gridRows = Object.keys(roleLabels).map((role) => {
         const cells = Object.keys(actionLabels).map((action) => {
             const aria = e(`${roleLabels[role]} ${actionLabels[action]}`);
-            return `<td><input class="form-check-input" type="checkbox" id="swal-perm-${role}-${action}" data-perm-role="${role}" data-perm-action="${action}" aria-label="${aria}"></td>`;
+            return `<td><label class="perm-cell"><input class="form-check-input" type="checkbox" id="swal-perm-${role}-${action}" data-perm-role="${role}" data-perm-action="${action}" aria-label="${aria}"></label></td>`;
         }).join('');
         return `<tr><th class="text-start small fw-semibold">${e(roleLabels[role])}</th>${cells}</tr>`;
     }).join('');
     const html = `<div class="text-start">` +
+        `<p class="small text-break fw-semibold mb-2">${e(target)}</p>` +
         (mixed ? `<p class="small" id="swal-perms-mixed">${e(i18nText('permissions_mixed', 'The selected items have different permissions. Boxes with a dash stay as they are.'))}</p>` : '') +
         `<table class="table table-sm small mb-2"><thead><tr><th></th><th>${e(actionLabels.read)}</th><th>${e(actionLabels.write)}</th><th>${e(actionLabels.execute)}</th></tr></thead><tbody>${gridRows}</tbody></table>` +
         `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${e(i18nText('apply_recursively', 'Apply recursively'))}</label></div>` +
@@ -100,6 +102,7 @@ async function askFilePermissions(modes) {
             };
             if (input) {
                 input.addEventListener('input', syncFromInput);
+                input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); Swal.clickConfirm(); } });
                 input.value = mixed ? '' : modes[0];
                 if (mixed) input.placeholder = i18nText('permissions_mixed_placeholder', 'different');
                 checkboxes[0].focus();

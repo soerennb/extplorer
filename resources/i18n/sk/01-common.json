@@ -225,5 +225,11 @@
     "login_second_step_recovery_hint": "Každý obnovovací kód funguje raz.",
     "login_second_step_restart": "Prihlásiť sa iným účtom",
     "login_second_step_expired": "Prihlásenie trvalo príliš dlho alebo sa účet zmenil. Zadajte heslo znova.",
-    "login_second_step_failed": "Príliš veľa nesprávnych kódov. Zadajte heslo znova."
+    "login_second_step_failed": "Príliš veľa nesprávnych kódov. Zadajte heslo znova.",
+    "undone": "Vrátené späť",
+    "select_all": "Vybrať všetko",
+    "shortcut_clipboard": "Kopírovať, vystrihnúť, prilepiť",
+    "shortcut_undo": "Vrátiť poslednú zmenu",
+    "single_keys_enabled": "Používať samostatné klávesy (E, /, ?)",
+    "command_words_new_file": "vytvoriť dokument txt"
 }

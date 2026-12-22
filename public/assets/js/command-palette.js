@@ -1,5 +1,8 @@
-/** @param commands Computed list of { id, label, icon, shortcut, enabled, reason, action, words }, `words` are other names to search for */
-function useCommandPalette(commands) {
+/**
+ * @param settle Gives the focus back to the page when a command leaves it nowhere
+ * @param commands Computed list of { id, label, icon, shortcut, enabled, reason, action, words }, `words` are other names to search for
+ */
+function useCommandPalette(commands, settle = () => {}) {
     const { computed, nextTick, ref, watch } = Vue;
     const commandPaletteOpen = ref(false);
     const commandPaletteQuery = ref('');
@@ -59,6 +62,7 @@ function useCommandPalette(commands) {
         if (!command || !command.enabled) return;
         closeCommandPalette(false);
         command.action();
+        settle();
     };
     const runSelectedCommand = () => {
         const commands = filteredCommandActions.value;

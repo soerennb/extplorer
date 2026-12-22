@@ -57,21 +57,16 @@ const AppDialogs = (() => {
         });
         return Boolean(result.isConfirmed);
     };
-    const showUndoToast = (message, undo) => {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: message,
-            showConfirmButton: true,
-            confirmButtonText: i18n.t('undo'),
-            timer: 10000,
-            timerProgressBar: true
-        }).then(async (result) => {
-            if (!result.isConfirmed || typeof undo !== 'function') return;
-            try { await undo(); }
-            catch (e) { showError(e); }
-        });
+    /** Offer to take a change back. The bar belongs to the page, so dialogs do not remove it; Ctrl+Z uses the same offer. */
+    const showUndoToast = (message, undo) => { store.undoOffer = { message, visible: true, run: undo }; };
+    const runUndo = async () => {
+        const offer = store.undoOffer;
+        if (!offer) return;
+        store.undoOffer = null;
+        try {
+            await offer.run();
+            showToast(i18n.t('undone'));
+        } catch (e) { showError(e); }
     };
     const validateEntryName = (value) => {
         const trimmed = String(value ?? '').trim();
@@ -81,7 +76,13 @@ const AppDialogs = (() => {
         return null;
     };
 
-    const promptName = async ({ title, label, inputValue = '', confirmText = i18n.t('create'), context = '' }) => {
+    /**
+     * Ask for a name. The part before the extension is selected, so typing replaces it.
+     * @param submit Request to run with the name. While it fails the dialog stays open and shows why.
+     * @returns The name, or what `submit` returned; null when the user cancels
+     */
+    const promptName = async ({ title, label, inputValue = '', confirmText = i18n.t('create'), context = '', keepExtension = true, submit = null }) => {
+        let outcome;
         const options = {
             title,
             input: 'text',
@@ -92,13 +93,31 @@ const AppDialogs = (() => {
             showCloseButton: true,
             confirmButtonText: confirmText,
             cancelButtonText: i18n.t('cancel'),
-            inputValidator: (value) => validateEntryName(value)
+            inputValidator: (value) => validateEntryName(value),
+            didOpen: () => {
+                const stem = keepExtension ? inputValue.replace(/(?<=.)(\.tar\.gz|\.[^.]+)$/i, '') : inputValue;
+                Swal.getInput()?.setSelectionRange(0, stem.length);
+            },
+            ...(submit ? {
+                showLoaderOnConfirm: true,
+                allowOutsideClick: () => !Swal.isLoading(),
+                preConfirm: async (value) => {
+                    try {
+                        outcome = await submit(String(value ?? '').trim());
+                        return value;
+                    } catch (error) {
+                        Swal.showValidationMessage(escapeHtml(error.message));
+                        return false;
+                    }
+                }
+            } : {})
         };
         if (context) {
             options.html = `<div class="small text-muted mb-2">${escapeHtml(context)}</div>`;
         }
         const result = await Swal.fire(options);
-        return result.isConfirmed ? String(result.value ?? '').trim() : null;
+        if (!result.isConfirmed) return null;
+        return submit ? outcome : String(result.value ?? '').trim();
     };
     /**
      * Ask what to do with an existing entry. `choice` is replace, keep_both or skip, and null when the user cancels.
@@ -165,5 +184,5 @@ const AppDialogs = (() => {
         });
         return Boolean(result.isConfirmed);
     };
-    return { i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, promptName, confirmRecursiveChange, conflictHandler };
+    return { i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, runUndo, promptName, confirmRecursiveChange, conflictHandler };
 })();

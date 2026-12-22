@@ -16,7 +16,7 @@
     "error_archive_limits": "The archive is too large or contains too many files.",
     "error_archive_unreadable": "The archive cannot be read. It may be damaged or use an unsupported format.",
     "error_copy_into_itself": "A folder cannot be copied or moved into itself.",
-    "error_delete_mount": "A mount cannot be deleted here. Remove it in your profile.",
+    "error_delete_mount": "A storage cannot be deleted here.",
     "error_no_writable_folder": "Open a folder first. Files cannot be stored at the top level.",
     "error_content_too_large": "This file is too large to open here. Download it instead.",
     "error_download_too_large": "This file is larger than the download limit of this server.",
@@ -84,5 +84,6 @@
     "error_role_exists": "A role with this name already exists.",
     "error_group_exists": "A group with this name already exists.",
     "error_reset_2fa_own_account": "Use your profile to turn off two-factor sign-in for your own account.",
-    "error_content_changed": "The file was changed after it was opened."
+    "error_content_changed": "The file was changed after it was opened.",
+    "error_archive_format": "Archives can be created as .zip, .tar or .tar.gz."
 }

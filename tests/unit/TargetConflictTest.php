@@ -56,6 +56,14 @@ final class TargetConflictTest extends CIUnitTestCase
     }
 
     #[DataProvider('operations')]
+    public function testFolderDoesNotGoIntoItself(string $operation): void
+    {
+        [$status, $body] = $this->call($operation, ['from' => 'Home/dir', 'to' => 'Home/dir/dir']);
+        $this->assertSame([409, 'target_inside_source', 'error_copy_into_itself'], [$status, $body['error'], $body['message_key']]);
+        $this->assertSame(['a.txt'], array_values(array_diff(scandir($this->home . '/dir'), ['.', '..'])));
+    }
+
+    #[DataProvider('operations')]
     public function testKeepBothUsesAFreeName(string $operation): void
     {
         [$status, $body] = $this->call($operation, ['from' => 'Home/a.txt', 'to' => 'Home/dir/a.txt', 'conflict' => 'keep_both']);
@@ -95,9 +103,10 @@ final class TargetConflictTest extends CIUnitTestCase
     public function testAFolderIsNotReplacedByItsOwnContentOrItself(): void
     {
         mkdir($this->home . '/dir/dir');
-        foreach ([['mv', 'Home/dir/dir', 'Home/dir'], ['cp', 'Home/dir', 'Home/dir/dir'], ['cp', 'Home/a.txt', 'Home/a.txt'], ['mv', 'Home/a.txt', 'Home']] as [$operation, $from, $to]) {
+        foreach ([['mv', 'Home/dir/dir', 'Home/dir'], ['cp', 'Home/dir', 'Home/dir/dir', 'target_inside_source'], ['cp', 'Home/a.txt', 'Home/a.txt'], ['mv', 'Home/a.txt', 'Home']] as $case) {
+            [$operation, $from, $to, $error] = $case + [3 => 'target_not_replaceable'];
             [$status, $body] = $this->call($operation, ['from' => $from, 'to' => $to, 'conflict' => 'replace']);
-            $this->assertSame([409, 'target_not_replaceable'], [$status, $body['error']], "$operation $from $to");
+            $this->assertSame([409, $error], [$status, $body['error']], "$operation $from $to");
         }
         $this->assertSame(['new', 'old'], [$this->read('a.txt'), $this->read('dir/a.txt')]);
         $this->assertSame(200, $this->call('mv', ['from' => 'Home/a.txt', 'to' => 'Home/a.txt'])[0]);

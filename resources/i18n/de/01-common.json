@@ -225,5 +225,11 @@
     "login_second_step_recovery_hint": "Jeder Wiederherstellungscode funktioniert einmal.",
     "login_second_step_restart": "Mit einem anderen Konto anmelden",
     "login_second_step_expired": "Die Anmeldung hat zu lange gedauert oder das Konto wurde geändert. Geben Sie Ihr Passwort erneut ein.",
-    "login_second_step_failed": "Zu viele falsche Codes. Geben Sie Ihr Passwort erneut ein."
+    "login_second_step_failed": "Zu viele falsche Codes. Geben Sie Ihr Passwort erneut ein.",
+    "undone": "Rückgängig gemacht",
+    "select_all": "Alle auswählen",
+    "shortcut_clipboard": "Kopieren, Ausschneiden, Einfügen",
+    "shortcut_undo": "Letzte Änderung rückgängig machen",
+    "single_keys_enabled": "Einzelne Tasten verwenden (E, /, ?)",
+    "command_words_new_file": "erstellen Dokument txt anlegen"
 }

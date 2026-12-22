@@ -12,8 +12,10 @@ function useContextMenu(focusItem) {
         contextMenu.x = e.clientX;
         contextMenu.y = e.clientY;
         contextMenu.file = f;
+        // Without an entry the menu belongs to the open folder.
+        if (!f) store.selectedItems = [];
         // Actions apply to the whole selection when the menu was opened on a part of it.
-        if (!store.isSelected(f)) store.selectedItems = [f];
+        else if (!store.isSelected(f)) store.selectedItems = [f];
 
         // Positioning: open at the pointer, then keep the whole menu inside the viewport.
         let styleEl = document.getElementById('context-menu-style');

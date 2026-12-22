@@ -16,7 +16,7 @@
     "error_archive_limits": "Archív je príliš veľký alebo obsahuje priveľa súborov.",
     "error_archive_unreadable": "Archív sa nedá prečítať. Možno je poškodený alebo má nepodporovaný formát.",
     "error_copy_into_itself": "Priečinok nemožno skopírovať ani presunúť do seba samého.",
-    "error_delete_mount": "Pripojenie tu nemožno odstrániť. Odstráňte ho vo svojom profile.",
+    "error_delete_mount": "Úložisko tu nemožno odstrániť.",
     "error_no_writable_folder": "Najprv otvorte priečinok. Na najvyššej úrovni nemožno ukladať súbory.",
     "error_content_too_large": "Tento súbor je príliš veľký na otvorenie. Radšej si ho stiahnite.",
     "error_download_too_large": "Tento súbor prekračuje limit sťahovania tohto servera.",
@@ -84,5 +84,6 @@
     "error_role_exists": "Rola s týmto názvom už existuje.",
     "error_group_exists": "Skupina s týmto názvom už existuje.",
     "error_reset_2fa_own_account": "Dvojfaktorové prihlásenie pre vlastný účet vypnite vo svojom profile.",
-    "error_content_changed": "Súbor bol po otvorení zmenený."
+    "error_content_changed": "Súbor bol po otvorení zmenený.",
+    "error_archive_format": "Archívy možno vytvoriť vo formáte .zip, .tar alebo .tar.gz."
 }

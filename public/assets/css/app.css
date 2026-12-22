@@ -6,7 +6,7 @@ body, html { height: 100%; overflow: hidden; }
 .app-starting { margin: auto; animation: app-starting 0s 400ms both; }
 @keyframes app-starting { from { visibility: hidden; } }
 .main-container { flex: 1; display: flex; overflow: hidden; position: relative; }
-.content-area { flex: 1; overflow: auto; min-width: 0; }
+.content-area { flex: 1; overflow: auto; min-width: 0; container: files / inline-size; scroll-padding-block: 2.5rem 0.5rem; }
 
 /* Sidebar */
 .sidebar {
@@ -156,7 +156,8 @@ body, html { height: 100%; overflow: hidden; }
     gap: 0.4rem;
 }
 .selection-dock .dropdown-toggle::after { display: none; }
-.content-area.has-selection-dock { padding-bottom: 4.5rem; }
+/* Bars above the list must not cover the entry that has the focus. */
+.content-area.has-selection-dock { padding-bottom: 4.5rem; scroll-padding-bottom: 4.5rem; }
 .command-palette-backdrop {
     position: fixed;
     inset: 0;
@@ -454,15 +455,16 @@ body, html { height: 100%; overflow: hidden; }
 }
 .list-view,
 .list-view-header {
-    --list-name-min: clamp(200px, 30vw, 420px);
-    --list-size: clamp(90px, 10vw, 120px);
-    --list-date: clamp(140px, 16vw, 210px);
-    --list-cols: 32px minmax(var(--list-name-min), 1fr);
+    /* Relative to the list, which is narrower while the details are open. */
+    --list-name-min: clamp(140px, 30cqw, 420px);
+    --list-size: clamp(70px, 10cqw, 120px);
+    --list-date: clamp(140px, 18cqw, 210px);
+    --list-cols: var(--list-icon, 32px) minmax(var(--list-name-min), 1fr);
 }
 @media (min-width: 768px) {
     .list-view,
     .list-view-header {
-        --list-cols: 32px minmax(var(--list-name-min), 1fr) var(--list-size) var(--list-date);
+        --list-cols: var(--list-icon, 32px) minmax(var(--list-name-min), 1fr) var(--list-size) var(--list-date);
     }
 }
 .list-view-header-table { width: 100%; }
@@ -566,12 +568,14 @@ body, html { height: 100%; overflow: hidden; }
 .shared-badge-icon { font-size: 12px; }
 .preview-modal-body { min-height: 400px; background: #000; }
 .preview-pdf-frame { height: 80vh; border: none; }
-.tree-indent { padding-left: 15px; }
-.tree-item-interactive { cursor: pointer; user-select: none; color: var(--bs-body-color); padding: 0.25rem 0.5rem; }
+/* From the sixth level on folders no longer move to the right, so their names stay visible. */
+.tree-level { margin-left: 0.65rem; padding-left: 0.25rem; border-left: 1px solid var(--bs-secondary-border-subtle); }
+.tree-item-interactive { cursor: pointer; user-select: none; color: var(--bs-body-color); padding: 0 0.5rem; min-height: 2rem; }
+.tree-toggle-btn, .tree-select-btn { align-self: stretch; }
 .tree-item-interactive:hover { background-color: var(--bs-tertiary-bg); }
 .tree-select-btn { min-width: 0; color: inherit; text-decoration: none; font-size: inherit; line-height: 1.35; border: 0; background: transparent; padding: 0; text-align: left; box-shadow: none; }
 .tree-select-btn:hover, .tree-select-btn:focus { color: inherit; background: transparent; }
-.tree-toggle-btn { width: 1.25rem; height: 1.25rem; padding: 0; border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: none; }
+.tree-toggle-btn { width: 1.25rem; padding: 0; border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: none; }
 .tree-select-btn:focus-visible, .tree-toggle-btn:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: 4px; }
 .tree-toggle { transition: transform 0.2s; }
 .tree-folder { color: #ffc107; }
@@ -960,7 +964,7 @@ body, html { height: 100%; overflow: hidden; }
         row-gap: 0.35rem;
         padding: 0.45rem 0.55rem 0.5rem 0.75rem;
     }
-    .content-area.has-selection-dock { padding-bottom: 9rem; }
+    .content-area.has-selection-dock { padding-bottom: 9rem; scroll-padding-bottom: 9rem; }
     .selection-dock-count { flex: 1 1 auto; }
     .selection-dock-divider { display: none; }
     .selection-dock-actions {

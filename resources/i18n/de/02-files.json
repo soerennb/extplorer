@@ -230,5 +230,19 @@
     "editor_conflict_text": "{name} wurde geändert, verschoben oder gelöscht, nachdem Sie die Datei geöffnet haben. Speichern Sie Ihren Text als Kopie oder überschreiben Sie die Datei.",
     "editor_conflict_versions": "Beim Überschreiben bleibt der andere Text im Versionsverlauf erhalten.",
     "editor_conflict_copy": "Als Kopie speichern",
-    "editor_conflict_overwrite": "Überschreiben"
+    "editor_conflict_overwrite": "Überschreiben",
+    "new_text_file": "Neue Textdatei",
+    "new_text_file_name": "Neue Textdatei",
+    "input_file_name": "Dateiname",
+    "file_created": "Datei „{name}“ erstellt",
+    "show_in_folder": "Im Ordner anzeigen",
+    "select_all_pages": "Alle {count} auswählen",
+    "archive_formats": "Mögliche Endungen: .zip, .tar und .tar.gz. Ohne Endung wird .zip ergänzt.",
+    "trash_open_restore": "Dieses Element liegt im Papierkorb. Stellen Sie es unter {path} wieder her, um es zu öffnen.",
+    "back_to_folder": "Zurück zu {name}",
+    "root_actions_hint": "Öffnen Sie einen Speicherort wie Home, um Dateien hochzuladen oder Ordner anzulegen.",
+    "entry_is_cut": "ausgeschnitten",
+    "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt den Editor.",
+    "preview_position": "{current} von {total}",
+    "remove_recent": "Aus der Liste entfernen"
 }

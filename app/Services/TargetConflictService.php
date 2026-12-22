@@ -42,8 +42,11 @@ final class TargetConflictService
     public function run(string $path, string $mode, callable $write, ?string $source = null, bool $move = false): array
     {
         return OperationLock::run($this->lock($path), function () use ($path, $mode, $write, $source, $move): array {
+            if ($source !== null && str_starts_with($this->identity($path) . '/', $this->identity($source) . '/') && !$this->sameEntry($source, $path)) {
+                throw new PublicException(lang('Files.into_itself'), 'target_inside_source', null, 409);
+            }
             // Renaming an entry to itself includes a changed case on file systems that ignore case.
-            $same = $source !== null && $this->identity($source) === $this->identity($path);
+            $same = $source !== null && $this->sameEntry($source, $path);
             $existing = $same && $move ? null : $this->fs->getMetadata($path);
             if ($existing === null) return $this->write($path, $write);
             if ($mode === self::KEEP_BOTH) return $this->write(self::unusedPath($this->fs, $path, ($existing['type'] ?? '') === 'dir'), $write);
@@ -120,6 +123,11 @@ final class TargetConflictService
         $source = $this->identity($source) . '/';
         $target = $this->identity($target) . '/';
         return str_starts_with($source, $target) || str_starts_with($target, $source);
+    }
+
+    private function sameEntry(string $first, string $second): bool
+    {
+        return $this->identity($first) === $this->identity($second);
     }
 
     /** Two virtual paths can lead to the same local entry. */

@@ -4,6 +4,7 @@ const FileTree = {
         path: String,
         name: String,
         root: Boolean,
+        depth: { type: Number, default: 0 },
         item: Object
     },
     data() {
@@ -45,8 +46,8 @@ const FileTree = {
         async loadChildren() {
             this.isLoading = true;
             try {
-                const res = await Api.get('ls', { path: this.path });
-                this.children = res.items.filter(item => item.type === 'dir');
+                const res = await Api.get('ls', { path: this.path, type: 'dir', showHidden: this.store.showHidden });
+                this.children = res.items;
                 this.children.sort((a, b) => a.name.localeCompare(b.name));
             } catch (e) {
                 console.error("Tree load error:", e);
@@ -127,7 +128,7 @@ const FileTree = {
         }
     },
     template: `
-        <div class="file-tree-item" :class="{'tree-indent': !root}"
+        <div class="file-tree-item"
              role="treeitem"
              :tabindex="isTabStop ? 0 : -1"
              :aria-label="name"
@@ -151,6 +152,7 @@ const FileTree = {
                 </button>
                 <button type="button"
                         class="tree-select-btn flex-grow-1 d-flex align-items-center"
+                        :title="path ? '/' + path : null"
                         tabindex="-1"
                         @click="select">
                     <i class="me-2" :class="getIcon(item || {type: 'dir'})" aria-hidden="true"></i>
@@ -158,7 +160,7 @@ const FileTree = {
                 </button>
             </div>
 
-            <div v-if="isOpen" role="group" class="ms-2 border-start border-secondary-subtle ps-1">
+            <div v-if="isOpen" role="group" :class="{'tree-level': depth < 5}">
                 <div v-if="isLoading && children.length === 0" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
                 <file-tree
                     ref="nodes"
@@ -167,6 +169,7 @@ const FileTree = {
                     :path="child.path"
                     :name="child.name"
                     :item="child"
+                    :depth="depth + 1"
                 ></file-tree>
             </div>
         </div>

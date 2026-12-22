@@ -332,6 +332,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
     public function search(string $query, string $path = ''): array
     {
         $budget = $this->resourcePolicy->startOperation();
+        $names = new NameMatcher($query);
         $results = [];
         $start = trim($path, '/\\') === '' ? $this->rootPath : $this->resolvePath($path);
         if (!is_dir($start)) throw new Exception("Directory not found: $path");
@@ -347,7 +348,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
             if ($file->isLink()) {
                 continue;
             }
-            if (stripos($file->getFilename(), $query) !== false) {
+            if ($names->matches($file->getFilename())) {
                 // Calculate relative path
                 $fullPath = $file->getPathname();
                 // Ensure it's within root (redundant given Iterator start, but good practice)

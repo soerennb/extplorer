@@ -26,6 +26,8 @@ final class ApiErrorCatalog
         'mount_path_protected' => 'error_mount_path_protected',
         'unsupported_operation' => 'error_unsupported_storage',
         'share_password_required' => 'error_share_password_required',
+        'target_inside_source' => 'error_copy_into_itself',
+        'archive_format_unsupported' => 'error_archive_format',
         'content_changed' => 'error_content_changed',
         'role_exists' => 'error_role_exists',
         'group_exists' => 'error_group_exists',
@@ -107,7 +109,7 @@ final class ApiErrorCatalog
     /** Messages with variable parts. Named groups become the parameters of the translation. */
     private const BY_PATTERN = [
         'error_file_missing' => '/\A(?:File|Path|Directory|Source path|Destination path) not found: (?<name>.+)\z/s',
-        'error_archive_unreadable' => '/\A(?:Unsupported archive format|Failed to open archive|Failed to open or unsupported archive|Failed to read archive entry): /',
+        'error_archive_unreadable' => '/\A(?:Failed to open archive|Failed to open or unsupported archive|Failed to read archive entry): /',
         'error_mount_path_unreadable' => '/\ALocal path does not exist or is not readable: /',
         'error_upload_too_large_mb' => '/\AFile exceeds the maximum allowed upload size of (?<size>\d+) MB\.\z/',
         'error_share_types' => '/\AFile type not allowed\. Allowed types: (?<types>.+)\.\z/s',

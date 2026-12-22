@@ -1,27 +1,32 @@
 /** Rights that an action needs. Actions without an entry only read. */
 const FILE_ACTION_PERMISSIONS = {
-    upload: ['upload'], 'new-folder': ['write'], edit: ['write'], rename: ['write', 'rename'],
+    upload: ['upload'], 'new-folder': ['write'], 'new-file': ['write'], edit: ['write'], rename: ['write', 'rename'],
     copy: ['write'], cut: ['write', 'rename'], paste: ['write'], perms: ['chmod'], archive: ['archive'], extract: ['extract'],
     delete: ['delete'], restore: ['delete'], 'delete-permanent': ['delete']
 };
+
+/** The storages in the overview are fixed. Only what is inside them can be changed. */
+const hasStorage = (items) => items.some((item) => item.is_mount);
 
 /** When each permitted action is available. Toolbar, menus, command palette and shortcuts all use these rules. */
 const FILE_ACTION_RULES = {
     open: ({ item }) => Boolean(item),
     upload: ({ busy, trash, canUploadHere }) => !busy && !trash && canUploadHere,
     'new-folder': ({ busy, trash }) => !busy && !trash && Boolean(store.cwd),
+    'new-file': ({ busy, trash }) => !busy && !trash && Boolean(store.cwd),
+    'show-in-folder': ({ item, trash }) => Boolean(item) && !trash && Boolean(store.activeQuery),
     paste: ({ busy, trash }) => !busy && !trash && Boolean(store.cwd) && store.clipboard.items.length > 0,
     download: ({ items, trash }) => items.length > 0 && !trash,
     edit: ({ item }) => FileTypes.isEditable(item),
-    rename: ({ item, trash }) => Boolean(item) && !trash,
+    rename: ({ item, trash }) => Boolean(item) && !trash && !item.is_mount,
     share: ({ item, trash }) => !trash && FileTypes.supports(item, 'share'),
     history: ({ item, trash }) => !trash && FileTypes.supports(item, 'versions') && item.type !== 'dir',
     copy: ({ items, trash }) => items.length > 0 && !trash,
-    cut: ({ items, trash }) => items.length > 0 && !trash,
+    cut: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items),
     perms: ({ items, trash }) => items.length > 0 && !trash,
-    delete: ({ items, trash }) => items.length > 0 && !trash && items.every((item) => FileTypes.supports(item, 'trash')),
+    delete: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items) && items.every((item) => FileTypes.supports(item, 'trash')),
     properties: ({ items }) => items.length > 0,
-    archive: ({ items, trash }) => items.length > 0 && !trash,
+    archive: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items),
     extract: ({ item, trash }) => Boolean(item) && !trash && FileTypes.isArchive(item),
     diff: ({ items, trash }) => items.length === 2 && !trash && items.every((item) => item.type !== 'dir'),
     restore: ({ items, trash }) => items.length > 0 && trash,

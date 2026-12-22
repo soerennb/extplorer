@@ -12,6 +12,7 @@ test('the preview pages through media files with the arrow keys and stops player
     };
     const context = vm.createContext({
         Vue: { reactive: (value) => value, onMounted: (callback) => callback() },
+        i18n: { t: (key, { current, total }) => `${current}/${total}` },
         document: { getElementById: () => element }, bootstrap: { Modal: class { show() {} } }
     });
     vm.runInContext(fs.readFileSync('public/assets/js/file-preview.js', 'utf8'), context);
@@ -23,6 +24,7 @@ test('the preview pages through media files with the arrow keys and stops player
     openPreview(files[0]);
     press('ArrowRight');
     assert.equal(previewState.src, '/song.mp3');
+    assert.equal(previewState.position, '2/2');
     press('ArrowRight');
     press('ArrowLeft', true);
     assert.equal(previewState.filename, 'song.mp3');

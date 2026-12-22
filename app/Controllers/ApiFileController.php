@@ -20,6 +20,8 @@ final class ApiFileController extends ApiBaseController
         $offset = (int) ($this->request->getGet('offset') ?? 0);
         $sortBy = $this->request->getGet('sortBy') ?? 'name';
         $sortDesc = $this->request->getGet('sortDesc') === 'true';
+        $locate = $this->request->getGet('locate');
+        $foldersOnly = $this->request->getGet('type') === 'dir';
         $allowedSorts = ['name', 'size', 'mtime'];
         if (!in_array($sortBy, $allowedSorts, true)) {
             $sortBy = 'name';
@@ -27,6 +29,7 @@ final class ApiFileController extends ApiBaseController
 
         try {
             $data = $this->fs->listDirectory($path, $showHidden);
+            if ($foldersOnly) $data = array_values(array_filter($data, static fn(array $entry): bool => ($entry['type'] ?? '') === 'dir'));
             $capabilities = \App\Services\VFS\FileCapabilities::forPath($this->fs, $path);
             foreach ($data as &$entry) $entry['capabilities'] = \App\Services\VFS\FileCapabilities::forPath($this->fs, (string)$entry['path']);
             unset($entry);
@@ -49,6 +52,10 @@ final class ApiFileController extends ApiBaseController
             });
             $total = count($data);
 
+            // The page that holds a named entry, such as a search result to show in its folder.
+            if ($limit > 0 && is_string($locate) && ($index = array_search($locate, array_column($data, 'name'), true)) !== false) {
+                $offset = intdiv($index, $limit) * $limit;
+            }
             if ($limit > 0) {
                 $data = array_slice($data, $offset, $limit);
             }
@@ -73,6 +80,7 @@ final class ApiFileController extends ApiBaseController
             return $this->respond([
                 'items' => $data,
                 'total' => $total,
+                'offset' => $offset,
                 'capabilities' => $capabilities,
             ]);
         } catch (\Throwable $e) {

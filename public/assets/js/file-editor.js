@@ -41,10 +41,11 @@ function useFileEditor(reload) {
                 editorDirty.value = false;
                 editorLoading.value = false;
                 applyEditorAccessibility(res.name || file.name);
-                if (editorModal && editorModal._element) aceEditor.resize();
+                aceEditor.resize();
+                aceEditor.focus();
             };
-            if (aceEditor) setContent();
-            else document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
+            // The dialog takes the focus when it is shown, so the text gets it afterwards.
+            document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
         } catch(e) { editorLoading.value = false; showError(e); }
     };
 
@@ -53,6 +54,7 @@ function useFileEditor(reload) {
         const element = aceEditor.textInput.getElement();
         if (!element) return;
         element.setAttribute('aria-label', i18n.t('editor_content_label', { name: fileName || editorFile.value?.name || '' }));
+        element.setAttribute('aria-describedby', 'editorKeyboardHint');
         if (!element.id) element.id = 'aceEditorTextInput';
         if (!element.getAttribute('name')) element.setAttribute('name', 'file_content');
     };

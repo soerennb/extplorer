@@ -1,5 +1,5 @@
 /** Changes to files and folders. Operations work on the current selection. */
-function useFileOperations(reload) {
+function useFileOperations(reload, openEditor) {
     const { onMounted, nextTick, reactive } = Vue;
     const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, showError, forEachEntry, conflictHandler } = AppDialogs;
     let diffModal = null;
@@ -37,7 +37,7 @@ function useFileOperations(reload) {
                     if (result.status === 'canceled') break;
                     if (result.status !== 'skipped') {
                         const path = result.path || to;
-                        if (mode !== 'copy') store.moveFolderColors(item.path, path);
+                        if (mode !== 'copy') store.followMove(item.path, path);
                         done.push({ from: item.path, path, replaced: result.replaced_trash_id });
                     }
                 } catch (error) { failure = error; break; }
@@ -47,12 +47,22 @@ function useFileOperations(reload) {
         await reload();
         store.refreshTree();
         if (failure) showError(failure);
-        else if (done.length && mode === 'copy') showToast(i18n.t('copied'));
-        else if (done.length) {
+        else if (done.length && mode === 'copy') {
+            // A copy on a storage without recycle bin could only be removed for good.
+            if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(i18n.t('copied'));
+            else showUndoToast(i18n.t('copied'), async () => {
+                for (const entry of [...done].reverse()) {
+                    await Api.post('rm', { path: entry.path });
+                    await restoreReplaced([entry.replaced]);
+                }
+                await reload();
+                store.refreshTree();
+            });
+        } else if (done.length) {
             showUndoToast(i18n.t('moved'), async () => {
                 for (const entry of [...done].reverse()) {
                     await Api.post('mv', { from: entry.path, to: entry.from });
-                    store.moveFolderColors(entry.path, entry.from);
+                    store.followMove(entry.path, entry.from);
                     await restoreReplaced([entry.replaced]);
                 }
                 await reload();
@@ -78,18 +88,48 @@ function useFileOperations(reload) {
         const name = await promptName({
             title: i18n.t('new_folder'),
             label: i18n.t('input_folder_name'),
-            context: i18n.t('destination_folder', { path: '/' + (target || '') })
+            context: i18n.t('destination_folder', { path: '/' + (target || '') }),
+            submit: async (value) => { await Api.post('mkdir', { path: target ? target + '/' + value : value }); return value; }
         });
-        if (name) {
-            const path = target ? target + '/' + name : name;
-            try {
-                await Api.post('mkdir', { path });
-                await reload();
-                store.refreshTree();
-                await reveal(path);
-                showToast(i18n.t('folder_created', { name }));
-            } catch (e) { showError(e); }
-        }
+        if (!name) return;
+        await reload();
+        store.refreshTree();
+        await reveal(target ? target + '/' + name : name);
+        showToast(i18n.t('folder_created', { name }));
+    };
+
+    /** Create an empty text file and open it. A name without extension becomes a .txt file. */
+    const createTextFile = async () => {
+        if (store.isLoading) return;
+        const target = store.cwd;
+        const capabilities = store.capabilities;
+        const path = await promptName({
+            title: i18n.t('new_text_file'),
+            label: i18n.t('input_file_name'),
+            inputValue: i18n.t('new_text_file_name') + '.txt',
+            context: i18n.t('destination_folder', { path: '/' + (target || '') }),
+            submit: async (value) => {
+                const created = (target ? target + '/' : '') + (/\.[^.]+$/.test(value) ? value : value + '.txt');
+                try { await Api.post('save', { path: created, content: '', revision: '' }); }
+                catch (error) { throw error.code === 'content_changed' ? new Error(i18n.t('target_exists')) : error; }
+                return created;
+            }
+        });
+        if (!path) return;
+        await reload();
+        await reveal(path);
+        const name = path.split('/').pop();
+        const file = store.files.find((item) => item.path === path)
+            || { name, path, type: 'file', extension: name.split('.').pop(), capabilities };
+        if (FileTypes.isEditable(file)) await openEditor(file);
+        else showToast(i18n.t('file_created', { name }));
+    };
+
+    /** Open the folder of a search result and select the entry there. */
+    const showInFolder = async (entry = store.selectedItems[0]) => {
+        if (!entry?.path) return;
+        await store.loadPath(entry.path.split('/').slice(0, -1).join('/'), 1, entry.name);
+        await reveal(entry.path);
     };
 
     const deleteSelected = async () => {
@@ -129,6 +169,7 @@ function useFileOperations(reload) {
             label: i18n.t('input_rename'),
             inputValue: file.name,
             confirmText: i18n.t('rename'),
+            keepExtension: file.type !== 'dir',
             context: i18n.t('destination_folder', { path: '/' + parent })
         });
         if (newName && newName !== file.name) {
@@ -140,13 +181,13 @@ function useFileOperations(reload) {
                 );
                 if (result.status === 'canceled') return;
                 const renamedPath = result.path || targetPath;
-                store.moveFolderColors(file.path, renamedPath);
+                store.followMove(file.path, renamedPath);
                 await reload();
                 store.refreshTree();
                 if (!await reveal(renamedPath)) store.selectedItems = [];
                 showUndoToast(i18n.t('renamed'), async () => {
                     await Api.post('mv', { from: renamedPath, to: file.path });
-                    store.moveFolderColors(renamedPath, file.path);
+                    store.followMove(renamedPath, file.path);
                     await restoreReplaced([result.replaced_trash_id]);
                     reload();
                     store.refreshTree();
@@ -203,13 +244,14 @@ function useFileOperations(reload) {
 
     const createArchive = async () => {
         if (!store.selectedItems.length) return;
-        const name = await promptName({
+        const entered = await promptName({
             title: i18n.t('archive'),
             label: i18n.t('input_archive_name'),
             inputValue: suggestedArchiveName(),
-            context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') })
+            context: i18n.t('destination_folder', { path: '/' + (store.cwd || '') }) + '. ' + i18n.t('archive_formats')
         });
-        if (name) {
+        if (entered) {
+            const name = /\.(zip|tar|tar\.gz)$/i.test(entered) ? entered : entered + '.zip';
             try {
                 const paths = store.selectedItems.map(f => f.path);
                 const cwd = store.cwd;
@@ -252,7 +294,7 @@ function useFileOperations(reload) {
         if (!store.selectedItems.length) return;
         const previousModes = store.selectedItems.map((item) => ({ path: item.path, mode: String(item.perms || '') }));
         const modeOf = (item) => /^[0-7]{3,4}$/.test(item.mode) ? item.mode : '755';
-        const form = await askFilePermissions(previousModes.map(modeOf));
+        const form = await askFilePermissions(previousModes.map(modeOf), selectedTargetSummary());
         if (form) {
             const [newMode, recursive] = form;
             // Several items can keep different modes, so there is one request for each resulting mode.
@@ -315,7 +357,7 @@ function useFileOperations(reload) {
     );
 
     return {
-        selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, copySelected, cutSelected, clearClipboard,
+        selectedTargetSummary, transferItems, createFolder, createTextFile, showInFolder, deleteSelected, renameSelected, copySelected, cutSelected, clearClipboard,
         paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected, compareVersion, diffNames
     };
 }
