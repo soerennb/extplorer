@@ -61,4 +61,28 @@ final class SharePolicyTest extends CIUnitTestCase
         $this->assertNull($unlimited['quota_remaining_bytes']);
         $this->assertNull($unlimited['files_remaining']);
     }
+
+    public function testVisitorsSeeTheSmallestUploadLimit(): void
+    {
+        $limit = static fn(int $configuredMb, int $server): int => (new SharePolicy(['upload_max_file_mb' => $configuredMb], $server))
+            ->uploadLimits('upload', ['bytes' => 0, 'files' => 0])['max_file_bytes'];
+        $this->assertSame(2097152, $limit(100, 2097152));
+        $this->assertSame(1048576, $limit(1, 2097152));
+        $this->assertSame(2097152, $limit(0, 2097152));
+        $this->assertSame(0, $limit(0, 0));
+    }
+
+    public function testVisitorsLearnWhenUploadsAreSwitchedOff(): void
+    {
+        $usage = ['bytes' => 0, 'files' => 0];
+        $this->assertFalse((new SharePolicy([]))->uploadLimits('upload', $usage)['accepts_uploads']);
+        $this->assertTrue((new SharePolicy(['allow_public_uploads' => true]))->uploadLimits('upload', $usage)['accepts_uploads']);
+    }
+
+    public function testExpiredLinksAreRecognised(): void
+    {
+        $this->assertTrue(\App\Services\ShareService::isExpired(['expires_at' => time() - 1]));
+        $this->assertFalse(\App\Services\ShareService::isExpired(['expires_at' => time() + 60]));
+        $this->assertFalse(\App\Services\ShareService::isExpired(['expires_at' => null]));
+    }
 }

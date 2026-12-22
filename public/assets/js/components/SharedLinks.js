@@ -24,7 +24,12 @@ const SharedLinksModal = {
                         <p class="small mb-0">{{ t('shared_links_empty_desc', 'Create a share link from a file or folder in the file manager.') }}</p>
                     </div>
                     <div v-else class="shared-links-list">
-                        <article v-for="share in shares" :key="share.hash" class="shared-link-card border rounded p-3 mb-2">
+                        <template v-for="(share, index) in orderedShares" :key="share.hash">
+                        <div v-if="isExpired(share) && (index === 0 || !isExpired(orderedShares[index - 1]))" class="mt-3 mb-2">
+                            <h3 class="h6 mb-1">{{ t('shared_links_expired', 'Expired links') }}</h3>
+                            <p class="small text-muted mb-0">{{ t('shared_links_expired_desc', 'Nobody can open these links. Edit one to give it a new expiry date.') }}</p>
+                        </div>
+                        <article class="shared-link-card border rounded p-3 mb-2">
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                                 <div class="min-w-0">
                                     <div class="fw-semibold text-break">{{ shareName(share) }}</div>
@@ -37,11 +42,12 @@ const SharedLinksModal = {
                                 <span><i class="ri-lock-line me-1" aria-hidden="true"></i>{{ share.password_protected ? t('password_protected', 'Password protected') : t('share_no_password', 'No password') }}</span>
                                 <span><i class="ri-download-line me-1" aria-hidden="true"></i>{{ t('downloads', 'Downloads') }}: {{ share.downloads || 0 }}</span>
                             </div>
+                            <p v-if="share.mode === 'upload' && !acceptsUploads" class="small text-danger mt-2 mb-0">{{ t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.') }}</p>
                             <div class="d-flex flex-wrap gap-2 mt-3">
-                                <button type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="copyLink(share)">
+                                <button v-if="!isExpired(share)" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="copyLink(share)">
                                     <i class="ri-file-copy-line" aria-hidden="true"></i><span>{{ t('copy', 'Copy') }}</span>
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="openLink(share)">
+                                <button v-if="!isExpired(share)" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="openLink(share)">
                                     <i class="ri-external-link-line" aria-hidden="true"></i><span>{{ t('share_open_link', 'Open link') }}</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="editShare(share)">
@@ -52,6 +58,7 @@ const SharedLinksModal = {
                                 </button>
                             </div>
                         </article>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -59,7 +66,7 @@ const SharedLinksModal = {
     </div>
     `,
     setup(props, context) {
-        const { ref, onMounted } = Vue;
+        const { ref, computed, onMounted } = Vue;
         const t = (key, fallback = '', params = {}) => {
             const value = i18n.t(key, params);
             if (value === key) return fallback || key;
@@ -67,6 +74,9 @@ const SharedLinksModal = {
         };
         const shares = ref([]);
         const loading = ref(false);
+        const acceptsUploads = ref(true);
+        const isExpired = (share) => Boolean(share.expires_at) && Number(share.expires_at) * 1000 <= Date.now();
+        const orderedShares = computed(() => [...shares.value.filter((share) => !isExpired(share)), ...shares.value.filter(isExpired)]);
         const error = ref('');
         let modalInstance = null;
         let modalEl = null;
@@ -78,6 +88,7 @@ const SharedLinksModal = {
             try {
                 const res = await Api.get('share/list');
                 shares.value = Array.isArray(res.items) ? res.items : [];
+                acceptsUploads.value = res.accepts_uploads !== false;
             } catch (e) {
                 error.value = e.message || t('error', 'Error');
             } finally {
@@ -118,7 +129,7 @@ const SharedLinksModal = {
             if (!share.expires_at) return t('share_no_expiry', 'No expiry');
             const remaining = Math.ceil((Number(share.expires_at) - Math.floor(Date.now() / 1000)) / 86400);
             const date = formatDate(share.expires_at);
-            if (remaining <= 0) return t('expired', 'Expired');
+            if (isExpired(share)) return t('expired', 'Expired');
             if (remaining === 1) return t('share_expiry_in_day', 'in 1 day') + ' · ' + date;
             return t('share_expiry_in_days', 'in {days} days', { days: remaining }) + ' · ' + date;
         };
@@ -186,6 +197,7 @@ const SharedLinksModal = {
                 });
                 return;
             }
+            if (isExpired(share)) return;
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',
@@ -225,7 +237,7 @@ const SharedLinksModal = {
         });
 
         return {
-            shares, loading, error, open, close, load, shareName, shareUrl, modeLabel, expiryLabel,
+            shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

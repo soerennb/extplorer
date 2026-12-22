@@ -194,7 +194,7 @@ final class ApiShareController extends ApiBaseController
         try {
             $service = new \App\Services\ShareService();
             $shares = $service->listUserShareViews(session('username'));
-            return $this->respond(['items' => $shares]);
+            return $this->respond(['items' => $shares, 'accepts_uploads' => \App\Services\SharePolicy::current()->allowsUploads()]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

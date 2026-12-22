@@ -70,7 +70,13 @@
                     </a>
                 </div>
             <template v-else>
-                <div v-if="loading" class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
+                <div v-if="loading" class="text-center mt-5"><div class="spinner-border text-primary" role="status" :aria-label="t('loading', 'Loading')"></div></div>
+                <div v-else-if="loadError" class="shared-empty" role="alert">
+                    <i class="ri-error-warning-line" aria-hidden="true"></i>
+                    <p class="fw-semibold text-body mb-1">{{ t('shared_load_failed', 'The files could not be loaded.') }}</p>
+                    <p class="small mb-3">{{ loadError }}</p>
+                    <button type="button" class="btn btn-primary btn-sm" data-testid="shared-retry" @click="retryLoad">{{ t('try_again', 'Try again') }}</button>
+                </div>
                 <div v-else>
                         <div v-if="uploadMode" class="shared-upload-panel" role="status" aria-live="polite">
                             <div class="shared-upload-panel-icon">
@@ -79,8 +85,10 @@
                             <div>
                             <div class="shared-upload-panel-title">{{ t('shared_upload_panel_title', 'Upload-Only Share') }}</div>
                             <div class="small">{{ t('shared_upload_panel_desc', 'You can upload files to this share. Files already stored here are not shown; only your uploads from this page are listed.') }}</div>
-                            <div class="shared-upload-panel-note">{{ t('shared_upload_panel_note', 'You can drag and drop files here.') }}</div>
+                            <div v-if="acceptsUploads && !uploadFull" class="shared-upload-panel-note">{{ t('shared_upload_panel_note', 'You can drag and drop files here.') }}</div>
+                                <p v-if="!acceptsUploads" class="fw-semibold mt-2 mb-0">{{ t('shared_not_accepting', 'This share is not accepting files at the moment.') }} {{ t('shared_not_accepting_help', 'Contact the person who sent you the link.') }}</p>
                                 <div
+                                    v-else
                                     class="shared-dropzone"
                                     :class="{ active: dropzoneActive }"
                                     @dragenter.prevent="onDragEnter"
@@ -91,7 +99,7 @@
                                     <div class="shared-dropzone-title">{{ t('shared_dropzone_title', 'Drop files to upload') }}</div>
                                     <div class="shared-dropzone-subtitle">{{ t('shared_dropzone_subtitle', 'or choose files from your device') }}</div>
                                     <div class="shared-upload-actions">
-                                        <button type="button" class="btn btn-primary btn-sm" @click="openFilePicker">
+                                        <button type="button" class="btn btn-primary btn-sm" :disabled="uploadFull" @click="openFilePicker">
                                             <i class="ri-upload-2-line me-1"></i>{{ uploading ? t('shared_uploading', 'Uploading...') : t('shared_upload_button', 'Upload Files') }}
                                         </button>
                                         <button v-if="uploading" type="button" class="btn btn-outline-secondary btn-sm" disabled>
@@ -100,8 +108,8 @@
                                     </div>
                                     <div class="shared-upload-limits">
                                         <span class="badge shared-upload-limit-pill">
-                                            <template v-if="policyMaxFileMb > 0">
-                                                {{ t('shared_upload_limit', 'Max file size: {max} MB', { max: policyMaxFileMb }) }}
+                                            <template v-if="policyMaxFileBytes > 0">
+                                                {{ t('shared_upload_limit', 'Max file size: {size}', { size: formatSize(policyMaxFileBytes) }) }}
                                             </template>
                                             <template v-else>
                                                 {{ t('shared_upload_limit_unlimited', 'No file size limit configured') }}
@@ -111,18 +119,19 @@
                                             {{ t('shared_allowed_types', 'Allowed types: {types}', { types: allowedExtensionsLabel }) }}
                                         </span>
                                         <span v-if="hasQuotaLimit" class="badge shared-upload-limit-pill">
-                                            {{ t('shared_quota_remaining', 'Remaining quota: {remaining}', { remaining: formatSize(quotaRemainingBytes) }) }}
+                                            {{ t('shared_quota_remaining', 'Remaining quota: {remaining}', { remaining: formatBytes(quotaRemainingBytes, locale) }) }}
                                         </span>
                                         <span v-if="hasFileCountLimit" class="badge shared-upload-limit-pill">
                                             {{ t('shared_files_remaining', 'Remaining files: {count}', { count: filesRemaining }) }}
                                         </span>
                                     </div>
+                                    <p v-if="uploadFull" class="small fw-semibold mt-2 mb-0">{{ t('error_share_full', 'This share cannot take any more files. Contact the person who sent you the link.') }}</p>
                                     <input ref="fileInput" type="file" class="d-none" multiple @change="onFileInputChange">
                                 </div>
                                 <div v-if="uploadMessage" class="alert alert-success small mt-2 mb-0 py-2">
                                     {{ uploadMessage }}
                                 </div>
-                                <div v-if="uploadError" class="alert alert-danger small mt-2 mb-0 py-2">
+                                <div v-if="uploadError" class="alert alert-danger small mt-2 mb-0 py-2" role="alert">
                                     {{ uploadError }}
                                 </div>
                                 <div v-if="uploadQueue.length > 0" class="shared-upload-queue">
@@ -208,27 +217,27 @@
                                 <div class="file-name">{{ file.name }}</div>
                                 <div class="file-submeta">{{ file.type === 'dir' ? t('shared_folder', 'Folder') : fileExtLabel(file.name) }}</div>
                             </div>
-                            <div class="file-meta me-3">{{ formatSize(file.size) }}</div>
+                            <div v-if="file.type !== 'dir'" class="file-meta me-3">{{ formatSize(file.size) }}</div>
                             <div class="file-meta" :title="formatDate(file.mtime)">{{ formatRelativeDate(file.mtime) }}</div>
                         </button>
                         <div class="file-actions">
                             <button
                                 v-if="!uploadMode && file.type !== 'dir' && isPreviewable(file)"
                                 type="button"
-                                class="btn btn-link btn-sm p-0"
+                                class="btn btn-link btn-sm p-0 text-decoration-none"
                                 @click.stop="previewItem(file)"
                                 :title="t('shared_preview', 'Preview')"
-                                :aria-label="t('shared_preview_file', 'Preview file')"
+                                :aria-label="t('shared_preview_named', 'Preview {name}', { name: file.name })"
                             >
                                 <i class="ri-eye-line" aria-hidden="true"></i>
                             </button>
                             <button
                                 v-if="!uploadMode && file.type !== 'dir'"
                                 type="button"
-                                class="btn btn-link btn-sm p-0"
+                                class="btn btn-link btn-sm p-0 text-decoration-none"
                                 @click.stop="downloadItem(file)"
                                 :title="t('shared_download', 'Download')"
-                                :aria-label="t('shared_download_file', 'Download file')"
+                                :aria-label="t('shared_download_named', 'Download {name}', { name: file.name })"
                             >
                                 <i class="ri-download-line" aria-hidden="true"></i>
                             </button>
@@ -237,9 +246,8 @@
 
                     <div v-if="filteredFiles.length === 0" class="shared-empty">
                         <i class="ri-folder-open-line"></i>
-                        <p class="mb-1">{{ t('shared_empty_no_match', 'No files match your view.') }}</p>
-                        <p class="small text-muted mb-0" v-if="files.length > 0">{{ t('shared_empty_try_clear', 'Try clearing the search or changing the sort.') }}</p>
-                        <p class="small text-muted mb-0" v-else>{{ t('shared_empty_folder_empty', 'This folder is empty.') }}</p>
+                        <p v-if="files.length > 0" class="mb-0">{{ t('shared_empty_search', 'No files match your search.') }}</p>
+                        <p v-else class="mb-0">{{ t('shared_empty_folder_empty', 'This folder is empty.') }}</p>
                     </div>
                     </template>
                 </div>

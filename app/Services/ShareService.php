@@ -97,11 +97,17 @@ class ShareService
         }
 
         // Check Expiration
-        if (!empty($share['expires_at']) && time() >= (int)$share['expires_at']) {
-            return null; // Or return 'expired' status if logic demands
+        if (self::isExpired($share)) {
+            return null;
         }
 
         return $share;
+    }
+
+    /** @param array<string, mixed> $share */
+    public static function isExpired(array $share): bool
+    {
+        return !empty($share['expires_at']) && time() >= (int)$share['expires_at'];
     }
 
     /**

@@ -59,7 +59,9 @@ final class ApiFileController extends ApiBaseController
                 $shareService = new \App\Services\ShareService();
                 $shares = $username === null ? [] : $shareService->listUserShares($username);
                 $shareMap = [];
-                foreach ($shares as $s) $shareMap[$s['path']] = true;
+                foreach ($shares as $s) {
+                    if (!\App\Services\ShareService::isExpired($s)) $shareMap[$s['path']] = true;
+                }
 
                 foreach ($data as &$item) {
                     if (isset($shareMap[$item['path']])) $item['is_shared'] = true;

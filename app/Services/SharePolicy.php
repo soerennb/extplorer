@@ -5,14 +5,32 @@ namespace App\Services;
 /** Administrator rules for public links, used when a link is created and when visitors open it. */
 final class SharePolicy
 {
-    /** @param array<string, mixed> $settings */
-    public function __construct(private readonly array $settings)
+    /**
+     * @param array<string, mixed> $settings
+     * @param int $serverUploadBytes Largest upload that PHP accepts; 0 means unlimited
+     */
+    public function __construct(private readonly array $settings, private readonly int $serverUploadBytes = 0)
     {
     }
 
     public static function current(): self
     {
-        return new self((new SettingsService())->getSettings());
+        return new self((new SettingsService())->getSettings(), self::serverUploadBytes());
+    }
+
+    private static function serverUploadBytes(): int
+    {
+        return self::smallest(
+            ini_parse_quantity((string)ini_get('upload_max_filesize')),
+            ini_parse_quantity((string)ini_get('post_max_size')),
+        );
+    }
+
+    /** The smallest limit that applies. Zero and less mean no limit. */
+    private static function smallest(int ...$limits): int
+    {
+        $limits = array_filter($limits, static fn(int $limit): bool => $limit > 0);
+        return $limits === [] ? 0 : min($limits);
     }
 
     /** @return array<string, mixed> The rules shown in the sharing dialog */
@@ -79,8 +97,7 @@ final class SharePolicy
     {
         $rules = $this->uploadRules();
         $quota = max(0, $rules['quota_mb']) * 1024 * 1024;
-        return ['mode' => $mode] + $rules + [
-            'max_file_bytes' => max(0, $rules['max_file_mb']) * 1024 * 1024,
+        return ['mode' => $mode, 'accepts_uploads' => $this->allowsUploads()] + $rules + [
             'quota_bytes' => $quota,
             'quota_used_bytes' => $usage['bytes'],
             'quota_remaining_bytes' => $quota > 0 ? max(0, $quota - $usage['bytes']) : null,
@@ -89,12 +106,14 @@ final class SharePolicy
         ];
     }
 
-    /** @return array{max_file_mb: int, allowed_extensions: list<string>, allowed_extensions_label: string, quota_mb: int, max_files: int} */
+    /** @return array{max_file_mb: int, max_file_bytes: int, allowed_extensions: list<string>, allowed_extensions_label: string, quota_mb: int, max_files: int} */
     private function uploadRules(): array
     {
         $extensions = $this->allowedExtensions();
+        $maxFileMb = (int)($this->settings['upload_max_file_mb'] ?? 0);
         return [
-            'max_file_mb' => (int)($this->settings['upload_max_file_mb'] ?? 0),
+            'max_file_mb' => $maxFileMb,
+            'max_file_bytes' => self::smallest($maxFileMb * 1024 * 1024, $this->serverUploadBytes),
             'allowed_extensions' => $extensions,
             'allowed_extensions_label' => implode(', ', array_map(static fn(string $extension): string => '.' . $extension, $extensions)),
             'quota_mb' => (int)($this->settings['share_upload_quota_mb'] ?? 0),

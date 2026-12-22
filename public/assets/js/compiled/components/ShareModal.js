@@ -368,7 +368,7 @@ return function render(_ctx, _cache) {
                         ], 8 /* PROPS */, _hoisted_37), [
                           [_vModelSelect, editForm.mode]
                         ]),
-                        _createElementVNode("div", _hoisted_39, _toDisplayString(t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_39, _toDisplayString(editModeOptions.length > 1 ? t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') : t('share_mode_read_only_help', 'Recipients can list and download files.')), 1 /* TEXT */)
                       ]),
                       _createElementVNode("div", _hoisted_40, [
                         _createElementVNode("label", _hoisted_41, _toDisplayString(t('expiration') || 'Expiration'), 1 /* TEXT */),
@@ -497,7 +497,7 @@ return function render(_ctx, _cache) {
                         autocomplete: "username",
                         value: targetPath || ''
                       }, null, 8 /* PROPS */, _hoisted_69),
-                      policyLoaded
+                      (policyLoaded && (policy.require_password || policy.require_expiry || (policy.allow_upload_mode && isDirectory)))
                         ? (_openBlock(), _createElementBlock("div", _hoisted_70, [
                             (policy.require_password)
                               ? (_openBlock(), _createElementBlock("div", _hoisted_71, [
@@ -510,7 +510,7 @@ return function render(_ctx, _cache) {
                             (policy.require_expiry)
                               ? (_openBlock(), _createElementBlock("div", _hoisted_73, _toDisplayString(t('share_policy_max_expiry', 'Links can expire after at most {days} days.', { days: policy.max_expiry_days })), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true),
-                            (policy.allow_upload_mode)
+                            (policy.allow_upload_mode && isDirectory)
                               ? (_openBlock(), _createElementBlock("div", _hoisted_74, _toDisplayString(t('share_policy_upload_allowed', 'Upload-mode links are available for folders.')), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true)
                           ]))
@@ -531,15 +531,15 @@ return function render(_ctx, _cache) {
                         ], 8 /* PROPS */, _hoisted_77), [
                           [_vModelSelect, form.mode]
                         ]),
-                        _createElementVNode("div", _hoisted_79, _toDisplayString(t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_79, _toDisplayString(modeOptions.length > 1 ? t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') : t('share_mode_read_only_help', 'Recipients can list and download files.')), 1 /* TEXT */)
                       ]),
                       (form.mode === 'upload')
                         ? (_openBlock(), _createElementBlock("div", _hoisted_80, [
                             _createElementVNode("div", _hoisted_81, _toDisplayString(t('share_mode_upload_title', 'Upload-only share')), 1 /* TEXT */),
                             _createElementVNode("div", null, _toDisplayString(t('share_mode_upload_desc', 'Recipients can upload files but cannot download existing content.')), 1 /* TEXT */),
                             _createElementVNode("div", _hoisted_82, [
-                              (uploadPolicy.max_file_mb > 0)
-                                ? (_openBlock(), _createElementBlock("span", _hoisted_83, _toDisplayString(t('share_mode_upload_max_file', 'Max file size: {max} MB', { max: uploadPolicy.max_file_mb })), 1 /* TEXT */))
+                              (uploadPolicy.max_file_bytes > 0)
+                                ? (_openBlock(), _createElementBlock("span", _hoisted_83, _toDisplayString(t('share_mode_upload_max_file', 'Max file size: {size}', { size: formatSize(uploadPolicy.max_file_bytes) })), 1 /* TEXT */))
                                 : (_openBlock(), _createElementBlock("span", _hoisted_84, _toDisplayString(t('share_mode_upload_no_max_file', 'No max file size configured.')), 1 /* TEXT */))
                             ]),
                             (uploadPolicy.allowed_extensions_label)
@@ -681,7 +681,7 @@ return function render(_ctx, _cache) {
             allow_upload_mode: false,
             available_modes: ['read'],
             upload_policy: {
-                max_file_mb: 0,
+                max_file_bytes: 0,
                 allowed_extensions: [],
                 allowed_extensions_label: '',
                 quota_mb: 0,
@@ -749,6 +749,7 @@ return function render(_ctx, _cache) {
             return formatDate(ts);
         });
 
+        const formatSize = (bytes) => formatBytes(bytes, i18n.locale);
         const formatDate = (ts) => i18n.formatDate(ts);
         const expiryHuman = (ts) => {
             if (!ts) return t('share_no_expiry', 'No expiry');
@@ -1091,6 +1092,7 @@ return function render(_ctx, _cache) {
         });
 
         return {
+            formatSize,
             open, loading, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
             createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,

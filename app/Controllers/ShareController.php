@@ -74,7 +74,6 @@ class ShareController extends BaseController
                 'hash' => $hash,
                 'locale' => $locale,
                 'translations' => $translations,
-                'uploadMaxFileMb' => $sharePolicy->describe()['upload_policy']['max_file_mb'],
                 'uploadPolicy' => $uploadPolicy,
             ]);
         }
@@ -90,7 +89,6 @@ class ShareController extends BaseController
             'hash' => $hash,
             'locale' => $locale,
             'translations' => $translations,
-            'uploadMaxFileMb' => $sharePolicy->describe()['upload_policy']['max_file_mb'],
             'uploadPolicy' => $uploadPolicy,
         ]);
     }
@@ -399,6 +397,8 @@ class ShareController extends BaseController
 
         $file = $this->request->getFile('file');
         if (!$file || !$file->isValid()) {
+            $tooLarge = $file && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
+            if ($tooLarge) return $this->fail('Upload exceeds the configured size limit.', 413);
             return $this->fail($file ? $file->getErrorString() : 'No file uploaded');
         }
 

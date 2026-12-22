@@ -64,7 +64,7 @@ const ShareModal = {
                                 <select id="shareEditModeSelect" class="form-select" v-model="editForm.mode" :disabled="modeOptions.length <= 1">
                                     <option v-for="opt in editModeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                                 </select>
-                                <div class="form-text">{{ t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') }}</div>
+                                <div class="form-text">{{ editModeOptions.length > 1 ? t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') : t('share_mode_read_only_help', 'Recipients can list and download files.') }}</div>
                             </div>
 
                             <div class="mb-3">
@@ -123,7 +123,7 @@ const ShareModal = {
 
                         <form @submit.prevent="createShare">
                         <input type="hidden" name="share_username" autocomplete="username" :value="targetPath || ''">
-                        <div v-if="policyLoaded" class="alert alert-light border small">
+                        <div v-if="policyLoaded && (policy.require_password || policy.require_expiry || (policy.allow_upload_mode && isDirectory))" class="alert alert-light border small">
                             <div v-if="policy.require_password">
                                 <strong>{{ t('share_policy_password_required', 'Password is required by policy.') }}</strong>
                             </div>
@@ -133,7 +133,7 @@ const ShareModal = {
                             <div v-if="policy.require_expiry">
                                 {{ t('share_policy_max_expiry', 'Links can expire after at most {days} days.', { days: policy.max_expiry_days }) }}
                             </div>
-                            <div v-if="policy.allow_upload_mode">
+                            <div v-if="policy.allow_upload_mode && isDirectory">
                                 {{ t('share_policy_upload_allowed', 'Upload-mode links are available for folders.') }}
                             </div>
                         </div>
@@ -145,15 +145,15 @@ const ShareModal = {
                                     {{ opt.label }}
                                 </option>
                             </select>
-                            <div class="form-text">{{ t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') }}</div>
+                            <div class="form-text">{{ modeOptions.length > 1 ? t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') : t('share_mode_read_only_help', 'Recipients can list and download files.') }}</div>
                         </div>
 
                         <div v-if="form.mode === 'upload'" class="alert alert-warning small">
                             <div class="fw-bold mb-1">{{ t('share_mode_upload_title', 'Upload-only share') }}</div>
                             <div>{{ t('share_mode_upload_desc', 'Recipients can upload files but cannot download existing content.') }}</div>
                             <div class="mt-1">
-                                <span v-if="uploadPolicy.max_file_mb > 0">
-                                    {{ t('share_mode_upload_max_file', 'Max file size: {max} MB', { max: uploadPolicy.max_file_mb }) }}
+                                <span v-if="uploadPolicy.max_file_bytes > 0">
+                                    {{ t('share_mode_upload_max_file', 'Max file size: {size}', { size: formatSize(uploadPolicy.max_file_bytes) }) }}
                                 </span>
                                 <span v-else>
                                     {{ t('share_mode_upload_no_max_file', 'No max file size configured.') }}
@@ -258,7 +258,7 @@ const ShareModal = {
             allow_upload_mode: false,
             available_modes: ['read'],
             upload_policy: {
-                max_file_mb: 0,
+                max_file_bytes: 0,
                 allowed_extensions: [],
                 allowed_extensions_label: '',
                 quota_mb: 0,
@@ -326,6 +326,7 @@ const ShareModal = {
             return formatDate(ts);
         });
 
+        const formatSize = (bytes) => formatBytes(bytes, i18n.locale);
         const formatDate = (ts) => i18n.formatDate(ts);
         const expiryHuman = (ts) => {
             if (!ts) return t('share_no_expiry', 'No expiry');
@@ -668,6 +669,7 @@ const ShareModal = {
         });
 
         return {
+            formatSize,
             open, loading, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
             createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,

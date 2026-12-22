@@ -105,7 +105,8 @@
         .file-name { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .file-submeta { font-size: 0.8rem; color: var(--bs-secondary-color); margin-top: 0.1rem; }
         .file-icon { font-size: 1.5rem; margin-right: 1rem; color: var(--bs-secondary-color); }
-        .file-meta { font-size: 0.85rem; color: var(--bs-secondary-color); }
+        .file-meta { font-size: 0.85rem; color: var(--bs-secondary-color); white-space: nowrap; }
+        .shared-folder-icon { color: var(--ext-blue-500); }
         .file-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.5rem; }
         .file-actions .btn { opacity: 0.85; }
         .file-actions .btn:hover { opacity: 1; }
@@ -142,6 +143,14 @@
             .shared-container { max-width: 100%; min-height: 100vh; box-shadow: none; }
             .shared-header { flex-direction: column; align-items: stretch; }
             .shared-actions { align-items: stretch; }
+            .shared-actions .btn { display: inline-flex; align-items: center; justify-content: center; }
+            .shared-actions .badge { align-self: flex-start; }
+            .shared-file-open { flex-wrap: wrap; row-gap: 0; }
+            .shared-file-open .file-icon { margin-right: 0.5rem; }
+            .file-item-name { flex-basis: calc(100% - 3rem); }
+            .file-name { white-space: normal; overflow-wrap: anywhere; }
+            .shared-file-open .file-meta { font-size: 0.8rem; }
+            .shared-file-open .file-item-name + .file-meta { margin-left: 2.25rem; }
             .shared-actions .btn,
             .shared-toolbar .btn,
             .shared-toolbar .form-control,
@@ -191,7 +200,7 @@
         .file-item:hover { background: var(--bs-tertiary-bg); }
         .shared-file-open { padding: 0.65rem 0.85rem; border-radius: var(--app-radius-sm); }
         .shared-file-open:focus-visible { outline-color: var(--ext-blue-500); }
-        .file-icon { color: var(--bs-primary); }
+        .file-icon:not(.shared-folder-icon) { color: var(--bs-primary); }
         .file-submeta { color: var(--bs-secondary-color); }
         .shared-empty { color: var(--bs-secondary-color); }
         .file-preview-box { padding: 1.5rem 1rem; }
@@ -265,7 +274,6 @@
             share: <?= json_encode($share, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             locale: <?= json_encode($locale, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             translations: <?= json_encode($translations, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-            uploadMaxFileMb: <?= (int)$uploadMaxFileMb ?>,
             uploadMode: <?= json_encode((bool)$isUploadMode) ?>,
             uploadPolicy: <?= json_encode($uploadPolicy, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             shareTitle: <?= json_encode($shareTitle, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,

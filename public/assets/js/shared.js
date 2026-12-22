@@ -1,6 +1,6 @@
 function createSharedApp(config) {
     const { createApp, ref, reactive, computed, onMounted } = Vue;
-    const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMaxFileMb, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareCreatedBy, filename, size } = config;
+    const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareCreatedBy, filename, size } = config;
     window.routeBaseUrl = baseUrl;
     window.csrfTokenName = csrfTokenName;
     window.csrfHash = csrfHash;
@@ -23,6 +23,9 @@ function createSharedApp(config) {
         setup() {
             const files = ref([]);
             const loading = ref(false);
+            const loadError = ref('');
+            let requestedPath = '';
+            let loadCount = 0;
             const currentPath = ref('');
             const searchQuery = ref('');
             const sortKey = ref('type_name');
@@ -44,9 +47,14 @@ function createSharedApp(config) {
             const pathInAddress = () => (new URLSearchParams(window.location.search).get('path') || '').replace(/^\/+|\/+$/g, '');
             /** Open a folder. `record` adds it to the browser history. */
             const loadPath = async (path = '', record = true) => {
-                loading.value = true;
+                const load = ++loadCount;
+                requestedPath = path;
+                // The upload page stays in place while its limits are refreshed.
+                loading.value = !uploadMode;
+                loadError.value = '';
                 try {
                     const res = await Api.read('s/' + hash + '/ls', { path });
+                    if (load !== loadCount) return;
                     files.value = Array.isArray(res.items) ? res.items : [];
                     if (res?.upload_policy && typeof res.upload_policy === 'object') {
                         uploadPolicyState.value = res.upload_policy;
@@ -56,9 +64,13 @@ function createSharedApp(config) {
                         window.history.pushState(null, '', window.location.pathname + (path ? '?path=' + encodeURIComponent(path).replaceAll('%2F', '/') : ''));
                     }
                     searchQuery.value = '';
-                } catch(e) { console.error(e); }
-                finally { loading.value = false; }
+                } catch (e) {
+                    if (load === loadCount && !uploadMode) loadError.value = e.message;
+                } finally {
+                    if (load === loadCount) loading.value = false;
+                }
             };
+            const retryLoad = () => loadPath(requestedPath);
 
             const resetUploadState = () => {
                 uploadMessage.value = '';
@@ -70,18 +82,8 @@ function createSharedApp(config) {
                 return Number.isFinite(n) ? n : 0;
             };
 
-            const policyMaxFileMb = computed(() => {
-                const fromPolicy = toNumber(uploadPolicyState.value?.max_file_mb);
-                if (fromPolicy > 0) return fromPolicy;
-                return toNumber(uploadMaxFileMb);
-            });
-
-            const policyMaxFileBytes = computed(() => {
-                const bytes = toNumber(uploadPolicyState.value?.max_file_bytes);
-                if (bytes > 0) return bytes;
-                const mb = policyMaxFileMb.value;
-                return mb > 0 ? mb * 1024 * 1024 : 0;
-            });
+            const acceptsUploads = computed(() => uploadPolicyState.value?.accepts_uploads !== false);
+            const policyMaxFileBytes = computed(() => toNumber(uploadPolicyState.value?.max_file_bytes));
 
             const allowedExtensions = computed(() => {
                 const raw = uploadPolicyState.value?.allowed_extensions;
@@ -113,6 +115,9 @@ function createSharedApp(config) {
                 if (!hasFileCountLimit.value) return 0;
                 return Math.max(0, maxFiles.value - filesUsed.value);
             });
+
+            const uploadFull = computed(() => (hasFileCountLimit.value && filesRemaining.value === 0)
+                || (hasQuotaLimit.value && quotaRemainingBytes.value === 0));
 
             const openFilePicker = () => {
                 if (!fileInput.value) return;
@@ -244,8 +249,8 @@ function createSharedApp(config) {
                         item.status = 'skipped';
                         item.error = t(
                             'shared_upload_error_too_large',
-                            'Some files exceed the maximum size of {max} MB.',
-                            { max: policyMaxFileMb.value }
+                            'This file exceeds the maximum size of {size}.',
+                            { size: formatSize(policyMaxFileBytes.value) }
                         );
                         items.push(item);
                         return;
@@ -325,7 +330,7 @@ function createSharedApp(config) {
                     }
 
                     if (successes > 0) {
-                        uploadMessage.value = t('shared_upload_success_count', 'Uploaded {count} files.', { count: successes });
+                        uploadMessage.value = successes === 1 ? t('shared_upload_success_one', 'Uploaded 1 file.') : t('shared_upload_success_count', 'Uploaded {count} files.', { count: successes });
                     }
                     if (failures > 0) {
                         uploadError.value = t('shared_upload_error_partial', 'Some uploads failed.');
@@ -343,7 +348,7 @@ function createSharedApp(config) {
             };
 
             const handleFiles = async (fileList) => {
-                if (!uploadMode || !fileList?.length) return;
+                if (!uploadMode || !acceptsUploads.value || uploadFull.value || !fileList?.length) return;
                 resetUploadState();
 
                 const filesArray = Array.from(fileList);
@@ -385,7 +390,7 @@ function createSharedApp(config) {
                 if (counts.done > 0) parts.push(t('shared_queue_done', 'Done: {count}', { count: counts.done }));
                 if (counts.error > 0) parts.push(t('shared_queue_error', 'Errors: {count}', { count: counts.error }));
                 if (parts.length === 0) {
-                    return t('shared_queue_total', '{count} files', { count: counts.total });
+                    return counts.total === 1 ? t('shared_queue_total_one', '1 file') : t('shared_queue_total', '{count} files', { count: counts.total });
                 }
                 return parts.join(' · ');
             });
@@ -455,7 +460,7 @@ function createSharedApp(config) {
             };
 
             const navigateTo = (path) => {
-                loadPath(path || '');
+                return loadPath(path || '');
             };
 
             const breadcrumbs = computed(() => {
@@ -518,7 +523,7 @@ function createSharedApp(config) {
                 const countLabel = count === 1
                     ? t('shared_item_singular', 'item')
                     : t('shared_item_plural', 'items');
-                return `${count} ${countLabel} · ${formatSize(size)}`;
+                return `${count} ${countLabel}` + (size > 0 ? ` · ${formatSize(size)}` : '');
             });
 
             const fileExtLabel = (name) => {
@@ -598,7 +603,7 @@ function createSharedApp(config) {
             };
 
             const getIcon = (f) => {
-                if (f.type === 'dir') return 'ri-folder-fill text-warning';
+                if (f.type === 'dir') return 'ri-folder-fill shared-folder-icon';
                 const ext = f.name.split('.').pop().toLowerCase();
                 if (['jpg','jpeg','png','gif','svg','webp'].includes(ext)) return 'ri-image-fill text-success';
                 if (['mp4','webm','ogv'].includes(ext)) return 'ri-movie-fill text-info';
@@ -643,13 +648,17 @@ function createSharedApp(config) {
                 locale,
                 t,
                 uploadMode,
-                uploadMaxFileMb,
                 fileInput,
                 dropzoneActive,
                 uploading,
                 uploadMessage,
                 uploadError,
-                policyMaxFileMb,
+                policyMaxFileBytes,
+                acceptsUploads,
+                uploadFull,
+                loadError,
+                retryLoad,
+                formatBytes,
                 hasAllowedExtensions,
                 allowedExtensionsLabel,
                 hasQuotaLimit,

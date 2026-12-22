@@ -21,6 +21,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Public pages report a folder that could not be loaded instead of calling it empty, and offer to try again.
+- Upload links show the size limit that really applies on the server, reject larger files before sending them, and say when they take no more files or uploads are switched off.
+- Links that have expired no longer mark an item as shared and are listed separately under "Shared links".
+- Long file names are readable on public pages on phones.
 - The browser's Back button returns to the previous folder, page or search, or closes an open dialog. Folders have their own address and can be linked, also on public pages.
 - Search results no longer show page buttons that discarded the search. A search can be limited to the open folder.
 - The file list can be sorted from the toolbar, also in the grid view, and keeps the chosen order.
