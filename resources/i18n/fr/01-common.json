@@ -214,5 +214,7 @@
     "command_words_share": "lien public",
     "command_words_profile": "mot de passe langue compte paramètres",
     "command_words_theme": "sombre clair apparence",
-    "command_words_help": "raccourcis clavier"
+    "command_words_help": "raccourcis clavier",
+    "hide_hint": "Masquer cette remarque",
+    "advanced": "Avancé"
 }

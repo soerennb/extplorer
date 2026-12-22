@@ -214,5 +214,7 @@
     "command_words_share": "odkaz verejný",
     "command_words_profile": "heslo jazyk účet nastavenia",
     "command_words_theme": "tmavý svetlý vzhľad",
-    "command_words_help": "skratky klávesnica"
+    "command_words_help": "skratky klávesnica",
+    "hide_hint": "Skryť poznámku",
+    "advanced": "Rozšírené"
 }

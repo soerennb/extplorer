@@ -214,5 +214,7 @@
     "command_words_share": "link public",
     "command_words_profile": "password language account settings",
     "command_words_theme": "dark light appearance",
-    "command_words_help": "shortcuts keyboard"
+    "command_words_help": "shortcuts keyboard",
+    "hide_hint": "Hide this note",
+    "advanced": "Advanced"
 }

@@ -24,6 +24,17 @@ class MountController extends BaseController
         return $this->respond(array_values($mounts));
     }
 
+    /** What this server allows for new mounts. */
+    public function options()
+    {
+        if (!can('mount_external') && !can('admin_users')) return $this->failForbidden();
+        try {
+            return $this->respond($this->mountService->getMountOptions());
+        } catch (\Throwable $exception) {
+            return $this->failWith($exception);
+        }
+    }
+
     public function show($id = null)
     {
         if (!$id) {

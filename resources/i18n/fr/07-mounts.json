@@ -9,7 +9,6 @@
     "mount_type_ftps": "FTPS",
     "mount_type_sftp": "SFTP",
     "mount_host_key_fingerprint": "Empreinte de clé d’hôte SFTP",
-    "mount_host_key_fingerprint_hint": "Requise en mode de sécurité strict.",
     "mount_host": "Hôte",
     "mount_port": "Port",
     "mount_root": "Chemin racine",
@@ -49,5 +48,11 @@
     "mount_tls_spki_pin": "Empreinte SPKI SHA-256 FTPS (facultative)",
     "mount_tls_spki_pin_hint": "Le magasin CA du système est vérifié en mode strict ; l’empreinte porte sur la clé publique.",
     "mount_error_keys": "Les clés privée et publique sont requises.",
-    "mounts_permission_hint": "La création de montages nécessite la permission mount_external et reste limitée par la liste blanche serveur de l’administrateur."
+    "mounts_permission_hint": "Seuls les dossiers et serveurs autorisés par l’administrateur peuvent être ajoutés.",
+    "mount_allowed_targets": "Autorisés :",
+    "mount_no_allowed_targets": "L’administrateur n’a encore autorisé aucune cible de ce type.",
+    "mount_ftp_disabled": "désactivé car non chiffré",
+    "mount_fingerprint_required": "Obligatoire. L’administrateur du serveur peut vous communiquer l’empreinte.",
+    "mount_fingerprint_recommended": "Recommandé. Sans elle, l’identité du serveur n’est pas vérifiée.",
+    "mount_error_fingerprint": "L’empreinte de la clé du serveur est requise."
 }

@@ -54,6 +54,14 @@ const FileTree = {
                 this.isLoading = false;
             }
         },
+        /** Load the open folders again from the top, so a folder that is gone is not asked for. */
+        async refresh() {
+            if (!this.isOpen) return;
+            await this.loadChildren();
+            await this.$nextTick();
+            await Promise.all((this.$refs.nodes || []).map((node) => node.refresh()));
+            if (this.root && !this.$el.closest('[role="tree"]').querySelector('[role="treeitem"][tabindex="0"]')) this.store.treeFocus = this.path;
+        },
         getIcon(item) {
             if (this.root) return 'ri-hard-drive-2-line';
             if (item.is_mount && item.is_external) {
@@ -115,9 +123,7 @@ const FileTree = {
             }
         },
         'store.treeVersion'() {
-            if (this.isOpen) {
-                this.loadChildren();
-            }
+            if (this.root) this.refresh();
         }
     },
     template: `
@@ -155,6 +161,7 @@ const FileTree = {
             <div v-if="isOpen" role="group" class="ms-2 border-start border-secondary-subtle ps-1">
                 <div v-if="isLoading && children.length === 0" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
                 <file-tree
+                    ref="nodes"
                     v-for="child in children"
                     :key="child.path"
                     :path="child.path"

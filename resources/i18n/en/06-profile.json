@@ -8,5 +8,8 @@
     "language_german": "Deutsch",
     "language_french": "Français",
     "language_slovak": "Slovenčina",
-    "webdav_device_label": "Device name"
+    "webdav_device_label": "Device name",
+    "webdav_revoke_title": "Revoke app password?",
+    "webdav_revoke_text": "\"{name}\" can then no longer connect. This cannot be undone.",
+    "webdav_revoked": "The app password \"{name}\" was revoked."
 }

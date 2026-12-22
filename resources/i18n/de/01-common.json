@@ -214,5 +214,7 @@
     "command_words_share": "link öffentlich teilen",
     "command_words_profile": "passwort sprache konto einstellungen",
     "command_words_theme": "dunkel hell darstellung",
-    "command_words_help": "tastenkürzel tastatur"
+    "command_words_help": "tastenkürzel tastatur",
+    "hide_hint": "Hinweis ausblenden",
+    "advanced": "Erweitert"
 }

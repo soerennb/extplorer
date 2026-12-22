@@ -289,6 +289,9 @@ test("admin can save settings after current-password confirmation", async ({
   await expect(page.getByRole("button", { name: "Save Settings" })).toBeDisabled();
 
   await verifyMailBoundary(page, password);
+  // The administration links to the profile this way.
+  await page.goto("/?open=profile");
+  await expect(page.locator("#profile-tab-general")).toBeVisible();
   await assertCleanBrowser();
 });
 
@@ -336,9 +339,9 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   );
   await page.locator("#aceEditor .ace_text-input").press("Control+s");
   expect((await saveResponsePromise).status()).toBe(200);
+  await expect(page.locator("#editorModalTitle").locator("..")).toContainText("Saved");
+  await page.locator("#editorModal .btn-close").click();
   await expect(page.locator("#editorModal")).toBeHidden();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
 
   await fileItem(page, originalName).click();
   await page.getByTestId("toolbar-more-actions").click();
@@ -401,8 +404,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await expect(fileItem(page, renamedName)).toBeVisible();
   await fileItem(page, renamedName).click();
   await page.getByTestId("selection-restore").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toBeVisible();
   await expect(fileItem(page, renamedName)).toHaveCount(0);
 
   await page.getByTestId("trash-toggle").click();
@@ -430,8 +432,9 @@ async function verifyActionMenus(page, folderName) {
   await fileItem(page, folderName).click({ button: "right" });
   await expect(contextMenu).toBeVisible();
   await expect(contextMenu.getByTestId("context-edit")).toHaveCount(0);
-  await contextMenu.getByRole("button", { name: "Permissions" }).click();
+  await contextMenu.getByRole("menuitem", { name: "Permissions" }).click();
   await expect(contextMenu).toHaveCount(0);
+  await dialog.locator("#swal-perms-advanced summary").click();
   await dialog.locator('[data-perm-preset="700"]').click();
   await expect(dialog.locator("#swal-perms-mode")).toHaveValue("700");
   await expect(dialog.locator("#swal-perms-preview")).toContainText("rwx");

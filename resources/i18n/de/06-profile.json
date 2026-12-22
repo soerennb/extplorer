@@ -8,5 +8,8 @@
     "language_german": "Deutsch",
     "language_french": "Français",
     "language_slovak": "Slovenčina",
-    "webdav_device_label": "Gerätename"
+    "webdav_device_label": "Gerätename",
+    "webdav_revoke_title": "App-Passwort widerrufen?",
+    "webdav_revoke_text": "„{name}“ kann sich danach nicht mehr verbinden. Das lässt sich nicht rückgängig machen.",
+    "webdav_revoked": "Das App-Passwort „{name}“ wurde widerrufen."
 }

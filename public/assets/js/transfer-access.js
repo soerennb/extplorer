@@ -45,5 +45,12 @@ function useTransferAccess(isAdmin) {
         const available = await loadTransferCapability();
         return available || redirectToTransferSettings();
     };
-    return { transferCapabilityLoading, transferAvailable, transferSettingsUrl, loadTransferCapability, ensureTransferAvailable };
+    // Only administrators can change it, and one look is enough.
+    const hintDismissed = ref(localStorage.getItem('extplorer_transfer_hint_hidden') === 'true');
+    const showTransferHint = computed(() => Boolean(transferSettingsUrl.value) && !transferCapabilityLoading.value && !transferAvailable.value && !hintDismissed.value);
+    const dismissTransferHint = () => {
+        hintDismissed.value = true;
+        localStorage.setItem('extplorer_transfer_hint_hidden', 'true');
+    };
+    return { transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint, loadTransferCapability, ensureTransferAvailable };
 }

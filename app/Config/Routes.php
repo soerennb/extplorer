@@ -76,6 +76,7 @@ $routes->group('api', function($routes) {
 
     // Mounts
     $routes->get('mounts', 'MountController::index');
+    $routes->get('mounts/options', 'MountController::options');
     $routes->get('mounts/(:segment)', 'MountController::show/$1');
     $routes->get('mounts/(:segment)/health', 'MountController::health/$1');
     $routes->post('mounts', 'MountController::create');

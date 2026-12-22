@@ -139,7 +139,6 @@
     "search_files": "Rechercher des fichiers",
     "search_results_count": "Résultats pour « {query} » ({count})",
     "clear_search": "Effacer la recherche",
-    "current_mode": "Mode actuel : {mode}",
     "permissions_help": "Trois chiffres octaux comme 755 (propriétaire, groupe, autres).",
     "folder_type": "Dossier",
     "file_type": "Fichier",
@@ -222,5 +221,6 @@
     "version_from": "Version du {date}",
     "version_current": "Fichier actuel",
     "restore_version": "Restaurer la version",
-    "download_zip_started": "{count} éléments sont regroupés dans un fichier ZIP. Le téléchargement démarre tout seul."
+    "download_zip_started": "{count} éléments sont regroupés dans un fichier ZIP. Le téléchargement démarre tout seul.",
+    "section_versions": "Versions et comparaison"
 }

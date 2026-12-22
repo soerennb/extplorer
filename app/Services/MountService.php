@@ -115,6 +115,16 @@ class MountService
         });
     }
 
+    /** @return array{local_paths: list<string>, endpoints: list<array{protocol: string, host: string, port: int}>, strict: bool} */
+    public function getMountOptions(): array
+    {
+        return [
+            'local_paths' => $this->allowedRoots(),
+            'endpoints' => (new RemoteEndpointPolicy())->allowlistedEndpoints(),
+            'strict' => (new RemoteSecurityPolicy())->mode() === RemoteSecurityPolicy::STRICT,
+        ];
+    }
+
     public function addMount(string $username, string $name, string $type, array $config): string
     {
         // Permission Check
@@ -395,17 +405,16 @@ class MountService
         return $realPath;
     }
 
+    /** @return list<string> */
+    private function allowedRoots(): array
+    {
+        $roots = array_merge(config('App')->mountRootAllowlist ?? [], (new SettingsService())->get('mount_root_allowlist', []));
+        return array_values(array_unique(array_filter($roots, static fn($root) => is_string($root) && $root !== '')));
+    }
+
     private function assertLocalPathAllowlisted(string $realPath): void
     {
-        $settingsService = new SettingsService();
-        $allowedRoots = array_merge(
-            config('App')->mountRootAllowlist ?? [],
-            $settingsService->get('mount_root_allowlist', [])
-        );
-        $allowedRoots = array_values(array_filter(
-            $allowedRoots,
-            static fn($root) => is_string($root) && $root !== ''
-        ));
+        $allowedRoots = $this->allowedRoots();
         if (empty($allowedRoots)) {
             throw new \Exception("External mounts are disabled. Configure mountRootAllowlist.");
         }

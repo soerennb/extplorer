@@ -254,15 +254,17 @@
                             <i class="ri-information-line me-2" aria-hidden="true"></i> {{ t('properties') }}
                         </button></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><div class="dropdown-header">{{ t('section_archive') || 'Archive' }}</div></li>
-                        <li><button type="button" class="dropdown-item" :disabled="!can('diff')" @click="run('diff')">
-                            <i class="ri-git-merge-line me-2" aria-hidden="true"></i> {{ t('compare') || 'Compare' }}
-                        </button></li>
+                        <li v-if="permitted('archive') || permitted('extract')"><div class="dropdown-header">{{ t('section_archive') || 'Archive' }}</div></li>
                         <li v-if="permitted('archive')"><button type="button" class="dropdown-item" :disabled="!can('archive')" @click="run('archive')">
                             <i class="ri-file-zip-line me-2" aria-hidden="true"></i> {{ t('archive') }}
                         </button></li>
                         <li v-if="permitted('extract')"><button type="button" class="dropdown-item" :disabled="!can('extract')" @click="run('extract')">
                             <i class="ri-folder-zip-line me-2" aria-hidden="true"></i> {{ t('extract') }}
+                        </button></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><div class="dropdown-header">{{ t('section_versions') }}</div></li>
+                        <li><button type="button" class="dropdown-item" :disabled="!can('diff')" @click="run('diff')">
+                            <i class="ri-git-merge-line me-2" aria-hidden="true"></i> {{ t('compare') || 'Compare' }}
                         </button></li>
                         <li><button type="button" class="dropdown-item" :disabled="!can('history')" @click="run('history')">
                             <i class="ri-history-line me-2" aria-hidden="true"></i> {{ t('version_history') }}
@@ -314,24 +316,21 @@
                  </div>
                  <div class="offcanvas-body d-flex flex-column p-0">
                      <!-- Connect -->
-                     <div class="mb-4 px-2 d-flex gap-2">
-                         <button v-if="transferCapabilityLoading" class="btn btn-outline-secondary btn-sm flex-fill" type="button" disabled>
-                             <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ t('transfer_email_checking') || 'Checking email delivery…' }}
-                         </button>
-                         <button v-else-if="transferAvailable" class="btn btn-primary btn-sm flex-fill" type="button" @click="openTransfer">
-                             <i class="ri-send-plane-fill me-1"></i> {{ t('send_files') || 'Send Files' }}
-                         </button>
-                         <button v-else class="btn btn-outline-secondary btn-sm flex-fill" type="button" disabled :title="t('transfer_email_admin_required') || 'Ask an administrator to configure and test email delivery before sending files.'">
-                             <i class="ri-mail-close-line me-1"></i> {{ t('send_files') || 'Send Files' }}
+                     <div v-if="transferAvailable || webdavEnabled" class="mb-4 px-2 d-flex gap-2">
+                         <button v-if="transferAvailable" class="btn btn-primary btn-sm flex-fill" type="button" @click="openTransfer">
+                             <i class="ri-send-plane-fill me-1" aria-hidden="true"></i> {{ t('send_files') }}
                          </button>
                          <button v-if="webdavEnabled" class="btn btn-outline-primary btn-sm" @click="showWebDav" :title="t('webdav_connect') || 'WebDAV Connect'" :aria-label="t('webdav_connect') || 'WebDAV Connect'">
-                             <i class="ri-link" aria-hidden="true"></i>
+                             <i class="ri-link" aria-hidden="true"></i><span v-if="!transferAvailable" class="ms-1">{{ t('webdav_connect') }}</span>
                          </button>
                      </div>
 
-                     <div v-if="!transferCapabilityLoading && !transferAvailable" class="small text-muted px-2 mb-3 mt-n2">
-                         <span>{{ t('transfer_email_unavailable') || 'File sending is unavailable until email delivery is configured and tested.' }}</span>
-                         <a v-if="isAdmin && transferSettingsUrl" :href="transferSettingsUrl" class="d-inline-block mt-1">{{ t('transfer_email_configure') || 'Configure email delivery' }}</a>
+                     <div v-if="showTransferHint" class="small text-muted px-2 mb-3 d-flex align-items-start gap-2">
+                         <div>
+                             <p class="mb-1">{{ t('transfer_email_unavailable') }}</p>
+                             <a :href="transferSettingsUrl">{{ t('transfer_email_configure') }}</a>
+                         </div>
+                         <button type="button" class="btn-close flex-shrink-0" @click="dismissTransferHint" :aria-label="t('hide_hint')" :title="t('hide_hint')"></button>
                      </div>
 
                      <!-- Bookmarks -->
@@ -759,7 +758,7 @@
 
             <div v-if="!store.isTrashMode && !store.activeQuery && store.pagination.total > store.pagination.pageSize" class="d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination">
                 <nav :aria-label="t('file_list_pagination') || 'File list pagination'">
-                    <ul class="pagination pagination-lg mb-0 flex-wrap gap-1">
+                    <ul class="pagination mb-0 flex-wrap gap-1">
                         <li class="page-item" :class="{disabled: store.pagination.page <= 1}">
                             <button type="button" class="page-link d-flex align-items-center" @click="changePage(-1)" :aria-label="t('previous_page') || 'Previous page'">
                                 <i class="ri-arrow-left-s-line"></i>

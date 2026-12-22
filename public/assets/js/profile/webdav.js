@@ -41,13 +41,20 @@ function useProfileWebDav(t, copyText) {
         }
     };
 
-    const deleteWebDavCredential = async (id) => {
+    const deleteWebDavCredential = async ({ id, label }) => {
+        const { isConfirmed } = await Swal.fire({
+            icon: 'warning', title: t('webdav_revoke_title'), text: i18n.t('webdav_revoke_text', { name: label }),
+            showCancelButton: true, confirmButtonText: t('revoke'), cancelButtonText: t('cancel')
+        });
+        if (!isConfirmed) return;
         webDavLoading.value = true;
         webDavMessage.text = '';
         try {
             await Api.delete('profile/webdav-credentials/' + encodeURIComponent(id));
             webDavSecret.value = '';
             await loadWebDavCredentials();
+            webDavMessage.type = 'success';
+            webDavMessage.text = i18n.t('webdav_revoked', { name: label });
         } catch (e) {
             webDavMessage.type = 'error';
             webDavMessage.text = e.message || (t('webdav_delete_failed') || 'Failed to revoke WebDAV credential.');

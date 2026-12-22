@@ -9,7 +9,6 @@
     "mount_type_ftps": "FTPS",
     "mount_type_sftp": "SFTP",
     "mount_host_key_fingerprint": "SFTP-Host-Key-Fingerprint",
-    "mount_host_key_fingerprint_hint": "Im strengen Sicherheitsmodus erforderlich.",
     "mount_host": "Host",
     "mount_port": "Port",
     "mount_root": "Root-Pfad",
@@ -49,5 +48,11 @@
     "mount_tls_spki_pin": "FTPS-SPKI-SHA-256-Pin (optional)",
     "mount_tls_spki_pin_hint": "Der System-CA-Speicher wird im strengen Modus geprüft; der Pin hasht den öffentlichen Schlüssel.",
     "mount_error_keys": "Privater und öffentlicher Schlüssel sind erforderlich.",
-    "mounts_permission_hint": "Zum Erstellen von Einhängepunkten ist die Berechtigung mount_external erforderlich; sie unterliegen der Server-Allowlist des Administrators."
+    "mounts_permission_hint": "Hinzufügen lassen sich nur Ordner und Server, die in der Administration erlaubt sind.",
+    "mount_allowed_targets": "Erlaubt:",
+    "mount_no_allowed_targets": "Für diesen Typ sind in der Administration noch keine Ziele erlaubt.",
+    "mount_ftp_disabled": "gesperrt, da unverschlüsselt",
+    "mount_fingerprint_required": "Pflichtfeld. Den Fingerabdruck erfahren Sie bei der Administration des Servers.",
+    "mount_fingerprint_recommended": "Empfohlen. Ohne Angabe wird die Identität des Servers nicht geprüft.",
+    "mount_error_fingerprint": "Der Fingerabdruck des Servers ist erforderlich."
 }

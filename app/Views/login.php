@@ -98,8 +98,8 @@ $login_has_error = (bool) session()->getFlashdata('error');
         .login-shell .input-group-text { border-radius: var(--app-radius-sm) 0 0 var(--app-radius-sm); }
         .login-shell .form-control:focus { border-color: rgba(var(--bs-primary-rgb), 0.65); box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.16); }
         .login-shell .btn-primary { box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24); }
-        .login-shell .form-check { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; min-height: 44px; }
-        .login-shell .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0.05rem; flex: 0 0 auto; }
+        .login-shell .form-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 44px; }
+        .login-shell .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0; flex: 0 0 auto; }
         .login-shell .form-check-label { flex: 1; display: inline-flex; align-items: center; min-height: 44px; }
         .login-shell .form-check .form-text { flex: 1 0 100%; }
         .remote-card { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); }

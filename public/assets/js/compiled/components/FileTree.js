@@ -54,6 +54,14 @@ const FileTree = {
                 this.isLoading = false;
             }
         },
+        /** Load the open folders again from the top, so a folder that is gone is not asked for. */
+        async refresh() {
+            if (!this.isOpen) return;
+            await this.loadChildren();
+            await this.$nextTick();
+            await Promise.all((this.$refs.nodes || []).map((node) => node.refresh()));
+            if (this.root && !this.$el.closest('[role="tree"]').querySelector('[role="treeitem"][tabindex="0"]')) this.store.treeFocus = this.path;
+        },
         getIcon(item) {
             if (this.root) return 'ri-hard-drive-2-line';
             if (item.is_mount && item.is_external) {
@@ -115,9 +123,7 @@ const FileTree = {
             }
         },
         'store.treeVersion'() {
-            if (this.isOpen) {
-                this.loadChildren();
-            }
+            if (this.root) this.refresh();
         }
     },
     render: ((Vue) => {
@@ -197,6 +203,8 @@ return function render(_ctx, _cache) {
               : _createCommentVNode("v-if", true),
             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(children, (child) => {
               return (_openBlock(), _createBlock(_component_file_tree, {
+                ref_for: true,
+                ref: "nodes",
                 key: child.path,
                 path: child.path,
                 name: child.name,

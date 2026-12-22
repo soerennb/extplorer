@@ -437,7 +437,7 @@ const app = createApp({
         });
 
         // --- Remote/Auth ---
-        const { transferCapabilityLoading, transferAvailable, transferSettingsUrl, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
+        const { transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
         const openProfile = (tab = null) => withDialog('userProfile', (dialog) => dialog.open(tab));
         const openTransfer = async () => {
             if (!(await ensureTransferAvailable())) return;
@@ -493,6 +493,8 @@ const app = createApp({
         onMounted(async () => {
             applyTheme();
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme.value === 'auto') applyTheme(); });
+            // Read first: the history replaces the address.
+            const openParam = new URLSearchParams(window.location.search).get('open');
             useBrowserHistory().start();
             loadTransferCapability();
 
@@ -515,15 +517,7 @@ const app = createApp({
                     openProfile('security');
                     return;
                 }
-                const openParam = new URLSearchParams(window.location.search).get('open');
-                if (openParam === 'profile') {
-                    openProfile();
-                    try {
-                        const url = new URL(window.location.href);
-                        url.searchParams.delete('open');
-                        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-                    } catch (e) { /* ignore */ }
-                }
+                if (openParam === 'profile') openProfile();
             });
 
             window.addEventListener('keydown', handleShortcut, true);
@@ -541,7 +535,7 @@ const app = createApp({
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
-            transferCapabilityLoading, transferAvailable, transferSettingsUrl,
+            transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, commandPaletteTooltip,
             contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,

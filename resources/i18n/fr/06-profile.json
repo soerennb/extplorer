@@ -8,5 +8,8 @@
     "language_german": "Deutsch",
     "language_french": "Français",
     "language_slovak": "Slovenčina",
-    "webdav_device_label": "Nom de l’appareil"
+    "webdav_device_label": "Nom de l’appareil",
+    "webdav_revoke_title": "Révoquer le mot de passe d’application ?",
+    "webdav_revoke_text": "« {name} » ne pourra plus se connecter. Cette action est irréversible.",
+    "webdav_revoked": "Le mot de passe d’application « {name} » a été révoqué."
 }

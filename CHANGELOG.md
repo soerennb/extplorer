@@ -24,6 +24,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Mounts list the allowed folders and servers, explain why plain FTP is switched off, and ask for the SFTP fingerprint before the connection test. `mounts/options` returns these limits.
+- Revoking a WebDAV app password asks first and confirms the result.
+- "Send files" is hidden while email delivery is not set up. Administrators see a note that they can hide.
+- The permissions dialog starts with plain check boxes; the octal value is under "Advanced".
 - An archive of files with the same name from different folders contains all of them.
 - The keyboard focus stays in the file list after opening a folder, sorting, renaming, deleting and closing a dialog. A link at the start of the page jumps to the files, and the folder tree is a single tab stop with arrow keys.
 - In the file list Shift with the arrow keys extends the selection, Ctrl moves without selecting, Space selects, Home and End jump, and typing goes to a name.
@@ -41,7 +45,7 @@ All notable changes to eXtplorer 3 are documented here.
 - The page can be used with very little height, for example on a phone held sideways or at 400 % zoom.
 - In the administration on phones, forms no longer lie on top of the list.
 - After an upload with failures the number of failed files is shown first, and files above the size limit are marked before the upload.
-- "Undo" stays for ten seconds, waits while the pointer or the focus is on it, and appears at the bottom on phones.
+- "Undo" stays for ten seconds, waits while the pointer or the focus is on it, and messages appear at the bottom, where they cover no buttons.
 - The file manager and public pages no longer show the raw page template while they start.
 - Selecting files reacts faster in folders with many files.
 - Public pages report a folder that could not be loaded instead of calling it empty, and offer to try again.

@@ -24,7 +24,8 @@
         if (!params.toast) return params;
         return {
             ...params,
-            ...(phone.matches ? { position: 'bottom' } : {}),
+            // At the top a message would cover the buttons there for as long as it stays.
+            position: phone.matches ? 'bottom' : 'bottom-end',
             didOpen: (toast) => {
                 for (const event of ['mouseenter', 'focusin']) toast.addEventListener(event, Swal.stopTimer);
                 for (const event of ['mouseleave', 'focusout']) toast.addEventListener(event, Swal.resumeTimer);

@@ -9,7 +9,6 @@
     "mount_type_ftps": "FTPS",
     "mount_type_sftp": "SFTP",
     "mount_host_key_fingerprint": "SFTP host-key fingerprint",
-    "mount_host_key_fingerprint_hint": "Required in strict remote security mode.",
     "mount_host": "Host",
     "mount_port": "Port",
     "mount_root": "Root Path",
@@ -49,5 +48,11 @@
     "mount_tls_spki_pin": "FTPS SPKI SHA-256 pin (optional)",
     "mount_tls_spki_pin_hint": "The system CA store is always checked in strict mode; the pin hashes the public key.",
     "mount_error_keys": "Private and public keys are required.",
-    "mounts_permission_hint": "Creating mounts requires the mount_external permission and is limited by the administrator’s server allowlist."
+    "mounts_permission_hint": "Only the folders and servers that the administrator allows can be added.",
+    "mount_allowed_targets": "Allowed:",
+    "mount_no_allowed_targets": "The administrator has not allowed any targets of this type yet.",
+    "mount_ftp_disabled": "disabled because it is not encrypted",
+    "mount_fingerprint_required": "Required. The administrator of the server can tell you the fingerprint.",
+    "mount_fingerprint_recommended": "Recommended. Without it the identity of the server is not checked.",
+    "mount_error_fingerprint": "The host-key fingerprint is required."
 }

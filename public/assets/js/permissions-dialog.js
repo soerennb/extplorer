@@ -21,7 +21,10 @@ async function askFilePermissions(currentMode) {
         return `<tr><th class="text-start small fw-semibold">${e(roleLabels[role])}</th>${cells}</tr>`;
     }).join('');
     const html = `<div class="text-start">` +
-        `<div class="row g-2 align-items-end mb-3">` +
+        `<table class="table table-sm small mb-2"><thead><tr><th></th><th>${e(actionLabels.read)}</th><th>${e(actionLabels.write)}</th><th>${e(actionLabels.execute)}</th></tr></thead><tbody>${gridRows}</tbody></table>` +
+        `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${e(i18nText('apply_recursively', 'Apply recursively'))}</label></div>` +
+        `<details class="mt-3" id="swal-perms-advanced"><summary class="small">${e(i18nText('advanced', 'Advanced'))}</summary>` +
+        `<div class="row g-2 align-items-end mt-1 mb-2">` +
         `<div class="col-7">` +
         `<label for="swal-perms-mode" class="form-label small fw-semibold">${label}</label>` +
         `<input id="swal-perms-mode" class="form-control form-control-sm" inputmode="numeric" autocomplete="off" aria-label="${label}">` +
@@ -33,11 +36,8 @@ async function askFilePermissions(currentMode) {
         `<button type="button" class="btn btn-outline-secondary" data-perm-preset="755">755</button>` +
         `<button type="button" class="btn btn-outline-secondary" data-perm-preset="700">700</button>` +
         `</div></div></div>` +
-        `<table class="table table-sm small mb-2"><thead><tr><th></th><th>${e(actionLabels.read)}</th><th>${e(actionLabels.write)}</th><th>${e(actionLabels.execute)}</th></tr></thead><tbody>${gridRows}</tbody></table>` +
         `<div class="form-text text-start" id="swal-perms-preview" aria-live="polite"></div>` +
-        `<div class="form-text text-start">${e(i18nText('current_mode', 'Current mode: {mode}', { mode: currentMode }))}</div>` +
-        `<div class="form-text text-start">${e(i18nText('permissions_help', 'Three octal digits such as 755 (owner, group, others).'))}</div>` +
-        `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${e(i18nText('apply_recursively', 'Apply recursively'))}</label></div>` +
+        `<div class="form-text text-start">${e(i18nText('permissions_help', 'Three octal digits such as 755 (owner, group, others).'))}</div></details>` +
         `</div>`;
     const result = await Swal.fire({
         title: i18nText('perms', 'Permissions'),
@@ -93,8 +93,7 @@ async function askFilePermissions(currentMode) {
             if (input) {
                 input.addEventListener('input', syncFromInput);
                 input.value = currentMode;
-                input.focus();
-                input.select();
+                checkboxes[0].focus();
             }
             checkboxes.forEach((cb) => cb.addEventListener('change', syncFromCheckboxes));
             document.querySelectorAll('[data-perm-preset]').forEach((btn) => btn.addEventListener('click', () => {
@@ -112,6 +111,7 @@ async function askFilePermissions(currentMode) {
             const mode = String(document.getElementById('swal-perms-mode')?.value || '').trim();
             const recursive = Boolean(document.getElementById('swal-perms-recursive')?.checked);
             if (!/^[0-7]{3,4}$/.test(mode)) {
+                document.getElementById('swal-perms-advanced').open = true;
                 Swal.showValidationMessage(i18n.t('invalid_octal_mode'));
                 return false;
             }

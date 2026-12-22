@@ -139,7 +139,6 @@
     "search_files": "Search files",
     "search_results_count": "Results for \"{query}\" ({count})",
     "clear_search": "Clear search",
-    "current_mode": "Current mode: {mode}",
     "permissions_help": "Three octal digits such as 755 (owner, group, others).",
     "folder_type": "Folder",
     "file_type": "File",
@@ -222,5 +221,6 @@
     "version_from": "Version of {date}",
     "version_current": "Current file",
     "restore_version": "Restore version",
-    "download_zip_started": "{count} items are packed as a ZIP file. The download starts by itself."
+    "download_zip_started": "{count} items are packed as a ZIP file. The download starts by itself.",
+    "section_versions": "Versions and comparison"
 }

@@ -153,4 +153,13 @@ class MountServiceTest extends CIUnitTestCase
         }
         rmdir($directory);
     }
+
+    public function testMountOptionsNameTheAllowedTargets(): void
+    {
+        (new SettingsService())->saveSettings(['remote_endpoint_allowlist' => ['sftp://files.example.com:22']]);
+        $options = (new MountService())->getMountOptions();
+        $this->assertSame([$this->allowedRoot], $options['local_paths']);
+        $this->assertSame([['protocol' => 'sftp', 'host' => 'files.example.com', 'port' => 22]], $options['endpoints']);
+        $this->assertTrue($options['strict']);
+    }
 }

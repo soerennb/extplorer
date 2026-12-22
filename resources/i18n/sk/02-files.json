@@ -139,7 +139,6 @@
     "search_files": "Hľadať súbory",
     "search_results_count": "Výsledky pre „{query}“ ({count})",
     "clear_search": "Vymazať hľadanie",
-    "current_mode": "Aktuálny režim: {mode}",
     "permissions_help": "Tri oktálové číslice ako 755 (vlastník, skupina, ostatní).",
     "folder_type": "Priečinok",
     "file_type": "Súbor",
@@ -222,5 +221,6 @@
     "version_from": "Verzia z {date}",
     "version_current": "Aktuálny súbor",
     "restore_version": "Obnoviť verziu",
-    "download_zip_started": "Položky ({count}) sa balia do súboru ZIP. Sťahovanie sa spustí samo."
+    "download_zip_started": "Položky ({count}) sa balia do súboru ZIP. Sťahovanie sa spustí samo.",
+    "section_versions": "Verzie a porovnanie"
 }

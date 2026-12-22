@@ -532,6 +532,10 @@
     .app-statusbar-pagesize > label { display: none; }
 }
 
+/* Messages stay above the status bar and the bar for the selection. */
+.swal2-container.swal2-bottom-end { padding-bottom: 4.25rem; }
+body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8rem; }
+
 /* --- Keyboard and target sizes --------------------------------------------------------- */
 .skip-link {
     position: fixed;
