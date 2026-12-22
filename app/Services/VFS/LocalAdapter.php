@@ -40,21 +40,58 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
     public function writeStream(string $path, $source): bool
     {
         $this->assertWritableTarget($path);
-        $target = $this->resolvePath($path);
-        $temporary = tempnam(dirname($target), '.extplorer-write-');
-        if ($temporary === false) throw new Exception('Unable to create write staging file.');
-        $output = null;
-        try {
-            $output = fopen($temporary, 'wb');
+        return $this->stage($this->resolvePath($path), function ($output) use ($source): void {
             $this->resourcePolicy->copyStream($source, $output);
+        });
+    }
+
+    /**
+     * Write beside the target and activate the finished file with a rename.
+     *
+     * @param callable(resource): void $write
+     */
+    private function stage(string $target, callable $write, int $mode = 0600): bool
+    {
+        $directory = dirname($target);
+        $name = $this->nameIn($target);
+        $temporary = '.extplorer-write-' . bin2hex(random_bytes(16));
+        // Create the file inside the anchored folder; opening by path alone could create it elsewhere.
+        $created = DirectoryAnchor::within($directory, static fn(): bool => @touch('./' . $temporary) && chmod('./' . $temporary, $mode | 0600));
+        if (!$created) throw new Exception('Unable to create write staging file.');
+        $output = null;
+        $activated = false;
+        try {
+            $output = $this->openVerified($directory . DIRECTORY_SEPARATOR . $temporary, $name, 'r+b');
+            $write($output);
             fclose($output);
             $output = null;
-            $this->resolvePath($path); // Revalidate the jail immediately before activation.
-            return rename($temporary, $target);
+            return $activated = DirectoryAnchor::within($directory, static fn(): bool => rename('./' . $temporary, './' . $name));
         } finally {
             if (is_resource($output)) fclose($output);
-            if (is_file($temporary)) unlink($temporary);
+            if (!$activated) {
+                try { DirectoryAnchor::within($directory, static fn(): bool => @unlink('./' . $temporary)); } catch (\Throwable) {}
+            }
         }
+    }
+
+    /** @return resource */
+    private function openVerified(string $fullPath, string $path, string $mode = 'rb')
+    {
+        $directory = dirname($fullPath);
+        $name = $this->nameIn($fullPath);
+        // A concurrent save may replace the file between both steps, so try again.
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $stream = @fopen($fullPath, $mode);
+            if ($stream === false) break;
+            try {
+                if (DirectoryAnchor::within($directory, static fn(): bool => DirectoryAnchor::holds($name, $stream))) return $stream;
+            } catch (\Throwable $error) {
+                fclose($stream);
+                throw $error;
+            }
+            fclose($stream);
+        }
+        throw new Exception("Unable to open file: {$path}");
     }
 
     public function listDirectory(string $path, bool $showHidden = true): array
@@ -64,34 +101,35 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
             throw new Exception("Directory not found: $path");
         }
 
-        $result = [];
-        $handle = opendir($fullPath);
-        if ($handle === false) {
-            throw new Exception("Unable to read directory: $path");
-        }
-
-        try {
-            while (($item = readdir($handle)) !== false) {
-                if ($item === '.' || $item === '..') {
-                    continue;
-                }
-
-                if (!$showHidden && str_starts_with($item, '.')) {
-                    continue;
-                }
-                if (count($result) >= $this->resourcePolicy->maxDirectoryEntries()) {
-                    throw new Exception('Directory listing exceeds the configured resource limit.');
-                }
-
-                $itemPath = $fullPath . DIRECTORY_SEPARATOR . $item;
-                if (is_link($itemPath)) {
-                    continue;
-                }
-                $relativePath = $path === '/' || $path === '' ? $item : $path . '/' . $item;
-                $result[] = $this->getMetadataInternal($itemPath, $relativePath);
+        $names = DirectoryAnchor::within($fullPath, function () use ($path, $showHidden): array {
+            $handle = opendir('.');
+            if ($handle === false) {
+                throw new Exception("Unable to read directory: $path");
             }
-        } finally {
-            closedir($handle);
+            $names = [];
+            try {
+                while (($item = readdir($handle)) !== false) {
+                    if ($item === '.' || $item === '..' || (!$showHidden && str_starts_with($item, '.'))) {
+                        continue;
+                    }
+                    if (count($names) >= $this->resourcePolicy->maxDirectoryEntries()) {
+                        throw new Exception('Directory listing exceeds the configured resource limit.');
+                    }
+                    if (!is_link('./' . $item)) $names[] = $item;
+                }
+            } finally {
+                closedir($handle);
+            }
+            return $names;
+        });
+
+        $result = [];
+        foreach ($names as $item) {
+            $itemPath = $fullPath . DIRECTORY_SEPARATOR . $item;
+            // The entry may have disappeared or been replaced since the folder was read.
+            if (is_link($itemPath) || !file_exists($itemPath)) continue;
+            $relativePath = $path === '/' || $path === '' ? $item : $path . '/' . $item;
+            $result[] = $this->getMetadataInternal($itemPath, $relativePath);
         }
 
         return $result;
@@ -103,10 +141,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         if (!is_file($fullPath)) {
             throw new Exception("File not found: $path");
         }
-        $stream = fopen($fullPath, 'rb');
-        if ($stream === false) {
-            throw new Exception("Unable to read file: $path");
-        }
+        $stream = $this->openVerified($fullPath, $path);
         try {
             return $this->resourcePolicy->readStream($stream);
         } finally {
@@ -116,39 +151,20 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
 
     public function openReadStream(string $path)
     {
-        $stream = fopen($this->resolvePath($path), 'rb');
-        if ($stream === false) {
-            throw new Exception("Unable to open file: {$path}");
-        }
-
-        return $stream;
+        return $this->openVerified($this->resolvePath($path), $path);
     }
 
     public function writeFile(string $path, string $content): bool
     {
         $this->assertWritableTarget($path);
         $fullPath = $this->resolvePath($path);
-        $directory = dirname($fullPath);
-        if (!is_dir($directory)) {
+        if (!is_dir(dirname($fullPath)) || !is_writable(dirname($fullPath))) {
             return false;
         }
 
-        $temporary = tempnam($directory, '.extplorer-write-');
-        if ($temporary === false) {
-            return false;
-        }
-
-        try {
-            if (file_put_contents($temporary, $content, LOCK_EX) === false) {
-                return false;
-            }
-
-            return rename($temporary, $fullPath);
-        } finally {
-            if (is_file($temporary)) {
-                @unlink($temporary);
-            }
-        }
+        return $this->stage($fullPath, static function ($output) use ($content): void {
+            if (fwrite($output, $content) !== strlen($content)) throw new Exception('Unable to write file.');
+        });
     }
 
     public function delete(string $path): bool
@@ -160,27 +176,33 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         if (is_dir($fullPath)) {
             return $this->deleteDirectory($fullPath);
         } elseif (is_file($fullPath)) {
-            return unlink($fullPath);
+            $name = $this->nameIn($fullPath);
+            return DirectoryAnchor::within(dirname($fullPath), static fn(): bool => unlink('./' . $name));
         }
         return false;
     }
 
     private function deleteDirectory(string $dir): bool
     {
-        if (!is_dir($dir) || is_link($dir)) {
-            return false;
-        }
-        $items = scandir($dir);
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') continue;
-            $path = $dir . DIRECTORY_SEPARATOR . $item;
-            if (is_link($path) || is_file($path)) {
-                unlink($path);
-            } elseif (is_dir($path)) {
-                $this->deleteDirectory($path);
+        $folders = DirectoryAnchor::within($dir, static function (): array {
+            $folders = [];
+            foreach (scandir('.') ?: [] as $item) {
+                if ($item === '.' || $item === '..') continue;
+                if (is_dir('./' . $item) && !is_link('./' . $item)) $folders[] = $item;
+                else unlink('./' . $item);
             }
+            return $folders;
+        });
+        foreach ($folders as $folder) {
+            $this->deleteDirectory($dir . DIRECTORY_SEPARATOR . $folder);
         }
-        return rmdir($dir);
+        $name = $this->nameIn($dir);
+        return DirectoryAnchor::within(dirname($dir), static fn(): bool => rmdir('./' . $name));
+    }
+
+    private function nameIn(string $fullPath): string
+    {
+        return substr($fullPath, strlen(rtrim(dirname($fullPath), DIRECTORY_SEPARATOR)) + 1);
     }
 
     public function createDirectory(string $path): bool
@@ -190,7 +212,15 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         if (file_exists($fullPath)) {
             return false;
         }
-        return mkdir($fullPath, 0755, true);
+        return $this->makeDirectory($fullPath);
+    }
+
+    private function makeDirectory(string $fullPath): bool
+    {
+        $parent = dirname($fullPath);
+        if (!is_dir($parent) && !$this->makeDirectory($parent)) return false;
+        $name = $this->nameIn($fullPath);
+        return DirectoryAnchor::within($parent, static fn(): bool => mkdir('./' . $name, 0755) || is_dir('./' . $name));
     }
 
     public function rename(string $from, string $to): bool
@@ -198,7 +228,13 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         $this->assertWritableTarget($to);
         $fullFrom = $this->resolvePath($from);
         $fullTo = $this->resolvePath($to);
-        return rename($fullFrom, $fullTo);
+        $source = $this->nameIn($fullFrom);
+        $target = $this->nameIn($fullTo);
+        if (dirname($fullFrom) === dirname($fullTo)) {
+            return DirectoryAnchor::within(dirname($fullTo), static fn(): bool => rename('./' . $source, './' . $target));
+        }
+        // Only one folder can be anchored. Protect the one that receives data.
+        return DirectoryAnchor::within(dirname($fullTo), static fn(): bool => rename($fullFrom, './' . $target));
     }
 
     public function move(string $from, string $to): bool
@@ -216,7 +252,20 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
             $this->assertValidCopyTarget($fullFrom, $fullTo);
             return $this->recurseCopy($fullFrom, $fullTo);
         } else {
-            return copy($fullFrom, $fullTo);
+            return $this->copyFile($fullFrom, $fullTo);
+        }
+    }
+
+    private function copyFile(string $from, string $to): bool
+    {
+        $source = $this->openVerified($from, basename($from));
+        try {
+            $permissions = is_file($to) ? fileperms($to) : false;
+            return $this->stage($to, static function ($output) use ($source): void {
+                if (stream_copy_to_stream($source, $output) === false) throw new Exception('Unable to copy file.');
+            }, $permissions === false ? 0666 & ~umask() : $permissions & 0777);
+        } finally {
+            fclose($source);
         }
     }
 
@@ -247,34 +296,20 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
 
     private function recurseCopy(string $src, string $dst): bool
     {
-        $dir = opendir($src);
-        if (!is_dir($dst) && !mkdir($dst, 0755, true) && !is_dir($dst)) {
+        if (!is_dir($dst) && !$this->makeDirectory($dst)) {
             return false;
         }
-        while (false !== ($file = readdir($dir))) {
-            if ($file !== '.' && $file !== '..') {
-                (new FileNamePolicy())->assertSafe($file);
-                $srcPath = $src . '/' . $file;
-                $dstPath = $dst . '/' . $file;
-
-                if (is_link($srcPath)) {
-                    throw new Exception('Refusing to copy symbolic links.');
-                }
-
-                if (is_dir($srcPath)) {
-                    if (!$this->recurseCopy($srcPath, $dstPath)) {
-                        closedir($dir);
-                        return false;
-                    }
-                } else {
-                    if (!copy($srcPath, $dstPath)) {
-                        closedir($dir);
-                        return false;
-                    }
-                }
+        $names = DirectoryAnchor::within($src, static fn(): array => scandir('.') ?: []);
+        foreach ($names as $file) {
+            if ($file === '.' || $file === '..') continue;
+            (new FileNamePolicy())->assertSafe($file);
+            $srcPath = $src . DIRECTORY_SEPARATOR . $file;
+            $dstPath = $dst . DIRECTORY_SEPARATOR . $file;
+            if (is_link($srcPath)) {
+                throw new Exception('Refusing to copy symbolic links.');
             }
+            if (is_dir($srcPath) ? !$this->recurseCopy($srcPath, $dstPath) : !$this->copyFile($srcPath, $dstPath)) return false;
         }
-        closedir($dir);
         return true;
     }
 
