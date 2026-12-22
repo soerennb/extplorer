@@ -6,6 +6,8 @@ use App\Services\AccountFilePolicy;
 use App\Services\DownloadHeaders;
 use App\Services\LogService;
 use App\Services\ResourcePolicy;
+use App\Services\StreamDownloadResponse;
+use App\Services\VFS\PrivateStaging;
 use Exception;
 
 trait ApiDownloadOperationsTrait
@@ -49,48 +51,22 @@ trait ApiDownloadOperationsTrait
             }
 
             $filename = (string)($metadata['name'] ?? basename(trim(str_replace('\\', '/', $path), '/')));
-            $mime = $fullPath !== null
-                ? (mime_content_type($fullPath) ?: 'application/octet-stream')
-                : ((string)($metadata['mime'] ?? 'application/octet-stream'));
-            if ($inline && !DownloadHeaders::isSafeInline($filename, $mime)) {
-                $inline = false;
-            }
-
-            if ($inline) {
-                if ($fullPath !== null) {
-                    return $this->response
-                        ->download($fullPath, null)
-                        ->setFileName(DownloadHeaders::filename($filename))
-                        ->setHeader('Content-Type', $mime)
-                        ->setHeader('X-Content-Type-Options', 'nosniff')
-                        ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('inline', $filename));
-                }
-
-                $temporary = $this->stageStream($path, (int)($metadata['size'] ?? 0));
-                return $this->response
-                    ->download($temporary, null)
-                    ->setFileName(DownloadHeaders::filename($filename))
-                    ->setHeader('Content-Type', $mime)
-                    ->setHeader('X-Content-Type-Options', 'nosniff')
-                    ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('inline', $filename));
-            }
-
             if ($fullPath !== null) {
-                return $this->response
-                    ->download($fullPath, null)
-                    ->setFileName(DownloadHeaders::filename($filename))
-                    ->setHeader('Content-Type', $mime)
-                    ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('attachment', $filename))
-                    ->setHeader('X-Content-Type-Options', 'nosniff');
+                $stream = $this->fs->openReadStream($path);
+                $mime = mime_content_type($stream) ?: 'application/octet-stream';
+                $download = new StreamDownloadResponse(DownloadHeaders::filename($filename), $stream);
+            } else {
+                $mime = (string)($metadata['mime'] ?? 'application/octet-stream');
+                $download = $this->response
+                    ->download($this->stageStream($path, (int)($metadata['size'] ?? 0)), null)
+                    ->setFileName(DownloadHeaders::filename($filename));
             }
 
-            $temporary = $this->stageStream($path, (int)($metadata['size'] ?? 0));
-            return $this->response
-                ->download($temporary, null)
-                ->setFileName(DownloadHeaders::filename($filename))
-                ->setHeader('Content-Type', (string)($metadata['mime'] ?? 'application/octet-stream'))
+            $disposition = $inline && DownloadHeaders::isSafeInline($filename, $mime) ? 'inline' : 'attachment';
+            return $download
+                ->setHeader('Content-Type', $mime)
                 ->setHeader('X-Content-Type-Options', 'nosniff')
-                ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('attachment', $filename));
+                ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition($disposition, $filename));
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());
         }
@@ -112,13 +88,16 @@ trait ApiDownloadOperationsTrait
             if ($sourceSize === false || $sourceSize > $policy->maxImageBytes()) {
                 return $this->fail('Image is too large to generate a thumbnail.', 413);
             }
-            $dimensions = @getimagesize($fullPath);
+            // The image library opens files by name, so it gets a private copy.
+            $staging = new PrivateStaging($policy);
+            $image = $staging->add($this->fs, $path, null, $policy->maxImageBytes());
+            $dimensions = @getimagesize($image);
             if (!is_array($dimensions) || ($dimensions[0] * $dimensions[1]) > $policy->maxImagePixels()) {
                 return $this->fail('Image dimensions exceed the configured safety limit.', 413);
             }
 
             // Cache file path (hash of full path + mtime to invalidate on change)
-            $mtime = filemtime($fullPath);
+            $mtime = filemtime($image);
             if ($mtime === false) {
                 return $this->fail('Unable to inspect image.', 500);
             }
@@ -131,9 +110,9 @@ trait ApiDownloadOperationsTrait
 
             // Generate if not exists
             if (!file_exists($cachePath)) {
-                $image = \Config\Services::image();
+                $editor = \Config\Services::image();
                 try {
-                    if (!$image->withFile($fullPath)
+                    if (!$editor->withFile($image)
                         ->fit(100, 100, 'center')
                         ->save($cachePath, 80)) {
                         return $this->fail('Unable to generate thumbnail.', 500);

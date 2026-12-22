@@ -4,7 +4,10 @@ namespace App\Controllers;
 
 use App\Services\ShareService;
 use App\Services\LogService;
+use App\Services\StreamDownloadResponse;
+use App\Services\VFS\DirectoryAnchor;
 use App\Services\VFS\LocalAdapter;
+use App\Services\VFS\PathPolicy;
 use App\Services\DownloadHeaders;
 use App\Services\FileNamePolicy;
 use App\Services\ResourcePolicy;
@@ -212,24 +215,23 @@ class ShareController extends BaseController
             return $this->failForbidden('Downloads are not allowed for this share.');
         }
 
-        [, $basePath] = $this->resolveSharePaths($share);
+        [$rootPath, $basePath] = $this->resolveSharePaths($share);
         $inline = $this->request->getGet('inline');
 
         $subPath = $this->request->getGet('path');
+        // Resolve from the owner's root, so that every folder up to the share is checked again.
+        $fs = new LocalAdapter($rootPath);
+        $relPath = $this->pathBelow($fs->resolvePath(''), $basePath);
         if (is_file($basePath)) {
             if ($subPath) {
                 return $this->failForbidden();
             }
-            $fs = new LocalAdapter(dirname($basePath));
-            $relPath = basename($basePath);
         } else {
-            $fs = new LocalAdapter($basePath);
-            $subPath = $subPath ?? '';
-            $subPath = ltrim($subPath, '/');
+            $subPath = ltrim((string)$subPath, '/');
             if ($this->isHiddenSharePath($subPath)) {
                 return $this->failNotFound();
             }
-            $relPath = $subPath === '' ? '.' : $subPath;
+            $relPath .= '/' . $subPath;
         }
 
         try {
@@ -262,7 +264,8 @@ class ShareController extends BaseController
             $zipName = basename($fullPath) . '.zip';
             $tempZip = config('Storage')->cache . '/' . uniqid('share_', true) . '.zip';
             try {
-                $this->zipDirectory($fullPath, $tempZip);
+                $this->assertNoLinksBelow($fullPath);
+                (new \App\Services\VfsArchiveService())->createVisibleContentsZip($fs, $relPath, $tempZip, basename($fullPath));
             } catch (\Throwable $exception) {
                 @unlink($tempZip);
                 return $this->fail($exception->getMessage(), 422);
@@ -281,26 +284,18 @@ class ShareController extends BaseController
         }
 
         $filename = basename($fullPath);
-        $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
-        if ($inline && !DownloadHeaders::isSafeInline($filename, $mime)) {
-            $inline = false;
+        try {
+            $stream = $fs->openReadStream($relPath);
+        } catch (\Exception) {
+            return $this->failNotFound();
         }
+        $mime = mime_content_type($stream) ?: 'application/octet-stream';
+        $disposition = $inline && DownloadHeaders::isSafeInline($filename, $mime) ? 'inline' : 'attachment';
 
-        if ($inline) {
-            return $this->response
-                ->download($fullPath, null)
-                ->setFileName(DownloadHeaders::filename($filename))
-                ->setHeader('Content-Type', $mime)
-                ->setHeader('X-Content-Type-Options', 'nosniff')
-                ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('inline', $filename));
-        }
-
-        return $this->response
-            ->download($fullPath, null)
-            ->setFileName(DownloadHeaders::filename($filename))
+        return (new StreamDownloadResponse(DownloadHeaders::filename($filename), $stream))
             ->setHeader('Content-Type', $mime)
             ->setHeader('X-Content-Type-Options', 'nosniff')
-            ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition('attachment', $filename));
+            ->setHeader('Content-Disposition', DownloadHeaders::contentDisposition($disposition, $filename));
     }
 
     // JSON API for the shared view (listing subfolders)
@@ -487,7 +482,7 @@ class ShareController extends BaseController
                             @unlink($incoming);
                         }
                     }
-                } elseif (!$file->move($targetDir, $name)) {
+                } elseif (!$this->storeUpload($file, $targetDir . DIRECTORY_SEPARATOR . $name)) {
                     return $this->fail('Unable to store uploaded file.', 500);
                 }
             } finally {
@@ -663,63 +658,44 @@ class ShareController extends BaseController
         return ['bytes' => $bytes, 'files' => $files];
     }
 
-    /**
-     * Create a zip archive for a directory using paths relative to the directory root.
-     */
-    private function zipDirectory(string $sourceDir, string $destinationZip): void
+    /** Hidden entries are not listed, so they are neither checked nor published. */
+    private function assertNoLinksBelow(string $directory): void
     {
-        $policy = new ResourcePolicy();
-        $budget = $policy->startOperation();
-        $entries = 0;
-        $bytes = 0;
-        $zip = new \ZipArchive();
-        if ($zip->open($destinationZip, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Cannot create zip archive.');
-        }
-
-        $sourceDir = rtrim($sourceDir, DIRECTORY_SEPARATOR);
-        $baseLen = strlen($sourceDir) + 1;
-
-        // Hidden entries are not listed, so they are not published either.
+        $budget = (new ResourcePolicy())->startOperation();
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveCallbackFilterIterator(
-                new \RecursiveDirectoryIterator($sourceDir, \FilesystemIterator::SKIP_DOTS),
+                new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
                 static fn(\SplFileInfo $item): bool => !str_starts_with($item->getFilename(), '.')
             ),
             \RecursiveIteratorIterator::SELF_FIRST
         );
-
         foreach ($iterator as $item) {
             $budget->tick();
-            $entries++;
-            $bytes += $item->isFile() ? max(0, (int)($item->getSize() ?: 0)) : 0;
-            if ($entries > $policy->maxArchiveEntries() || $bytes > $policy->maxArchiveBytes()) {
-                $zip->close();
-                @unlink($destinationZip);
-                throw new \RuntimeException('Public share archive exceeds the configured safety limits.');
-            }
-            $full = $item->getPathname();
-            $relative = substr($full, $baseLen);
-
             if ($item->isLink()) {
-                $zip->close();
-                @unlink($destinationZip);
                 throw new \RuntimeException('Refusing to expose symbolic links in a public share archive.');
             }
-
-            if ($item->isDir()) {
-                $zip->addEmptyDir(str_replace(DIRECTORY_SEPARATOR, '/', $relative));
-                continue;
-            }
-
-            $zip->addFile($full, str_replace(DIRECTORY_SEPARATOR, '/', $relative));
         }
+    }
 
-        // ZipArchive writes no file at all for an empty archive.
-        if ($entries === 0) $zip->addEmptyDir(basename($sourceDir));
-        if (!$zip->close()) {
-            throw new \RuntimeException('Unable to create the share archive.');
+    /** Store an upload under a free name without following a folder that was replaced since the check. */
+    private function storeUpload(\CodeIgniter\HTTP\Files\UploadedFile $file, string $target): bool
+    {
+        $input = fopen($file->getTempName(), 'rb');
+        if ($input === false) return false;
+        try {
+            $target = $file->getDestination($target);
+            return DirectoryAnchor::replace($target, static function ($output) use ($input): void {
+                if (stream_copy_to_stream($input, $output) !== fstat($input)['size']) throw new \RuntimeException('Unable to store uploaded file.');
+            }, DirectoryAnchor::modeFor($target));
+        } finally {
+            fclose($input);
         }
+    }
+
+    private function pathBelow(string $root, string $path): string
+    {
+        if (!PathPolicy::isWithinRoot($root, $path)) throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Shared content missing.');
+        return trim(str_replace('\\', '/', substr($path, strlen(rtrim($root, '/\\')))), '/');
     }
 
     private function isShareVerified(string $hash, array $share): bool

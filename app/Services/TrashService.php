@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\VFS\DirectoryAnchor;
 use Exception;
 
 class TrashService
@@ -71,7 +72,9 @@ class TrashService
         }
         
         // Move the actual file/folder
-        if (!rename($fullPath, $trashPath)) {
+        $name = DirectoryAnchor::name($realPath);
+        $moved = DirectoryAnchor::within(dirname($realPath), static fn(): bool => !is_link('./' . $name) && rename('./' . $name, $trashPath));
+        if (!$moved) {
             throw new Exception("Failed to move item to trash.");
         }
 
@@ -87,7 +90,7 @@ class TrashService
                 ];
             });
         } catch (\Throwable $exception) {
-            rename($trashPath, $fullPath);
+            DirectoryAnchor::within(dirname($realPath), static fn(): bool => rename($trashPath, './' . $name));
             throw $exception;
         }
 
@@ -123,12 +126,13 @@ class TrashService
 
             $parentDir = dirname($targetPath);
             $this->assertNoSymlinkComponents($parentDir);
-            if (!is_dir($parentDir) && !mkdir($parentDir, 0755, true) && !is_dir($parentDir)) {
+            if (!is_dir($parentDir) && !DirectoryAnchor::makeDirectory($parentDir)) {
                 throw new Exception("Failed to create restore directory.");
             }
             $this->assertNoSymlinkComponents($parentDir);
 
-            if (!rename($trashPath, $targetPath)) {
+            $name = DirectoryAnchor::name($targetPath);
+            if (!DirectoryAnchor::within($parentDir, static fn(): bool => rename($trashPath, './' . $name))) {
                 throw new Exception("Failed to restore item.");
             }
 

@@ -4,6 +4,14 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- Downloads, thumbnails, public shares, archives, the recycle bin, version history and permission changes also detect when another process replaces a folder with a symbolic link while they run.
+
+### Changed
+
+- Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
+
 ## [3.2.5] - 2026-12-22
 
 **Before you upgrade:** FTPS mounts and sign-ins now always verify the server certificate and host name, including in compatibility mode. If your FTPS server uses a self-signed certificate or a private certificate authority, set `EXTPLORER_FTPS_CA_FILE` to a PEM file that contains it, otherwise the connection is refused. With Docker, the file must also be mounted into the application container. See [the configuration guide](https://github.com/soerennb/extplorer/blob/v3.2.5/docs/configuration.md).
