@@ -1,9 +1,16 @@
-/** When each file action is available. Toolbar, menus, command palette and shortcuts all use these rules. */
+/** Rights that an action needs. Actions without an entry only read. */
+const FILE_ACTION_PERMISSIONS = {
+    upload: ['upload'], 'new-folder': ['write'], edit: ['write'], rename: ['write', 'rename'],
+    copy: ['write'], cut: ['write', 'rename'], paste: ['write'], perms: ['chmod'], archive: ['archive'], extract: ['extract'],
+    delete: ['delete'], restore: ['delete'], 'delete-permanent': ['delete']
+};
+
+/** When each permitted action is available. Toolbar, menus, command palette and shortcuts all use these rules. */
 const FILE_ACTION_RULES = {
     open: ({ item }) => Boolean(item),
     upload: ({ busy, trash, canUploadHere }) => !busy && !trash && canUploadHere,
-    'new-folder': ({ busy, trash }) => !busy && !trash,
-    paste: ({ busy, trash }) => !busy && !trash && store.clipboard.items.length > 0,
+    'new-folder': ({ busy, trash }) => !busy && !trash && Boolean(store.cwd),
+    paste: ({ busy, trash }) => !busy && !trash && Boolean(store.cwd) && store.clipboard.items.length > 0,
     download: ({ item, trash }) => Boolean(item) && !trash,
     edit: ({ item }) => FileTypes.isEditable(item),
     rename: ({ item, trash }) => Boolean(item) && !trash,
@@ -27,7 +34,10 @@ const FILE_ACTION_RULES = {
  * @param closeMenus Called before an action starts
  */
 function useFileActions(canUploadHere, handlers, closeMenus) {
+    /** Whether the account may ever do this. Controls for anything else are hidden. */
+    const permitted = (id) => hasPermission(...(FILE_ACTION_PERMISSIONS[id] || []));
     const can = (id) => {
+        if (!permitted(id)) return false;
         const items = store.selectedItems;
         return FILE_ACTION_RULES[id]({
             items,
@@ -41,5 +51,5 @@ function useFileActions(canUploadHere, handlers, closeMenus) {
         closeMenus();
         if (can(id)) handlers[id]();
     };
-    return { can, run };
+    return { can, permitted, run };
 }

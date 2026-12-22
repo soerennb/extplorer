@@ -1,4 +1,5 @@
 const AdminSettings = {
+    mixins: [AdminShared],
     props: {
         initialTab: {
             type: String,
@@ -654,7 +655,7 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_85, _toDisplayString(t('admin_settings_sharing_default_expiry_hint', 'Used when expiry is required but not provided.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_85, _toDisplayString(t('admin_settings_sharing_default_expiry_hint', 'Preselected for new links.')), 1 /* TEXT */)
                       ]),
                       _createElementVNode("div", _hoisted_86, [
                         _createElementVNode("label", _hoisted_87, _toDisplayString(t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')), 1 /* TEXT */),
@@ -675,7 +676,7 @@ return function render(_ctx, _cache) {
                             { number: true }
                           ]
                         ]),
-                        _createElementVNode("div", _hoisted_89, _toDisplayString(t('admin_settings_sharing_max_expiry_hint', 'Upper bound for all share links.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_89, _toDisplayString(t('admin_settings_sharing_max_expiry_hint', 'Applies to links with an expiry date. Turn on "Require Expiry" to rule out links without one.')), 1 /* TEXT */)
                       ]),
                       _createElementVNode("div", _hoisted_90, [
                         _createElementVNode("div", _hoisted_91, [
@@ -1149,13 +1150,6 @@ return function render(_ctx, _cache) {
                 if (host && typeof host.focus === 'function') host.focus();
             });
         },
-        t(key, fallback = '', params = {}) {
-            const value = i18n.t(key, params);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         parseIniSize(value) {
             const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
             if (!match) return 0;
@@ -1267,21 +1261,6 @@ return function render(_ctx, _cache) {
             this.emailValidation.ok = null;
             this.emailValidation.message = '';
             this.emailValidation.timeoutId = null;
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
         },
         async promptForEmail() {
             const result = await Swal.fire({

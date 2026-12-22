@@ -1,4 +1,6 @@
 const AdminRoles = {
+    mixins: [AdminShared],
+    adminForm: 'editingRole',
     template: `
     <div>
         <div class="d-flex align-items-end justify-content-end gap-2 mb-3">
@@ -77,7 +79,7 @@ const AdminRoles = {
             </table>
         </div>
 
-        <div v-if="editingRole" class="card mt-3 bg-body-tertiary border">
+        <div v-if="editingRole" class="card admin-form mt-3 bg-body-tertiary border">
             <div class="card-body">
                 <h2 class="h6">{{ editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + editingRole.name : t('admin_roles_new_role', 'New role') }}</h2>
                 <div v-if="!editingRole.isEdit" class="mb-2">
@@ -106,6 +108,9 @@ const AdminRoles = {
                         @click="applyRolePreset(preset.perms)"
                     >{{ t(preset.labelKey, preset.labelFallback) }}</button>
                 </div>
+                <div v-if="editingRole.unknown && editingRole.unknown.length" class="alert alert-info small py-2">
+                    {{ t('admin_roles_unknown_removed', 'Unknown permissions without effect are removed when you save: {names}', { names: editingRole.unknown.join(', ') }) }}
+                </div>
                 <div v-if="editingRole.name === 'admin'" class="row g-2 mb-2">
                     <div class="col-md-6">
                         <div class="form-check">
@@ -132,7 +137,7 @@ const AdminRoles = {
                     </div>
                 </div>
                 <div class="mt-3 text-end">
-                    <button class="btn btn-secondary btn-sm me-2" @click="editingRole = null" :disabled="isSavingRole">{{ t('cancel', 'Cancel') }}</button>
+                    <button class="btn btn-secondary btn-sm me-2" @click="closeForm" :disabled="isSavingRole">{{ t('cancel', 'Cancel') }}</button>
                     <button class="btn btn-primary btn-sm" @click="saveRole" :disabled="isSavingRole">
                         {{ isSavingRole ? t('admin_saving', 'Saving…') : t('save', 'Save') }}
                     </button>
@@ -186,13 +191,6 @@ const AdminRoles = {
         this.init();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async init() {
             await Promise.all([this.loadRoles(), this.loadPermissionsCatalog()]);
         },
@@ -279,20 +277,20 @@ const AdminRoles = {
                 ? this.t('admin_roles_via_groups_count_one', '1 via groups', { count })
                 : this.t('admin_roles_via_groups_count', '{count} via groups', { count });
         },
-        permissionLabel(permission) {
-            if (permission === '*') return this.t('admin_perm_all', 'All permissions (administrator)');
-            return this.t('admin_perm_' + permission, permission);
-        },
         permissionDescription(permission) {
             const key = permission === '*' ? 'admin_perm_all_desc' : 'admin_perm_' + permission + '_desc';
             return this.t(key, '');
         },
-        showAddRoleForm() {
-            this.editingRole = { name: '', perms: [], isEdit: false };
+        async showAddRoleForm() {
+            if (!(await this.confirmDiscard())) return;
+            this.openForm({ name: '', perms: [], isEdit: false });
             this.formError = null;
         },
-        editRole(name, perms) {
-            this.editingRole = { name, perms: [...perms], isEdit: true };
+        async editRole(name, perms) {
+            if (!(await this.confirmDiscard())) return;
+            // The server rejects permissions it does not know, such as `download` from older instructions.
+            const known = (perm) => perm === '*' || !this.permissionCatalog.length || this.permissionCatalog.includes(perm);
+            this.openForm({ name, perms: perms.filter(known), unknown: perms.filter((perm) => !known(perm)), isEdit: true });
             this.formError = null;
         },
         async saveRole() {
@@ -357,7 +355,8 @@ const AdminRoles = {
 
                 const confirmed = await this.confirmDanger(
                     this.t('admin_roles_delete_title', 'Delete role?'),
-                    this.t('admin_roles_delete_text_prefix', 'This will delete the role ') + name + '.'
+                    this.t('admin_roles_delete_text', 'The role {name} will be deleted.', { name }),
+                    this.t('admin_roles_delete', 'Delete role')
                 );
                 if (!confirmed) return;
 
@@ -368,33 +367,6 @@ const AdminRoles = {
                 this.error = e.message;
                 this.toastError(this.t('admin_roles_delete_failed', 'Failed to delete role.'));
             }
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
-        },
-        async confirmDanger(title, text) {
-            const result = await Swal.fire({
-                icon: 'warning',
-                title,
-                text,
-                showCancelButton: true,
-                confirmButtonText: this.t('admin_confirm_yes', 'Yes, continue'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#dc3545'
-            });
-            return Boolean(result.isConfirmed);
         }
     }
 };

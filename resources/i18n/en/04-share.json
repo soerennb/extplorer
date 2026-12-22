@@ -81,7 +81,7 @@
     "share_no_password": "No password",
     "share_policy_password_required": "Password is required by policy.",
     "share_policy_expiry_required": "Expiry is required. Default: {days} days.",
-    "share_policy_max_expiry": "Links can expire after at most {days} days.",
+    "share_policy_max_expiry": "The longest allowed time is {days} days.",
     "share_policy_upload_allowed": "Upload-mode links are available for folders.",
     "share_password_required_placeholder": "Enter a password",
     "share_password_optional_placeholder": "Leave blank for no password",

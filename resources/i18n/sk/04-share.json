@@ -81,7 +81,7 @@
     "share_no_password": "Bez hesla",
     "share_policy_password_required": "Heslo je vyžadované pravidlami.",
     "share_policy_expiry_required": "Vypršanie je vyžadované. Predvolené: {days} dní.",
-    "share_policy_max_expiry": "Odkazy môžu vypršať najneskôr po {days} dňoch.",
+    "share_policy_max_expiry": "Najdlhšia povolená platnosť je {days} dní.",
     "share_policy_upload_allowed": "Odkazy na nahratie sú dostupné pre priečinky.",
     "share_password_required_placeholder": "Zadajte heslo",
     "share_password_optional_placeholder": "Nechajte prázdne bez hesla",

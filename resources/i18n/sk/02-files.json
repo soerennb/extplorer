@@ -196,5 +196,7 @@
     "extract_conflict_title": "Súbory už existujú",
     "extract_conflict_text": "Archív obsahuje súbory, ktoré už v {path} existujú.",
     "extract_conflict_new_folder": "Rozbaliť do nového priečinka",
-    "extracted_to": "Rozbalené do {path}"
+    "extracted_to": "Rozbalené do {path}",
+    "viewing": "Iba na čítanie: {name}",
+    "new_folder_select_target": "Najprv otvorte úložisko, napríklad Home, a potom vytvorte priečinok."
 }

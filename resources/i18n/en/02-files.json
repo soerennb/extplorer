@@ -196,5 +196,7 @@
     "extract_conflict_title": "Files already exist",
     "extract_conflict_text": "The archive contains files that already exist in {path}.",
     "extract_conflict_new_folder": "Extract to new folder",
-    "extracted_to": "Extracted to {path}"
+    "extracted_to": "Extracted to {path}",
+    "viewing": "Read-only: {name}",
+    "new_folder_select_target": "Open a storage such as Home first to create a folder."
 }

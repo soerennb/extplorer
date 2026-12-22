@@ -795,14 +795,11 @@ return function render(_ctx, _cache) {
                                   class: _normalizeClass(passwordChecks.length ? 'text-success' : 'text-muted')
                                 }, _toDisplayString(t('password_rule_length') || 'At least 12 characters'), 3 /* TEXT, CLASS */),
                                 _createElementVNode("li", {
-                                  class: _normalizeClass(passwordChecks.case ? 'text-success' : 'text-muted')
-                                }, _toDisplayString(t('password_rule_case') || 'Uppercase and lowercase letters'), 3 /* TEXT, CLASS */),
+                                  class: _normalizeClass(passwordChecks.nonWhitespace ? 'text-success' : 'text-muted')
+                                }, _toDisplayString(t('admin_users_password_rule_non_whitespace')), 3 /* TEXT, CLASS */),
                                 _createElementVNode("li", {
-                                  class: _normalizeClass(passwordChecks.number ? 'text-success' : 'text-muted')
-                                }, _toDisplayString(t('password_rule_number') || 'At least one number'), 3 /* TEXT, CLASS */),
-                                _createElementVNode("li", {
-                                  class: _normalizeClass(passwordChecks.symbol ? 'text-success' : 'text-muted')
-                                }, _toDisplayString(t('password_rule_symbol') || 'At least one symbol'), 3 /* TEXT, CLASS */)
+                                  class: _normalizeClass(passwordChecks.maxBytes ? 'text-success' : 'text-muted')
+                                }, _toDisplayString(t('admin_users_password_rule_max')), 3 /* TEXT, CLASS */)
                               ]))
                             : _createCommentVNode("v-if", true)
                         ])
@@ -1609,7 +1606,7 @@ return function render(_ctx, _cache) {
 
         const { mounts, mountsLoading, mountSaving, mountTesting, mountRemovingId, mountMode, editingMountId, mountMessage, mountTestResult, mountErrors, mountForm, clearMountErrors, resetMountMessages, resetMountForm, setMountMessage, loadMounts, validateMountForm, canSubmitMount, canTestMount, startEditMount, cancelEditMount, saveMount, testMount, removeMount, mountSummary, mountTypeLabel } = useProfileMounts(t);
         const { webDavCredentials, webDavLabel, webDavSecret, webDavLoading, webDavMessage, loadWebDavCredentials, createWebDavCredential, deleteWebDavCredential, copyWebDavSecret, formatCredentialDate } = useProfileWebDav(t, copyText);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordScore, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText);
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText);
 
         const open = async (tab = null) => {
             lastActiveElement = document.activeElement;

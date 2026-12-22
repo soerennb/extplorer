@@ -108,16 +108,12 @@ const FileTypes = (() => {
     const EDITABLE_EXTENSIONS = [...TEXT_OPEN_EXTENSIONS,
         'htm','mjs','ts','scss','less','vue','svg','csv','tsv','log','markdown','rst','yml','yaml','toml','ini','conf','cfg',
         'htaccess','sh','py','rb','go','java','c','h','cpp','properties','editorconfig','tpl','twig','phtml'];
-    const canWrite = () => {
-        const perms = window.userPermissions || [];
-        return perms.includes('*') || perms.includes('write');
-    };
     const isEditable = (file) => Boolean(file)
         && file.type !== 'dir'
         && !store.isTrashMode
         && EDITABLE_EXTENSIONS.includes(String(file.extension || '').toLowerCase())
         && supports(file, 'edit')
-        && canWrite();
+        && hasPermission('write');
     const EDITOR_MODES = { php: 'php', phtml: 'php', js: 'javascript', mjs: 'javascript', ts: 'javascript', vue: 'html', html: 'html', htm: 'html', twig: 'html', tpl: 'html', css: 'css', scss: 'css', less: 'css', json: 'json', xml: 'xml', svg: 'xml', md: 'markdown', markdown: 'markdown', sql: 'sql' };
     const opensAsText = (file) => TEXT_OPEN_EXTENSIONS.includes(file.extension?.toLowerCase());
     const editorMode = (file) => EDITOR_MODES[file.extension?.toLowerCase()] || 'text';

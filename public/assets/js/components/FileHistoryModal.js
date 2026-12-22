@@ -28,7 +28,7 @@ const FileHistoryModal = {
                                     <td>{{ v.date }}</td>
                                     <td>{{ formatSize(v.size) }}</td>
                                     <td class="text-end">
-                                        <button class="btn btn-outline-success btn-sm py-0" @click="restore(v.id)">
+                                        <button v-if="canRestore" class="btn btn-outline-success btn-sm py-0" @click="restore(v.id)">
                                             {{ t('restore') || 'Restore' }}
                                         </button>
                                     </td>
@@ -90,6 +90,6 @@ const FileHistoryModal = {
             return parseFloat((b/Math.pow(k,i)).toFixed(2))+' '+s[i];
         };
 
-        return { open, versions, loading, restore, formatSize, t: (k) => i18n.t(k) };
+        return { open, versions, loading, restore, canRestore: hasPermission('write'), formatSize, t: (k) => i18n.t(k) };
     }
 };

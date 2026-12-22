@@ -196,5 +196,7 @@
     "extract_conflict_title": "Des fichiers existent déjà",
     "extract_conflict_text": "L’archive contient des fichiers qui existent déjà dans {path}.",
     "extract_conflict_new_folder": "Extraire dans un nouveau dossier",
-    "extracted_to": "Extrait dans {path}"
+    "extracted_to": "Extrait dans {path}",
+    "viewing": "Lecture seule : {name}",
+    "new_folder_select_target": "Ouvrez d’abord un emplacement comme Home pour créer un dossier."
 }

@@ -239,6 +239,7 @@ class UserAdminController extends BaseController
         $homeDir = $json->home_dir ?? '/';
         $allowedExt = $json->allowed_extensions ?? '';
         $blockedExt = $json->blocked_extensions ?? '';
+        $groups = $json->groups ?? [];
 
         if (!is_string($username) || !is_string($password) || $username === '' || $password === '') {
             return $this->fail('Username and Password required', 400, 'credentials_required');
@@ -258,6 +259,11 @@ class UserAdminController extends BaseController
         if (!is_string($homeDir) || !is_string($allowedExt) || !is_string($blockedExt)) {
             return $this->fail('Invalid user settings');
         }
+        if (!is_array($groups) || array_filter($groups, 'is_string') !== $groups
+            || array_diff($groups, array_map('strval', array_keys($this->userModel->getGroups()))) !== []) {
+            return $this->fail('Invalid groups');
+        }
+        $groups = array_values(array_unique($groups));
         try {
             $homeDir = $this->normalizeHomeDir($homeDir);
         } catch (\Throwable $exception) {
@@ -265,7 +271,7 @@ class UserAdminController extends BaseController
         }
 
         try {
-            $created = $this->userModel->addUser($username, $password, $role, $homeDir, [], $allowedExt, $blockedExt, true, (string)session('username'));
+            $created = $this->userModel->addUser($username, $password, $role, $homeDir, $groups, $allowedExt, $blockedExt, true, (string)session('username'));
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         if ($created) {
             LogService::log('Create User', $username);

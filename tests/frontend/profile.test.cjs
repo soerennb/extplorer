@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 test('profile modules initialize together and share mount validation state', () => {
-    const context = vm.createContext({
+    const context = vm.createContext({ TextEncoder,
         Vue: { ref: (value) => ({ value }), reactive: (value) => value,
             computed: (getter) => ({ get value() { return getter(); } }), watch() {}, onMounted() {}, nextTick: async () => {} },
         window: { userPermissions: ['*'] }, i18n: { t: (key) => key, locale: 'en' },
         console, Api: {}, localStorage: { getItem() { return null; } }
     });
-    for (const file of ['profile/mounts.js', 'profile/webdav.js', 'profile/security.js', 'components/UserProfile.js']) {
+    for (const file of ['password-rules.js', 'profile/mounts.js', 'profile/webdav.js', 'profile/security.js', 'components/UserProfile.js']) {
         vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), context);
     }
     const profile = vm.runInContext('UserProfile.setup()', context);

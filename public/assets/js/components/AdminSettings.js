@@ -1,4 +1,5 @@
 const AdminSettings = {
+    mixins: [AdminShared],
     props: {
         initialTab: {
             type: String,
@@ -155,12 +156,12 @@ const AdminSettings = {
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminShareDefaultExpiry">{{ t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)') }}</label>
                             <input id="adminShareDefaultExpiry" name="share_default_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_default_expiry_days" :aria-label="t('admin_settings_sharing_default_expiry', 'Default Expiry (Days)')">
-                            <div class="form-text">{{ t('admin_settings_sharing_default_expiry_hint', 'Used when expiry is required but not provided.') }}</div>
+                            <div class="form-text">{{ t('admin_settings_sharing_default_expiry_hint', 'Preselected for new links.') }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminShareMaxExpiry">{{ t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)') }}</label>
                             <input id="adminShareMaxExpiry" name="share_max_expiry_days" type="number" min="1" max="365" class="form-control form-control-sm" v-model.number="settings.share_max_expiry_days" :aria-label="t('admin_settings_sharing_max_expiry', 'Max Expiry (Days)')">
-                            <div class="form-text">{{ t('admin_settings_sharing_max_expiry_hint', 'Upper bound for all share links.') }}</div>
+                            <div class="form-text">{{ t('admin_settings_sharing_max_expiry_hint', 'Applies to links with an expiry date. Turn on "Require Expiry" to rule out links without one.') }}</div>
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
                             <div class="form-check form-switch mb-1">
@@ -434,13 +435,6 @@ const AdminSettings = {
                 if (host && typeof host.focus === 'function') host.focus();
             });
         },
-        t(key, fallback = '', params = {}) {
-            const value = i18n.t(key, params);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         parseIniSize(value) {
             const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
             if (!match) return 0;
@@ -552,21 +546,6 @@ const AdminSettings = {
             this.emailValidation.ok = null;
             this.emailValidation.message = '';
             this.emailValidation.timeoutId = null;
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
         },
         async promptForEmail() {
             const result = await Swal.fire({

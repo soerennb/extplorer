@@ -8,10 +8,13 @@ function load(file, name, overrides = {}) {
         Vue: { reactive: (value) => value },
         window: { innerWidth: 1200, addEventListener() {} },
         localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
-        i18n: { t: (key) => key }, console, ...overrides
+        i18n: { t: (key) => key }, console, TextEncoder, ...overrides
     });
-    vm.runInContext(fs.readFileSync(`public/assets/js/${file}`, 'utf8'), context);
-    return vm.runInContext(name, context);
+    const shared = file.includes('/Admin') ? ['password-rules.js', 'admin-shared.js'] : [];
+    for (const script of [...shared, file]) vm.runInContext(fs.readFileSync(`public/assets/js/${script}`, 'utf8'), context);
+    const value = vm.runInContext(name, context);
+    if (value.mixins) value.methods = Object.assign({}, ...value.mixins.map((mixin) => mixin.methods), value.methods);
+    return value;
 }
 
 test('latest navigation owns files and loading even when an older response arrives last', async () => {
@@ -237,12 +240,15 @@ test('admin add user requires an explicit home directory and validates inline', 
         formError: null,
         fieldErrors: { username: '', password: '', home_dir: '' },
         editingUser: null,
+        savedForm: '',
+        $options: component,
+        $el: { querySelector: () => null },
         $nextTick: (fn) => fn(),
         loadUsers: async () => {},
         toastSuccess() {},
         toastError() {}
     };
-    context.showAddForm();
+    await context.showAddForm();
     assert.equal(context.editingUser.home_dir, '');
     context.editingUser = { username: 'alice', password: 'short', home_dir: '', groups: [], role: 'user' };
     await context.saveUser();

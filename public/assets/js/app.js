@@ -40,7 +40,7 @@ const app = createApp({
             formatSize, formatDate, mobileMetaLine, getIcon
         } = FileTypes;
         const reload = () => store.reload();
-        const { editorFile, editorLoading, editorDirty, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
+        const { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
         const { propFile, propertiesTargetSummary, showProperties, saveChown, calcDirSize } = useFileProperties(reload);
         const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch();
         const operations = useFileOperations(reload);
@@ -108,7 +108,7 @@ const app = createApp({
             return [
                 { id: 'search', label: i18n.t('command_open_search'), icon: 'ri-search-line', shortcut: '/', enabled: !store.isTrashMode, reason: unavailable, action: focusSearch },
                 fileAction('upload', 'upload', 'ri-upload-cloud-2-line', i18n.t('upload_select_target_folder')),
-                fileAction('new-folder', 'new_folder', 'ri-folder-add-line', unavailable),
+                fileAction('new-folder', 'new_folder', 'ri-folder-add-line', i18n.t('new_folder_select_target')),
                 { id: 'send-files', label: i18n.t('send_files'), icon: 'ri-send-plane-line', enabled: transferAvailable.value === true, reason: i18n.t('transfer_email_test_required'), action: openTransfer },
                 fileAction('share', 'share', 'ri-share-line', oneItem),
                 fileAction('edit', 'edit', 'ri-file-edit-line', i18n.t('command_requires_editable_file'), 'E'),
@@ -129,7 +129,7 @@ const app = createApp({
                 { id: 'profile', label: i18n.t('command_open_profile'), icon: 'ri-user-settings-line', enabled: true, action: openProfile },
                 { id: 'help', label: i18n.t('help'), icon: 'ri-question-line', shortcut: '?', enabled: true, action: openHelp },
                 { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } }
-            ];
+            ].filter((command) => permitted(command.id));
         });
         const paginationPages = computed(() => {
             const total = totalPages.value;
@@ -339,7 +339,7 @@ const app = createApp({
         const openHelp = () => showHelpDialog(shortcutModifier);
         const closeMobileActions = () => { mobileActionsOpen.value = false; };
         const { toggleTrash, restoreSelected, restoreTrashItem, deletePermanent, emptyTrash } = useTrash(operations.selectedTargetSummary, closeOffcanvas);
-        const { can, run } = useFileActions(canUploadHere, {
+        const { can, permitted, run } = useFileActions(canUploadHere, {
             open: () => open(store.selectedItems[0]),
             upload: uploadFile,
             'new-folder': operations.createFolder,
@@ -499,8 +499,8 @@ const app = createApp({
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
             transferCapabilityLoading, transferAvailable, transferSettingsUrl,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
-            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorSaveStatus, commandPaletteTooltip,
-            contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, run,
+            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, commandPaletteTooltip,
+            contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
             setSort, isImage, getThumbUrl,

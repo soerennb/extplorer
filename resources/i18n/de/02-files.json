@@ -196,5 +196,7 @@
     "extract_conflict_title": "Dateien bereits vorhanden",
     "extract_conflict_text": "Das Archiv enthält Dateien, die in {path} bereits existieren.",
     "extract_conflict_new_folder": "In neuen Ordner entpacken",
-    "extracted_to": "Entpackt nach {path}"
+    "extracted_to": "Entpackt nach {path}",
+    "viewing": "Nur Ansicht: {name}",
+    "new_folder_select_target": "Öffnen Sie zuerst einen Speicher wie Home, um einen Ordner anzulegen."
 }

@@ -5,6 +5,7 @@ function useFileEditor(reload) {
     const editorFile = ref(null);
     const editorLoading = ref(false);
     const editorDirty = ref(false);
+    const editorReadOnly = ref(false);
     const editorSaveStatus = ref('');
     let aceEditor = null;
     let editorModal = null;
@@ -25,6 +26,7 @@ function useFileEditor(reload) {
             const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
             store.addToRecent(file);
             editorFile.value = file;
+            editorReadOnly.value = !FileTypes.isEditable(file);
             editorModal.show();
             const setContent = () => {
                 if (!aceEditor) return;
@@ -32,6 +34,7 @@ function useFileEditor(reload) {
                 editorLoadedValue = res.content;
                 aceEditor.setValue(res.content, -1);
                 aceEditor.session.setMode("ace/mode/" + FileTypes.editorMode(file));
+                aceEditor.setReadOnly(editorReadOnly.value);
                 editorSuppressChange = false;
                 editorDirty.value = false;
                 editorLoading.value = false;
@@ -52,8 +55,7 @@ function useFileEditor(reload) {
         if (!element.getAttribute('name')) element.setAttribute('name', 'file_content');
     };
     const saveFile = async () => {
-        if (!FileTypes.supports(editorFile.value, 'edit')) return;
-        if (!editorFile.value || !aceEditor) return;
+        if (!editorFile.value || !aceEditor || editorReadOnly.value) return;
         try {
             await Api.post('save', { path: editorFile.value.path, content: aceEditor.getValue() });
             editorLoadedValue = aceEditor.getValue();
@@ -106,5 +108,5 @@ function useFileEditor(reload) {
             editorSaveStatus.value = '';
         });
     });
-    return { editorFile, editorLoading, editorDirty, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme };
+    return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme };
 }

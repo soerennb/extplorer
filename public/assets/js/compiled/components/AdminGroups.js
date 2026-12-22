@@ -1,4 +1,6 @@
 const AdminGroups = {
+    mixins: [AdminShared],
+    adminForm: 'editingGroup',
     render: ((Vue) => {
 const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
@@ -41,7 +43,7 @@ const _hoisted_20 = ["onClick", "title", "aria-label"]
 const _hoisted_21 = ["onClick", "disabled", "title", "aria-label"]
 const _hoisted_22 = {
   key: 4,
-  class: "card mt-3 bg-body-tertiary border"
+  class: "card admin-form mt-3 bg-body-tertiary border"
 }
 const _hoisted_23 = { class: "card-body" }
 const _hoisted_24 = { class: "h6" }
@@ -145,7 +147,7 @@ return function render(_ctx, _cache) {
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(roles, (r) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: r,
-                          class: "badge bg-info me-1"
+                          class: "badge bg-info-subtle text-info-emphasis border border-info-subtle me-1"
                         }, _toDisplayString(r), 1 /* TEXT */))
                       }), 128 /* KEYED_FRAGMENT */))
                     ], 8 /* PROPS */, _hoisted_18),
@@ -232,7 +234,7 @@ return function render(_ctx, _cache) {
               _createElementVNode("div", _hoisted_33, [
                 _createElementVNode("button", {
                   class: "btn btn-secondary btn-sm me-2",
-                  onClick: $event => (editingGroup = null),
+                  onClick: closeForm,
                   disabled: isSavingGroup
                 }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_34),
                 _createElementVNode("button", {
@@ -263,13 +265,6 @@ return function render(_ctx, _cache) {
         this.init();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async init() {
             await Promise.all([this.loadGroups(), this.loadRoles()]);
         },
@@ -326,12 +321,14 @@ return function render(_ctx, _cache) {
                 // Non-blocking
             }
         },
-        showAddGroupForm() {
-            this.editingGroup = { name: '', roles: [], isEdit: false };
+        async showAddGroupForm() {
+            if (!(await this.confirmDiscard())) return;
+            this.openForm({ name: '', roles: [], isEdit: false });
             this.formError = null;
         },
-        editGroup(name, roles) {
-            this.editingGroup = { name, roles: [...roles], isEdit: true };
+        async editGroup(name, roles) {
+            if (!(await this.confirmDiscard())) return;
+            this.openForm({ name, roles: [...roles], isEdit: true });
             this.formError = null;
         },
         async saveGroup() {
@@ -374,7 +371,8 @@ return function render(_ctx, _cache) {
 
                 const confirmed = await this.confirmDanger(
                     this.t('admin_groups_delete_title', 'Delete group?'),
-                    this.t('admin_groups_delete_text_prefix', 'This will delete the group ') + name + '.'
+                    this.t('admin_groups_delete_text', 'The group {name} will be deleted.', { name }),
+                    this.t('admin_groups_delete', 'Delete group')
                 );
                 if (!confirmed) return;
 
@@ -385,33 +383,6 @@ return function render(_ctx, _cache) {
                 this.error = e.message;
                 this.toastError(this.t('admin_groups_delete_failed', 'Failed to delete group.'));
             }
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
-        },
-        async confirmDanger(title, text) {
-            const result = await Swal.fire({
-                icon: 'warning',
-                title,
-                text,
-                showCancelButton: true,
-                confirmButtonText: this.t('admin_confirm_yes', 'Yes, continue'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#dc3545'
-            });
-            return Boolean(result.isConfirmed);
         }
     }
 };

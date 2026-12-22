@@ -1,4 +1,6 @@
 const AdminGroups = {
+    mixins: [AdminShared],
+    adminForm: 'editingGroup',
     template: `
     <div>
         <div v-if="Object.keys(groupsList).length > 0" class="d-flex align-items-end justify-content-end gap-2 mb-3">
@@ -44,7 +46,7 @@ const AdminGroups = {
                             </div>
                         </td>
                         <td :data-label="t('admin_groups_col_roles', 'Assigned Roles')">
-                            <span v-for="r in roles" :key="r" class="badge bg-info me-1">{{ r }}</span>
+                            <span v-for="r in roles" :key="r" class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">{{ r }}</span>
                         </td>
                         <td class="text-end" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editGroup(name, roles)" :title="t('admin_groups_group_label', 'Group: ') + name" :aria-label="t('admin_groups_group_label', 'Group: ') + name">
@@ -65,7 +67,7 @@ const AdminGroups = {
             </table>
         </div>
 
-        <div v-if="editingGroup" class="card mt-3 bg-body-tertiary border">
+        <div v-if="editingGroup" class="card admin-form mt-3 bg-body-tertiary border">
             <div class="card-body">
                 <h2 class="h6">{{ t('admin_groups_group_label', 'Group: ') }}{{ editingGroup.name || t('admin_new', 'New') }}</h2>
                 <div v-if="!editingGroup.isEdit" class="mb-2">
@@ -91,7 +93,7 @@ const AdminGroups = {
                     </div>
                 </div>
                 <div class="mt-3 text-end">
-                    <button class="btn btn-secondary btn-sm me-2" @click="editingGroup = null" :disabled="isSavingGroup">{{ t('cancel', 'Cancel') }}</button>
+                    <button class="btn btn-secondary btn-sm me-2" @click="closeForm" :disabled="isSavingGroup">{{ t('cancel', 'Cancel') }}</button>
                     <button class="btn btn-primary btn-sm" @click="saveGroup" :disabled="isSavingGroup">
                         {{ isSavingGroup ? t('admin_saving', 'Saving…') : t('save', 'Save') }}
                     </button>
@@ -115,13 +117,6 @@ const AdminGroups = {
         this.init();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async init() {
             await Promise.all([this.loadGroups(), this.loadRoles()]);
         },
@@ -178,12 +173,14 @@ const AdminGroups = {
                 // Non-blocking
             }
         },
-        showAddGroupForm() {
-            this.editingGroup = { name: '', roles: [], isEdit: false };
+        async showAddGroupForm() {
+            if (!(await this.confirmDiscard())) return;
+            this.openForm({ name: '', roles: [], isEdit: false });
             this.formError = null;
         },
-        editGroup(name, roles) {
-            this.editingGroup = { name, roles: [...roles], isEdit: true };
+        async editGroup(name, roles) {
+            if (!(await this.confirmDiscard())) return;
+            this.openForm({ name, roles: [...roles], isEdit: true });
             this.formError = null;
         },
         async saveGroup() {
@@ -226,7 +223,8 @@ const AdminGroups = {
 
                 const confirmed = await this.confirmDanger(
                     this.t('admin_groups_delete_title', 'Delete group?'),
-                    this.t('admin_groups_delete_text_prefix', 'This will delete the group ') + name + '.'
+                    this.t('admin_groups_delete_text', 'The group {name} will be deleted.', { name }),
+                    this.t('admin_groups_delete', 'Delete group')
                 );
                 if (!confirmed) return;
 
@@ -237,33 +235,6 @@ const AdminGroups = {
                 this.error = e.message;
                 this.toastError(this.t('admin_groups_delete_failed', 'Failed to delete group.'));
             }
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
-        },
-        async confirmDanger(title, text) {
-            const result = await Swal.fire({
-                icon: 'warning',
-                title,
-                text,
-                showCancelButton: true,
-                confirmButtonText: this.t('admin_confirm_yes', 'Yes, continue'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#dc3545'
-            });
-            return Boolean(result.isConfirmed);
         }
     }
 };

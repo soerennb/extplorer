@@ -1,4 +1,5 @@
 const AdminSystem = {
+    mixins: [AdminShared],
     template: `
     <div>
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
@@ -35,13 +36,6 @@ const AdminSystem = {
         this.loadSystemInfo();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async loadSystemInfo() {
             this.error = null;
             try {

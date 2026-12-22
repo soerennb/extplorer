@@ -91,6 +91,26 @@ test('text files are only editable with write permission', () => {
     assert.equal(can('edit'), false);
 });
 
+test('a read-only account is offered reading actions only', () => {
+    const { bindings: { can, permitted, filteredCommandActions }, store } = loadApp({ permissions: ['read'] });
+    store.cwd = 'Home';
+    store.isLoading = false;
+    store.isTrashMode = false;
+    store.clipboard = { mode: 'copy', items: [file('x.txt')] };
+    store.selectedItems = [file('notes.zip')];
+    const ids = ['open', 'upload', 'new-folder', 'paste', 'download', 'edit', 'rename', 'share', 'history', 'copy', 'cut', 'perms', 'delete', 'properties', 'archive', 'extract'];
+    assert.deepEqual(ids.filter(can), ['open', 'download', 'share', 'history', 'properties']);
+    assert.equal(permitted('upload'), false);
+    assert.equal(filteredCommandActions.value.some((command) => ['upload', 'delete', 'rename'].includes(command.id)), false);
+});
+
+test('folders cannot be created in the storage overview', () => {
+    const { bindings: { can }, store } = loadApp();
+    store.isLoading = false;
+    store.cwd = '';
+    assert.equal(can('new-folder'), false);
+});
+
 /** A server on which every listed path exists. Records the changes it was asked for. */
 function withServer(app, existing, answers) {
     const requests = [];
@@ -156,7 +176,7 @@ test('undoing a rename restores the file it replaced', async () => {
 });
 
 test('replacing is only offered with the delete permission', async () => {
-    for (const [permissions, offered] of [[['read', 'write', 'rename'], false], [['write', 'delete'], true]]) {
+    for (const [permissions, offered] of [[['read', 'write', 'rename'], false], [['write', 'rename', 'delete'], true]]) {
         const app = loadApp({ permissions });
         app.newName = 'b';
         const { dialogs } = withServer(app, ['Target/b'], [CLOSE]);

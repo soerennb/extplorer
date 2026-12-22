@@ -81,7 +81,7 @@
     "share_no_password": "Aucun mot de passe",
     "share_policy_password_required": "Un mot de passe est requis par la règle.",
     "share_policy_expiry_required": "Une expiration est requise. Valeur par défaut : {days} jours.",
-    "share_policy_max_expiry": "Les liens peuvent expirer après au plus {days} jours.",
+    "share_policy_max_expiry": "La durée maximale autorisée est de {days} jours.",
     "share_policy_upload_allowed": "Les liens de téléversement sont disponibles pour les dossiers.",
     "share_password_required_placeholder": "Saisir un mot de passe",
     "share_password_optional_placeholder": "Laisser vide pour aucun mot de passe",

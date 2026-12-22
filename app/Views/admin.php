@@ -243,9 +243,10 @@
         .btn-close { box-sizing: border-box; }
         .admin-pw-bar { height: 6px; }
         .admin-pw-score-0 { width: 0%; }
-        .admin-pw-score-1 { width: 33%; }
-        .admin-pw-score-2 { width: 66%; }
-        .admin-pw-score-3 { width: 100%; }
+        .admin-pw-score-1 { width: 25%; }
+        .admin-pw-score-2 { width: 50%; }
+        .admin-pw-score-3 { width: 75%; }
+        .admin-pw-score-4 { width: 100%; }
         .admin-pw-rules { padding-left: 1.1rem; font-size: 0.78rem; }
         .admin-note { font-size: 0.75rem; }
         .admin-badge { font-size: 0.75rem; }
@@ -324,6 +325,8 @@
     </script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/password-rules.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/admin-shared.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminUsers.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminGroups.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminRoles.js?v=' . config('App')->version) ?>"></script>

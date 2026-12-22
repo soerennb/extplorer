@@ -79,14 +79,13 @@ const AppDialogs = (() => {
      * Keeping both is the default because it never loses data.
      */
     const askConflict = async ({ title, text, replaceNote, keepBothText, single = false }) => {
-        const permissions = window.userPermissions || [];
         let all = false;
         const result = await Swal.fire({
             icon: 'warning',
             title: title || i18n.t('conflict_title'),
             text: `${text} ${replaceNote}`,
             showCloseButton: true,
-            showDenyButton: permissions.includes('*') || permissions.includes('delete'),
+            showDenyButton: hasPermission('delete'),
             showCancelButton: true,
             confirmButtonText: keepBothText || i18n.t('upload_conflict_keep_both_short'),
             denyButtonText: i18n.t('upload_conflict_replace_short'),

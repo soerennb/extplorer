@@ -1,4 +1,5 @@
 const AdminApp = {
+    mixins: [AdminShared],
     template: `
     <div class="admin-page">
         <aside class="admin-sidebar border-end offcanvas-lg offcanvas-start" id="adminSidebarOffcanvas" tabindex="-1" :aria-label="t('admin_console', 'Admin Console')">
@@ -156,18 +157,13 @@ const AdminApp = {
     mounted() {
         this.applyHash();
         window.addEventListener('hashchange', this.applyHash);
+        window.addEventListener('beforeunload', this.warnBeforeUnload);
     },
     beforeUnmount() {
         window.removeEventListener('hashchange', this.applyHash);
+        window.removeEventListener('beforeunload', this.warnBeforeUnload);
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
@@ -182,12 +178,9 @@ const AdminApp = {
             const validSections = this.navItems.map((i) => i.section);
             const nextSection = validSections.includes(section) ? section : this.navItems[0].section;
 
-            if (this.activeSection === 'settings' && nextSection !== 'settings' && this.hasUnsavedSettings()) {
-                const confirmed = await this.confirmDiscardSettings();
-                if (!confirmed) {
-                    this.updateHash();
-                    return;
-                }
+            if (nextSection !== this.activeSection && !(await this.confirmDiscard())) {
+                this.updateHash();
+                return;
             }
 
             if (nextSection === 'settings' && tab) {
@@ -196,23 +189,12 @@ const AdminApp = {
 
             this.activeSection = nextSection;
         },
-        hasUnsavedSettings() {
-            return Boolean(this.$refs.settings && this.$refs.settings.settingsDirty);
+        hasUnsavedChanges() {
+            const section = this.$refs[this.activeSection];
+            return Boolean(section && (section.settingsDirty || section.hasUnsavedChanges?.()));
         },
-        async confirmDiscardSettings() {
-            if (typeof window === 'undefined' || !window.Swal) return true;
-            const result = await window.Swal.fire({
-                icon: 'warning',
-                title: this.t('admin_settings_discard_title', 'Discard unsaved changes?'),
-                text: this.t('admin_settings_discard_text', 'Your settings changes have not been saved yet.'),
-                showCancelButton: true,
-                showCloseButton: true,
-                focusCancel: true,
-                confirmButtonText: this.t('admin_settings_discard_confirm', 'Discard changes'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#b4232f'
-            });
-            return Boolean(result.isConfirmed);
+        warnBeforeUnload(event) {
+            if (this.hasUnsavedChanges()) event.preventDefault();
         },
         closeMobileNav() {
             if (typeof window === 'undefined' || window.innerWidth >= 992) return;
@@ -222,10 +204,7 @@ const AdminApp = {
         },
         async navigate(section, tab = null) {
             if (!this.navItems.some((item) => item.section === section)) return;
-            if (this.activeSection === 'settings' && section !== 'settings' && this.hasUnsavedSettings()) {
-                const confirmed = await this.confirmDiscardSettings();
-                if (!confirmed) return;
-            }
+            if (section !== this.activeSection && !(await this.confirmDiscard())) return;
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;

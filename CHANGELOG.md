@@ -14,8 +14,15 @@ All notable changes to eXtplorer 3 are documented here.
 - Deleting a transfer from the list of shared links requires the delete permission, as it already did in the transfer history.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
+- New share links preselect the default expiry from the settings instead of "No expiry". The settings explain that the maximum only applies to links with an expiry date.
+
 ### Fixed
 
+- The file manager hides actions that the account may not use. Without the write permission, text files open in a read-only view.
+- Administrators can see and assign the role of an account, see blocked accounts in the list, and select groups when creating an account. Unsaved changes to users, groups and roles are no longer lost without a question.
+- A role that contains an unknown permission, such as `download` from older instructions, can be saved again.
+- Password fields in the profile and in the user administration show the rules that the server applies.
+- "New Folder" and "Paste" are unavailable in the storage overview, where they always failed.
 - Renaming, pasting, dragging, archiving and extracting no longer overwrite existing files without a question. The file manager offers to replace, keep both or skip. A replaced item goes to the Recycle Bin, and undoing a rename or move brings it back. Extraction can use a new folder instead; files replaced by an extraction or upload cannot be restored.
 - Uploads set to "Ask each time" also ask for existing files that are not on the loaded page or are in subfolders.
 - `shares:cleanup` removes unused lock files and the records of scanned uploads. Records remain for `EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS` after the result.

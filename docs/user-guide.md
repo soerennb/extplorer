@@ -32,10 +32,12 @@ Navigate to **Admin > Users**.
 *   **Add User:**
     *   **Username/Password:** Credentials for login.
     *   **Role:**
-        *   `Admin`: Full access.
-        *   `User`: Standard access (defined by Role permissions).
-    *   **Home Directory:** Restrict the user to a specific subfolder (e.g., `/home/john`). The user CANNOT see outside this folder.
-*   **Roles:** Define sets of permissions (e.g., "ReadOnly" role with only `read` and `download` permissions).
+        *   `admin`: Full access.
+        *   `user`: Standard access (defined by the role's permissions).
+        *   Your own roles, for example a read-only role.
+    *   **Home Directory:** The folder inside the storage root that the user sees as Home (e.g., `/john`). The user CANNOT see outside this folder.
+    *   **Groups:** Add the permissions of further roles. Groups never remove permissions.
+*   **Roles:** Define sets of permissions. For a read-only role, select only `read`; it includes downloading. Actions an account may not use are hidden in the file manager, and text files open in a read-only view.
 
 ## 5. WebDAV Access
 You can mount your eXtplorer files as a network drive on your computer.

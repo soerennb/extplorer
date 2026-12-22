@@ -78,10 +78,13 @@ return function render(_ctx, _cache) {
                             _createElementVNode("td", null, _toDisplayString(v.date), 1 /* TEXT */),
                             _createElementVNode("td", null, _toDisplayString(formatSize(v.size)), 1 /* TEXT */),
                             _createElementVNode("td", _hoisted_14, [
-                              _createElementVNode("button", {
-                                class: "btn btn-outline-success btn-sm py-0",
-                                onClick: $event => (restore(v.id))
-                              }, _toDisplayString(t('restore') || 'Restore'), 9 /* TEXT, PROPS */, _hoisted_15)
+                              canRestore
+                                ? (_openBlock(), _createElementBlock("button", {
+                                    key: 0,
+                                    class: "btn btn-outline-success btn-sm py-0",
+                                    onClick: $event => (restore(v.id))
+                                  }, _toDisplayString(t('restore') || 'Restore'), 9 /* TEXT, PROPS */, _hoisted_15))
+                                : _createCommentVNode("v-if", true)
                             ])
                           ]))
                         }), 128 /* KEYED_FRAGMENT */))
@@ -144,6 +147,6 @@ return function render(_ctx, _cache) {
             return parseFloat((b/Math.pow(k,i)).toFixed(2))+' '+s[i];
         };
 
-        return { open, versions, loading, restore, formatSize, t: (k) => i18n.t(k) };
+        return { open, versions, loading, restore, canRestore: hasPermission('write'), formatSize, t: (k) => i18n.t(k) };
     }
 };

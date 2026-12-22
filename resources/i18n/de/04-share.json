@@ -81,7 +81,7 @@
     "share_no_password": "Kein Passwort",
     "share_policy_password_required": "Ein Passwort ist laut Richtlinie erforderlich.",
     "share_policy_expiry_required": "Ein Ablaufdatum ist erforderlich. Standard: {days} Tage.",
-    "share_policy_max_expiry": "Links können nach höchstens {days} Tagen ablaufen.",
+    "share_policy_max_expiry": "Die längste erlaubte Laufzeit beträgt {days} Tage.",
     "share_policy_upload_allowed": "Upload-Links sind für Ordner verfügbar.",
     "share_password_required_placeholder": "Passwort eingeben",
     "share_password_optional_placeholder": "Leer lassen für kein Passwort",

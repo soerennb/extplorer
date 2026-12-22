@@ -20,8 +20,19 @@ function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, 
         store.isDraggingOver = false;
     };
 
+    /** Files from the computer need the upload right, moving also needs the rename right. */
+    const mayDrop = (e) => {
+        if (store.isTrashMode) return false;
+        if (isExternalFileDrag(e)) return hasPermission('upload');
+        return getInternalDropOperation(e) === 'copy' ? hasPermission('write') : hasPermission('write', 'rename');
+    };
+
     const onDragOver = (e, file = null) => {
         e.preventDefault();
+        if (!mayDrop(e)) {
+            e.dataTransfer.dropEffect = 'none';
+            return;
+        }
         const operation = isExternalFileDrag(e) ? 'copy' : getInternalDropOperation(e);
         e.dataTransfer.dropEffect = operation === 'copy' ? 'copy' : 'move';
         dragIndicatorMode.value = isExternalFileDrag(e) ? null : operation;
@@ -72,6 +83,7 @@ function useFileDragDrop({ performUpload, resetUploadProgress, transferItems }, 
         store.isDraggingOver = false;
         dragIndicatorMode.value = null;
         if (target) target.isDragOver = false;
+        if (!mayDrop(e)) return;
 
         // 1. External Files/Folders (Upload)
         const items = e.dataTransfer.items;

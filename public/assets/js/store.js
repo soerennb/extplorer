@@ -1,3 +1,9 @@
+/** Rights of the signed-in account. The server checks them again on every request. */
+const hasPermission = (...names) => {
+    const granted = window.userPermissions || [];
+    return granted.includes('*') || names.every((name) => granted.includes(name));
+};
+
 const FOLDER_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'purple', 'pink', 'gray'];
 
 const store = Vue.reactive({

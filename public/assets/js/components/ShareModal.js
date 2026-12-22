@@ -130,7 +130,7 @@ const ShareModal = {
                             <div v-if="policy.require_expiry">
                                 {{ t('share_policy_expiry_required', 'Expiry is required. Default: {days} days.', { days: policy.default_expiry_days }) }}
                             </div>
-                            <div>
+                            <div v-if="policy.require_expiry">
                                 {{ t('share_policy_max_expiry', 'Links can expire after at most {days} days.', { days: policy.max_expiry_days }) }}
                             </div>
                             <div v-if="policy.allow_upload_mode">
@@ -394,9 +394,7 @@ const ShareModal = {
                 policy.upload_policy = policyRes.upload_policy || policy.upload_policy;
                 policyLoaded.value = true;
 
-                if (policy.require_expiry) {
-                    form.expiryDays = policy.default_expiry_days;
-                }
+                form.expiryDays = policy.default_expiry_days;
 
                 const res = await Api.get('share/list');
                 const existing = res.items.find((s) => s.path === file.path);

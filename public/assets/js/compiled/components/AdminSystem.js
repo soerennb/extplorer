@@ -1,4 +1,5 @@
 const AdminSystem = {
+    mixins: [AdminShared],
     render: ((Vue) => {
 const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
@@ -88,13 +89,6 @@ return function render(_ctx, _cache) {
         this.loadSystemInfo();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async loadSystemInfo() {
             this.error = null;
             try {

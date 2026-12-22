@@ -14,28 +14,10 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
 
     const disable2faState = reactive({ open: false, password: '', code: '', loading: false });
 
-    const passwordChecks = computed(() => {
-        const value = passwordForm.new || '';
-        return {
-            length: value.length >= 12,
-            case: /[a-z]/.test(value) && /[A-Z]/.test(value),
-            number: /\d/.test(value),
-            symbol: /[^A-Za-z0-9]/.test(value),
-        };
-    });
-
-    const passwordScore = computed(() => {
-        const checks = passwordChecks.value;
-        let score = 0;
-        if (checks.length) score += 1;
-        if (checks.case) score += 1;
-        if (checks.number) score += 1;
-        if (checks.symbol) score += 1;
-        return score;
-    });
+    const passwordChecks = computed(() => PasswordRules.check(passwordForm.new));
 
     const passwordStrength = computed(() => {
-        const score = passwordScore.value;
+        const score = PasswordRules.strength(passwordForm.new);
         const labelMap = {
             0: t('password_strength_0') || 'Too weak',
             1: t('password_strength_1') || 'Weak',
@@ -61,7 +43,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
 
     const passwordInvalid = computed(() => {
         if (!passwordForm.current) return true;
-        if (!passwordChecks.value.length) return true;
+        if (!PasswordRules.isValid(passwordForm.new)) return true;
         if (passwordMismatch.value) return true;
         return false;
     });
@@ -218,5 +200,5 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
         setup.recoveryCodes = [];
         setup.step = 0;
     };
-    return { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordScore, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes };
+    return { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes };
 }

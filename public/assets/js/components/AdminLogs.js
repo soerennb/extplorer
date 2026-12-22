@@ -1,4 +1,5 @@
 const AdminLogs = {
+    mixins: [AdminShared],
     template: `
     <div>
         <div class="border rounded p-2 mb-2 bg-body-tertiary admin-log-filters">
@@ -105,23 +106,6 @@ const AdminLogs = {
         }
     },
     methods: {
-        t(key, fallback = '', params = {}) {
-            const value = i18n.t(key, params);
-            if (value === key) {
-                if (fallback && Object.keys(params).length) {
-                    return this.interpolate(fallback, params);
-                }
-                return fallback || key;
-            }
-            return value;
-        },
-        interpolate(template, params) {
-            let str = template;
-            Object.keys(params).forEach((k) => {
-                str = str.replace(`{${k}}`, params[k]);
-            });
-            return str;
-        },
         async loadLogs() {
             this.isLoadingLogs = true;
             this.error = null;
@@ -236,18 +220,6 @@ const AdminLogs = {
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
             this.toastSuccess(this.t('admin_logs_export_started', 'Export started.'));
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
         },
         formatDate(timestamp) {
             return i18n.formatDate(timestamp);

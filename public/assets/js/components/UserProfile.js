@@ -201,9 +201,8 @@ const UserProfile = {
 
                                 <ul v-if="passwordForm.new.length > 0" class="profile-password-hints mt-2 mb-0">
                                     <li :class="passwordChecks.length ? 'text-success' : 'text-muted'">{{ t('password_rule_length') || 'At least 12 characters' }}</li>
-                                    <li :class="passwordChecks.case ? 'text-success' : 'text-muted'">{{ t('password_rule_case') || 'Uppercase and lowercase letters' }}</li>
-                                    <li :class="passwordChecks.number ? 'text-success' : 'text-muted'">{{ t('password_rule_number') || 'At least one number' }}</li>
-                                    <li :class="passwordChecks.symbol ? 'text-success' : 'text-muted'">{{ t('password_rule_symbol') || 'At least one symbol' }}</li>
+                                    <li :class="passwordChecks.nonWhitespace ? 'text-success' : 'text-muted'">{{ t('admin_users_password_rule_non_whitespace') }}</li>
+                                    <li :class="passwordChecks.maxBytes ? 'text-success' : 'text-muted'">{{ t('admin_users_password_rule_max') }}</li>
                                 </ul>
                             </div>
                         </div>
@@ -721,7 +720,7 @@ const UserProfile = {
 
         const { mounts, mountsLoading, mountSaving, mountTesting, mountRemovingId, mountMode, editingMountId, mountMessage, mountTestResult, mountErrors, mountForm, clearMountErrors, resetMountMessages, resetMountForm, setMountMessage, loadMounts, validateMountForm, canSubmitMount, canTestMount, startEditMount, cancelEditMount, saveMount, testMount, removeMount, mountSummary, mountTypeLabel } = useProfileMounts(t);
         const { webDavCredentials, webDavLabel, webDavSecret, webDavLoading, webDavMessage, loadWebDavCredentials, createWebDavCredential, deleteWebDavCredential, copyWebDavSecret, formatCredentialDate } = useProfileWebDav(t, copyText);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordScore, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText);
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText);
 
         const open = async (tab = null) => {
             lastActiveElement = document.activeElement;
