@@ -21,7 +21,7 @@ class InstallFilter implements FilterInterface
         $isHealthCheck = $currentPath === 'health';
 
         if ($isHealthCheck) {
-            return;
+            return null;
         }
 
         if (!is_writable(config('Storage')->root)) {
@@ -62,10 +62,12 @@ class InstallFilter implements FilterInterface
         if ($status !== InstallStateService::STATUS_INSTALLED && !$isInstallPage) {
             return redirect()->to('install');
         }
+
+        return null;
     }
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
-        // Do nothing
+        return null;
     }
 }

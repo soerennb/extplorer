@@ -204,7 +204,7 @@ final class DataMigrationService
                 throw new RuntimeException("Conflicting legacy and migrated {$name} state detected.");
             }
         } else {
-            AtomicFileStore::write($target, $sourceData ?? []);
+            AtomicFileStore::write($target, $sourceData);
             AtomicFileStore::read($target);
         }
 

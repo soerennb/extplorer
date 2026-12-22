@@ -12,7 +12,7 @@ const store = Vue.reactive({
     clipboard: { items: [], mode: null },
     bookmarks: JSON.parse(localStorage.getItem('extplorer_bookmarks') || '[]'),
     recentFiles: JSON.parse(localStorage.getItem('extplorer_recent_files') || '[]'),
-    // Folder colour labels are a per-user, per-browser preference, like bookmarks.
+    // Folder colour labels are stored per account; this browser keeps a copy for the first paint.
     folderColors: (() => {
         try {
             const parsed = JSON.parse(localStorage.getItem('extplorer_folder_colors:' + (window.username || '')) || '{}');
@@ -130,7 +130,33 @@ const store = Vue.reactive({
         this.saveFolderColors();
     },
 
-    // Keep labels attached when a folder (or one of its ancestors) is renamed or moved.
+    // Direct FTP/SFTP logins have no local account, so their labels stay in this browser.
+    syncsFolderColors() {
+        return (window.connectionMode || 'local') === 'local';
+    },
+
+    async loadFolderColors() {
+        if (!this.syncsFolderColors()) return;
+        const local = Object.fromEntries(Object.entries(this.folderColors).filter(([, color]) => FOLDER_COLORS.includes(color)));
+        let result = await Api.get('profile/folder-labels');
+        if (!result.stored && Object.keys(local).length > 0) result = await Api.put('profile/folder-labels', { labels: local });
+        this.folderColors = result.labels || {};
+        this.saveFolderColors();
+    },
+
+    async updateFolderColor(path, color) {
+        const previous = this.folderColor(path);
+        this.setFolderColor(path, color);
+        if (!this.syncsFolderColors()) return;
+        try {
+            await Api.put('profile/folder-labels', { labels: { [String(path)]: color || null } });
+        } catch (error) {
+            this.setFolderColor(path, previous);
+            throw error;
+        }
+    },
+
+    // Mirrors the server, which moves the stored labels itself when a folder (or one of its ancestors) moves.
     moveFolderColors(from, to) {
         const source = String(from || '');
         const target = String(to || '');

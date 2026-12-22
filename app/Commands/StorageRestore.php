@@ -16,7 +16,7 @@ final class StorageRestore extends BaseCommand
     protected $arguments = ['source' => 'Backup .zip path'];
     protected $options = ['--force' => 'Required confirmation for restore'];
 
-    public function run(array $params)
+    public function run(array $params): int
     {
         try {
             $source = $params[0] ?? null;

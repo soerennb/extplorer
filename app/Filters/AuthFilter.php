@@ -93,7 +93,7 @@ class AuthFilter implements FilterInterface
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
-        // Do nothing here
+        return null;
     }
 
     private function touchLastActivity(): void

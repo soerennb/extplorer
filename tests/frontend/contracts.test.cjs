@@ -62,6 +62,31 @@ test('folder colour labels follow renames and moves, including subfolders', () =
     assert.equal(store.folderColor('Archive/Projects'), '');
 });
 
+test('folder colours move to the account once and a failed change is reverted', async () => {
+    const saved = { 'extplorer_folder_colors:alice': JSON.stringify({ 'Home/A': 'teal', 'Home/B': 'bogus' }) };
+    const localStorage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; }, removeItem() {} };
+    const sent = [];
+    let server = { stored: false, labels: {} };
+    let offline = false;
+    const Api = { get: async () => server, put: async (_, payload) => {
+        if (offline) throw new Error('offline');
+        sent.push(JSON.parse(JSON.stringify(payload)));
+        return server = { stored: true, labels: { ...payload.labels } };
+    } };
+    const window = { innerWidth: 1280, username: 'alice', connectionMode: 'local', addEventListener() {} };
+    const store = load('store.js', 'store', { localStorage, window, Api });
+    await store.loadFolderColors();
+    assert.deepEqual(sent, [{ labels: { 'Home/A': 'teal' } }]);
+    server = { stored: true, labels: { 'Home/C': 'red' } };
+    await store.loadFolderColors();
+    assert.equal(sent.length, 1);
+    assert.equal(store.folderColor('Home/A'), '');
+    assert.equal(store.folderColor('Home/C'), 'red');
+    offline = true;
+    await assert.rejects(store.updateFolderColor('Home/C', 'pink'), /offline/);
+    assert.equal(store.folderColor('Home/C'), 'red');
+});
+
 test('navigation after search discards the stale search result', async () => {
     const pending = [];
     const store = load('store.js', 'store', { Api: { get: () => new Promise((resolve) => pending.push(resolve)) } });

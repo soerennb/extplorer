@@ -1,3 +1,6 @@
+<?php
+/** @var array{php:array{current:string,status:bool},writable:array{status:bool},extensions:array<string,bool>} $checks */
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

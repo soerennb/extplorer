@@ -122,7 +122,7 @@ class TransferController extends BaseController
             $view['is_expired'] = $expired;
             $view['expires_in'] = $expiresAt > 0 ? max(0, $expiresAt - $now) : null;
             return $view;
-        }, array_values($transfers));
+        }, $transfers);
 
         return $this->respond($items);
     }

@@ -25,10 +25,10 @@
       "version": "4.9.1",
       "source": "https://registry.npmjs.org/remixicon/-/remixicon-4.9.1.tgz",
       "integrity": "sha512-36gLSoujkabnCFZFDyP17VNh9piuBA/rsXUb4auSJWLGsHVXtmxLj/EM5FjaEAGnk8oIAj1Azob/DZ2N+90lAQ==",
-      "notes": "The CSS keeps the upstream icon rules but narrows @font-face to the shipped WOFF2 font and local path.",
+      "notes": "Reduced by scripts/build-icon-font.js (npm run build:icons) to the icons the application uses; @font-face names only the shipped WOFF2 font.",
       "files": {
-        "public/assets/css/remixicon.css": "cbf49f56eaaf3c08047070c2558255fa826e12beea6482a0f6d7e755eb5d1bba",
-        "public/assets/fonts/remixicon.woff2": "e92dc38bfb1d15dbb9d9ca9e645754f68e7c5b224e33c45a17048bd0cf2407a6"
+        "public/assets/css/remixicon.css": "1b6ed03df80faa46de5a139131c001911e2111edaf705fc7c84237e5aafe9536",
+        "public/assets/fonts/remixicon.woff2": "01d344c0c031b79d2b0eb9c3eaec6600ae8bf6332512e3fe1417e7a629cb0fe8"
       }
     },
     {

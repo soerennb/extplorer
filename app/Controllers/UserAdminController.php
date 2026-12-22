@@ -407,6 +407,8 @@ class UserAdminController extends BaseController
 
         try {
             if ($this->userModel->deleteUser($username, (string)session('username'))) {
+                // A later account with the same name must not inherit the labels.
+                (new \App\Services\FolderLabelService())->deleteUser($username);
                 (new AuthenticationService($this->userModel))->revokeUserTokens($username);
                 (new WebDavCredentialService())->revokeUser($username);
                 LogService::log('Delete User', $username);

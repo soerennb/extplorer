@@ -470,7 +470,7 @@ final class UploadQuarantineService
         $result = [];
         foreach ($allowed as $key) {
             if (array_key_exists($key, $metadata)) {
-                $result[$key] = is_scalar($metadata[$key]) || $metadata[$key] === null ? $metadata[$key] : (string)$metadata[$key];
+                $result[$key] = $metadata[$key];
             }
         }
         return $result;

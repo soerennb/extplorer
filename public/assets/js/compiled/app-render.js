@@ -612,7 +612,7 @@ const _hoisted_393 = ["onClick"]
 const _hoisted_394 = ["onClick"]
 const _hoisted_395 = ["onClick"]
 const _hoisted_396 = {
-  key: 2,
+  key: 8,
   class: "dropdown-menu show context-menu"
 }
 const _hoisted_397 = ["onClick"]
@@ -642,15 +642,9 @@ const _hoisted_416 = ["onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { createCommentVNode: _createCommentVNode, createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, renderList: _renderList, Fragment: _Fragment, openBlock: _openBlock, createElementBlock: _createElementBlock, normalizeClass: _normalizeClass, vModelText: _vModelText, withKeys: _withKeys, withDirectives: _withDirectives, createTextVNode: _createTextVNode, withModifiers: _withModifiers, vShow: _vShow, resolveComponent: _resolveComponent, createVNode: _createVNode, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { createCommentVNode: _createCommentVNode, createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, renderList: _renderList, Fragment: _Fragment, openBlock: _openBlock, createElementBlock: _createElementBlock, normalizeClass: _normalizeClass, vModelText: _vModelText, withKeys: _withKeys, withDirectives: _withDirectives, createTextVNode: _createTextVNode, withModifiers: _withModifiers, vShow: _vShow, resolveComponent: _resolveComponent, createVNode: _createVNode, vModelCheckbox: _vModelCheckbox, resolveDynamicComponent: _resolveDynamicComponent, createBlock: _createBlock } = _Vue
 
     const _component_file_tree = _resolveComponent("file-tree")
-    const _component_user_profile = _resolveComponent("user-profile")
-    const _component_share_modal = _resolveComponent("share-modal")
-    const _component_shared_links_modal = _resolveComponent("shared-links-modal")
-    const _component_upload_modal = _resolveComponent("upload-modal")
-    const _component_file_history_modal = _resolveComponent("file-history-modal")
-    const _component_transfer_modal = _resolveComponent("transfer-modal")
 
     return (_openBlock(), _createElementBlock(_Fragment, null, [
       _createCommentVNode(" Navbar "),
@@ -2911,23 +2905,49 @@ return function render(_ctx, _cache) {
         ])
       ]),
       _createCommentVNode(" Components "),
-      _createVNode(_component_user_profile, { ref: "userProfile" }, null, 512 /* NEED_PATCH */),
-      _createVNode(_component_share_modal, {
-        ref: "shareModal",
-        "transfer-available": transferAvailable,
-        onTransfer: openTransferWithFile
-      }, null, 8 /* PROPS */, ["transfer-available", "onTransfer"]),
-      _createVNode(_component_shared_links_modal, {
-        ref: "sharedLinksModal",
-        onEditShare: openShareFromRecord
-      }, null, 8 /* PROPS */, ["onEditShare"]),
-      _createVNode(_component_upload_modal, { ref: "uploadModal" }, null, 512 /* NEED_PATCH */),
-      _createVNode(_component_file_history_modal, { ref: "fileHistoryModal" }, null, 512 /* NEED_PATCH */),
-      _createVNode(_component_transfer_modal, { ref: "transferModal" }, null, 512 /* NEED_PATCH */),
+      (dialogComponents.userProfile)
+        ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.userProfile), {
+            key: 1,
+            ref: "userProfile"
+          }, null, 512 /* NEED_PATCH */))
+        : _createCommentVNode("v-if", true),
+      (dialogComponents.shareModal)
+        ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.shareModal), {
+            key: 2,
+            ref: "shareModal",
+            "transfer-available": transferAvailable,
+            onTransfer: openTransferWithFile
+          }, null, 40 /* PROPS, NEED_HYDRATION */, ["transfer-available", "onTransfer"]))
+        : _createCommentVNode("v-if", true),
+      (dialogComponents.sharedLinksModal)
+        ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.sharedLinksModal), {
+            key: 3,
+            ref: "sharedLinksModal",
+            onEditShare: openShareFromRecord
+          }, null, 40 /* PROPS, NEED_HYDRATION */, ["onEditShare"]))
+        : _createCommentVNode("v-if", true),
+      (dialogComponents.uploadModal)
+        ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.uploadModal), {
+            key: 4,
+            ref: "uploadModal"
+          }, null, 512 /* NEED_PATCH */))
+        : _createCommentVNode("v-if", true),
+      (dialogComponents.fileHistoryModal)
+        ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.fileHistoryModal), {
+            key: 5,
+            ref: "fileHistoryModal"
+          }, null, 512 /* NEED_PATCH */))
+        : _createCommentVNode("v-if", true),
+      (dialogComponents.transferModal)
+        ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.transferModal), {
+            key: 6,
+            ref: "transferModal"
+          }, null, 512 /* NEED_PATCH */))
+        : _createCommentVNode("v-if", true),
       _createCommentVNode(" Mobile action sheet "),
       mobileActionsOpen
         ? (_openBlock(), _createElementBlock("div", {
-            key: 1,
+            key: 7,
             class: "mobile-actions-backdrop d-sm-none",
             onClick: _withModifiers(closeMobileActions, ["self"])
           }, [

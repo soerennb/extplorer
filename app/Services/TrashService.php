@@ -7,7 +7,6 @@ use Exception;
 class TrashService
 {
     private string $trashRoot;
-    private string $username;
     private object $storage;
 
     public function __construct(string $username)
@@ -15,7 +14,6 @@ class TrashService
         if (preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9._-]{2,63}\z/', trim($username)) !== 1) {
             throw new Exception('Invalid trash owner.');
         }
-        $this->username = $username;
         $this->storage = config('Storage');
         // Trash root per user: writable/trash/{username}
         $this->trashRoot = $this->storage->trash . DIRECTORY_SEPARATOR . $username;

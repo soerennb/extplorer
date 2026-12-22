@@ -1,3 +1,6 @@
+<?php
+/** @var string $hash */
+?>
 <?php $pageLocale = is_string($locale ?? null) && $locale !== '' ? $locale : 'en'; ?>
 <!DOCTYPE html>
 <html lang="<?= esc($pageLocale) ?>">
@@ -76,7 +79,7 @@
 
             <form action="<?= site_url('s/' . $hash . '/auth') ?>" method="post">
                 <?= csrf_field() ?>
-                <input type="hidden" name="username" autocomplete="username" value="<?= esc($hash ?? '') ?>">
+                <input type="hidden" name="username" autocomplete="username" value="<?= esc($hash) ?>">
                 <div class="mb-3 text-start">
                     <label class="form-label" for="sharedPasswordInput"><?= esc($st('password', 'Password')) ?></label>
                     <input

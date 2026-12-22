@@ -17,7 +17,7 @@ final class StorageCheck extends BaseCommand
     protected $name = 'storage:check';
     protected $description = 'Verifies configured persistent, session and cache backends.';
 
-    public function run(array $params)
+    public function run(array $params): int
     {
         try {
             $storage = config('Storage');

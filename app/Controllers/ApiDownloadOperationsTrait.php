@@ -113,7 +113,7 @@ trait ApiDownloadOperationsTrait
                 return $this->fail('Image is too large to generate a thumbnail.', 413);
             }
             $dimensions = @getimagesize($fullPath);
-            if (!is_array($dimensions) || ((int)($dimensions[0] ?? 0) * (int)($dimensions[1] ?? 0)) > $policy->maxImagePixels()) {
+            if (!is_array($dimensions) || ($dimensions[0] * $dimensions[1]) > $policy->maxImagePixels()) {
                 return $this->fail('Image dimensions exceed the configured safety limit.', 413);
             }
 
