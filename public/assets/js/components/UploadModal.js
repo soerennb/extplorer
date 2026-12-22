@@ -286,6 +286,8 @@ const UploadModal = {
         });
         const startUpload = () => {
             files.value.filter((f) => f.valid && ['error', 'canceled'].includes(f.status)).forEach(retryFile);
+            // The button is disabled during the run. Without focus in the dialog, Escape would not close it.
+            modalEl?.querySelector('[data-testid="upload-close"]')?.focus();
             return runQueue();
         };
 
