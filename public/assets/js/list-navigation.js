@@ -20,9 +20,11 @@ function useListNavigation(files) {
         return selected && files.value.includes(selected) ? selected : null;
     });
     const isTabStop = (file, index) => (tabStop.value ? tabStop.value === file : index === 0);
+    const cutKeys = computed(() => new Set(store.clipboard.mode === 'cut' ? store.clipboard.items.map((item) => store.itemKey(item)) : []));
+    const isCut = (file) => cutKeys.value.has(store.itemKey(file));
     /** Everything a row shows. A row is drawn again only when one of these values changes. */
     const rowState = (file, index) => [
-        file, isSelected(file), isTabStop(file, index), file.isDragOver, file.is_shared, FileTypes.getIcon(file),
+        file, isSelected(file), isCut(file), isTabStop(file, index), file.isDragOver, file.is_shared, file.thumbFailed, FileTypes.getIcon(file),
         store.viewMode, store.selectionMode, store.isTrashMode, Boolean(store.searchQuery), i18n.messages
     ];
     const moveItemFocus = (event, direction) => {
@@ -38,5 +40,5 @@ function useListNavigation(files) {
         if (file) store.selectedItems = [file];
         target.focus();
     };
-    return { focusItem, isSelected, isTabStop, rowState, moveItemFocus };
+    return { focusItem, isSelected, isCut, isTabStop, rowState, moveItemFocus };
 }

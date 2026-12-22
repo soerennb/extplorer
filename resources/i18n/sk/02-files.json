@@ -204,5 +204,14 @@
     "search_scope_folder": "Iba v „{name}“",
     "sort_by": "Zoradiť podľa",
     "sort_ascending": "vzostupne",
-    "sort_descending": "zostupne"
+    "sort_descending": "zostupne",
+    "clipboard": "Schránka",
+    "clipboard_copied": "Skopírované položky: {count}",
+    "clipboard_copied_one": "Skopírovaná 1 položka",
+    "clipboard_cut": "Vystrihnuté položky: {count}",
+    "clipboard_cut_one": "Vystrihnutá 1 položka",
+    "clipboard_count": "Položky v schránke: {count}",
+    "clipboard_count_one": "1 položka v schránke",
+    "clipboard_clear": "Vyprázdniť schránku",
+    "paste_here": "Vložiť sem"
 }

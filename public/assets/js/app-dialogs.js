@@ -65,7 +65,7 @@ const AppDialogs = (() => {
             title: message,
             showConfirmButton: true,
             confirmButtonText: i18n.t('undo'),
-            timer: 6000,
+            timer: 10000,
             timerProgressBar: true
         }).then(async (result) => {
             if (!result.isConfirmed || typeof undo !== 'function') return;

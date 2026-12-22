@@ -21,6 +21,13 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- On phones and tablets a tap opens files and folders; a long press or "Select" selects them.
+- On phones the selection bar shows every action in all languages, no longer covers the details, and is followed by a bar to paste after "Copy" or "Cut". Cut entries are shown faded.
+- Long file names use several lines instead of ending in "…", also in search results on phones.
+- The page can be used with very little height, for example on a phone held sideways or at 400 % zoom.
+- In the administration on phones, forms no longer lie on top of the list.
+- After an upload with failures the number of failed files is shown first, and files above the size limit are marked before the upload.
+- "Undo" stays for ten seconds, waits while the pointer or the focus is on it, and appears at the bottom on phones.
 - The file manager and public pages no longer show the raw page template while they start.
 - Selecting files reacts faster in folders with many files.
 - Public pages report a folder that could not be loaded instead of calling it empty, and offer to try again.

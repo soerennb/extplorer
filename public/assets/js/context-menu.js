@@ -63,12 +63,16 @@ function useContextMenu(focusItem) {
 
     // A long press opens the menu on touch screens. Scrolling or a second finger cancels it.
     let press = null;
+    let lastTouch = 0;
+    /** True for the click that a finger causes. */
+    const isTap = () => Date.now() - lastTouch < 1000;
     const cancelPress = () => {
         if (press) clearTimeout(press.timer);
         press = null;
     };
     const handleTouchStart = (e, file) => {
         cancelPress();
+        lastTouch = Date.now();
         if (e.touches.length !== 1) return;
         const { clientX, clientY } = e.touches[0];
         press = { x: clientX, y: clientY, opened: false };
@@ -88,5 +92,5 @@ function useContextMenu(focusItem) {
         if (press?.opened && e.cancelable) e.preventDefault();
         cancelPress();
     };
-    return { contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress };
+    return { contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, isTap };
 }

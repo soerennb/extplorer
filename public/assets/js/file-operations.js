@@ -179,8 +179,18 @@ function useFileOperations(reload) {
         }, 1000);
     };
 
-    const copySelected = () => { if (store.selectedItems.length) { store.clipboard.items = [...store.selectedItems]; store.clipboard.mode = 'copy'; } };
-    const cutSelected = () => { if (store.selectedItems.length) { store.clipboard.items = [...store.selectedItems]; store.clipboard.mode = 'cut'; } };
+    const fillClipboard = (mode, message) => {
+        const count = store.selectedItems.length;
+        if (!count) return;
+        store.clipboard.items = [...store.selectedItems];
+        store.clipboard.mode = mode;
+        // Small screens show a bar to paste in place of the selection bar.
+        if (store.isMobile) { store.clearSelection(); store.selectionMode = false; }
+        showToast(i18n.t(count === 1 ? message + '_one' : message, { count }));
+    };
+    const copySelected = () => fillClipboard('copy', 'clipboard_copied');
+    const cutSelected = () => fillClipboard('cut', 'clipboard_cut');
+    const clearClipboard = () => { store.clipboard.items = []; store.clipboard.mode = null; };
     const paste = async () => {
         if (store.isLoading || !store.clipboard.items.length) return;
         const generation = store.navigationGeneration;
@@ -191,7 +201,7 @@ function useFileOperations(reload) {
             if (mode === 'cut') {
                 store.clipboard.items = pending;
                 if (!pending.length) store.clipboard.mode = null;
-            }
+            } else if (store.isMobile && !pending.length) clearClipboard();
         } catch (e) { showError(e); }
         finally { if (store.navigationGeneration === generation) store.isLoading = false; }
     };
@@ -300,7 +310,7 @@ function useFileOperations(reload) {
     };
 
     return {
-        selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, performUpload, resetUploadProgress, copySelected, cutSelected,
+        selectedTargetSummary, transferItems, createFolder, deleteSelected, renameSelected, performUpload, resetUploadProgress, copySelected, cutSelected, clearClipboard,
         paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected
     };
 }

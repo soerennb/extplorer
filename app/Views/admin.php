@@ -220,7 +220,7 @@
                 text-align: left !important;
                 display: flex;
                 gap: 0.75rem;
-                justify-content: space-between;
+                justify-content: flex-start;
                 align-items: flex-start;
                 white-space: normal;
                 max-width: none !important;
@@ -234,6 +234,7 @@
                 font-size: 0.75rem;
             }
             .admin-stack-table td > * { min-width: 0; }
+            .admin-stack-table > tbody > tr > * { --bs-table-bg-type: transparent !important; --bs-table-bg-state: transparent !important; }
             .admin-stack-table .badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
             .admin-stack-table .admin-stack-empty td { display: block; }
             .admin-stack-table .admin-stack-empty td::before { display: none; }
@@ -261,7 +262,7 @@
             --bs-btn-active-bg: #343a40;
             --bs-btn-active-border-color: #343a40;
         }
-        .admin-table-scroll { max-height: 55vh; }
+        @media (min-width: 768px) { .admin-table-scroll { max-height: 55vh; } }
         .admin-table-scroll .table { border-collapse: separate; border-spacing: 0; }
         .admin-log-path { max-width: 240px; }
         .admin-meta-label { width: 220px; }

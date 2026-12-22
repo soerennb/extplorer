@@ -205,7 +205,7 @@ const SharedLinksModal = {
                 title: t('share_stopped', 'Sharing stopped.'),
                 showConfirmButton: true,
                 confirmButtonText: t('undo', 'Undo'),
-                timer: 8000,
+                timer: 10000,
                 timerProgressBar: true
             });
             if (!result.isConfirmed) return;

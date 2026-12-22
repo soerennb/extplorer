@@ -204,5 +204,14 @@
     "search_scope_folder": "Only in {name}",
     "sort_by": "Sort by",
     "sort_ascending": "ascending",
-    "sort_descending": "descending"
+    "sort_descending": "descending",
+    "clipboard": "Clipboard",
+    "clipboard_copied": "{count} items copied",
+    "clipboard_copied_one": "1 item copied",
+    "clipboard_cut": "{count} items cut",
+    "clipboard_cut_one": "1 item cut",
+    "clipboard_count": "{count} items in the clipboard",
+    "clipboard_count_one": "1 item in the clipboard",
+    "clipboard_clear": "Empty the clipboard",
+    "paste_here": "Paste here"
 }

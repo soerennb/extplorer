@@ -76,6 +76,7 @@ function useFileEditor(reload) {
             if (!aceEditor) {
                 aceEditor = ace.edit("aceEditor");
                 applyEditorTheme();
+                if (store.isMobile) aceEditor.setFontSize(14);
                 aceEditor.session.on('change', () => { if (!editorSuppressChange) editorDirty.value = aceEditor.getValue() !== editorLoadedValue; });
                 applyEditorAccessibility(editorFile.value?.name);
             }

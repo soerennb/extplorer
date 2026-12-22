@@ -19,7 +19,7 @@ function loadApp({ permissions = ['*'] } = {}) {
         window, baseUrl: window.baseUrl, console, setTimeout, clearTimeout, URL, URLSearchParams, navigator: { platform: 'Linux' },
         document: { title: '', getElementById: () => element, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { getAttribute: () => 'light', setAttribute() {} } },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-        fetch: async () => ({ ok: true, json: async () => ({}) }), bootstrap: {}, Swal: { fire: async () => ({}) }
+        fetch: async () => ({ ok: true, json: async () => ({}) }), bootstrap: { Offcanvas: { getInstance: () => null } }, Swal: { fire: async () => ({}) }
     });
     const view = fs.readFileSync('app/Views/app.php', 'utf8');
     const own = [...view.matchAll(/assets\/js\/([\w./-]+\.js)\?v/g)].map((match) => match[1])
@@ -261,4 +261,30 @@ test('the pages do not send the uncompiled templates', () => {
         assert.doesNotMatch(source, /view\('(app|shared)_template'\)/);
         assert.doesNotMatch(source, /\{\{/);
     }
+});
+
+test('a tap opens an entry, a click selects it, and a double tap opens only once', async () => {
+    const { bindings, store } = loadApp();
+    const opened = [];
+    store.loadPath = async (path) => { opened.push(path); };
+    store.selectedItems = [];
+    const folder = file('photos', { type: 'dir' });
+    const click = { type: 'click' };
+    bindings.handleItemClick(click, folder);
+    assert.deepEqual(opened, []);
+    assert.equal(store.selectedItems.length, 1);
+
+    store.selectedItems = [];
+    bindings.handleTouchStart({ touches: [{ clientX: 1, clientY: 1 }] }, folder);
+    bindings.cancelPress();
+    bindings.handleItemClick(click, folder);
+    bindings.handleItemClick(click, folder);
+    bindings.handleItemDoubleClick(folder);
+    assert.deepEqual(opened, ['Home/photos']);
+    assert.equal(store.selectedItems.length, 0);
+
+    store.selectionMode = true;
+    bindings.handleItemClick(click, folder);
+    assert.equal(store.selectedItems.length, 1);
+    assert.equal(opened.length, 1);
 });

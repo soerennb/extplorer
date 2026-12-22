@@ -204,5 +204,14 @@
     "search_scope_folder": "Nur in „{name}“",
     "sort_by": "Sortieren nach",
     "sort_ascending": "aufsteigend",
-    "sort_descending": "absteigend"
+    "sort_descending": "absteigend",
+    "clipboard": "Zwischenablage",
+    "clipboard_copied": "{count} Elemente kopiert",
+    "clipboard_copied_one": "1 Element kopiert",
+    "clipboard_cut": "{count} Elemente ausgeschnitten",
+    "clipboard_cut_one": "1 Element ausgeschnitten",
+    "clipboard_count": "{count} Elemente in der Zwischenablage",
+    "clipboard_count_one": "1 Element in der Zwischenablage",
+    "clipboard_clear": "Zwischenablage leeren",
+    "paste_here": "Hier einfügen"
 }

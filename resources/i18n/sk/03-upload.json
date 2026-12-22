@@ -5,7 +5,6 @@
     "drag_drop_desc": "Presuňte súbory sem alebo kliknite pre prehliadanie",
     "ready": "Pripravené",
     "blocked": "Blokované",
-    "blocked_files_msg": "Niektoré súbory majú blokované prípony a budú preskočené.",
     "upload_browse_files": "Vybrať súbory",
     "upload_browse_folder": "Vybrať priečinok",
     "upload_drop_active": "Pustením pridáte súbory do poradia",
@@ -45,5 +44,7 @@
     "upload_max_size_unlimited": "Nie je nastavený limit veľkosti",
     "upload_php_limit_warning": "Limit servera ({php}) je nižší ako nastavený limit ({configured}). Väčšie súbory zlyhajú.",
     "upload_exceeds_limit": "Súbor prekračuje maximálnu veľkosť {size}.",
-    "upload_limit_contact_admin": "Ak potrebujete nahrať väčšie súbory, kontaktujte správcu."
+    "upload_limit_contact_admin": "Ak potrebujete nahrať väčšie súbory, kontaktujte správcu.",
+    "upload_summary": "Nahrané: {done}, neúspešné: {failed}",
+    "upload_blocked_notice": "Súbory označené ako blokované sa nenahrajú."
 }

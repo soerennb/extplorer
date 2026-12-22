@@ -139,6 +139,9 @@
         .progress-w-95 { width: 95%; }
         .progress-w-100 { width: 100%; }
 
+        @media (hover: none) and (pointer: coarse) {
+            .shared-dropzone-title, .shared-dropzone-subtitle, .shared-upload-panel-note { display: none; }
+        }
         @media (max-width: 767.98px) {
             .shared-container { max-width: 100%; min-height: 100vh; box-shadow: none; }
             .shared-header { flex-direction: column; align-items: stretch; }

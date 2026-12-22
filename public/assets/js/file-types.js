@@ -58,7 +58,7 @@ const FileTypes = (() => {
         return i18nText('trash_expires_in', 'Expires in {days} days', { days: remaining });
     };
 
-    const isImage = (f) => supports(f, 'thumbnail') && f.type !== 'dir' && ['jpg','jpeg','png','gif','webp','svg'].includes(f.extension?.toLowerCase());
+    const isImage = (f) => supports(f, 'thumbnail') && !f.thumbFailed && f.type !== 'dir' && ['jpg','jpeg','png','gif','webp','svg'].includes(f.extension?.toLowerCase());
     const isArchive = (f) => f.type !== 'dir' && ['zip','tar','gz'].includes(f.extension?.toLowerCase());
     const getThumbUrl = (f) => (window.routeBaseUrl || window.baseUrl) + 'api/thumb?path=' + encodeURIComponent(f.path);
     // Empty for zero: folders carry no size of their own.

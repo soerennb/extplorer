@@ -7,7 +7,10 @@ const UploadModal = {
                     <h2 class="h5 modal-title" id="uploadModalTitle"><i class="ri-upload-cloud-2-line me-2"></i> {{ t('upload_files', 'Upload Files') }}</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" ref="body">
+                    <div v-if="hasRun && !uploading && failedCount > 0" class="alert alert-danger small" role="alert" data-testid="upload-summary">
+                        {{ t('upload_summary', '{done} uploaded, {failed} failed', { done: completedCount, failed: failedCount }) }}
+                    </div>
                     <div class="upload-dropzone p-4 border border-2 border-dashed rounded text-center mb-3 bg-light"
                          @dragover.prevent="dragOver = true"
                          @dragleave.prevent="dragOver = false"
@@ -16,9 +19,9 @@ const UploadModal = {
                         <input id="uploadFileInput" name="upload_files" type="file" ref="fileInput" multiple hidden @change="handleFileSelect" :aria-label="t('upload_browse_files', 'Browse files')">
                         <input id="uploadFolderInput" name="upload_folder_files" type="file" ref="folderInput" multiple webkitdirectory hidden @change="handleFileSelect" :aria-label="t('upload_browse_folder', 'Browse folder')">
 
-                        <i class="ri-upload-2-line fs-1 text-muted"></i>
-                        <div class="fw-semibold">{{ dragOver ? t('upload_drop_active', 'Drop files to queue them') : t('drag_drop_desc', 'Drag files here or click to browse') }}</div>
-                        <div class="text-muted small mt-1">{{ t('upload_folder_hint', 'Folder uploads keep their folder structure when supported by the browser.') }}</div>
+                        <i class="ri-upload-2-line fs-1 text-muted upload-drop-hint" aria-hidden="true"></i>
+                        <div class="fw-semibold upload-drop-hint">{{ dragOver ? t('upload_drop_active', 'Drop files to queue them') : t('drag_drop_desc', 'Drag files here or click to browse') }}</div>
+                        <div class="text-muted small mt-1 upload-drop-hint">{{ t('upload_folder_hint', 'Folder uploads keep their folder structure when supported by the browser.') }}</div>
                         <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
                             <button type="button" class="btn btn-sm btn-outline-primary" @click="triggerPicker" :disabled="!canUploadHere">
                                 <i class="ri-file-add-line me-1" aria-hidden="true"></i>{{ t('upload_browse_files', 'Browse files') }}
@@ -65,9 +68,9 @@ const UploadModal = {
                         <div class="spinner-border spinner-border-sm me-1"></div> {{ t('upload_checking_permissions', 'Checking permissions...') }}
                     </div>
 
-                    <div v-if="canUploadHere && hasBlockedFiles" class="alert alert-warning small d-flex align-items-center">
+                    <div v-if="canUploadHere && hasBlockedFiles && !hasRun" class="alert alert-warning small d-flex align-items-center">
                         <i class="ri-alert-line fs-5 me-2" aria-hidden="true"></i>
-                        <div>{{ t('blocked_files_msg', 'Some files have blocked extensions and will be skipped.') }}</div>
+                        <div>{{ t('upload_blocked_notice', 'Files marked as blocked are not uploaded.') }}</div>
                     </div>
 
                     <div v-if="canUploadHere && files.length === 0" class="text-center text-muted py-4 border rounded bg-light-subtle">
@@ -132,6 +135,8 @@ const UploadModal = {
         const fileInput = ref(null);
         const folderInput = ref(null);
         const uploading = ref(false);
+        const hasRun = ref(false);
+        const body = ref(null);
         const configLoading = ref(false);
         const conflictMode = ref('ask');
         const config = reactive({ allowed: [], blocked: [], system: [], uploadMaxFileMb: 0, phpUploadMax: '' });
@@ -163,10 +168,14 @@ const UploadModal = {
             return true;
         };
 
+        const tooLarge = (file) => effectiveMaxBytes.value > 0 && file.size > effectiveMaxBytes.value
+            && t('upload_exceeds_limit', 'File exceeds the maximum upload size of {size}.', { size: formatSize(effectiveMaxBytes.value) });
+
         const addFiles = (fileList) => {
+            hasRun.value = false;
             for (const file of Array.from(fileList)) {
                 const relativePath = file.webkitRelativePath || '';
-                const check = isAllowed(file.name);
+                const check = tooLarge(file) || isAllowed(file.name);
                 files.value.push({
                     id: nextId++,
                     file,
@@ -225,10 +234,12 @@ const UploadModal = {
 
         const uploadableCount = computed(() => files.value.filter(f => f.valid && ['pending', 'error', 'canceled'].includes(f.status)).length);
         const completedCount = computed(() => files.value.filter(f => ['done', 'skipped', 'pending_scan'].includes(f.status)).length);
+        const isFailed = (item) => ['error', 'canceled', 'blocked'].includes(item.status);
+        const failedCount = computed(() => files.value.filter(isFailed).length);
         const hasBlockedFiles = computed(() => files.value.some(f => f.status === 'blocked'));
         const canUploadHere = computed(() => Boolean(store.cwd && store.cwd !== '/' && store.capabilities?.upload !== false));
-        const totalBytes = computed(() => files.value.filter(f => f.valid).reduce((sum, item) => sum + item.file.size, 0));
-        const totalUploadedBytes = computed(() => files.value.filter(f => f.valid).reduce((sum, item) => {
+        const totalBytes = computed(() => files.value.filter(f => !isFailed(f)).reduce((sum, item) => sum + item.file.size, 0));
+        const totalUploadedBytes = computed(() => files.value.filter(f => !isFailed(f)).reduce((sum, item) => {
             if (['done', 'skipped', 'pending_scan'].includes(item.status)) return sum + item.file.size;
             return sum + Math.round(item.file.size * (item.progress / 100));
         }, 0));
@@ -269,9 +280,9 @@ const UploadModal = {
 
             const resolveConflict = AppDialogs.conflictHandler();
             for (const item of pending) {
-                if (effectiveMaxBytes.value > 0 && item.file.size > effectiveMaxBytes.value) {
+                if (tooLarge(item.file)) {
                     item.status = 'error';
-                    item.errorMessage = t('upload_exceeds_limit', 'File exceeds the maximum upload size of {size}.', { size: formatSize(effectiveMaxBytes.value) });
+                    item.errorMessage = tooLarge(item.file);
                     continue;
                 }
                 item.status = 'uploading';
@@ -303,13 +314,18 @@ const UploadModal = {
             }
 
             uploading.value = false;
+            hasRun.value = true;
+            if (failedCount.value > 0) {
+                files.value = [...files.value.filter(isFailed), ...files.value.filter((item) => !isFailed(item))];
+                body.value?.scrollTo({ top: 0 });
+            }
             if (typeof store.reload === 'function') {
                 await store.reload();
             } else {
                 await store.loadPath(store.cwd);
                 store.refreshTree();
             }
-            if (files.value.length > 0 && files.value.every(f => ['done', 'skipped', 'pending_scan', 'blocked'].includes(f.status))) {
+            if (files.value.length > 0 && completedCount.value === files.value.length) {
                 Swal.fire({
                     toast: true,
                     position: 'top-end',
@@ -324,6 +340,7 @@ const UploadModal = {
 
         const open = () => {
             files.value = [];
+            hasRun.value = false;
             conflictMode.value = 'ask';
             loadConfig();
             if (!modalEl) modalEl = document.getElementById('uploadModal');
@@ -382,7 +399,7 @@ const UploadModal = {
         return {
             store,
             dragOver, files, fileInput, folderInput, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
-            completedCount, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
+            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, handleDrop, handleFileSelect, triggerPicker,
             triggerFolderPicker, removeFile, cancelFile, retryFile, clearFinished, startUpload, open,
             getFileIcon, formatSize, progressClass, statusLabel, statusBadgeClass, t,
             maxSizeLabel, serverLimitConstrains

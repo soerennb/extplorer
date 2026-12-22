@@ -52,9 +52,9 @@
                     </div>
                 </div>
 
-                <div class="d-flex gap-2 navbar-nav-tools">
-                    <button class="btn btn-outline-light btn-sm btn-icon-label d-none d-sm-inline-flex" @click="goUp" :disabled="store.isLoading || !store.cwd" data-testid="go-up">
-                        <i class="ri-arrow-up-line" aria-hidden="true"></i><span>{{ t('up') }}</span>
+                <div class="d-flex align-items-center gap-2 navbar-nav-tools">
+                    <button class="btn btn-outline-light btn-sm btn-icon-label d-none d-sm-inline-flex" @click="goUp" :disabled="store.isLoading || !store.cwd" :aria-label="t('up')" :title="t('up')" data-testid="go-up">
+                        <i class="ri-arrow-up-line" aria-hidden="true"></i><span class="d-none d-lg-inline">{{ t('up') }}</span>
                     </button>
                     <button v-if="!store.isTrashMode" class="btn btn-outline-light btn-sm d-inline-flex d-sm-none align-items-center" type="button" @click="openMobileSearch" :aria-label="t('search_files') || 'Search files'" :title="t('search_files') || 'Search files'">
                         <i class="ri-search-line" aria-hidden="true"></i>
@@ -275,7 +275,7 @@
                     </ul>
                 </div>
                 <button type="button" class="btn btn-outline-secondary btn-sm btn-icon-label d-sm-none" @click="openMobileActions" data-testid="toolbar-more-actions-mobile" :aria-label="t('more_actions') || 'More actions'">
-                    <i class="ri-more-2-fill" aria-hidden="true"></i><span>{{ t('more_actions') || 'More' }}</span>
+                    <i class="ri-more-2-fill" aria-hidden="true"></i>
                 </button>
             </template>
             <template v-else>
@@ -527,7 +527,7 @@
                              :aria-selected="isSelected(file) ? 'true' : 'false'"
                              :data-file-name="file.name"
                              :data-file-path="file.path || file.originalPath"
-                             :class="{'selected': isSelected(file), 'drag-over': file.isDragOver}"
+                             :class="{'selected': isSelected(file), 'is-cut': isCut(file), 'drag-over': file.isDragOver}"
                              draggable="true"
                              @dragstart="onDragStart($event, file)"
                              @dragend="onDragEnd"
@@ -539,7 +539,7 @@
                              @touchmove.passive="handleTouchMove"
                              @touchend="handleTouchEnd"
                              @touchcancel="cancelPress"
-                             @dblclick.stop="open(file)"
+                             @dblclick.stop="handleItemDoubleClick(file)"
                              @contextmenu.prevent.stop="showContextMenu($event, file)"
                              @keydown.enter.stop.prevent="open(file)"
                              @keydown.space.stop.prevent="handleItemClick($event, file)"
@@ -557,7 +557,8 @@
                                      height="96"
                                      loading="lazy"
                                      decoding="async"
-                                     draggable="false">
+                                     draggable="false"
+                                     @error="file.thumbFailed = true">
                                 <i v-else :class="getIcon(file)" aria-hidden="true"></i>
                                 <span v-if="store.selectionMode" class="file-select-mark" aria-hidden="true">
                                     <i :class="isSelected(file) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'"></i>
@@ -576,9 +577,9 @@
                                 <div v-if="store.viewMode === 'list' && !store.isTrashMode" class="file-meta-line d-md-none tabular-nums">{{ mobileMetaLine(file) }}</div>
                                 <div v-if="store.searchQuery && file.path" class="file-result-path text-muted text-truncate" :title="'/' + file.path">/{{ file.path }}</div>
                                 <div v-if="store.isTrashMode" class="trash-item-meta small text-muted">
-                                    <span class="text-truncate" :title="'/' + (file.originalPath || file.name)">/{{ file.originalPath || file.name }}</span>
-                                    <span v-if="file.deletedAt"> · {{ formatDate(file.deletedAt) }}</span>
-                                    <span> · {{ trashExpiryLabel(file) }}</span>
+                                    <div class="fw-semibold">{{ trashExpiryLabel(file) }}</div>
+                                    <div class="text-truncate" :title="'/' + (file.originalPath || file.name)">/{{ file.originalPath || file.name }}</div>
+                                    <div v-if="file.deletedAt">{{ formatDate(file.deletedAt) }}</div>
                                 </div>
                                 <button v-if="store.isTrashMode && permitted('restore')" type="button" class="btn btn-link btn-sm p-0 text-success trash-restore-btn" @click.stop="restoreTrashItem(file)" :aria-label="(t('restore') || 'Restore') + ': ' + file.name" :title="t('restore') || 'Restore'">
                                     <i class="ri-restart-line me-1" aria-hidden="true"></i><span class="trash-restore-label">{{ t('restore') || 'Restore' }}</span>
@@ -614,8 +615,8 @@
                     </div>
                     <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
                         <div class="min-w-0">
-                            <div class="fw-semibold text-truncate" :title="detailsItem.name">{{ detailsItem.name }}</div>
-                            <div class="small text-muted text-truncate" :title="'/' + detailsItem.path">/{{ detailsItem.path }}</div>
+                            <div class="fw-semibold text-break">{{ detailsItem.name }}</div>
+                            <div class="small text-muted text-break">/{{ detailsItem.path }}</div>
                         </div>
                         <button v-if="!detailsItem.isBulk" class="btn btn-outline-secondary btn-sm" @click="toggleBookmark(detailsItem)" :aria-label="store.isBookmarked(detailsItem) ? t('remove_bookmark') : t('add_bookmark')" :title="store.isBookmarked(detailsItem) ? t('remove_bookmark') : t('add_bookmark')">
                             <i :class="store.isBookmarked(detailsItem) ? 'ri-star-fill' : 'ri-star-line'" aria-hidden="true"></i>
@@ -668,7 +669,8 @@
 
         <!-- Footer: selection dock floats above the status bar, so selecting never shifts the file list -->
         <div class="app-footer">
-        <div v-if="store.selectedItems.length > 0"
+        <!-- The open details cover a small screen and offer their own actions. -->
+        <div v-if="store.selectedItems.length > 0 && !(detailsPaneOpen && store.isMobile)"
              class="selection-dock"
              role="region"
              :aria-label="t('selection_bar_label')"
@@ -736,6 +738,19 @@
             </div>
         </div>
 
+        <div v-else-if="store.isMobile && !detailsPaneOpen && !store.isTrashMode && permitted('paste') && store.clipboard.items.length > 0"
+             class="selection-dock paste-dock" role="region" :aria-label="t('clipboard')" data-testid="paste-dock">
+            <div class="selection-dock-count">
+                <span>{{ store.clipboard.items.length === 1 ? t('clipboard_count_one') : t('clipboard_count', { count: store.clipboard.items.length }) }}</span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm selection-dock-clear" @click="clearClipboard" :aria-label="t('clipboard_clear')" :title="t('clipboard_clear')">
+                <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm btn-icon-label" :disabled="!can('paste')" @click="run('paste')" data-testid="paste-here">
+                <i class="ri-clipboard-line" aria-hidden="true"></i><span>{{ t('paste_here') }}</span>
+            </button>
+        </div>
+
         <!-- Status Bar -->
         <div class="bg-body-tertiary border-top px-3 py-2 small text-muted d-flex flex-wrap align-items-center gap-2 app-statusbar">
             <div class="d-flex align-items-center me-auto app-statusbar-summary">
@@ -755,7 +770,7 @@
                         </li>
                         <li v-for="p in paginationPages" :key="p.key" class="page-item" :class="{active: p.type === 'page' && p.number === store.pagination.page, disabled: p.type === 'ellipsis'}">
                             <span v-if="p.type === 'ellipsis'" class="page-link">…</span>
-                            <button v-else type="button" class="page-link" @click="goToPage(p.number)">{{ p.number }}</button>
+                            <button v-else type="button" class="page-link" :aria-current="p.number === store.pagination.page ? 'page' : null" @click="goToPage(p.number)">{{ p.number }}</button>
                         </li>
                         <li class="page-item" :class="{disabled: store.pagination.page >= totalPages}">
                             <button type="button" class="page-link d-flex align-items-center" @click="changePage(1)" :aria-label="t('next_page') || 'Next page'">
@@ -996,7 +1011,7 @@
 
         <!-- Mobile action sheet -->
         <div v-if="mobileActionsOpen" class="mobile-actions-backdrop d-sm-none" @click.self="closeMobileActions">
-            <section class="mobile-actions-sheet" role="dialog" aria-modal="true" :aria-label="t('more_actions') || 'More actions'">
+            <section ref="mobileActionsSheet" class="mobile-actions-sheet" @keydown.tab="trapSheetFocus" role="dialog" aria-modal="true" :aria-label="t('more_actions') || 'More actions'">
                 <div class="mobile-actions-header">
                     <h2 class="h6 mb-0">{{ t('more_actions') || 'More actions' }}</h2>
                     <button type="button" class="btn-close" @click="closeMobileActions" :aria-label="t('close') || 'Close'"></button>

@@ -92,9 +92,9 @@ const app = createApp({
             return store.files;
         });
 
-        const { focusItem, isSelected, isTabStop, rowState, moveItemFocus } = useListNavigation(filteredFiles);
+        const { focusItem, isSelected, isCut, isTabStop, rowState, moveItemFocus } = useListNavigation(filteredFiles);
         const {
-            contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress
+            contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, isTap
         } = useContextMenu(focusItem);
         const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value);
 
@@ -267,7 +267,21 @@ const app = createApp({
         const toggleBookmark = (file) => {
             store.toggleBookmark(file);
         };
-        const openMobileActions = () => { mobileActionsOpen.value = true; };
+        const mobileActionsSheet = ref(null);
+        let mobileActionsOpener = null;
+        const openMobileActions = () => {
+            mobileActionsOpener = document.activeElement;
+            mobileActionsOpen.value = true;
+            Vue.nextTick(() => mobileActionsSheet.value?.querySelector('.btn-close')?.focus());
+        };
+        /** Keep the Tab key inside the open sheet. */
+        const trapSheetFocus = (event) => {
+            const controls = [...mobileActionsSheet.value.querySelectorAll('button:not([disabled]), summary, a[href]')].filter((element) => element.matches('summary') || !element.closest('details:not([open])'));
+            const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
+            if (document.activeElement !== edge) return;
+            event.preventDefault();
+            (event.shiftKey ? controls[controls.length - 1] : controls[0]).focus();
+        };
         const openSharedLinks = () => { closeMobileActions(); return withDialog('sharedLinksModal', (dialog) => dialog.open()); };
         const openShareFromRecord = (share) => {
             if (!share || !share.path) return;
@@ -290,7 +304,17 @@ const app = createApp({
             if (instance) instance.hide();
         };
 
+        let lastTapOpened = 0;
         const handleItemClick = (e, file) => {
+            // A finger opens entries, as in other phone apps. A long press or the selection mode selects them.
+            if (e.type === 'click' && isTap() && !store.selectionMode && !store.isTrashMode) {
+                hideContextMenu();
+                // The second half of a double tap must not open what appeared below the finger.
+                if (Date.now() - lastTapOpened < 500) return;
+                lastTapOpened = Date.now();
+                open(file);
+                return;
+            }
             if (e.shiftKey && store.selectedItems.length > 0) {
                 store.selectRange(store.selectedItems[store.selectedItems.length - 1], file, filteredFiles.value);
             } else if (store.selectionMode || e.ctrlKey || e.metaKey) {
@@ -300,6 +324,8 @@ const app = createApp({
             }
             hideContextMenu();
         };
+
+        const handleItemDoubleClick = (file) => { if (!isTap()) open(file); };
 
         const changePage = (d) => { const n = store.pagination.page + d; if (n > 0 && n <= totalPages.value) store.loadPath(store.cwd, n); };
         const goToPage = (n) => { if (n > 0 && n <= totalPages.value) store.loadPath(store.cwd, n); };
@@ -356,7 +382,11 @@ const app = createApp({
         };
 
         const openHelp = () => showHelpDialog(shortcutModifier);
-        const closeMobileActions = () => { mobileActionsOpen.value = false; };
+        const closeMobileActions = () => {
+            if (!mobileActionsOpen.value) return;
+            mobileActionsOpen.value = false;
+            mobileActionsOpener?.focus();
+        };
         const { toggleTrash, restoreSelected, restoreTrashItem, deletePermanent, emptyTrash } = useTrash(operations.selectedTargetSummary, closeOffcanvas);
         const { can, permitted, run } = useFileActions(canUploadHere, {
             open: () => open(store.selectedItems[0]),
@@ -511,9 +541,9 @@ const app = createApp({
             commandPaletteOpen, commandPaletteQuery, commandPaletteInput, commandPaletteSelectedIndex, filteredCommandActions, commandPaletteHiddenUnavailable, commandPaletteActiveId,
             detailsPaneOpen, detailsItem, detailsShareLabel, detailsTypeLabel, detailsPermissionsLabel, currentFolderBookmark,
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
-            mobileActionsOpen, openMobileActions, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
+            mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, isSelected, isTabStop, rowState, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, rowState, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

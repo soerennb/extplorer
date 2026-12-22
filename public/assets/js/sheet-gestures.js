@@ -12,6 +12,8 @@
 
     const sheetFor = (target) => {
         if (!phone.matches || !(target instanceof Element)) return null;
+        const actions = target.closest('.mobile-actions-header') && !target.closest('button') && target.closest('.mobile-actions-sheet');
+        if (actions) return { modal: actions, dialog: actions, instance: { hide: () => actions.querySelector('.btn-close').click() } };
         const header = target.closest('.modal-header');
         const modal = header && header.closest('.modal.show');
         if (!modal || target.closest('button, a, input, select, textarea')) return null;

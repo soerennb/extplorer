@@ -530,6 +530,82 @@
     .app-statusbar-pagesize > label { display: none; }
 }
 
+/* --- Phones and tablets ---------------------------------------------------------------- */
+.grid-view .file-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.file-item.is-cut { opacity: 0.55; }
+.pagination { --bs-pagination-active-bg: var(--ext-blue-600); --bs-pagination-active-border-color: var(--ext-blue-600); --bs-pagination-color: var(--bs-body-color); }
+@keyframes selection-dock-in-phone { from { opacity: 0; transform: translateY(1rem); } }
+
+@media (max-width: 991.98px) {
+    /* The button in the middle already shows the folder. */
+    .app-navbar .desktop-path { display: none !important; }
+    .app-navbar .container-fluid { flex-wrap: nowrap; }
+    .modal-dialog.h-90vh { height: 100vh; height: 100dvh; }
+}
+@media (pointer: coarse) {
+    .app-navbar .btn,
+    .app-toolbar .btn-sm,
+    .app-statusbar .form-select-sm { min-width: 2.75rem; min-height: 2.75rem; }
+    .app-navbar .btn { display: inline-flex; align-items: center; justify-content: center; }
+    .app-navbar .navbar-search .form-control { min-height: 2.75rem; }
+}
+/* Fingers cannot drag files into the page. */
+@media (hover: none) and (pointer: coarse) {
+    .upload-drop-hint { display: none; }
+    .upload-dropzone { padding: 0.75rem !important; }
+    .upload-dropzone > .d-flex { margin-top: 0 !important; }
+}
+@media (max-width: 767.98px) {
+    .selection-dock { animation-name: selection-dock-in-phone; }
+    /* Equal columns with the label below the icon fit every language. */
+    .selection-dock:not(.paste-dock) .selection-dock-actions {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
+    }
+    .selection-dock:not(.paste-dock) .selection-dock-actions .btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.1rem;
+        padding: 0.35rem 0.15rem;
+        font-size: 0.6875rem;
+        line-height: 1.15;
+    }
+    .selection-dock-actions .btn i { font-size: 1.15rem; }
+    .selection-dock:not(.paste-dock) .selection-dock-label { max-width: 100%; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+    /* A tap on the file already opens the editor. */
+    .selection-dock .selection-dock-edit { display: none; }
+    .app-toolbar .app-toolbar-primary { flex: 1 0 auto; }
+    .paste-dock { flex-wrap: nowrap; }
+    .paste-dock .selection-dock-count { min-width: 0; font-size: 0.8125rem; line-height: 1.25; white-space: normal; }
+    .paste-dock .btn-primary { flex: 0 0 auto; }
+    .paste-dock .btn-primary { min-height: 2.75rem; white-space: nowrap; }
+
+    /* Names that differ only at the end stay distinguishable. */
+    .file-items .file-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; }
+    .file-items .file-result-path { white-space: normal !important; overflow-wrap: anywhere; }
+
+    .app-statusbar-pagination .pagination { gap: 0.125rem !important; flex-wrap: nowrap !important; }
+    .app-statusbar-pagination .page-link { min-width: 2.75rem; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
+
+    .swal2-container.swal2-bottom { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+    body:has(.selection-dock) .swal2-container.swal2-bottom { padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+/* Very little height (phone on its side, strong zoom): the whole page scrolls instead of a small window in it. */
+@media (max-height: 480px) {
+    html, body { height: auto; min-height: 100%; overflow: auto; }
+    #app { height: auto; min-height: 100vh; }
+    .main-container, .content-area { overflow: visible; }
+    .content-area.has-selection-dock { padding-bottom: 5rem; }
+    .selection-dock { position: fixed; bottom: 0.5rem; flex-wrap: nowrap; padding: 0.3rem 0.4rem 0.3rem 0.75rem; }
+    .selection-dock .selection-dock-actions { width: auto; flex: 0 1 auto; margin-left: auto; }
+    .selection-dock .selection-dock-actions .selection-dock-label,
+    .selection-dock .selection-dock-clear-label { display: none; }
+    .preview-modal-body { min-height: 0; }
+}
+
 /* --- Reduced motion --------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
     .file-items > .file-item,

@@ -5,7 +5,6 @@
     "drag_drop_desc": "Drag files here or click to browse",
     "ready": "Ready",
     "blocked": "Blocked",
-    "blocked_files_msg": "Some files have blocked extensions and will be skipped.",
     "upload_browse_files": "Browse files",
     "upload_browse_folder": "Browse folder",
     "upload_drop_active": "Drop files to queue them",
@@ -45,5 +44,7 @@
     "upload_max_size_unlimited": "No size limit configured",
     "upload_php_limit_warning": "Server upload limit ({php}) is below the configured limit ({configured}). Larger files will fail.",
     "upload_exceeds_limit": "File exceeds the maximum upload size of {size}.",
-    "upload_limit_contact_admin": "Contact your administrator if you need to upload larger files."
+    "upload_limit_contact_admin": "Contact your administrator if you need to upload larger files.",
+    "upload_summary": "{done} uploaded, {failed} failed",
+    "upload_blocked_notice": "Files marked as blocked are not uploaded."
 }

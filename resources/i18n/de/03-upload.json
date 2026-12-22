@@ -5,7 +5,6 @@
     "drag_drop_desc": "Dateien hierher ziehen oder klicken zum Auswählen",
     "ready": "Bereit",
     "blocked": "Blockiert",
-    "blocked_files_msg": "Einige Dateien haben blockierte Endungen und werden übersprungen.",
     "upload_browse_files": "Dateien auswählen",
     "upload_browse_folder": "Ordner auswählen",
     "upload_drop_active": "Dateien ablegen, um sie einzureihen",
@@ -45,5 +44,7 @@
     "upload_max_size_unlimited": "Kein Größenlimit konfiguriert",
     "upload_php_limit_warning": "Das Server-Upload-Limit ({php}) liegt unter dem konfigurierten Limit ({configured}). Größere Dateien schlagen fehl.",
     "upload_exceeds_limit": "Die Datei überschreitet die maximale Upload-Größe von {size}.",
-    "upload_limit_contact_admin": "Wenden Sie sich an den Administrator, wenn Sie größere Dateien hochladen müssen."
+    "upload_limit_contact_admin": "Wenden Sie sich an den Administrator, wenn Sie größere Dateien hochladen müssen.",
+    "upload_summary": "{done} hochgeladen, {failed} fehlgeschlagen",
+    "upload_blocked_notice": "Als blockiert markierte Dateien werden nicht hochgeladen."
 }

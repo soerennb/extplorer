@@ -204,5 +204,14 @@
     "search_scope_folder": "Seulement dans « {name} »",
     "sort_by": "Trier par",
     "sort_ascending": "croissant",
-    "sort_descending": "décroissant"
+    "sort_descending": "décroissant",
+    "clipboard": "Presse-papiers",
+    "clipboard_copied": "{count} éléments copiés",
+    "clipboard_copied_one": "1 élément copié",
+    "clipboard_cut": "{count} éléments coupés",
+    "clipboard_cut_one": "1 élément coupé",
+    "clipboard_count": "{count} éléments dans le presse-papiers",
+    "clipboard_count_one": "1 élément dans le presse-papiers",
+    "clipboard_clear": "Vider le presse-papiers",
+    "paste_here": "Coller ici"
 }
