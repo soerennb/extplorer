@@ -5,6 +5,8 @@ namespace Tests\Unit;
 use App\Controllers\ShareController;
 use App\Models\UserModel;
 use App\Services\ShareService;
+use App\Services\VfsArchiveService;
+use App\Services\VFS\LocalAdapter;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 use Tests\Support\StorageSandbox;
@@ -83,8 +85,7 @@ final class ShareVisibilityTest extends CIUnitTestCase
     public function testFolderArchiveOmitsHiddenEntries(): void
     {
         $zipPath = config('Storage')->cache . '/visibility-test.zip';
-        $method = (new \ReflectionClass(ShareController::class))->getMethod('zipDirectory');
-        $method->invoke(new ShareController(), $this->box, $zipPath);
+        (new VfsArchiveService())->createVisibleContentsZip(new LocalAdapter($this->box), '', $zipPath, 'box');
 
         $zip = new \ZipArchive();
         $this->assertTrue($zip->open($zipPath));

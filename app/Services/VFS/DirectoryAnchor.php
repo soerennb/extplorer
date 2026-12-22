@@ -49,4 +49,80 @@ final class DirectoryAnchor
             && ($entry['mode'] & 0170000) === 0100000
             && $entry['ino'] === $opened['ino'] && $entry['dev'] === $opened['dev'];
     }
+
+    public static function name(string $fullPath): string
+    {
+        return substr($fullPath, strlen(rtrim(dirname($fullPath), DIRECTORY_SEPARATOR)) + 1);
+    }
+
+    /**
+     * Open a regular file and confirm that it belongs to its folder.
+     *
+     * @param string $fullPath Canonical path from PathPolicy::resolve()
+     * @param string $label Path to show in error messages
+     * @return resource
+     */
+    public static function open(string $fullPath, string $label, string $mode = 'rb')
+    {
+        $name = self::name($fullPath);
+        // A concurrent save may replace the file between both steps, so try again.
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $stream = @fopen($fullPath, $mode);
+            if ($stream === false) break;
+            try {
+                if (self::within(dirname($fullPath), static fn(): bool => self::holds($name, $stream))) return $stream;
+            } catch (\Throwable $error) {
+                fclose($stream);
+                throw $error;
+            }
+            fclose($stream);
+        }
+        throw new RuntimeException("Unable to open file: {$label}");
+    }
+
+    /**
+     * Write beside the target and activate the finished file with a rename.
+     *
+     * @param string $target Canonical path from PathPolicy::resolve()
+     * @param callable(resource): void $write
+     */
+    public static function replace(string $target, callable $write, int $mode = 0600): bool
+    {
+        $directory = dirname($target);
+        $name = self::name($target);
+        $temporary = '.extplorer-write-' . bin2hex(random_bytes(16));
+        // Create the file inside the anchored folder; opening by path alone could create it elsewhere.
+        $created = self::within($directory, static fn(): bool => @touch('./' . $temporary) && chmod('./' . $temporary, $mode | 0600));
+        if (!$created) throw new RuntimeException('Unable to create write staging file.');
+        $output = null;
+        $activated = false;
+        try {
+            $output = self::open($directory . DIRECTORY_SEPARATOR . $temporary, $name, 'r+b');
+            $write($output);
+            fclose($output);
+            $output = null;
+            return $activated = self::within($directory, static fn(): bool => rename('./' . $temporary, './' . $name));
+        } finally {
+            if (is_resource($output)) fclose($output);
+            if (!$activated) {
+                try { self::within($directory, static fn(): bool => @unlink('./' . $temporary)); } catch (\Throwable) {}
+            }
+        }
+    }
+
+    /** Permissions for a replacement: those of the current file, or the default for new files. */
+    public static function modeFor(string $target): int
+    {
+        $permissions = is_file($target) ? fileperms($target) : false;
+        return $permissions === false ? 0666 & ~umask() : $permissions & 0777;
+    }
+
+    /** Create a folder and its missing parents. */
+    public static function makeDirectory(string $fullPath): bool
+    {
+        $parent = dirname($fullPath);
+        if (!is_dir($parent) && !self::makeDirectory($parent)) return false;
+        $name = self::name($fullPath);
+        return self::within($parent, static fn(): bool => mkdir('./' . $name, 0755) || is_dir('./' . $name));
+    }
 }

@@ -46,8 +46,14 @@ class VersionService
         $timestamp = time();
         $backupPath = $versionDir . DIRECTORY_SEPARATOR . $timestamp . '_' . bin2hex(random_bytes(6)) . '.bak';
 
-        if (!copy($fullPath, $backupPath)) {
-            throw new Exception('Failed to create file version.');
+        $source = \App\Services\VFS\DirectoryAnchor::open($fullPath, $relativePath);
+        try {
+            if (file_put_contents($backupPath, $source) !== fstat($source)['size']) {
+                @unlink($backupPath);
+                throw new Exception('Failed to create file version.');
+            }
+        } finally {
+            fclose($source);
         }
         $this->cleanup($relativePath);
     }
@@ -112,19 +118,15 @@ class VersionService
         // Before restoring, create a version of the CURRENT state so we can undo the restore
         $this->createVersion($targetPath, $relativePath);
 
-        $temporary = tempnam(dirname($targetPath), '.extplorer-restore-');
-        if ($temporary === false) {
-            throw new Exception("Failed to create restore staging file.");
-        }
-
+        $backup = fopen($backupRealPath, 'rb');
+        if ($backup === false) throw new Exception('Failed to restore file.');
         try {
-            if (!copy($backupRealPath, $temporary) || !rename($temporary, $targetPath)) {
-                throw new Exception("Failed to restore file.");
-            }
+            $restored = \App\Services\VFS\DirectoryAnchor::replace($targetPath, static function ($output) use ($backup): void {
+                if (stream_copy_to_stream($backup, $output) !== fstat($backup)['size']) throw new Exception('Failed to restore file.');
+            });
+            if (!$restored) throw new Exception('Failed to restore file.');
         } finally {
-            if (is_file($temporary)) {
-                @unlink($temporary);
-            }
+            fclose($backup);
         }
     }
 

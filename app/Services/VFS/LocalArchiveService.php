@@ -37,69 +37,108 @@ final class LocalArchiveService
             $ext = 'tar.gz';
         }
 
-        if ($ext === 'zip') {
-            $zip = new ZipArchive();
-            if ($zip->open($fullDest, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-                throw new Exception("Cannot create zip file: $destination");
-            }
-            foreach ($sources as $source) {
-                $fullSource = $this->fs->resolvePath($source);
-                $baseName = basename($fullSource);
-                if (is_dir($fullSource)) $this->addDirToZip($zip, $fullSource, $baseName);
-                else {
-                    $this->reserveArchive(is_file($fullSource) ? (int)filesize($fullSource) : 0);
-                    if (!$zip->addFile($fullSource, $baseName)) {
-                        throw new Exception("Unable to add archive source: {$source}");
-                    }
-                }
-            }
-            return $zip->close();
-        } else if ($ext === 'tar' || $ext === 'tar.gz') {
-            if (file_exists($fullDest)) unlink($fullDest);
-            $archiveName = $ext === 'tar.gz' ? str_replace('.tar.gz', '.tar', $fullDest) : $fullDest;
-            $phar = new PharData($archiveName);
-            foreach ($sources as $source) {
-                $fullSource = $this->fs->resolvePath($source);
-                if (is_dir($fullSource)) {
-                    $this->reserveTree($fullSource);
-                    $phar->buildFromDirectory($fullSource);
-                } else {
-                    $this->reserveArchive((int)(filesize($fullSource) ?: 0));
-                    $phar->addFile($fullSource, basename($fullSource));
-                }
-            }
-            if ($ext === 'tar.gz') {
-                $phar->compress(\Phar::GZ);
-                unlink($archiveName);
-            }
-            return true;
+        if (!in_array($ext, ['zip', 'tar', 'tar.gz'], true)) {
+            throw new Exception("Unsupported archive format: $ext");
         }
-        throw new Exception("Unsupported archive format: $ext");
+
+        // The archive libraries open files by name, so sources and result stay private until the end.
+        $staging = new PrivateStaging($this->resourcePolicy);
+        $finished = $ext === 'zip' ? $this->buildZip($sources, $staging) : $this->buildTar($sources, $staging, $ext === 'tar.gz');
+        $input = @fopen($finished, 'rb');
+        if ($input === false) throw new Exception("Cannot create archive: $destination");
+        try {
+            return DirectoryAnchor::replace($fullDest, static function ($output) use ($input): void {
+                if (stream_copy_to_stream($input, $output) !== fstat($input)['size']) throw new Exception('Unable to write archive.');
+            }, DirectoryAnchor::modeFor($fullDest));
+        } finally {
+            fclose($input);
+        }
     }
 
-    private function addDirToZip(ZipArchive $zip, string $dir, string $localPath)
+    private function buildZip(array $sources, PrivateStaging $staging): string
+    {
+        $archive = $staging->directory . '/archive.zip';
+        $zip = new ZipArchive();
+        if ($zip->open($archive, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new Exception('Cannot create zip file.');
+        }
+        try {
+            foreach ($sources as $source) {
+                $source = (string)$source;
+                $this->addToZip($zip, $staging, $source, basename($this->fs->resolvePath($source)));
+            }
+        } catch (\Throwable $exception) {
+            $zip->unchangeAll();
+            $zip->close();
+            throw $exception;
+        }
+        if (!$zip->close()) throw new Exception('Cannot finalize zip file.');
+        return $archive;
+    }
+
+    private function addToZip(ZipArchive $zip, PrivateStaging $staging, string $source, string $entryName): void
     {
         $this->operationBudget?->tick();
-        $this->reserveArchive();
-        $zip->addEmptyDir($localPath);
-        $files = scandir($dir);
-        foreach ($files as $file) {
-            $this->operationBudget?->tick();
-            if ($file === '.' || $file === '..') continue;
-            $fullPath = $dir . DIRECTORY_SEPARATOR . $file;
-            $newLocalPath = $localPath . '/' . $file;
-            if (is_link($fullPath)) {
-                throw new Exception('Refusing to archive symbolic links.');
+        if (is_dir($this->fs->resolvePath($source))) {
+            $this->reserveArchive();
+            $zip->addEmptyDir($entryName);
+            foreach ($this->entries($source) as $name) {
+                $this->addToZip($zip, $staging, $source . '/' . $name, $entryName . '/' . $name);
             }
-            if (is_dir($fullPath)) {
-                $this->addDirToZip($zip, $fullPath, $newLocalPath);
+        } elseif (!$zip->addFile($this->stageSource($staging, $source), $entryName)) {
+            throw new Exception("Unable to add archive source: {$source}");
+        }
+    }
+
+    private function buildTar(array $sources, PrivateStaging $staging, bool $compress): string
+    {
+        $archive = $staging->directory . '/archive.tar';
+        $phar = new PharData($archive);
+        foreach (array_values($sources) as $index => $source) {
+            $source = (string)$source;
+            if (is_dir($this->fs->resolvePath($source))) {
+                $this->stageTree($staging, $source, 'source-' . $index);
+                $phar->buildFromDirectory($staging->directory . '/source-' . $index);
             } else {
-                $this->reserveArchive((int)(filesize($fullPath) ?: 0));
-                if (!$zip->addFile($fullPath, $newLocalPath)) {
-                    throw new Exception("Unable to add archive source: {$fullPath}");
-                }
+                $phar->addFile($this->stageSource($staging, $source), basename($this->fs->resolvePath($source)));
             }
         }
+        if (!$compress) return $archive;
+        $phar->compress(\Phar::GZ);
+        return $archive . '.gz';
+    }
+
+    private function stageTree(PrivateStaging $staging, string $source, string $target): void
+    {
+        $this->reserveArchive();
+        if (!mkdir($staging->directory . '/' . $target, 0700)) throw new Exception('Unable to stage archive source.');
+        foreach ($this->entries($source) as $name) {
+            $child = $source . '/' . $name;
+            if (is_dir($this->fs->resolvePath($child))) $this->stageTree($staging, $child, $target . '/' . $name);
+            else $this->stageSource($staging, $child, $target . '/' . $name);
+        }
+    }
+
+    private function stageSource(PrivateStaging $staging, string $source, ?string $name = null): string
+    {
+        $this->operationBudget?->tick();
+        $remaining = max(0, $this->resourcePolicy->maxArchiveBytes() - $this->archiveBytes);
+        $this->reserveArchive((int)(@filesize($this->fs->resolvePath($source)) ?: 0));
+        return $staging->add($this->fs, $source, $name, $remaining);
+    }
+
+    /** @return list<string> */
+    private function entries(string $directory): array
+    {
+        return DirectoryAnchor::within($this->fs->resolvePath($directory), static function (): array {
+            $names = [];
+            foreach (scandir('.') ?: [] as $name) {
+                if ($name === '.' || $name === '..') continue;
+                if (is_link('./' . $name)) throw new Exception('Refusing to archive symbolic links.');
+                $names[] = $name;
+            }
+            return $names;
+        });
     }
 
     private function reserveArchive(int $bytes = 0): void
@@ -109,21 +148,6 @@ final class LocalArchiveService
         if ($this->archiveEntries > $this->resourcePolicy->maxArchiveEntries()
             || $this->archiveBytes > $this->resourcePolicy->maxArchiveBytes()) {
             throw new Exception('Archive exceeds the configured safety limits.');
-        }
-    }
-
-    private function reserveTree(string $directory): void
-    {
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::SELF_FIRST
-        );
-        foreach ($iterator as $item) {
-            $this->operationBudget?->tick();
-            if ($item->isLink()) {
-                throw new Exception('Refusing to archive symbolic links.');
-            }
-            $this->reserveArchive($item->isFile() ? (int)($item->getSize() ?: 0) : 0);
         }
     }
 
@@ -142,9 +166,16 @@ final class LocalArchiveService
             $ext = 'tar.gz';
         }
 
+        if (!in_array($ext, ['zip', 'tar', 'tar.gz'], true)) {
+            throw new Exception("Failed to open or unsupported archive: $archive");
+        }
+        $staging = new PrivateStaging($this->resourcePolicy);
+        $privateArchive = $staging->add($this->fs, $archive, 'archive.' . $ext,
+            $this->resourcePolicy->maxArchiveBytes() + $this->resourcePolicy->maxArchiveEntries() * 1024);
+
         if ($ext === 'zip') {
             $zip = new ZipArchive();
-            if ($zip->open($fullArchive) !== true) {
+            if ($zip->open($privateArchive) !== true) {
                 throw new Exception("Failed to open archive: {$archive}");
             }
 
@@ -163,20 +194,21 @@ final class LocalArchiveService
                 $this->cleanupExtractionPaths($created);
                 throw $exception;
             }
-        } else if ($ext === 'tar' || $ext === 'tar.gz') {
-            $phar = new PharData($fullArchive);
-            $created = [];
-            try {
-                $this->ensureExtractionDirectory($fullDest, $created);
-                $result = $this->extractTarSafely($phar, $fullDest, $created);
-                return $result;
-            } catch (\Throwable $exception) {
-                $this->cleanupExtractionPaths($created);
-                throw $exception;
-            }
         }
 
-        throw new Exception("Failed to open or unsupported archive: $archive");
+        try {
+            $phar = new PharData($privateArchive);
+        } catch (\Throwable $exception) {
+            throw new Exception("Failed to open archive: {$archive}", 0, $exception);
+        }
+        $created = [];
+        try {
+            $this->ensureExtractionDirectory($fullDest, $created);
+            return $this->extractTarSafely($phar, $fullDest, $created);
+        } catch (\Throwable $exception) {
+            $this->cleanupExtractionPaths($created);
+            throw $exception;
+        }
     }
 
     private function extractTarSafely(PharData $phar, string $destination, array &$created): bool
@@ -233,29 +265,7 @@ final class LocalArchiveService
             }
 
             $readStream = $entry->openFile('r');
-            $newFile = !file_exists($targetPath);
-            if ($newFile) {
-                $created[] = $targetPath;
-            }
-            $handle = fopen($targetPath, 'wb');
-            if ($handle === false) {
-                throw new Exception("Failed to write extracted file: {$targetPath}");
-            }
-
-            try {
-                while (!$readStream->eof()) {
-                    $this->operationBudget?->tick();
-                    $chunk = $readStream->fread(8192);
-                    if ($chunk === false) {
-                        throw new Exception("Failed to read archive entry: {$entryPath}");
-                    }
-                    if ($chunk !== '' && fwrite($handle, $chunk) !== strlen($chunk)) {
-                        throw new Exception("Failed to write extracted file: {$targetPath}");
-                    }
-                }
-            } finally {
-                fclose($handle);
-            }
+            $this->writeEntry($targetPath, $entryPath, static fn() => $readStream->eof() ? null : $readStream->fread(8192), $created);
         }
 
         return true;
@@ -325,31 +335,30 @@ final class LocalArchiveService
         if ($stream === false) {
             throw new Exception("Failed to read archive entry: {$entryPath}");
         }
-        $newFile = !file_exists($targetPath);
-        if ($newFile) {
-            $created[] = $targetPath;
-        }
-        $handle = fopen($targetPath, 'wb');
-        if ($handle === false) {
-            fclose($stream);
-            throw new Exception("Failed to write extracted file: {$targetPath}");
-        }
-
         try {
-            while (!feof($stream)) {
+            $this->writeEntry($targetPath, $entryPath, static fn() => feof($stream) ? null : fread($stream, 8192), $created);
+        } finally {
+            fclose($stream);
+        }
+    }
+
+    /** @param callable(): (string|false|null) $read Returns null at the end of the entry */
+    private function writeEntry(string $targetPath, string $entryPath, callable $read, array &$created): void
+    {
+        $newFile = !file_exists($targetPath);
+        $written = DirectoryAnchor::replace($targetPath, function ($handle) use ($read, $entryPath): void {
+            while (($chunk = $read()) !== null) {
                 $this->operationBudget?->tick();
-                $chunk = fread($stream, 8192);
                 if ($chunk === false) {
                     throw new Exception("Failed to read archive entry: {$entryPath}");
                 }
                 if ($chunk !== '' && fwrite($handle, $chunk) !== strlen($chunk)) {
-                    throw new Exception("Failed to write extracted file: {$targetPath}");
+                    throw new Exception("Failed to write extracted file: {$entryPath}");
                 }
             }
-        } finally {
-            fclose($handle);
-            fclose($stream);
-        }
+        }, DirectoryAnchor::modeFor($targetPath));
+        if (!$written) throw new Exception("Failed to write extracted file: {$entryPath}");
+        if ($newFile) $created[] = $targetPath;
     }
 
     private function assertEntryAllowed(string $entryPath): void
@@ -476,7 +485,7 @@ final class LocalArchiveService
             $this->ensureExtractionDirectory($parent, $created);
         }
         $this->assertWithinDirectory($directory, $this->fs->resolvePath(''));
-        if (!mkdir($directory, 0755) && !is_dir($directory)) {
+        if (!DirectoryAnchor::makeDirectory($directory)) {
             throw new Exception("Failed to create extraction directory: {$directory}");
         }
         $created[] = $directory;
@@ -515,10 +524,13 @@ final class LocalArchiveService
     {
         usort($paths, static fn(string $left, string $right): int => strlen($right) <=> strlen($left));
         foreach (array_unique($paths) as $path) {
-            if (is_link($path) || is_file($path)) {
-                @unlink($path);
-            } elseif (is_dir($path)) {
-                @rmdir($path);
+            $name = DirectoryAnchor::name($path);
+            try {
+                DirectoryAnchor::within(dirname($path), static fn(): bool => is_dir('./' . $name) && !is_link('./' . $name)
+                    ? @rmdir('./' . $name)
+                    : @unlink('./' . $name));
+            } catch (\Throwable) {
+                // Leave entries behind rather than follow a replaced folder.
             }
         }
     }

@@ -80,11 +80,15 @@ prints the seed; with two parallel tenants the order of requests can still
 differ between runs. The weekly security workflow runs it for two minutes.
 
 `LocalAdapterRaceTest` replaces managed folders with symbolic links while
-operations run. Reads, writes, copies and deletions of the local adapter detect
-the swap. Moves between folders protect only the receiving folder, and
-downloads, thumbnails, permission changes and archives still open files by path
-after the check. Exploiting that window requires write access to the storage
-outside the application. Do not give untrusted local accounts such access.
+operations run. File operations, downloads, public shares, archives, the
+recycle bin and version history detect the swap. Thumbnails and archives are
+built from private copies in the runtime directory, so creating an archive
+temporarily needs free space for its uncompressed contents there. Some windows
+remain: moves between folders protect only the receiving folder, a file replaced
+by a link at the very moment its permissions change is followed, and approving
+a quarantined share upload uses the path after the check. Exploiting them
+requires write access to the storage outside the application. Do not give
+untrusted local accounts such access.
 
 Run `sh scripts/security-source.sh` for pinned Semgrep and reviewed local PHP
 and JavaScript rules. The rule fixtures test positive and negative matches.

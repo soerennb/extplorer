@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Services\VFS\FileCapabilities;
 use App\Services\VFS\IFileSystem;
+use App\Services\VFS\PrivateStaging;
 use RuntimeException;
 use ZipArchive;
 
@@ -14,8 +16,7 @@ final class VfsArchiveService
     private int $entries = 0;
     private int $bytes = 0;
     private ResourcePolicy $policy;
-    private string $stagingDirectory = '';
-    private array $stagedFiles = [];
+    private ?PrivateStaging $staging = null;
 
     public function __construct(?ResourcePolicy $policy = null)
     {
@@ -24,16 +25,7 @@ final class VfsArchiveService
 
     public function createZip(IFileSystem $fs, array $sources, string $destination): void
     {
-        $this->entries = 0;
-        $this->bytes = 0;
-        $this->stagingDirectory = dirname($destination);
-        $this->stagedFiles = [];
-        $zip = new ZipArchive();
-        if ($zip->open($destination, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new RuntimeException('Cannot create download archive.');
-        }
-
-        try {
+        $this->build($destination, function (ZipArchive $zip) use ($fs, $sources): void {
             foreach ($sources as $source) {
                 $source = (string)$source;
                 $metadata = $fs->getMetadata($source);
@@ -48,32 +40,67 @@ final class VfsArchiveService
                     $this->addFile($zip, $fs, $source, $entryName);
                 }
             }
+        });
+    }
 
+    /** Archive what a folder lists, without hidden entries and without the folder itself. */
+    public function createVisibleContentsZip(IFileSystem $fs, string $folder, string $destination, string $emptyName): void
+    {
+        $this->build($destination, function (ZipArchive $zip) use ($fs, $folder, $emptyName): void {
+            $this->addContents($zip, $fs, $folder, '', false);
+            // ZipArchive writes no file at all for an empty archive.
+            if ($this->entries === 0) $zip->addEmptyDir($emptyName);
+        });
+    }
+
+    /** @param callable(ZipArchive): void $fill */
+    private function build(string $destination, callable $fill): void
+    {
+        $this->entries = 0;
+        $this->bytes = 0;
+        $this->staging = new PrivateStaging($this->policy);
+        $zip = new ZipArchive();
+        if ($zip->open($destination, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new RuntimeException('Cannot create download archive.');
+        }
+
+        $open = true;
+        try {
+            $fill($zip);
+            $open = false;
             if (!$zip->close()) {
                 throw new RuntimeException('Cannot finalize download archive.');
             }
-            $this->cleanupStagedFiles();
         } catch (\Throwable $exception) {
-            $zip->close();
-            $this->cleanupStagedFiles();
+            if ($open) {
+                $zip->unchangeAll();
+                $zip->close();
+            }
             @unlink($destination);
             throw $exception;
+        } finally {
+            $this->staging = null;
         }
     }
 
-    private function addDirectory(ZipArchive $zip, IFileSystem $fs, string $path, string $entryName): void
+    private function addDirectory(ZipArchive $zip, IFileSystem $fs, string $path, string $entryName, bool $showHidden = true): void
     {
         $this->reserveEntry();
         if (!$zip->addEmptyDir($entryName)) {
             throw new RuntimeException('Cannot add directory to download archive.');
         }
 
-        foreach ($fs->listDirectory($path) as $item) {
+        $this->addContents($zip, $fs, $path, $entryName . '/', $showHidden);
+    }
+
+    private function addContents(ZipArchive $zip, IFileSystem $fs, string $path, string $prefix, bool $showHidden): void
+    {
+        foreach ($fs->listDirectory($path, $showHidden) as $item) {
             $name = $this->safeComponent((string)($item['name'] ?? ''));
             $childPath = rtrim($path, '/') . '/' . $name;
-            $childEntry = $entryName . '/' . $name;
+            $childEntry = $prefix . $name;
             if (($item['type'] ?? '') === 'dir') {
-                $this->addDirectory($zip, $fs, $childPath, $childEntry);
+                $this->addDirectory($zip, $fs, $childPath, $childEntry, $showHidden);
             } else {
                 $this->addFile($zip, $fs, $childPath, $childEntry);
             }
@@ -86,54 +113,18 @@ final class VfsArchiveService
         $declaredSize = max(0, (int)($metadata['size'] ?? 0));
         $this->reserveEntry($declaredSize);
 
-        // Local adapters can hand ZipArchive a filename, allowing libzip to
-        // stream the source instead of materializing it in PHP memory.
-        $fullPath = \App\Services\VFS\FileCapabilities::localPath($fs, $path);
-        if ($fullPath !== null) {
-            if (!is_file($fullPath) || !$zip->addFile($fullPath, $entryName)) throw new RuntimeException('Cannot add local file to download archive.');
-            return;
-        }
-
-        $temporary = tempnam($this->stagingDirectory, '.extplorer-archive-');
-        if ($temporary === false) {
-            throw new RuntimeException('Unable to stage remote archive source.');
-        }
-        $this->stagedFiles[] = $temporary;
-
-        $source = null;
-        $target = null;
-        try {
-            $source = $fs->openReadStream($path);
-            $target = fopen($temporary, 'wb');
-            if ($target === false) {
-                throw new RuntimeException('Unable to stage remote archive source.');
-            }
-            $remainingBytes = $this->policy->maxArchiveBytes() - $this->bytes + $declaredSize;
-            $copied = $this->policy->copyStream($source, $target, max(0, $remainingBytes));
-        } finally {
-            if (is_resource($source)) fclose($source);
-            if (is_resource($target)) fclose($target);
-        }
-
-        if ($copied !== $declaredSize && $declaredSize > 0) {
+        // ZipArchive opens its sources only when it is closed, so it gets private copies.
+        $remainingBytes = $this->policy->maxArchiveBytes() - $this->bytes + $declaredSize;
+        $temporary = $this->staging->add($fs, $path, null, max(0, $remainingBytes));
+        $copied = (int)filesize($temporary);
+        // A different size means an incomplete transfer, except for local files that are still being written.
+        if ($copied !== $declaredSize && $declaredSize > 0 && FileCapabilities::localPath($fs, $path) === null) {
             throw new RuntimeException('Download source changed while creating archive.');
         }
-        if ($declaredSize === 0) {
-            $this->reserveBytes($copied);
-        }
+        $this->reserveBytes($copied - $declaredSize);
         if (!$zip->addFile($temporary, $entryName)) {
             throw new RuntimeException('Cannot add file to download archive.');
         }
-    }
-
-    private function cleanupStagedFiles(): void
-    {
-        foreach ($this->stagedFiles as $file) {
-            if (is_file($file)) {
-                @unlink($file);
-            }
-        }
-        $this->stagedFiles = [];
     }
 
     private function reserveEntry(int $bytes = 0): void
