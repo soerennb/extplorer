@@ -1,13 +1,13 @@
-function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText, reloadAccount) {
+function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices) {
     const { ref, reactive, computed, nextTick } = Vue;
     const focus = (id) => nextTick(() => document.getElementById(id)?.focus());
     const passwordForm = reactive({ current: '', new: '', confirm: '' });
 
     const passwordSaving = ref(false);
 
-    const passwordMessage = reactive({ type: '', text: '' });
+    const passwordMessage = notices.create();
 
-    const twoFaMessage = reactive({ type: '', text: '' });
+    const twoFaMessage = notices.create();
 
     const twoFaLoading = ref(false);
 
@@ -81,7 +81,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
     };
 
     const updatePassword = async () => {
-        setPasswordMessage('', '');
+        notices.clear();
         if (passwordInvalid.value) return;
 
         passwordSaving.value = true;
@@ -105,7 +105,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
     };
 
     const start2faSetup = async () => {
-        setTwoFaMessage('', '');
+        notices.clear();
         twoFaLoading.value = true;
         try {
             const res = await Api.get('profile/2fa/setup');
@@ -130,7 +130,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
     };
 
     const finish2faSetup = async () => {
-        setTwoFaMessage('', '');
+        notices.clear();
         if (!setup.code) return;
 
         twoFaLoading.value = true;
@@ -144,7 +144,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
             setup.recoveryCodes = res.recovery_codes || [];
             focus('recoveryCodesTitle');
             setup.code = '';
-            await loadWebDavCredentials();
+            await loadCredentials();
         } catch (e) {
             if (!e.cancelled) setTwoFaMessage('error', e.message || (t('twofa_verify_failed') || 'Invalid verification code'));
         } finally {
@@ -156,7 +156,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
         disable2faState.open = true;
         disable2faState.password = '';
         disable2faState.code = '';
-        setTwoFaMessage('', '');
+        notices.clear();
         focus('disable-2fa-password');
     };
 
@@ -167,7 +167,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
     };
 
     const submitDisable2fa = async () => {
-        setTwoFaMessage('', '');
+        notices.clear();
         if (!canSubmitDisable2fa.value) return;
 
         disable2faState.loading = true;
@@ -179,7 +179,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentia
             details.value['2fa_enabled'] = false;
             closeDisable2fa();
             setTwoFaMessage('success', t('twofa_disabled') || 'Two-factor authentication disabled.');
-            await loadWebDavCredentials();
+            await loadCredentials();
         } catch (e) {
             setTwoFaMessage('error', e.message || (t('twofa_disable_failed') || 'Failed to disable 2FA'));
         } finally {

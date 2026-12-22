@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Services\ApiErrorCatalog;
 use App\Services\ApiErrorResponder;
 use App\Services\PublicException;
+use App\Services\StorageFullDetector;
 use CodeIgniter\API\ResponseTrait;
 
 /**
@@ -16,6 +17,10 @@ trait ApiResponseTrait
 
     protected function failWith(\Throwable $exception, int $status = 400)
     {
+        if (!$exception instanceof PublicException && StorageFullDetector::caused($exception)) {
+            log_message('critical', 'Storage is full: {message}', ['message' => $exception->getMessage()]);
+            return $this->fail(StorageFullDetector::MESSAGE, 507, StorageFullDetector::CODE);
+        }
         if (!$exception instanceof PublicException) return $this->fail($exception->getMessage(), $status);
         $message = $exception->details === [] ? $exception->getMessage() : ['message' => $exception->getMessage(), 'details' => $exception->details];
         return $this->fail($message, $exception->getCode() ?: $status, $exception->errorKey);

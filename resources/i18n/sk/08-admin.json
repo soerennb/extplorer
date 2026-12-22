@@ -177,7 +177,7 @@
     "admin_groups_name_required": "Názov skupiny je povinný.",
     "admin_navigation": "Administrátorské sekcie",
     "admin_users_password_hint": "Aspoň 12 znakov. Pri úprave nechajte prázdne na zachovanie aktuálneho hesla.",
-    "admin_users_username_hint": "Písmená, čísla, bodky, pomlčky a podčiarkovníky.",
+    "admin_users_username_hint": "3 až 64 znakov: a-z, A-Z, 0-9, bodky, spojovníky a podčiarkovníky, bez diakritiky. Začína písmenom alebo číslicou.",
     "admin_users_password_rule_non_whitespace": "Obsahuje neprázdny znak",
     "admin_users_password_rule_max": "Najviac 72 znakov",
     "admin_users_home_placeholder": "napr. /alice",
@@ -312,5 +312,9 @@
     "log_detail_transfer": "{count} {count|súbor|súbory|súborov}, odkaz {value}",
     "log_detail_type": "Typ {value}",
     "log_detail_file": "Súbor {value}",
-    "log_detail_owner_group": "Používateľ {user}, skupina {group}"
+    "log_detail_owner_group": "Používateľ {user}, skupina {group}",
+    "admin_logs_range_error": "„Do“ nesmie byť pred „Od“.",
+    "admin_users_password_new_hint": "Aspoň 12 znakov. Používateľ musí toto heslo pri prvom prihlásení zmeniť.",
+    "log_action_end_session": "Zariadenie odhlásené",
+    "log_action_end_other_sessions": "Ostatné zariadenia odhlásené"
 }

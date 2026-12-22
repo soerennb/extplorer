@@ -38,7 +38,7 @@
     "error_share_types": "Dieser Dateityp wird nicht angenommen. Erlaubt: {types}",
     "error_user_exists": "Dieser Benutzername ist bereits vergeben.",
     "error_user_missing": "Dieser Benutzer existiert nicht mehr.",
-    "error_username_invalid": "Dieser Benutzername ist nicht gültig. Verwenden Sie Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
+    "error_username_invalid": "Dieser Benutzername ist nicht gültig. Verwenden Sie 3 bis 64 Zeichen: a–z, A–Z, 0–9, Punkte, Binde- und Unterstriche, keine Umlaute.",
     "error_user_credentials_required": "Geben Sie einen Benutzernamen und ein Passwort ein.",
     "error_password_policy": "Dieses Passwort erfüllt die Anforderungen nicht.",
     "error_home_invalid": "Dieses Home-Verzeichnis ist nicht gültig.",
@@ -87,5 +87,6 @@
     "error_content_changed": "Die Datei wurde geändert, nachdem sie geöffnet wurde.",
     "error_archive_format": "Archive lassen sich als .zip, .tar oder .tar.gz erstellen.",
     "error_password_unchanged": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
-    "error_mount_root_invalid": "Geben Sie den vollständigen Pfad zu einem vorhandenen Ordner auf dem Server an: {path}"
+    "error_mount_root_invalid": "Geben Sie den vollständigen Pfad zu einem vorhandenen Ordner auf dem Server an: {path}",
+    "error_storage_full": "Auf dem Server ist kein Speicherplatz mehr frei. Löschen Sie Dateien, leeren Sie den Papierkorb oder informieren Sie die Administration."
 }

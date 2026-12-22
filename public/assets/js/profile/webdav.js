@@ -1,5 +1,5 @@
-function useProfileWebDav(t, copyText) {
-    const { ref, reactive, computed, watch } = Vue;
+function useProfileWebDav(t, copyText, notices) {
+    const { ref } = Vue;
     const webDavCredentials = ref([]);
 
     const webDavLabel = ref('');
@@ -8,7 +8,7 @@ function useProfileWebDav(t, copyText) {
 
     const webDavLoading = ref(false);
 
-    const webDavMessage = reactive({ type: '', text: '' });
+    const webDavMessage = notices.create();
 
     const loadWebDavCredentials = async () => {
         webDavLoading.value = true;
@@ -26,7 +26,7 @@ function useProfileWebDav(t, copyText) {
     const createWebDavCredential = async () => {
         if (!webDavLabel.value.trim()) return;
         webDavLoading.value = true;
-        webDavMessage.text = '';
+        notices.clear();
         webDavSecret.value = '';
         try {
             const response = await Api.post('profile/webdav-credentials', { label: webDavLabel.value.trim() });
@@ -49,7 +49,7 @@ function useProfileWebDav(t, copyText) {
         });
         if (!isConfirmed) return;
         webDavLoading.value = true;
-        webDavMessage.text = '';
+        notices.clear();
         try {
             await Api.delete('profile/webdav-credentials/' + encodeURIComponent(id));
             webDavSecret.value = '';

@@ -92,7 +92,8 @@ const AdminSettings = {
                     <div v-if="settings.email_protocol === 'smtp'" class="row g-3 mt-1">
                         <div class="col-md-8">
                             <label class="form-label small fw-bold" for="adminSmtpHost">{{ t('admin_settings_email_smtp_host', 'SMTP Host') }}</label>
-                            <input id="adminSmtpHost" name="smtp_host" type="text" class="form-control form-control-sm" v-model="settings.smtp_host" :aria-label="t('admin_settings_email_smtp_host', 'SMTP Host')" :placeholder="t('admin_settings_email_smtp_host_placeholder', 'smtp.example.com')">
+                            <input id="adminSmtpHost" name="smtp_host" type="text" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.smtp_host }" :aria-invalid="fieldErrors.smtp_host ? 'true' : null" aria-describedby="settingsError-smtp_host" v-model="settings.smtp_host" :aria-label="t('admin_settings_email_smtp_host', 'SMTP Host')" :placeholder="t('admin_settings_email_smtp_host_placeholder', 'smtp.example.com')">
+                            <div v-if="fieldErrors.smtp_host" class="invalid-feedback" id="settingsError-smtp_host">{{ fieldErrors.smtp_host }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminSmtpPort">{{ t('admin_settings_email_port', 'Port') }}</label>
@@ -118,7 +119,8 @@ const AdminSettings = {
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminEmailFromSmtp">{{ t('admin_settings_email_from_email', 'From Email') }}</label>
-                            <input id="adminEmailFromSmtp" name="email_from" type="email" class="form-control form-control-sm" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
+                            <input id="adminEmailFromSmtp" name="email_from" type="email" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.email_from }" :aria-invalid="fieldErrors.email_from ? 'true' : null" aria-describedby="settingsError-email_from" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
+                            <div v-if="fieldErrors.email_from" class="invalid-feedback" id="settingsError-email_from">{{ fieldErrors.email_from }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminEmailFromNameSmtp">{{ t('admin_settings_email_from_name', 'From Name') }}</label>
@@ -129,7 +131,8 @@ const AdminSettings = {
                     <div v-if="settings.email_protocol !== 'smtp'" class="row g-3 mt-1">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold" for="adminEmailFromOther">{{ t('admin_settings_email_from_email', 'From Email') }}</label>
-                            <input id="adminEmailFromOther" name="email_from" type="email" class="form-control form-control-sm" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
+                            <input id="adminEmailFromOther" name="email_from" type="email" class="form-control form-control-sm" :class="{ 'is-invalid': fieldErrors.email_from }" :aria-invalid="fieldErrors.email_from ? 'true' : null" aria-describedby="settingsError-email_from" v-model="settings.email_from" :aria-label="t('admin_settings_email_from_email', 'From Email')">
+                            <div v-if="fieldErrors.email_from" class="invalid-feedback" id="settingsError-email_from">{{ fieldErrors.email_from }}</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold" for="adminEmailFromNameOther">{{ t('admin_settings_email_from_name', 'From Name') }}</label>
@@ -387,7 +390,7 @@ const AdminSettings = {
                 return false;
             }
         },
-        /** Messages for number fields the server would reject, by field name. */
+        /** Messages for fields the server would reject, by field name. */
         fieldErrors() {
             const errors = {};
             if (!this.settings) return errors;
@@ -405,6 +408,13 @@ const AdminSettings = {
                 if (!errors[name] && !errors[maximum] && this.settings[name] > this.settings[maximum]) {
                     errors[name] = this.t('error_expiry_above_max', 'The default expiry must not exceed the maximum expiry.');
                 }
+            }
+            const { email_from: sender, smtp_host: host, email_protocol: protocol } = this.settings;
+            if (String(sender || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(sender).trim())) {
+                errors.email_from = this.t('transfer_invalid_email');
+            }
+            if (protocol === 'smtp' && !/^[a-z0-9.:[\]-]*$/i.test(String(host || '').trim())) {
+                errors.smtp_host = this.t('admin_settings_email_host_invalid');
             }
             return errors;
         },
@@ -546,7 +556,7 @@ const AdminSettings = {
             }
         },
         async showInvalidField(name) {
-            const [tab] = Object.entries(SETTINGS_NUMBER_FIELDS).find(([, fields]) => name in fields);
+            const [tab] = Object.entries(SETTINGS_NUMBER_FIELDS).find(([, fields]) => name in fields) || ['email'];
             this.selectTab(tab);
             await this.$nextTick();
             this.$el.querySelector(`[name="${name}"]`)?.focus();

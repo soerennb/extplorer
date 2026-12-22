@@ -33,10 +33,10 @@ final class AuthenticationService
         return $user;
     }
 
-    public function startLocalSession(array $user, bool $remembered = false): bool
+    public function startLocalSession(array $user, bool $remembered = false, ?string $device = null): bool
     {
         if (($user['auth_source'] ?? 'local') !== 'local') return false;
-        return $this->startAccountSession($user, $remembered);
+        return $this->startAccountSession($user, $remembered, $device);
     }
 
     public function startExternalSession(array $user, string $provider, string $fingerprint, int $ttl,
@@ -53,7 +53,7 @@ final class AuthenticationService
         return true;
     }
 
-    private function startAccountSession(array $user, bool $remembered): bool
+    private function startAccountSession(array $user, bool $remembered, ?string $device = null): bool
     {
         $snapshot = $this->userModel->authorizationSnapshot((string)$user['username']);
         $current = $snapshot['user'] ?? null;
@@ -79,6 +79,7 @@ final class AuthenticationService
             'remembered_login' => $remembered,
             'last_activity_ts' => time(),
         ]);
+        (new DeviceSessionService())->register((string)$user['username'], max(1, (int)($user['auth_version'] ?? 1)), $device);
         LogService::log('Login', '', $remembered ? 'Remembered device' : '', (string)$user['username']);
         return true;
     }
@@ -89,6 +90,7 @@ final class AuthenticationService
         session()->remove(['external_auth', 'external_auth_transactions']);
         SecondFactorStep::clear();
         session()->regenerate();
+        (new DeviceSessionService())->endCurrent();
         session()->set([
             'isLoggedIn' => true,
             'username' => $username,
@@ -125,6 +127,7 @@ final class AuthenticationService
         if (session('isLoggedIn')) LogService::log('Logout');
         \App\Services\ExternalAuth\ExternalSessionRegistry::revokeCurrent();
         (new RememberMeService($this->userModel))->forget($request, $response);
+        (new DeviceSessionService())->endCurrent();
         StepUpAuthenticationService::clearGrant();
         session()->remove([
             'isLoggedIn',

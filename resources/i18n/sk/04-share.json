@@ -173,5 +173,6 @@
     "mail_downloaded_subject": "Vaše súbory boli stiahnuté",
     "mail_downloaded_text": "Súbory, ktoré ste odoslali s predmetom „{subject}“, boli stiahnuté.",
     "mail_reminder_subject": "Vaše súbory ešte neboli stiahnuté",
-    "mail_reminder_text": "Súbory, ktoré ste odoslali s predmetom „{subject}“, ešte nikto nestiahol."
+    "mail_reminder_text": "Súbory, ktoré ste odoslali s predmetom „{subject}“, ešte nikto nestiahol.",
+    "share_password_length_hint": "Aspoň 8 znakov."
 }

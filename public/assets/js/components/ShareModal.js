@@ -90,6 +90,7 @@ const ShareModal = {
                                     </button>
                                 </div>
                                 <div v-if="editForm.error && editForm.error.password" class="invalid-feedback d-block" role="alert">{{ editForm.error.password }}</div>
+                                <div class="form-text">{{ t('share_password_length_hint') }}</div>
                             </div>
 
                             <div v-if="editForm.newPassword" class="mb-3">
@@ -196,6 +197,7 @@ const ShareModal = {
                             </div>
                             <div v-if="createError.password" class="invalid-feedback d-block" role="alert">{{ createError.password }}</div>
                             <div class="form-text">
+                                {{ t('share_password_length_hint') }}
                                 {{ policy.require_password ? t('share_password_required_hint', 'A password must be set before the link can be created.') : t('share_password_optional_hint', 'Leave this empty to create a link without password protection.') }}
                             </div>
                         </div>
@@ -435,6 +437,10 @@ const ShareModal = {
                     createError.password = t('share_policy_password_required', 'Password is required by policy.');
                     throw new Error(createError.password);
                 }
+                if (form.password && form.password.length < 8) {
+                    createError.password = t('share_password_too_short', 'Password must be at least 8 characters.');
+                    throw new Error(createError.password);
+                }
                 if (form.password && form.password !== form.passwordConfirm) {
                     createError.confirm = t('password_mismatch', 'Passwords do not match');
                     throw new Error(createError.confirm);
@@ -469,6 +475,7 @@ const ShareModal = {
                 });
                 knownPassword.value = form.password || '';
                 currentShare.value = res.share;
+                form.password = form.passwordConfirm = '';
                 resetEditForm(res.share);
                 context.emit('change', { path: targetPath.value, shared: true });
             } catch (e) {
@@ -541,7 +548,6 @@ const ShareModal = {
                     timerProgressBar: true
                 });
             } catch (e) {
-                editForm.error = { password: e.message };
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
                 loading.value = false;
@@ -667,8 +673,34 @@ const ShareModal = {
             window.open(shareUrl.value, '_blank', 'noopener');
         };
 
-        const sendCopy = () => {
-            if (!currentFile.value) return;
+        const hasUnsavedInput = () => (currentShare.value
+            ? Boolean(editForm.newPassword || editForm.newPasswordConfirm || editForm.removePassword)
+                || editForm.mode !== (currentShare.value.mode || 'read')
+                // An expired link starts with a suggested period.
+                || (editForm.initialExpiryDays >= 0 && Number(editForm.expiryDays) !== Number(editForm.initialExpiryDays))
+            : Boolean(form.password || form.passwordConfirm));
+
+        /** True when nothing would be lost or the user agrees to lose it. */
+        const confirmDiscard = async () => {
+            if (!hasUnsavedInput()) return true;
+            const { isConfirmed } = await Swal.fire({
+                icon: 'warning',
+                title: t('admin_settings_discard_title', 'Discard unsaved changes?'),
+                text: t('admin_discard_text', 'Your changes have not been saved yet.'),
+                showCancelButton: true,
+                focusCancel: true,
+                confirmButtonText: t('admin_settings_discard_confirm', 'Discard changes'),
+                cancelButtonText: t('cancel', 'Cancel'),
+                confirmButtonColor: '#b02a37'
+            });
+            if (!isConfirmed) return false;
+            form.password = form.passwordConfirm = '';
+            if (currentShare.value) resetEditForm(currentShare.value);
+            return true;
+        };
+
+        const sendCopy = async () => {
+            if (!currentFile.value || !(await confirmDiscard())) return;
             if (modalInstance) modalInstance.hide();
             context.emit('transfer', currentFile.value);
         };
@@ -676,6 +708,11 @@ const ShareModal = {
         onMounted(() => {
             modalEl = document.getElementById('shareModal');
             if (!modalEl) return;
+            modalEl.addEventListener('hide.bs.modal', async (event) => {
+                if (!hasUnsavedInput()) return;
+                event.preventDefault();
+                if (await confirmDiscard()) modalInstance?.hide();
+            });
             modalEl.addEventListener('hidden.bs.modal', () => {
                 const fallback = document.querySelector('[data-testid="toolbar-more-actions"], [data-testid="open-shared-links"], [data-testid="user-menu"], [data-testid="shared-links-toggle"]');
                 if (lastFocus && document.contains(lastFocus) && lastFocus.getClientRects().length > 0) {

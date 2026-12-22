@@ -39,6 +39,7 @@ final class ApiErrorCatalog
         'group_exists' => 'error_group_exists',
         'reset_2fa_own_account' => 'error_reset_2fa_own_account',
         'not_a_text_file' => 'error_not_a_text_file',
+        StorageFullDetector::CODE => 'error_storage_full',
         'external_account_managed' => 'external_auth_managed',
     ];
 

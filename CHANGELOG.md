@@ -40,6 +40,11 @@ All notable changes to eXtplorer 3 are documented here.
 - Saving a user, group or role returns `sign_in_again` when the change ends the own session.
 - New entries in the list of allowed mount folders must be absolute paths of existing folders. Existing entries stay valid.
 
+- The profile lists the devices where an account is signed in and can sign them out, one by one or all others. `GET` and `DELETE profile/sessions` and `DELETE profile/sessions/<id>` offer the same.
+- "Stay signed in" works on up to ten browsers per account. Until now, a second browser ended it on the first one.
+- When the disk of the server is full, the API answers `507` with the code `storage_full`, and WebDAV answers `507` as well.
+- The installer is available in all interface languages, checks for PHP 8.2 and names the token file of a custom `EXTPLORER_WRITE_PATH`.
+
 ### Fixed
 
 - The offer to undo stays when a dialog opens. It was lost before.
@@ -162,6 +167,13 @@ All notable changes to eXtplorer 3 are documented here.
 - Questions above an open dialog, such as an upload conflict or unsaved changes, can be answered with the keyboard.
 - After a failed FTPS transfer, the next command no longer takes a late reply of the server for its own result. A refused data connection is always reported as a failed certificate check.
 - Settings changed while the settings page is still loading system information can be saved.
+- After the installation, the sign-in page confirms that it succeeded. The installer no longer asks for a correct token again when another field was wrong.
+- A full disk no longer shows a raw PHP message.
+- The user form shows an error once, next to the buttons, instead of three times. It explains the allowed characters of a username and that the first password must be changed.
+- The sharing dialog names the minimum length of a password and marks one that is too short. Closing it with unsaved input asks first.
+- The mail settings mark an invalid sender address or server name at the field.
+- The log filter reports an end date before the start date.
+- The profile clears old errors at the next action and asks before closing while recovery codes or a new app password are shown.
 
 ## [3.2.5] - 2026-12-22
 

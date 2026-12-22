@@ -177,7 +177,7 @@
     "admin_groups_name_required": "Gruppenname ist erforderlich.",
     "admin_navigation": "Admin-Bereiche",
     "admin_users_password_hint": "Mindestens 12 Zeichen. Beim Bearbeiten leer lassen, um das aktuelle Passwort zu behalten.",
-    "admin_users_username_hint": "Buchstaben, Zahlen, Punkte, Bindestriche und Unterstriche.",
+    "admin_users_username_hint": "3 bis 64 Zeichen: a–z, A–Z, 0–9, Punkte, Binde- und Unterstriche, keine Umlaute. Beginnt mit einem Buchstaben oder einer Ziffer.",
     "admin_users_password_rule_non_whitespace": "Enthält ein Nicht-Leerzeichen",
     "admin_users_password_rule_max": "Höchstens 72 Zeichen",
     "admin_users_home_placeholder": "z. B. /alice",
@@ -312,5 +312,9 @@
     "log_detail_transfer": "{count} {count|Datei|Dateien}, Link {value}",
     "log_detail_type": "Typ {value}",
     "log_detail_file": "Datei {value}",
-    "log_detail_owner_group": "Benutzer {user}, Gruppe {group}"
+    "log_detail_owner_group": "Benutzer {user}, Gruppe {group}",
+    "admin_logs_range_error": "„Bis“ darf nicht vor „Von“ liegen.",
+    "admin_users_password_new_hint": "Mindestens 12 Zeichen. Der Benutzer muss dieses Passwort bei der ersten Anmeldung ändern.",
+    "log_action_end_session": "Gerät abgemeldet",
+    "log_action_end_other_sessions": "Andere Geräte abgemeldet"
 }

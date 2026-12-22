@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Services\AuthenticationService;
+use App\Services\DeviceSessionService;
 use App\Services\FolderLabelService;
 use App\Services\LogService;
 use App\Services\PasswordPolicy;
@@ -54,6 +55,35 @@ class ProfileController extends BaseController
             return $this->failWith($exception, 422);
         }
         return $this->respond(['stored' => true, 'labels' => (object)$labels]);
+    }
+
+    /** Where the account is signed in. */
+    public function sessions()
+    {
+        $username = SessionAccount::localUsername();
+        $user = $username === null ? null : (new UserModel())->getUser($username);
+        if ($user === null) return $this->failForbidden('Not logged in');
+        $this->response->setHeader('Cache-Control', 'no-store');
+        return $this->respond(['items' => (new DeviceSessionService())->forUser($username, (int)($user['auth_version'] ?? 1))]);
+    }
+
+    public function endSession(string $id)
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        if ($id === DeviceSessionService::currentId()) return $this->fail('Sign out to end the current session.', 409, 'current_session');
+        if (!(new DeviceSessionService())->end($username, $id)) return $this->failNotFound('Session not found');
+        LogService::log('End Session');
+        return $this->respond(['status' => 'success']);
+    }
+
+    public function endOtherSessions()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        (new DeviceSessionService())->endOthers($username);
+        LogService::log('End Other Sessions');
+        return $this->respond(['status' => 'success']);
     }
 
     public function webDavCredentials()

@@ -38,7 +38,7 @@
     "error_share_types": "This file type is not accepted. Allowed: {types}",
     "error_user_exists": "This username is already taken.",
     "error_user_missing": "This user no longer exists.",
-    "error_username_invalid": "This username is not valid. Use letters, digits, dots, hyphens and underscores.",
+    "error_username_invalid": "This username is not valid. Use 3 to 64 characters: a-z, A-Z, 0-9, dots, dashes and underscores, no accents.",
     "error_user_credentials_required": "Enter a username and a password.",
     "error_password_policy": "This password does not meet the requirements.",
     "error_home_invalid": "This home directory is not valid.",
@@ -87,5 +87,6 @@
     "error_content_changed": "The file was changed after it was opened.",
     "error_archive_format": "Archives can be created as .zip, .tar or .tar.gz.",
     "error_password_unchanged": "The new password must differ from the current one.",
-    "error_mount_root_invalid": "Enter the full path to an existing folder on the server: {path}"
+    "error_mount_root_invalid": "Enter the full path to an existing folder on the server: {path}",
+    "error_storage_full": "The server has no free storage space left. Delete files, empty the recycle bin or inform the administrator."
 }

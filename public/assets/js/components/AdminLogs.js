@@ -7,7 +7,7 @@ const LOG_ACTIONS = [
     'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Add Mount',
     'Update Mount', 'Remove Mount', 'Create WebDAV credential', 'Delete WebDAV credential', 'WebDAV Login', 'WebDAV Auth Failed',
     'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings',
-    'Update Email', 'User Locked', 'Installation Claim', 'Installation Claim Failed', 'Remote Endpoint Denied', 'Share Auth Throttled',
+    'Update Email', 'End Session', 'End Other Sessions', 'User Locked', 'Installation Claim', 'Installation Claim Failed', 'Remote Endpoint Denied', 'Share Auth Throttled',
     'Share Upload Throttled', 'Share Upload Forbidden', 'Share Upload Quarantined', 'WebDAV Access Forbidden', 'WebDAV Auth Required',
     'WebDAV Request Denied'
 ];
@@ -58,7 +58,7 @@ const AdminLogs = {
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small mb-1" for="adminLogsTo">{{ t('admin_logs_filter_to', 'To') }}</label>
-                    <input id="adminLogsTo" type="date" class="form-control form-control-sm" v-model="logFilters.date_to">
+                    <input id="adminLogsTo" type="date" class="form-control form-control-sm" :class="{ 'is-invalid': dateRangeError }" :aria-invalid="dateRangeError ? 'true' : null" aria-describedby="adminLogsRangeError" v-model="logFilters.date_to">
                 </div>
                 <div class="col-md-1 d-grid">
                     <button type="submit" class="btn btn-primary btn-sm" :disabled="isLoadingLogs">
@@ -66,10 +66,11 @@ const AdminLogs = {
                     </button>
                 </div>
             </div>
+            <div id="adminLogsRangeError" class="small text-danger mt-1" role="alert">{{ dateRangeError }}</div>
             <div class="mt-2 d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetLogFilters" :disabled="isLoadingLogs">{{ t('admin_logs_reset', 'Reset') }}</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON') }}</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('csv')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV') }}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0 || Boolean(dateRangeError)" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON') }}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('csv')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0 || Boolean(dateRangeError)" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_csv', 'Export CSV') }}</button>
                 <span v-if="logsMeta.total > 0" class="align-self-center small text-muted">{{ t('admin_logs_export_scope', 'Exports all {count} matching entries.', { count: logsMeta.total }) }}</span>
             </div>
         </form>
@@ -137,6 +138,10 @@ const AdminLogs = {
         this.loadLogs();
     },
     computed: {
+        dateRangeError() {
+            const { date_from: from, date_to: to } = this.logFilters;
+            return from && to && from > to ? this.t('admin_logs_range_error') : '';
+        },
         actionOptions() {
             return LOG_ACTIONS.map((value) => ({ value, label: this.actionLabel(value) }))
                 .sort((a, b) => a.label.localeCompare(b.label, i18n.locale));
@@ -167,6 +172,7 @@ const AdminLogs = {
             return ['Public', 'Anonymous'].includes(user) ? this.t('log_user_public') : user;
         },
         async loadLogs() {
+            if (this.dateRangeError) return document.getElementById('adminLogsTo')?.focus();
             this.isLoadingLogs = true;
             this.error = null;
             try {

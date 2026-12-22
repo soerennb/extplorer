@@ -135,6 +135,9 @@ $routes->group('api', function($routes) {
     $routes->post('profile/2fa/disable', 'ProfileController::disable2fa');
     $routes->get('profile/folder-labels', 'ProfileController::folderLabels');
     $routes->put('profile/folder-labels', 'ProfileController::updateFolderLabels');
+    $routes->get('profile/sessions', 'ProfileController::sessions');
+    $routes->delete('profile/sessions', 'ProfileController::endOtherSessions');
+    $routes->delete('profile/sessions/(:segment)', 'ProfileController::endSession/$1');
     $routes->get('profile/webdav-credentials', 'ProfileController::webDavCredentials');
     $routes->post('profile/webdav-credentials', 'ProfileController::createWebDavCredential');
     $routes->delete('profile/webdav-credentials/(:segment)', 'ProfileController::deleteWebDavCredential/$1');

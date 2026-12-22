@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use App\Services\SettingsService;
+use App\Services\DeviceSessionService;
 use App\Services\RememberMeService;
 use App\Services\RemoteEndpointPolicy;
 use App\Services\SessionAccount;
@@ -142,16 +143,17 @@ class AuthFilter implements FilterInterface
         $currentVersion = (int)($user['auth_version'] ?? 1);
         if ($sessionVersion <= 0) {
             session()->set('auth_version', $currentVersion);
-            return true;
+            $sessionVersion = $currentVersion;
         }
 
-        return $sessionVersion === $currentVersion;
+        return $sessionVersion === $currentVersion && (new DeviceSessionService())->touch($username, $currentVersion);
     }
 
     private function terminateSession(RequestInterface $request): void
     {
         $remember = new RememberMeService();
         $remember->forget($request, Services::response());
+        (new DeviceSessionService())->endCurrent();
         StepUpAuthenticationService::clearGrant();
         session()->remove([
             'isLoggedIn',

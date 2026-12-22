@@ -186,11 +186,8 @@ class Login extends BaseController
         $remember = new RememberMeService();
         $response = redirect()->to($returnTo);
         (new DeviceTrustService())->trust((string)$user['username'], $response, $this->request);
-        if ($rememberRequested) {
-            $remember->remember($user['username'], $response);
-        } else {
-            $remember->forget($this->request, $response);
-        }
+        $remember->forget($this->request, $response);
+        if ($rememberRequested) $remember->remember($user['username'], $response);
         return $response;
     }
 
@@ -290,50 +287,7 @@ class Login extends BaseController
 
     private function preferredLoginLocale(): string
     {
-        $i18n = config('I18n');
-        $fallback = $i18n->fallbackLocale ?? 'en';
-        $supported = $i18n->supportedLocales();
-        $acceptLanguage = (string)$this->request->getHeaderLine('Accept-Language');
-
-        foreach ($this->parseAcceptLanguage($acceptLanguage) as $candidate) {
-            if (in_array($candidate, $supported, true)) {
-                return $candidate;
-            }
-
-            $base = strtolower(strtok($candidate, '-'));
-            if ($base !== '' && in_array($base, $supported, true)) {
-                return $base;
-            }
-        }
-
-        return in_array($fallback, $supported, true) ? $fallback : 'en';
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function parseAcceptLanguage(string $header): array
-    {
-        $locales = [];
-        foreach (explode(',', $header) as $part) {
-            $segments = array_map('trim', explode(';', $part));
-            $locale = strtolower(str_replace('_', '-', $segments[0]));
-            if ($locale === '' || !preg_match('/\A[a-z]{2,3}(?:-[a-z0-9]{2,8})?\z/', $locale)) {
-                continue;
-            }
-
-            $quality = 1.0;
-            foreach (array_slice($segments, 1) as $segment) {
-                if (str_starts_with($segment, 'q=')) {
-                    $quality = max(0.0, min(1.0, (float)substr($segment, 2)));
-                }
-            }
-
-            $locales[] = ['locale' => $locale, 'quality' => $quality];
-        }
-
-        usort($locales, static fn(array $a, array $b): int => $b['quality'] <=> $a['quality']);
-        return array_map(static fn(array $entry): string => $entry['locale'], $locales);
+        return \App\Services\RequestLocale::preferred($this->request);
     }
 
     /**

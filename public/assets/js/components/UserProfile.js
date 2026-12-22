@@ -392,6 +392,23 @@ const UserProfile = {
                         </div>
 
                         </template>
+                        <section v-if="!forcePasswordChange" aria-labelledby="profile-sessions-title" data-testid="profile-sessions">
+                        <h3 class="h6 border-bottom pb-2 mb-3 mt-4" id="profile-sessions-title" tabindex="-1">{{ t('session_list_title') }}</h3>
+                        <p class="small text-muted">{{ t('session_list_desc') }}</p>
+                        <div v-if="deviceSessionsMessage.text" class="alert" :class="deviceSessionsMessage.type === 'success' ? 'alert-success' : 'alert-danger'" role="alert">{{ deviceSessionsMessage.text }}</div>
+                        <ul class="list-group mb-2">
+                            <li v-for="item in deviceSessions" :key="item.id" class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                                <div>
+                                    <strong>{{ deviceSessionName(item) }}</strong>
+                                    <span v-if="item.current" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-2">{{ t('session_current') }}</span>
+                                    <div class="small text-muted">{{ t('session_last_seen') }}: {{ formatCredentialDate(item.last_seen_at) }} · {{ item.ip }}</div>
+                                    <div class="small text-muted">{{ t('session_since') }}: {{ formatCredentialDate(item.created_at) }}<template v-if="item.remembered"> · {{ t('session_remembered') }}</template></div>
+                                </div>
+                                <button v-if="!item.current" type="button" class="btn btn-outline-danger btn-sm text-nowrap" @click="endDeviceSession(item)" :disabled="deviceSessionsLoading" :aria-label="t('session_end') + ': ' + deviceSessionName(item)">{{ t('session_end') }}</button>
+                            </li>
+                        </ul>
+                        <button v-if="deviceSessions.length > 1" type="button" class="btn btn-outline-danger btn-sm" @click="endOtherSessions" :disabled="deviceSessionsLoading" data-testid="profile-end-sessions">{{ t('session_end_others') }}</button>
+                        </section>
                         <template v-if="details.webdav_enabled !== false">
                         <h3 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('webdav_credentials') || 'WebDAV App Passwords' }}</h3>
                         <p v-if="details.auth_source === 'external'" class="small text-muted">{{ t('external_webdav_lifetime') }}</p>
@@ -646,6 +663,17 @@ const UserProfile = {
         const details = ref({});
         const loading = ref(false);
         const activeTab = ref('general');
+        const messages = [];
+        /** Results of the security section. The next action clears them, so an old error never stands next to a new result. */
+        const notices = {
+            create() {
+                messages.push(reactive({ type: '', text: '' }));
+                return messages.at(-1);
+            },
+            clear() {
+                for (const message of messages) Object.assign(message, { type: '', text: '' });
+            }
+        };
 
         const availableLocales = computed(() => i18n.availableLocaleOptions || []);
         const selectedLocale = ref(i18n.locale || (typeof i18n.preferredLocale === 'function' ? i18n.preferredLocale() : 'en'));
@@ -717,7 +745,7 @@ const UserProfile = {
         /** Until a required new password was set, the server answered everything else with an error. */
         const reloadAccount = async () => {
             await loadDetails();
-            if (details.value.webdav_enabled !== false) await loadWebDavCredentials();
+            await loadCredentials();
             if (typeof store !== 'undefined') store.reload();
         };
 
@@ -725,14 +753,15 @@ const UserProfile = {
             const { persist = true } = options;
             const nextTab = normalizeTab(tab);
             activeTab.value = nextTab;
+            notices.clear();
             if (persist && !forcePasswordChange.value) {
                 persistTab(nextTab);
             }
             if (nextTab === 'mounts') {
                 resetMountMessages();
                 await loadMounts();
-            } else if (nextTab === 'security' && !forcePasswordChange.value && details.value.webdav_enabled !== false) {
-                await loadWebDavCredentials();
+            } else if (nextTab === 'security' && !forcePasswordChange.value) {
+                await loadCredentials();
             }
         };
 
@@ -772,8 +801,11 @@ const UserProfile = {
         });
 
         const { mountOptions, allowedTargets, mounts, mountsLoading, mountSaving, mountTesting, mountRemovingId, mountMode, editingMountId, mountMessage, mountTestResult, mountErrors, mountForm, clearMountErrors, resetMountMessages, resetMountForm, setMountMessage, loadMounts, validateMountForm, canSubmitMount, canTestMount, startEditMount, cancelEditMount, saveMount, testMount, removeMount, mountSummary, mountTypeLabel } = useProfileMounts(t);
-        const { webDavCredentials, webDavLabel, webDavSecret, webDavLoading, webDavMessage, loadWebDavCredentials, createWebDavCredential, deleteWebDavCredential, copyWebDavSecret, formatCredentialDate } = useProfileWebDav(t, copyText);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadWebDavCredentials, copyText, reloadAccount);
+        const { webDavCredentials, webDavLabel, webDavSecret, webDavLoading, webDavMessage, loadWebDavCredentials, createWebDavCredential, deleteWebDavCredential, copyWebDavSecret, formatCredentialDate } = useProfileWebDav(t, copyText, notices);
+        const { deviceSessions, deviceSessionsLoading, deviceSessionsMessage, loadDeviceSessions, deviceSessionName, endDeviceSession, endOtherSessions } = useProfileSessions(t, notices);
+        /** Changing the password or the second step also ends other sessions and app passwords. */
+        const loadCredentials = () => Promise.all([loadDeviceSessions(), details.value.webdav_enabled !== false ? loadWebDavCredentials() : null]);
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices);
 
         const open = async (tab = null) => {
             lastActiveElement = document.activeElement;
@@ -798,6 +830,19 @@ const UserProfile = {
             panel?.focus();
         };
 
+        /** Recovery codes and app passwords are shown only once. */
+        const askBeforeClosing = async () => {
+            const codes = setup.recoveryCodes.length > 0;
+            const { isConfirmed } = await Swal.fire({
+                icon: 'warning', title: t(codes ? 'recovery_codes_close_title' : 'webdav_secret_close_title'), text: t('secret_close_text'),
+                showCancelButton: true, focusCancel: true, confirmButtonText: t('secret_close_confirm'), cancelButtonText: t('cancel')
+            });
+            if (!isConfirmed) return;
+            completeRecoveryCodes();
+            webDavSecret.value = '';
+            modalInstance.hide();
+        };
+
         onMounted(() => {
             modalEl = document.getElementById('userProfileModal');
             if (!modalEl) return;
@@ -805,6 +850,9 @@ const UserProfile = {
             modalEl.addEventListener('hide.bs.modal', (event) => {
                 if (forcePasswordChange.value) {
                     event.preventDefault();
+                } else if (setup.recoveryCodes.length || webDavSecret.value) {
+                    event.preventDefault();
+                    askBeforeClosing();
                 }
             });
 
@@ -844,6 +892,7 @@ const UserProfile = {
             twoFaStepperVisible,
             twoFaStepClass,
             disable2faState,
+            deviceSessions, deviceSessionsLoading, deviceSessionsMessage, deviceSessionName, endDeviceSession, endOtherSessions,
             webDavCredentials,
             webDavLabel,
             webDavSecret,

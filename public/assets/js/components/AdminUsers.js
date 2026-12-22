@@ -66,7 +66,6 @@ const AdminUsers = {
                     <h2 class="h6 mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h2>
                     <div class="small text-muted">{{ t('admin_users_changes_apply', 'Changes apply immediately on save.') }}</div>
                 </div>
-                <div v-if="formError" class="alert alert-danger small py-2" role="alert">{{ formError }}</div>
                 <div class="row g-2">
                     <div class="col-md-6" v-if="isNew">
                         <label class="form-label small" for="adminUserUsername">
@@ -119,7 +118,7 @@ const AdminUsers = {
                             </button>
                         </div>
                         <div v-if="fieldErrors.password" id="adminUserPasswordError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.password }}</div>
-                        <div v-else id="adminUserPasswordHint" class="form-text">{{ t('admin_users_password_hint', 'At least 12 characters. Leave blank when editing to keep the current password.') }}</div>
+                        <div v-else id="adminUserPasswordHint" class="form-text">{{ t(isNew ? 'admin_users_password_new_hint' : 'admin_users_password_hint') }}</div>
                         <div v-if="editingUser.password && editingUser.auth_source !== 'external'" class="mt-2" aria-live="polite">
                             <div class="d-flex align-items-center gap-2">
                                 <div class="progress admin-pw-bar flex-grow-1" role="progressbar" :aria-valuenow="passwordStrength.score" aria-valuemin="0" aria-valuemax="4">
@@ -245,6 +244,7 @@ const AdminUsers = {
                     <button type="button" class="btn btn-outline-danger btn-sm" @click="resetTwoFactor" :disabled="isSavingUser" aria-describedby="adminUserReset2faHint" data-testid="admin-user-reset-2fa">{{ t('admin_users_reset_2fa', 'Turn off two-factor sign-in') }}</button>
                     <div id="adminUserReset2faHint" class="form-text">{{ t('admin_users_reset_2fa_hint', 'For users who lost their authenticator app and recovery codes.') }}</div>
                 </div>
+                <div v-if="formError" class="alert alert-danger small py-2 mt-3 mb-0" role="alert">{{ formError }}</div>
                 <div class="mt-3 text-end">
                     <button class="btn btn-secondary btn-sm me-2" @click="cancelEdit" :disabled="isSavingUser">{{ t('cancel', 'Cancel') }}</button>
                     <button class="btn btn-primary btn-sm" @click="saveUser" :disabled="isSavingUser">
@@ -414,6 +414,8 @@ const AdminUsers = {
             const homeDir = String(this.editingUser.home_dir ?? '').trim();
             if (this.isNew && !username) {
                 errors.username = this.t('admin_users_username_required', 'Username is required.');
+            } else if (this.isNew && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,63}$/.test(username)) {
+                errors.username = this.t('error_username_invalid');
             }
             if (this.isNew && !password.trim()) {
                 errors.password = this.t('admin_users_password_required', 'Password is required for a new user.');
@@ -464,7 +466,6 @@ const AdminUsers = {
                 this.fieldErrors = { username: '', password: '', email: '', home_dir: '' };
             } catch (e) {
                 if (!e.cancelled) this.formError = e.message;
-                this.reportFailure(e, this.t('admin_users_save_failed', 'Failed to save user.'));
             } finally {
                 this.isSavingUser = false;
             }

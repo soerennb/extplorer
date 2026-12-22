@@ -117,5 +117,6 @@
     "admin_settings_use_smtp": "Zu SMTP wechseln",
     "admin_settings_sendmail_switch_hint": "Nutzen Sie SMTP, wenn Sie einen Mailserver kontrollieren; andernfalls bitten Sie den Serverbetreiber, eine vertrauenswürdige Sendmail-Binary zu aktivieren.",
     "admin_settings_transfers_notify_download": "Download-Benachrichtigung vorauswählen",
-    "admin_settings_transfers_notify_download_hint": "Absender können dies bei jedem Versand ändern. Dafür braucht ihr Konto eine E-Mail-Adresse."
+    "admin_settings_transfers_notify_download_hint": "Absender können dies bei jedem Versand ändern. Dafür braucht ihr Konto eine E-Mail-Adresse.",
+    "admin_settings_email_host_invalid": "Geben Sie nur den Servernamen oder die IP-Adresse ein, ohne „https://“ und ohne Pfad."
 }

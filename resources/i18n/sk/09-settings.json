@@ -117,5 +117,6 @@
     "admin_settings_use_smtp": "Prepnúť na SMTP",
     "admin_settings_sendmail_switch_hint": "Použite SMTP, ak spravujete poštový server; inak požiadajte správcu servera o povolenie dôveryhodného programu Sendmail.",
     "admin_settings_transfers_notify_download": "Predvoliť upozornenie na stiahnutie",
-    "admin_settings_transfers_notify_download_hint": "Odosielatelia to môžu pri každom odoslaní zmeniť. Ich účet musí mať e-mailovú adresu."
+    "admin_settings_transfers_notify_download_hint": "Odosielatelia to môžu pri každom odoslaní zmeniť. Ich účet musí mať e-mailovú adresu.",
+    "admin_settings_email_host_invalid": "Zadajte iba názov servera alebo IP adresu, bez „https://“ a bez cesty."
 }

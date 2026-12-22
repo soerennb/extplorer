@@ -83,7 +83,7 @@
     const components = 'assets/js/compiled/components/';
     const dialogs = {
         userProfile: {
-            scripts: ['assets/js/password-rules.js', 'assets/js/profile/mounts.js', 'assets/js/profile/webdav.js', 'assets/js/profile/security.js', components + 'UserProfile.js'],
+            scripts: ['assets/js/password-rules.js', 'assets/js/profile/mounts.js', 'assets/js/profile/webdav.js', 'assets/js/profile/sessions.js', 'assets/js/profile/security.js', components + 'UserProfile.js'],
             component: () => UserProfile,
         },
         shareModal: { scripts: [components + 'ShareModal.js'], component: () => ShareModal },

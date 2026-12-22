@@ -173,5 +173,6 @@
     "mail_downloaded_subject": "Your files were downloaded",
     "mail_downloaded_text": "The files you sent with the subject “{subject}” were downloaded.",
     "mail_reminder_subject": "Your files have not been downloaded yet",
-    "mail_reminder_text": "Nobody has downloaded the files you sent with the subject “{subject}” yet."
+    "mail_reminder_text": "Nobody has downloaded the files you sent with the subject “{subject}” yet.",
+    "share_password_length_hint": "At least 8 characters."
 }

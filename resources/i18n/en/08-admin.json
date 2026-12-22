@@ -177,7 +177,7 @@
     "admin_groups_name_required": "Group name is required.",
     "admin_navigation": "Admin sections",
     "admin_users_password_hint": "At least 12 characters. Leave blank when editing to keep the current password.",
-    "admin_users_username_hint": "Letters, numbers, dots, dashes and underscores.",
+    "admin_users_username_hint": "3 to 64 characters: a-z, A-Z, 0-9, dots, dashes and underscores, no accents. Starts with a letter or digit.",
     "admin_users_password_rule_non_whitespace": "Contains a non-whitespace character",
     "admin_users_password_rule_max": "At most 72 characters",
     "admin_users_home_placeholder": "e.g. /alice",
@@ -312,5 +312,9 @@
     "log_detail_transfer": "{count} {count|file|files}, link {value}",
     "log_detail_type": "Type {value}",
     "log_detail_file": "File {value}",
-    "log_detail_owner_group": "User {user}, group {group}"
+    "log_detail_owner_group": "User {user}, group {group}",
+    "admin_logs_range_error": "\"To\" must not be before \"From\".",
+    "admin_users_password_new_hint": "At least 12 characters. The user must replace this password at the first sign-in.",
+    "log_action_end_session": "Device signed out",
+    "log_action_end_other_sessions": "Other devices signed out"
 }

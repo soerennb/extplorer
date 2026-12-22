@@ -164,6 +164,9 @@ $login_username = (string)(old('username') ?? session()->getFlashdata('login_use
                 <?php if (session()->getFlashdata('error')): ?>
                     <div class="alert alert-danger" role="alert"><?= esc(session()->getFlashdata('error')) ?></div>
                 <?php endif; ?>
+                <?php if (session()->getFlashdata('message')): ?>
+                    <div class="alert alert-success" role="status"><?= esc(session()->getFlashdata('message')) ?></div>
+                <?php endif; ?>
                 <?php if (!empty($expired)): ?>
                     <div class="alert alert-warning" role="status"><?= esc($lt('login_session_expired_hint', 'Your session has expired. Sign in again to continue where you left off.')) ?></div>
                 <?php endif; ?>

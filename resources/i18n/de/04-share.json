@@ -173,5 +173,6 @@
     "mail_downloaded_subject": "Ihre Dateien wurden heruntergeladen",
     "mail_downloaded_text": "Die Dateien, die Sie mit dem Betreff „{subject}“ gesendet haben, wurden heruntergeladen.",
     "mail_reminder_subject": "Ihre Dateien wurden noch nicht heruntergeladen",
-    "mail_reminder_text": "Die Dateien, die Sie mit dem Betreff „{subject}“ gesendet haben, wurden noch nicht heruntergeladen."
+    "mail_reminder_text": "Die Dateien, die Sie mit dem Betreff „{subject}“ gesendet haben, wurden noch nicht heruntergeladen.",
+    "share_password_length_hint": "Mindestens 8 Zeichen."
 }

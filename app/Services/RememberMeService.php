@@ -10,6 +10,8 @@ use Config\Services;
 class RememberMeService
 {
     public const COOKIE_NAME = 'extplorer_remember';
+    /** Remembered browsers per account; a new one replaces the oldest. */
+    public const MAX_DEVICES = 10;
     public const TOKEN_TTL = 2_592_000; // 30 days
 
     private string $tokensFile;
@@ -36,15 +38,16 @@ class RememberMeService
         $selector = bin2hex(random_bytes(12));
         $validator = bin2hex(random_bytes(32));
         $now = time();
+        $device = DeviceSessionService::currentId();
 
-        AtomicFileStore::transaction($this->tokensFile, function (array &$tokens) use ($username, $selector, $validator, $now, $user): void {
-            foreach ($tokens as $existingSelector => $entry) {
-                if (($entry['username'] ?? null) === $username) {
-                    unset($tokens[$existingSelector]);
-                }
-            }
+        AtomicFileStore::transaction($this->tokensFile, function (array &$tokens) use ($username, $selector, $validator, $now, $user, $device): void {
+            $this->pruneTokenArray($tokens);
+            $own = array_filter($tokens, static fn(array $entry): bool => ($entry['username'] ?? null) === $username);
+            uasort($own, static fn(array $a, array $b): int => (int)$b['created_at'] <=> (int)$a['created_at']);
+            foreach (array_slice(array_keys($own), self::MAX_DEVICES - 1) as $oldest) unset($tokens[$oldest]);
             $tokens[$selector] = [
                 'username' => $username,
+                'device' => $device,
                 'auth_version' => (int)($user['auth_version'] ?? 1),
                 'validator_hash' => $this->hashValidator($validator),
                 'created_at' => $now,
@@ -53,6 +56,7 @@ class RememberMeService
             ];
         });
 
+        (new DeviceSessionService())->remember($now + self::TOKEN_TTL);
         $this->setCookie($selector . ':' . $validator, $response);
     }
 
@@ -119,7 +123,7 @@ class RememberMeService
             return false;
         }
 
-        if (!(new AuthenticationService($this->userModel))->startLocalSession($user, true)) {
+        if (!(new AuthenticationService($this->userModel))->startLocalSession($user, true, is_string($entry['device'] ?? null) ? $entry['device'] : null)) {
             $this->clearCookie($response);
             return false;
         }
@@ -137,12 +141,25 @@ class RememberMeService
 
     public function revokeUser(string $username): void
     {
-        AtomicFileStore::transaction($this->tokensFile, function (array &$tokens) use ($username): void {
-            foreach ($tokens as $selector => $entry) {
-                if (($entry['username'] ?? null) === $username) {
-                    unset($tokens[$selector]);
-                }
-            }
+        $this->revokeWhere(static fn(array $entry): bool => ($entry['username'] ?? null) === $username);
+    }
+
+    public function revokeDevice(string $username, string $device): void
+    {
+        $this->revokeWhere(static fn(array $entry): bool => ($entry['username'] ?? null) === $username && ($entry['device'] ?? null) === $device);
+    }
+
+    public function revokeOtherDevices(string $username, ?string $current): void
+    {
+        $this->revokeWhere(static fn(array $entry): bool => ($entry['username'] ?? null) === $username
+            && ($current === null || ($entry['device'] ?? null) !== $current));
+    }
+
+    /** @param callable(array<string, mixed>): bool $matches */
+    private function revokeWhere(callable $matches): void
+    {
+        AtomicFileStore::transaction($this->tokensFile, static function (array &$tokens) use ($matches): void {
+            $tokens = array_filter($tokens, static fn(array $entry): bool => !$matches($entry));
         });
     }
 

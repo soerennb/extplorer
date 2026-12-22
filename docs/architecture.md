@@ -13,7 +13,7 @@ independently:
 
 | Path | Purpose |
 | --- | --- |
-| `config/` | users, roles, groups, settings, mounts and remember-me tokens |
+| `config/` | users, roles, groups, settings, mounts, signed-in devices and remember-me tokens |
 | `logs/` | activity logs |
 | `file_manager_root/` | local file-manager data; it is not a local-mount allowlist by default |
 | `uploads/` | temporary, share and chunk upload data |

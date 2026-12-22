@@ -38,7 +38,7 @@
     "error_share_types": "Tento typ súboru sa neprijíma. Povolené: {types}",
     "error_user_exists": "Toto používateľské meno je už obsadené.",
     "error_user_missing": "Tento používateľ už neexistuje.",
-    "error_username_invalid": "Toto používateľské meno nie je platné. Použite písmená, číslice, bodky, spojovníky a podčiarkovníky.",
+    "error_username_invalid": "Toto používateľské meno nie je platné. Použite 3 až 64 znakov: a-z, A-Z, 0-9, bodky, spojovníky a podčiarkovníky, bez diakritiky.",
     "error_user_credentials_required": "Zadajte používateľské meno a heslo.",
     "error_password_policy": "Toto heslo nespĺňa požiadavky.",
     "error_home_invalid": "Tento domovský priečinok nie je platný.",
@@ -87,5 +87,6 @@
     "error_content_changed": "Súbor bol po otvorení zmenený.",
     "error_archive_format": "Archívy možno vytvoriť vo formáte .zip, .tar alebo .tar.gz.",
     "error_password_unchanged": "Nové heslo sa musí líšiť od súčasného.",
-    "error_mount_root_invalid": "Zadajte úplnú cestu k existujúcemu priečinku na serveri: {path}"
+    "error_mount_root_invalid": "Zadajte úplnú cestu k existujúcemu priečinku na serveri: {path}",
+    "error_storage_full": "Na serveri už nie je voľné miesto. Odstráňte súbory, vyprázdnite kôš alebo informujte správcu."
 }

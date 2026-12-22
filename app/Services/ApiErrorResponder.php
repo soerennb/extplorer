@@ -41,6 +41,8 @@ final class ApiErrorResponder
             return 'Invalid remote endpoint allowlist entry. Use protocol://server:port.';
         }
 
+        if ($code === StorageFullDetector::CODE) return StorageFullDetector::MESSAGE;
+
         $message = is_array($messages)
             ? (string)($messages['error'] ?? $messages['message'] ?? reset($messages) ?: '')
             : (string)$messages;

@@ -410,12 +410,12 @@ Nginx requires manual configuration as it does not read `.htaccess` files.
 
 #### 1. PHP-FPM Pool Configuration
 Ensure your PHP-FPM pool is configured correctly.
-*   **File:** `/etc/php/8.1/fpm/pool.d/www.conf` (path varies by OS/Version)
+*   **File:** `/etc/php/8.2/fpm/pool.d/www.conf` (path varies by OS/Version)
 *   **Settings:**
     ```ini
     user = www-data
     group = www-data
-    listen = /run/php/php8.1-fpm.sock
+    listen = /run/php/php8.2-fpm.sock
     listen.owner = www-data
     listen.group = www-data
     pm = dynamic
@@ -460,7 +460,7 @@ server {
         include snippets/fastcgi-php.conf;
         
         # Adjust socket path for your PHP version
-        fastcgi_pass unix:/run/php/php8.1-fpm.sock; 
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
         
         # FastCGI Params
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -510,7 +510,7 @@ For a File Manager, default PHP settings are often too restrictive.
 
 After changing these, restart PHP-FPM:
 ```bash
-sudo systemctl restart php8.1-fpm
+sudo systemctl restart php8.2-fpm
 ```
 
 ## External authentication

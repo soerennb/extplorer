@@ -38,7 +38,7 @@
     "error_share_types": "Ce type de fichier n'est pas accepté. Autorisés : {types}",
     "error_user_exists": "Ce nom d'utilisateur est déjà utilisé.",
     "error_user_missing": "Cet utilisateur n'existe plus.",
-    "error_username_invalid": "Ce nom d'utilisateur n'est pas valide. Utilisez des lettres, chiffres, points, tirets et traits de soulignement.",
+    "error_username_invalid": "Ce nom d'utilisateur n'est pas valide. Utilisez 3 à 64 caractères : a-z, A-Z, 0-9, points, tirets et traits de soulignement, sans accents.",
     "error_user_credentials_required": "Saisissez un nom d'utilisateur et un mot de passe.",
     "error_password_policy": "Ce mot de passe ne respecte pas les exigences.",
     "error_home_invalid": "Ce répertoire personnel n'est pas valide.",
@@ -87,5 +87,6 @@
     "error_content_changed": "Le fichier a été modifié après son ouverture.",
     "error_archive_format": "Les archives peuvent être créées en .zip, .tar ou .tar.gz.",
     "error_password_unchanged": "Le nouveau mot de passe doit être différent de l’actuel.",
-    "error_mount_root_invalid": "Indiquez le chemin complet d’un dossier existant sur le serveur : {path}"
+    "error_mount_root_invalid": "Indiquez le chemin complet d’un dossier existant sur le serveur : {path}",
+    "error_storage_full": "Le serveur n'a plus d'espace de stockage libre. Supprimez des fichiers, videz la corbeille ou informez l'administrateur."
 }
