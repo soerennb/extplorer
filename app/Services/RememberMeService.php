@@ -162,7 +162,7 @@ class RememberMeService
     private function splitCookie(string $cookie): array
     {
         $parts = explode(':', $cookie, 2);
-        return [$parts[0] ?? '', $parts[1] ?? ''];
+        return [$parts[0], $parts[1] ?? ''];
     }
 
     private function hashValidator(string $validator): string
@@ -207,11 +207,6 @@ class RememberMeService
         } catch (\Throwable $exception) {
             return !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
         }
-    }
-
-    private function loadTokens(): array
-    {
-        return AtomicFileStore::read($this->tokensFile);
     }
 
     private function saveTokens(array $tokens): void

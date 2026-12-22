@@ -65,7 +65,7 @@
     "admin_settings_mounts_remote_allowlist_hint": "Povoľte názvy hostiteľov, IP adresy, rozsahy CIDR a zástupné domény. Ponechajte prázdne pre blokovanie len súkromných/rezervovaných cieľov.",
     "admin_settings_remote_login_enabled": "Povoliť priame vzdialené prihlásenie",
     "admin_settings_remote_endpoint_allowlist": "Zoznam povolených vzdialených koncových bodov (jeden presný bod na riadok)",
-    "admin_settings_remote_endpoint_allowlist_placeholder": "sftp://files.example.com:22\nftps://ftp.example.com:990",
+    "admin_settings_remote_endpoint_allowlist_placeholder": "sftp://files.example.com:22\nftps://ftp.example.com:21",
     "admin_settings_remote_endpoint_allowlist_hint": "Použite formát protocol://hostname:port. Prázdny zoznam odmietne všetky vzdialené pripojenia; zástupné znaky a otvorené siete nie sú povolené.",
     "admin_settings_remote_endpoint_allowlist_invalid": "Neplatný vzdialený koncový bod. Použite protocol://hostname:port.",
     "admin_settings_logging_heading": "Protokolovanie auditu",

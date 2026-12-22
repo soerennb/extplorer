@@ -44,21 +44,15 @@ class RemoteSecurityPolicyTest extends CIUnitTestCase
         (new RemoteSecurityPolicy())->assertProtocolAllowed('sftp');
     }
 
-    public function testStrictModeRequiresVerifiedFtpsCertificate(): void
+    public function testStrictModeAllowsFtpsAndRejectsUnreadablePins(): void
     {
         putenv('EXTPLORER_REMOTE_SECURITY_MODE=strict');
-
+        $policy = new RemoteSecurityPolicy();
+        $policy->assertProtocolAllowed('ftps');
+        $this->assertSame('', $policy->requireTlsSpkiPin(' '));
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('actual connection can be authenticated');
-        (new RemoteSecurityPolicy())->assertProtocolAllowed('ftps');
-    }
-
-    public function testStrictModeRejectsUnboundPreflightClaims(): void
-    {
-        putenv('EXTPLORER_REMOTE_SECURITY_MODE=strict');
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('actual connection can be authenticated');
-        (new RemoteSecurityPolicy())->assertProtocolAllowed('ftps', ['tls_verified' => true]);
+        $this->expectExceptionMessage('pin is invalid');
+        $policy->requireTlsSpkiPin('not a pin');
     }
 
     public function testSpkiPinAcceptsHexAndBase64Forms(): void

@@ -68,7 +68,7 @@ dependencies embedded in their bundles.
 | Bootstrap | 5.3.9 | `bootstrap.bundle.min.js` and `bootstrap.min.css`; obtain matching JS/CSS from the [Bootstrap package](https://www.npmjs.com/package/bootstrap). |
 | SweetAlert2 | 11.26.28 | `sweetalert2.min.js` and `sweetalert2.all.min.js`; use matching files from the [publisher release](https://github.com/sweetalert2/sweetalert2/releases). |
 | SweetAlert2, copied stylesheet | 11.26.28 | `sweetalert2.min.css` is byte-for-byte identical to the CSS shipped by `sweetalert2@11.26.28`. |
-| Remix Icon | 4.9.1 | `remixicon.css` and `remixicon.woff2`; icon rules match the upstream package, with the font-face narrowed to the shipped WOFF2 font and local path. |
+| Remix Icon | 4.9.1 | `remixicon.css` and `remixicon.woff2`; `npm run build:icons` reduces both to the icons in use, from the locked `remixicon` package. |
 | Plus Jakarta Sans (`@fontsource-variable/plus-jakarta-sans`) | 5.3.1 | `public/assets/fonts/plus-jakarta-sans-latin*-wght-normal.woff2` and `public/assets/licenses/plus-jakarta-sans.txt` (OFL-1.1); byte-for-byte from the package. The `@font-face` rules are in `ui.css`. |
 | Ace | 1.45.2 | `public/assets/vendor/ace/`; `scripts/ensure-ace-assets.sh` verifies the pinned `ace-builds` tarball's SHA-512 SRI before copying modes, workers and themes. |
 | jsdiff (`diff` npm package) | 9.0.0 | `public/assets/js/diff.min.js`; byte-for-byte identical to the publisher's package bundle. |
@@ -78,9 +78,9 @@ The machine-readable [vendor asset manifest](../scripts/vendor-assets.json)
 records the exact npm package version, registry tarball URL, publisher SRI and
 SHA-256 of all 48 copied browser vendor files and license notices. Package downloads were verified
 with `npm pack`, and shipped files were compared with their publisher artifact.
-Remix Icon's font is byte-for-byte upstream; its CSS only changes the font-face
-to use that WOFF2 file at the local path, while the icon rules match after
-whitespace normalization. The manifest checker runs in the frontend quality
+Remix Icon is the exception: `scripts/build-icon-font.js` reduces its font and CSS
+to the icons in use and records the new checksums. Run `npm run build:icons`
+after using a new `ri-*` class or updating the package. The manifest checker runs in the frontend quality
 job and before archive packaging:
 
 ```bash

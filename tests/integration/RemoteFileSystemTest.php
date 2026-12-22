@@ -64,7 +64,7 @@ final class RemoteFileSystemTest extends CIUnitTestCase
     public static function protocols(): iterable
     {
         yield 'FTP compatibility' => ['ftp'];
-        yield 'FTPS explicit compatibility' => ['ftps'];
+        yield 'FTPS strict' => ['ftps'];
         yield 'SFTP strict' => ['sftp'];
     }
 
@@ -131,6 +131,37 @@ final class RemoteFileSystemTest extends CIUnitTestCase
         $this->assertSame($payload, $this->fs->readFile($this->directory . '/chunk-scanned.txt'));
         $this->assertSame([], AtomicFileStore::read(config('Storage')->state . '/remote-upload-connections.php'));
         $this->assertSame([], array_filter($this->fs->listDirectory($this->directory), static fn(array $entry): bool => str_starts_with($entry['name'], '.extplorer-write-')));
+    }
+
+    public function testFtpsMutationsAndIdentityFailures(): void
+    {
+        $this->connect('ftps');
+        $nested = $this->directory . '/sub dir #1 ü%20';
+        $this->assertTrue($this->fs->createDirectory($nested));
+        $this->assertFalse($this->fs->createDirectory($nested));
+        $this->assertTrue($this->fs->writeFile($nested . '/old', 'payload'));
+        $this->assertTrue($this->fs->rename($nested . '/old', $nested . '/new'));
+        $this->assertTrue($this->fs->chmod($nested . '/new', 0600));
+        $this->assertSame('-rw-------', $this->fs->getMetadata($nested . '/new')['perms']);
+        $this->assertSame('payload', $this->fs->readFile($nested . '/new'));
+        $this->assertTrue($this->fs->writeFile($nested . '/empty', ''));
+        $this->assertSame('', $this->fs->readFile($nested . '/empty'));
+        $this->assertSame([], $this->fs->listDirectory($this->directory . '/missing'));
+        $this->assertTrue($this->fs->delete($nested));
+        $this->assertNull($this->fs->getMetadata($nested));
+
+        foreach ([
+            'pin' => [['tls_spki_pin' => str_repeat('ab', 32)], 'certificate verification failed'],
+            'password' => [['pass' => 'wrong-password'], 'Login failed'],
+        ] as [$change, $message]) {
+            try {
+                VfsFactory::createAdapter('ftps', $change + $this->connection);
+                $this->fail('The FTPS connection must be refused.');
+            } catch (\RuntimeException $error) { $this->assertStringContainsString($message, $error->getMessage()); }
+        }
+        putenv('EXTPLORER_FTPS_CA_FILE');
+        $this->expectExceptionMessage('certificate verification failed');
+        VfsFactory::createAdapter('ftps', $this->connection);
     }
 
     public function testMountReconfigurationAndEndpointRevocationRetainPendingPayload(): void
@@ -234,7 +265,7 @@ final class RemoteFileSystemTest extends CIUnitTestCase
 
     private function connect(string $protocol): void
     {
-        putenv('EXTPLORER_REMOTE_SECURITY_MODE=' . ($protocol === 'sftp' ? 'strict' : 'compat'));
+        putenv('EXTPLORER_REMOTE_SECURITY_MODE=' . ($protocol === 'ftp' ? 'compat' : 'strict'));
         $this->connection = ['mode' => $protocol, 'host' => 'remote.fixture', 'port' => $protocol === 'sftp' ? 22 : 21,
             'user' => 'fixture', 'pass' => 'fixture-password', 'root' => $protocol === 'sftp' ? '/home/fixture/data' : '/', 'direct_login' => true,
             'host_key_fingerprint' => trim(file_get_contents('/workspace/build/remote-fixture/fingerprint'))];

@@ -30,7 +30,7 @@ To run eXtplorer 3, your server must meet the following requirements:
     *   `gd` (Required for image thumbnails)
     *   `zip` (Required for ZIP archive support)
     *   `phar` (Required for TAR/GZ support)
-    *   `ftp` (Optional, for FTPS/FTP management; strict mode requires FTPS or SFTP)
+    *   `ftp` (Optional, for plain FTP in compatibility mode; FTPS uses `curl`, SFTP is bundled)
     *   `ssh2` (Optional, for SFTP management)
 *   **Web Server:** Apache (with `mod_rewrite` enabled) or Nginx.
 

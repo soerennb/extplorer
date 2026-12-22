@@ -1,9 +1,11 @@
-// Loads the editor (Ace) and diff viewer bundles on first use instead of on
-// every page load. Ace injects its own <style> elements, so they receive the
+// Loads the editor (Ace), the diff viewer and the dialog components on first
+// use instead of on every page load. Ace injects its own <style> elements, so they receive the
 // page's CSP style nonce both while its script runs and through its DOM helper.
 (function () {
     const pending = {};
     const assetUrl = (path) => window.baseUrl + path;
+    // Web servers cache versioned assets for a year and revalidate the rest.
+    const versionedUrl = (path) => assetUrl(path) + '?v=' + encodeURIComponent(window.appVersion || '');
 
     const stampNonce = (element, tagName) => {
         if (window.cspStyleNonce && String(tagName).toLowerCase() === 'style') {
@@ -24,7 +26,7 @@
 
     const loadScript = (path) => new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = assetUrl(path);
+        script.src = versionedUrl(path);
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Unable to load ' + path));
         document.head.appendChild(script);
@@ -33,7 +35,7 @@
     const loadStyle = (path) => new Promise((resolve, reject) => {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = assetUrl(path);
+        link.href = versionedUrl(path);
         link.onload = () => resolve();
         link.onerror = () => reject(new Error('Unable to load ' + path));
         document.head.appendChild(link);
@@ -76,7 +78,28 @@
         ]);
     };
 
+    // Classic scripts share one global scope, so each loaded file defines its
+    // component constant there. The getters run only after loading.
+    const components = 'assets/js/compiled/components/';
+    const dialogs = {
+        userProfile: {
+            scripts: ['assets/js/profile/mounts.js', 'assets/js/profile/webdav.js', 'assets/js/profile/security.js', components + 'UserProfile.js'],
+            component: () => UserProfile,
+        },
+        shareModal: { scripts: [components + 'ShareModal.js'], component: () => ShareModal },
+        sharedLinksModal: { scripts: [components + 'SharedLinks.js'], component: () => SharedLinksModal },
+        uploadModal: { scripts: [components + 'UploadModal.js'], component: () => UploadModal },
+        fileHistoryModal: { scripts: [components + 'FileHistoryModal.js'], component: () => FileHistoryModal },
+        transferModal: { scripts: [components + 'TransferModal.js'], component: () => TransferModal },
+    };
+
+    const loadDialog = async ({ scripts, component }) => {
+        await Promise.all(scripts.map((path) => once(path, () => loadScript(path))));
+        return component();
+    };
+
     window.LazyAssets = {
+        dialog: (name) => once('dialog:' + name, () => loadDialog(dialogs[name])),
         ace: () => once('ace', loadAce),
         diff: () => once('diff', loadDiff),
     };

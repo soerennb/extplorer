@@ -1,3 +1,10 @@
+<?php
+/**
+ * @var string $hash
+ * @var bool $is_file
+ * @var array<string, mixed> $share
+ */
+?>
 <?php $pageLocale = is_string($locale ?? null) && $locale !== '' ? $locale : 'en'; ?>
 <!DOCTYPE html>
 <html lang="<?= esc($pageLocale) ?>">
@@ -16,7 +23,6 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css?v=' . config('App')->version) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/ui.css?v=' . config('App')->version) ?>">
     <?php
-        $translations = is_array($translations ?? null) ? $translations : [];
         $locale = $pageLocale;
         $st = static function (string $key, string $fallback = '') use ($translations): string {
             $value = $translations[$key] ?? null;

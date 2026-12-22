@@ -14,7 +14,7 @@ final class StorageBackup extends BaseCommand
     protected $description = 'Creates a verified backup of persistent eXtplorer data.';
     protected $options = ['--destination' => 'Destination .zip path'];
 
-    public function run(array $params)
+    public function run(array $params): int
     {
         try {
             $destination = CLI::getOption('destination');

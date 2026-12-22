@@ -145,10 +145,9 @@ php spark uploads:scan-result QUARANTINE_ID clean --reason 'clamav: OK'
 
 Authenticated uploads support local storage, saved FTP/FTPS/SFTP mounts and direct
 remote sessions, including resumable chunks. FTP remains available only in the
-configured compatibility mode. FTPS also requires explicit compatibility mode
-and does not authenticate its actual login connection. It uses explicit TLS (`AUTH TLS`), normally on
-port 21; implicit TLS on port 990 is not supported by PHP's FTP extension. The
-container verifies that its FTP extension includes SSL support during the build.
+configured compatibility mode. FTPS uses explicit TLS (`AUTH TLS`), normally on
+port 21; implicit TLS on port 990 is not supported. The
+container build verifies that cURL supports FTPS.
 
 Pending uploads appear as **Waiting for virus scan**. Before activation, the worker
 rechecks the current endpoint allowlist, account permissions, mount namespace,
@@ -328,14 +327,13 @@ The following controls are enabled in the application and should be considered p
   environment-only escape hatch for controlled internal networks and must be
   paired with a narrow exact allowlist.
 - Strict remote security is the default: plain FTP is disabled and SFTP
-  requires a pinned host-key fingerprint. FTPS is disabled in strict mode: PHP's FTP extension cannot authenticate
-  the actual login connection, and a separate certificate preflight does not
-  provide that guarantee. Prefer SFTP with a pinned host key. The explicit
-  operator setting `EXTPLORER_REMOTE_SECURITY_MODE=compat` retains legacy
-  FTP/FTPS for a documented migration; FTPS in this mode has no authenticated
-  login-connection guarantee even when its certificate preflight succeeds.
-  The preflight still uses `EXTPLORER_FTPS_CA_FILE` and an optional SPKI pin.
-  Do not treat that compatibility mode as strict TLS verification.
+  requires a pinned host-key fingerprint. FTPS verifies the CA chain, the host
+  name and an optional SPKI pin on the control connection before it sends
+  credentials, and again on every data connection. The system CA store applies
+  unless `EXTPLORER_FTPS_CA_FILE` names another bundle; a server with a
+  self-signed certificate needs its certificate there. These checks cannot be
+  turned off. `EXTPLORER_REMOTE_SECURITY_MODE=compat` additionally permits plain
+  FTP and SFTP without a host key for a documented migration.
 - Set `EXTPLORER_REMOTE_TIMEOUT_SECONDS` to bound outbound connection setup
   and use network-level egress filtering as a second enforcement layer.
 - Only explicitly configured reverse proxies may supply forwarded headers.

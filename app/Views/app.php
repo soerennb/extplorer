@@ -1,3 +1,6 @@
+<?php
+/** @var bool $webdavEnabled */
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -903,8 +906,6 @@
             background-color: #1d4ed8 !important;
             color: #ffffff !important;
         }
-        .tree-item-interactive.bg-primary .tree-select-btn,
-        .tree-item-interactive.bg-primary .tree-select-btn i { color: #ffffff !important; }
         .version-label { color: var(--bs-secondary-color) !important; font-weight: 500 !important; }
         .app-statusbar { background: var(--bs-body-bg) !important; }
         .empty-state-icon {
@@ -1032,15 +1033,6 @@
     <script src="<?= base_url('assets/js/store.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/FileTree.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/profile/mounts.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/profile/webdav.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/profile/security.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/UserProfile.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/ShareModal.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/SharedLinks.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/UploadModal.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/FileHistoryModal.js?v=' . config('App')->version) ?>"></script>
-    <script src="<?= base_url('assets/js/compiled/components/TransferModal.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/app-render.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-preview.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-drag-drop.js?v=' . config('App')->version) ?>"></script>

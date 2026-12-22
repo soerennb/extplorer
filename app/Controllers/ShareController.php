@@ -110,9 +110,10 @@ class ShareController extends BaseController
      */
     private function detectLocale(array $supportedLocales): string
     {
+        if (!$this->request instanceof \CodeIgniter\HTTP\IncomingRequest) return 'en';
         try {
-            $negotiated = $this->request->negotiateLanguage($supportedLocales);
-            if (is_string($negotiated) && in_array($negotiated, $supportedLocales, true)) {
+            $negotiated = $this->request->negotiate('language', $supportedLocales);
+            if (in_array($negotiated, $supportedLocales, true)) {
                 return $negotiated;
             }
         } catch (\Throwable $e) {
@@ -231,7 +232,11 @@ class ShareController extends BaseController
             $relPath = $subPath === '' ? '.' : $subPath;
         }
 
-        $fullPath = $fs->resolvePath($relPath);
+        try {
+            $fullPath = $fs->resolvePath($relPath);
+        } catch (\RuntimeException) {
+            return $this->failNotFound();
+        }
 
         if (!file_exists($fullPath)) return $this->failNotFound();
         if (is_file($fullPath) && (int)(filesize($fullPath) ?: 0) > (new ResourcePolicy())->maxDownloadBytes()) {
@@ -256,7 +261,12 @@ class ShareController extends BaseController
             // Zip directory outside the share root to avoid path resolution issues.
             $zipName = basename($fullPath) . '.zip';
             $tempZip = config('Storage')->cache . '/' . uniqid('share_', true) . '.zip';
-            $this->zipDirectory($fullPath, $tempZip);
+            try {
+                $this->zipDirectory($fullPath, $tempZip);
+            } catch (\Throwable $exception) {
+                @unlink($tempZip);
+                return $this->fail($exception->getMessage(), 422);
+            }
 
             // Clean up after the response is sent.
             register_shutdown_function(static function () use ($tempZip): void {
@@ -515,11 +525,16 @@ class ShareController extends BaseController
     private function resolveSharePaths(array $share): array
     {
         try {
-            return (new ShareService())->resolveSharePaths($share);
+            $paths = (new ShareService())->resolveSharePaths($share);
         } catch (\RuntimeException $exception) {
             LogService::log('Share Access Denied', (string)($share['hash'] ?? ''), 'Share owner or namespace is no longer authorized', 'Public');
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Link expired or invalid.');
         }
+        // The owner may have deleted, renamed or replaced the shared item.
+        if (!file_exists($paths[1])) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Shared content missing.');
+        }
+        return $paths;
     }
 
     /**
@@ -700,7 +715,11 @@ class ShareController extends BaseController
             $zip->addFile($full, str_replace(DIRECTORY_SEPARATOR, '/', $relative));
         }
 
-        $zip->close();
+        // ZipArchive writes no file at all for an empty archive.
+        if ($entries === 0) $zip->addEmptyDir(basename($sourceDir));
+        if (!$zip->close()) {
+            throw new \RuntimeException('Unable to create the share archive.');
+        }
     }
 
     private function isShareVerified(string $hash, array $share): bool

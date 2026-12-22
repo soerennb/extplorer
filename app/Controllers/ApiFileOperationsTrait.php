@@ -317,6 +317,7 @@ trait ApiFileOperationsTrait
                 throw new Exception('Unable to move item.');
             }
             LogService::log('Move', $from, 'To: ' . $to);
+            $this->moveFolderLabels((string)$from, (string)$to);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());
@@ -379,6 +380,18 @@ trait ApiFileOperationsTrait
                     $policy->assertFile((string)$item['name']);
                 }
             }
+        }
+    }
+
+    /** The move already succeeded, so a label problem must not report it as failed. */
+    private function moveFolderLabels(string $from, string $to): void
+    {
+        $username = \App\Services\SessionAccount::localUsername();
+        if ($username === null) return;
+        try {
+            (new \App\Services\FolderLabelService())->move($username, $from, $to);
+        } catch (\Throwable $exception) {
+            log_message('error', 'Folder labels could not follow a move: {message}', ['message' => $exception->getMessage()]);
         }
     }
 

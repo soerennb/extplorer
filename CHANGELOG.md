@@ -6,18 +6,29 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Security
 
+- File operations on local storage detect when another process replaces a folder with a symbolic link while they run.
+- FTPS works in strict mode again. It verifies the certificate, host name and optional pin on the connections that carry credentials and files. Compatibility mode now applies the same checks.
+- Backup verification detects symbolic link entries. The previous check never matched; restoring already wrote such entries as regular files.
 - API endpoints reject JSON fields of the wrong type with a clear `422` error, and unknown settings are no longer stored.
 
 ### Added
 
+- Folder colour labels are stored with the account and follow it to other browsers. Labels set earlier are taken over from the first browser that signs in.
 - Phones show the size and date of each item below its name in list view, and the arrow that opens a folder sits at the right edge.
 
 ### Changed
 
+- The icon font contains only the icons the application uses (8 KB instead of 185 KB).
+- The file manager loads the profile, sharing, upload, transfer and version history dialogs when they are first opened, which makes the first page load smaller.
 - The bundled Nginx and Apache configurations compress scripts, styles and translations and let browsers cache versioned assets for a year. Update your own Nginx configuration from `nginx.conf.example`; it now contains a `map` block that belongs in the `http` context.
 
 ### Fixed
 
+- Downloading a deleted or empty shared folder and sending unreadable JSON no longer cause a server error.
+- Error responses to changes always carry the next CSRF token, so the following action is not rejected.
+- The icon of the selected Root entry in the folder tree is visible in the light theme.
+- Share pages follow the browser language again instead of always appearing in English.
+- The button that stops sharing in the shared links list shows its icon.
 - Upload shares, the transfer dialog and the version history showed some texts only in English.
 
 ## [3.2.4] - 2026-12-22

@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Services\AuthenticationService;
+use App\Services\FolderLabelService;
 use App\Services\LogService;
 use App\Services\PasswordPolicy;
 use App\Services\SessionAccount;
@@ -36,6 +37,30 @@ class ProfileController extends BaseController
         if (($user['auth_source'] ?? 'local') !== 'external') return null;
         return \App\Services\ExternalAuth\ExternalWebDavPolicy::forUser($user)['enabled']
             ? null : $this->fail(lang('ExternalAuth.webdav_disabled'), 403, 'external_webdav_disabled');
+    }
+
+    public function folderLabels()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $labels = (new FolderLabelService())->forUser($username);
+        $this->response->setHeader('Cache-Control', 'no-store');
+        // `stored` lets the browser hand over labels it kept before they were synchronized.
+        return $this->respond(['stored' => $labels !== null, 'labels' => (object)($labels ?? [])]);
+    }
+
+    public function updateFolderLabels()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        if (!is_array($json) || !is_array($json['labels'] ?? null)) return $this->fail('Invalid value for: labels', 422);
+        try {
+            $labels = (new FolderLabelService())->update($username, $json['labels']);
+        } catch (\RuntimeException | \InvalidArgumentException $exception) {
+            return $this->fail($exception->getMessage(), 422);
+        }
+        return $this->respond(['stored' => true, 'labels' => (object)$labels]);
     }
 
     public function webDavCredentials()

@@ -3,13 +3,7 @@ const { createApp, computed, onMounted, ref, watch, nextTick } = Vue;
 const app = createApp({
     render: appTemplateRender,
     components: {
-        FileTree,
-        UserProfile,
-        ShareModal,
-        SharedLinksModal,
-        UploadModal,
-        FileHistoryModal,
-        TransferModal
+        FileTree
     },
     setup() {
         const editorFile = ref(null);
@@ -36,6 +30,19 @@ const app = createApp({
         const mobileActionsOpen = ref(false);
         const emailSetupDismissed = ref(localStorage.getItem('extplorer_email_setup_dismissed') === '1');
         const sharedLinksModal = ref(null);
+
+        // Dialog components are fetched and mounted when they are first opened.
+        const dialogComponents = Vue.shallowReactive({});
+        const dialogRefs = { userProfile, shareModal, sharedLinksModal, uploadModal, fileHistoryModal, transferModal };
+        const withDialog = async (name, use) => {
+            try {
+                if (!dialogComponents[name]) dialogComponents[name] = Vue.markRaw(await LazyAssets.dialog(name));
+                if (!dialogRefs[name].value) await nextTick();
+                return await use(dialogRefs[name].value);
+            } catch (e) {
+                Swal.fire(i18n.t('error'), e.message, 'error');
+            }
+        };
 
         let commandPaletteReturnFocus = null;
         let aceEditor = null;
@@ -384,8 +391,8 @@ const app = createApp({
         const folderColorOf = (f) => (f && f.type === 'dir' ? store.folderColor(f.path) : '');
         const setFolderColor = (f, color) => {
             if (!f || f.type !== 'dir' || !f.path) return;
-            store.setFolderColor(f.path, color);
             hideContextMenu();
+            store.updateFolderColor(f.path, color).catch((e) => Swal.fire(i18n.t('error'), e.message, 'error'));
         };
 
         // --- UI & Theme ---
@@ -682,13 +689,13 @@ const app = createApp({
         };
         const openMobileActions = () => { mobileActionsOpen.value = true; };
         const closeMobileActions = () => { mobileActionsOpen.value = false; };
-        const openSharedLinks = () => { closeMobileActions(); if (sharedLinksModal.value) sharedLinksModal.value.open(); };
+        const openSharedLinks = () => { closeMobileActions(); return withDialog('sharedLinksModal', (dialog) => dialog.open()); };
         const openShareFromRecord = (share) => {
             if (!share || !share.path) return;
             if (sharedLinksModal.value && typeof sharedLinksModal.value.close === 'function') sharedLinksModal.value.close();
             const parts = String(share.path).split('/');
             const file = { name: parts[parts.length - 1] || share.path, path: share.path, type: share.type || 'file' };
-            nextTick(() => { if (shareModal.value) shareModal.value.open(file); });
+            nextTick(() => withDialog('shareModal', (dialog) => dialog.open(file)));
         };
         const toggleMobileBreadcrumb = () => {
             if (store.isTrashMode) return;
@@ -932,7 +939,7 @@ const app = createApp({
         };
 
         const uploadFile = () => {
-            if (!store.isLoading && canUploadHere.value && uploadModal.value) uploadModal.value.open();
+            if (!store.isLoading && canUploadHere.value) withDialog('uploadModal', (dialog) => dialog.open());
         };
 
         const performUpload = async (files, targetPath = null, silent = false) => {
@@ -1254,14 +1261,16 @@ const app = createApp({
         };
 
         const openShare = () => {
-            if (store.selectedItems.length === 1 && supports(store.selectedItems[0], 'share') && shareModal.value) {
-                shareModal.value.open(store.selectedItems[0]);
+            const [file] = store.selectedItems;
+            if (store.selectedItems.length === 1 && supports(file, 'share')) {
+                withDialog('shareModal', (dialog) => dialog.open(file));
             }
         };
 
         const openHistory = () => {
-            if (supports(store.selectedItems[0], 'versions') && store.selectedItems.length === 1 && fileHistoryModal.value) {
-                fileHistoryModal.value.open(store.selectedItems[0]);
+            const [file] = store.selectedItems;
+            if (store.selectedItems.length === 1 && supports(file, 'versions')) {
+                withDialog('fileHistoryModal', (dialog) => dialog.open(file));
             }
         };
 
@@ -1284,7 +1293,7 @@ const app = createApp({
         };
 
         // --- Remote/Auth ---
-        const openProfile = (tab = null) => { if (userProfile.value) userProfile.value.open(tab); };
+        const openProfile = (tab = null) => withDialog('userProfile', (dialog) => dialog.open(tab));
         const transferAvailable = computed(() => transferCapability.value?.available === true);
         const transferSettingsUrl = computed(() => {
             if (transferCapability.value?.settings_url) return transferCapability.value.settings_url;
@@ -1330,12 +1339,12 @@ const app = createApp({
 
         const openTransfer = async () => {
             if (!(await ensureTransferAvailable())) return;
-            if (transferModal.value) transferModal.value.open();
+            await withDialog('transferModal', (dialog) => dialog.open());
         };
 
         const openTransferWithFile = async (file) => {
             if (!(await ensureTransferAvailable())) return;
-            if (transferModal.value) transferModal.value.openWithFiles([file]);
+            await withDialog('transferModal', (dialog) => dialog.openWithFiles([file]));
         };
 
         watch(commandPaletteQuery, () => {
@@ -1497,6 +1506,9 @@ const app = createApp({
                 contentArea.addEventListener('scroll', updateHeaderShadow);
             }
 
+            // Without a connection the copy in this browser stays in use.
+            if (!window.forcePasswordChange) store.loadFolderColors().catch((e) => console.warn('Folder labels unavailable', e));
+
             nextTick(() => {
                 if (window.forcePasswordChange) {
                     openProfile('security');
@@ -1618,7 +1630,7 @@ const app = createApp({
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
-            supports, isAdmin, canUploadHere, isEditable, editSelected, folderColorOptions, folderColorOf, setFolderColor, changePassword, theme, setTheme, toggleTheme, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
+            supports, isAdmin, canUploadHere, isEditable, editSelected, folderColorOptions, folderColorOf, setFolderColor, changePassword, theme, setTheme, toggleTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, fileHistoryModal, transferModal, openTransfer, openTransferWithFile, openShare, openHistory,
             transferCapability, transferCapabilityLoading, transferAvailable, transferSettingsUrl, emailSetupDismissed, dismissEmailSetup,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorSaveStatus, commandPaletteTooltip,

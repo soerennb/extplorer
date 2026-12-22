@@ -48,7 +48,7 @@ const SharedLinksModal = {
                                     <i class="ri-edit-line" aria-hidden="true"></i><span>{{ t('edit', 'Edit') }}</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto" @click="stopShare(share)">
-                                    <i class="ri-links-slash-line" aria-hidden="true"></i><span>{{ t('stop_sharing', 'Stop Sharing') }}</span>
+                                    <i class="ri-link-unlink" aria-hidden="true"></i><span>{{ t('stop_sharing', 'Stop Sharing') }}</span>
                                 </button>
                             </div>
                         </article>

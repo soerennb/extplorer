@@ -20,7 +20,7 @@ final class UploadScanResult extends BaseCommand
     ];
     protected $options = ['--reason' => 'Optional scanner reason'];
 
-    public function run(array $params)
+    public function run(array $params): int
     {
         try {
             $id = (string)($params[0] ?? '');

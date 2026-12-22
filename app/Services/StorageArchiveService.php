@@ -256,7 +256,7 @@ final class StorageArchiveService
                 continue;
             }
             $relative = str_replace('\\', '/', substr($file->getPathname(), strlen(rtrim($root, '/\\')) + 1));
-            $first = explode('/', $relative, 2)[0] ?? '';
+            $first = explode('/', $relative, 2)[0];
             if (in_array($first, $excluded, true)) {
                 continue;
             }
@@ -345,11 +345,12 @@ final class StorageArchiveService
 
     private function isSymlink(ZipArchive $zip, int $index): bool
     {
-        $stat = $zip->statIndex($index);
-        if (!is_array($stat) || (int)($stat['opsys'] ?? 0) !== ZipArchive::OPSYS_UNIX) {
-            return false;
+        $opsys = 0;
+        $attributes = 0;
+        if (!$zip->getExternalAttributesIndex($index, $opsys, $attributes)) {
+            throw new RuntimeException('Unable to inspect backup entry attributes.');
         }
-        return (((int)($stat['external_attributes'] ?? 0) >> 16) & 0xF000) === 0xA000;
+        return $opsys === ZipArchive::OPSYS_UNIX && (($attributes >> 16) & 0xF000) === 0xA000;
     }
 
     private function extractEntry(ZipArchive $zip, string $archivePath, string $target, int $expectedSize): void
