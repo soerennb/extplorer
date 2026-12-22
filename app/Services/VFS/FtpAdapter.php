@@ -12,8 +12,6 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
 {
     private $conn;
     private string $root;
-    private string $host;
-    private int $port;
     private bool $secure;
 
     public function __construct(
@@ -32,8 +30,6 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         if ($secure && !function_exists('ftp_ssl_connect')) {
             throw new Exception("FTPS is not available on this server");
         }
-        $this->host = $host;
-        $this->port = $port;
         $this->secure = $secure;
         $this->root = RemotePathPolicy::normalizeRoot($root);
 
@@ -46,7 +42,6 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
                 ['spki_pin' => $tlsSpkiPin]
             );
         }
-        $this->host = $endpoint['host'];
 
         $connectHost = $endpoint['connect_host'];
         $timeout = (new ResourcePolicy())->remoteTimeoutSeconds();

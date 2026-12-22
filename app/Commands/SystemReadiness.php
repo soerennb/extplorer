@@ -15,7 +15,7 @@ final class SystemReadiness extends BaseCommand
     protected $name = 'system:readiness';
     protected $description = 'Checks that initialized code and storage are ready to serve traffic.';
 
-    public function run(array $params)
+    public function run(array $params): int
     {
         try {
             $root = rtrim((string)(getenv('EXTPLORER_CODE_ROOT') ?: '/var/www/html/current'), '/');

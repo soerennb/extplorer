@@ -57,11 +57,6 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         }
     }
 
-    private function isWithinRoot(string $fullPath): bool
-    {
-        return PathPolicy::isWithinRoot($this->rootPath, $fullPath);
-    }
-
     public function listDirectory(string $path, bool $showHidden = true): array
     {
         $fullPath = $this->resolvePath($path);
@@ -341,7 +336,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
 
         $apply = function($p) use ($user, $group) {
             $res = true;
-            if ($user) $res = $res && chown($p, $user);
+            if ($user) $res = chown($p, $user);
             if ($group) $res = $res && chgrp($p, $group);
             return $res;
         };

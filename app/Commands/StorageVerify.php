@@ -15,7 +15,7 @@ final class StorageVerify extends BaseCommand
     protected $description = 'Verifies a storage backup manifest and all file checksums.';
     protected $arguments = ['source' => 'Backup .zip path'];
 
-    public function run(array $params)
+    public function run(array $params): int
     {
         try {
             $source = $params[0] ?? null;

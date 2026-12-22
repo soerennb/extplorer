@@ -1,3 +1,6 @@
+<?php
+/** @var bool $webdavEnabled */
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

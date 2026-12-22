@@ -7,12 +7,10 @@ use Exception;
 class VersionService
 {
     private string $versionRoot;
-    private string $username;
     private int $maxVersions = 10;
 
     public function __construct(string $username)
     {
-        $this->username = $username;
         $this->versionRoot = config('Storage')->versions . DIRECTORY_SEPARATOR . md5($username);
 
         if (!is_dir($this->versionRoot)) {

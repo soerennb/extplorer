@@ -127,7 +127,7 @@ class LogService
             'total' => $total,
             'page' => $page,
             'pageSize' => $pageSize,
-            'totalPages' => $pageSize > 0 ? (int)ceil($total / $pageSize) : 1,
+            'totalPages' => (int)ceil($total / $pageSize),
         ];
     }
 
@@ -156,11 +156,6 @@ class LogService
             return null;
         }
         return $ts;
-    }
-
-    private static function saveLogs(array $logs): void
-    {
-        AtomicFileStore::write(self::filePath(), $logs);
     }
 
     private static function clientIp(): string

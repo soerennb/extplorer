@@ -330,7 +330,7 @@ class Login extends BaseController
         $locales = [];
         foreach (explode(',', $header) as $part) {
             $segments = array_map('trim', explode(';', $part));
-            $locale = strtolower(str_replace('_', '-', $segments[0] ?? ''));
+            $locale = strtolower(str_replace('_', '-', $segments[0]));
             if ($locale === '' || !preg_match('/\A[a-z]{2,3}(?:-[a-z0-9]{2,8})?\z/', $locale)) {
                 continue;
             }
@@ -346,7 +346,7 @@ class Login extends BaseController
         }
 
         usort($locales, static fn(array $a, array $b): int => $b['quality'] <=> $a['quality']);
-        return array_values(array_map(static fn(array $entry): string => $entry['locale'], $locales));
+        return array_map(static fn(array $entry): string => $entry['locale'], $locales);
     }
 
     /**
