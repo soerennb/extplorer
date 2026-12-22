@@ -58,7 +58,7 @@ const _hoisted_26 = { value: "skip" }
 const _hoisted_27 = { value: "keep_both" }
 const _hoisted_28 = { class: "col-md-5" }
 const _hoisted_29 = { class: "small fw-bold mb-2" }
-const _hoisted_30 = ["aria-label"]
+const _hoisted_30 = ["aria-valuenow", "aria-label"]
 const _hoisted_31 = { class: "small text-muted mt-1" }
 const _hoisted_32 = {
   key: 3,
@@ -86,7 +86,7 @@ const _hoisted_42 = { class: "d-flex align-items-center gap-2 flex-shrink-0" }
 const _hoisted_43 = ["onClick"]
 const _hoisted_44 = ["onClick", "disabled"]
 const _hoisted_45 = ["onClick", "aria-label"]
-const _hoisted_46 = ["aria-label"]
+const _hoisted_46 = ["aria-valuenow", "aria-label"]
 const _hoisted_47 = {
   key: 0,
   class: "text-danger small mt-1"
@@ -133,7 +133,7 @@ return function render(_ctx, _cache) {
               ? (_openBlock(), _createElementBlock("div", _hoisted_8, _toDisplayString(t('upload_summary', '{done} uploaded, {failed} failed', { done: completedCount, failed: failedCount })), 1 /* TEXT */))
               : _createCommentVNode("v-if", true),
             _createElementVNode("div", {
-              class: _normalizeClass(["upload-dropzone p-4 border border-2 border-dashed rounded text-center mb-3 bg-light", {'border-primary bg-primary-subtle': dragOver}]),
+              class: _normalizeClass(["upload-dropzone p-4 border border-2 border-dashed rounded text-center mb-3 bg-body-tertiary", {'border-primary bg-primary-subtle': dragOver}]),
               onDragover: _withModifiers($event => (dragOver = true), ["prevent"]),
               onDragleave: _withModifiers($event => (dragOver = false), ["prevent"]),
               onDrop: _withModifiers(handleDrop, ["prevent"])
@@ -239,6 +239,10 @@ return function render(_ctx, _cache) {
                     _createElementVNode("div", _hoisted_29, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
                     _createElementVNode("div", {
                       class: "progress progress-compact",
+                      role: "progressbar",
+                      "aria-valuemin": "0",
+                      "aria-valuemax": "100",
+                      "aria-valuenow": totalProgress,
                       "aria-label": t('upload_total_progress', 'Total progress')
                     }, [
                       _createElementVNode("div", {
@@ -351,6 +355,10 @@ return function render(_ctx, _cache) {
                         ]),
                         _createElementVNode("div", {
                           class: "progress progress-compact mt-2",
+                          role: "progressbar",
+                          "aria-valuemin": "0",
+                          "aria-valuemax": "100",
+                          "aria-valuenow": item.progress,
                           "aria-label": t('upload_file_progress', 'File progress') + ': ' + item.file.name
                         }, [
                           _createElementVNode("div", {

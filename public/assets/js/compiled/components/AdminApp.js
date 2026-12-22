@@ -164,7 +164,7 @@ return function render(_ctx, _cache) {
                 class: "btn btn-outline-secondary btn-sm dropdown-toggle",
                 type: "button",
                 "data-bs-toggle": "dropdown",
-                "aria-label": t('user_menu', 'User menu'),
+                "aria-label": t('user_menu', 'User menu') + ': ' + currentUsername,
                 "data-testid": "admin-user-menu"
               }, [
                 _cache[2] || (_cache[2] = _createElementVNode("i", {

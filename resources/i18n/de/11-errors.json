@@ -72,5 +72,12 @@
     "error_transfer_recipient_limit": "Zu viele Empfänger in dieser Stunde. Versuchen Sie es später erneut.",
     "error_webdav_label": "Geben Sie eine Bezeichnung mit 1 bis 64 Zeichen ein.",
     "error_webdav_limit": "Mehr als zehn WebDAV-Passwörter sind nicht möglich. Widerrufen Sie zuerst eines.",
-    "error_mode_invalid": "Geben Sie die Rechte als Oktalzahl von 000 bis 0777 ein."
+    "error_mode_invalid": "Geben Sie die Rechte als Oktalzahl von 000 bis 0777 ein.",
+    "error_page_home": "Zur Startseite",
+    "error_page_missing_title": "Seite nicht gefunden",
+    "error_page_missing_text": "Diese Adresse gibt es nicht oder nicht mehr.",
+    "error_page_failed_title": "Etwas ist schiefgelaufen",
+    "error_page_failed_text": "Der Server konnte Ihre Anfrage nicht ausführen. Versuchen Sie es in einigen Minuten erneut.",
+    "error_page_request_title": "Die Anfrage konnte nicht verarbeitet werden",
+    "error_page_request_text": "Prüfen Sie die Adresse oder gehen Sie zurück und versuchen Sie es erneut."
 }

@@ -199,5 +199,7 @@
     "session_expired_leave": "Quitter cette page",
     "session_restored": "Vous êtes de nouveau connecté. Répétez la dernière action.",
     "root_folder_short": "Racine",
-    "partial_result": "{done} sur {total} effectués. Non terminés :"
+    "partial_result": "{done} sur {total} effectués. Non terminés :",
+    "skip_to_files": "Aller à la liste des fichiers",
+    "folders": "Dossiers"
 }

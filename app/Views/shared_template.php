@@ -200,7 +200,7 @@
                                 <option value="size_desc">{{ t('shared_sort_largest', 'Largest') }}</option>
                                 <option value="size_asc">{{ t('shared_sort_smallest', 'Smallest') }}</option>
                             </select>
-                            <span class="small text-muted">{{ filteredFiles.length === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count: filteredFiles.length }) }}</span>
+                            <span class="small text-muted" role="status">{{ filteredFiles.length === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count: filteredFiles.length }) }}</span>
                         </div>
                     </div>
 

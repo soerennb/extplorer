@@ -200,6 +200,8 @@
     "session_restored": "You are signed in again. Repeat your last step.",
     "root_folder_short": "Root",
     "partial_result": "{done} of {total} done. Not completed:",
+    "skip_to_files": "Skip to the file list",
+    "folders": "Folders",
     "path": "Path:",
     "up": "Up",
     "up_one_level": "Up one level",
@@ -1297,5 +1299,12 @@
     "error_transfer_recipient_limit": "Too many recipients this hour. Try again later.",
     "error_webdav_label": "Enter a label of 1 to 64 characters.",
     "error_webdav_limit": "Ten WebDAV passwords are the maximum. Revoke one first.",
-    "error_mode_invalid": "Enter permissions as an octal number from 000 to 0777."
+    "error_mode_invalid": "Enter permissions as an octal number from 000 to 0777.",
+    "error_page_home": "Go to the start page",
+    "error_page_missing_title": "Page not found",
+    "error_page_missing_text": "This address does not exist or is no longer available.",
+    "error_page_failed_title": "Something went wrong",
+    "error_page_failed_text": "The server could not complete your request. Try again in a few minutes.",
+    "error_page_request_title": "The request could not be processed",
+    "error_page_request_text": "Check the address or go back and try again."
 }

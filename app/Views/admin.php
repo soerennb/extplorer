@@ -160,6 +160,13 @@
             padding: 0.35rem 0.65rem;
             font-size: 0.85rem;
         }
+        .admin-settings-tablist .nav-link:hover { background: var(--bs-tertiary-bg); }
+        .admin-settings-tablist .nav-link.active { background: var(--ext-blue-600); color: #fff; font-weight: 600; }
+        /* The head of a list stays below the head of the page. */
+        .admin-stack-table thead.sticky-top { z-index: 1; }
+        @media (min-width: 992px) {
+            .admin-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        }
         .admin-settings-savebar {
             position: sticky;
             bottom: 0;
@@ -252,7 +259,7 @@
         .admin-note { font-size: 0.75rem; }
         .admin-badge { font-size: 0.75rem; }
         .admin-main .table.small .badge { font-size: 0.75rem; }
-        .admin-log-filters .btn-outline-secondary {
+        [data-bs-theme="light"] .admin-log-filters .btn-outline-secondary {
             --bs-btn-color: #495057;
             --bs-btn-border-color: #495057;
             --bs-btn-hover-color: #fff;
@@ -266,7 +273,7 @@
         .admin-table-scroll .table { border-collapse: separate; border-spacing: 0; }
         .admin-log-path { max-width: 240px; }
         .admin-meta-label { width: 220px; }
-        .admin-config-box { max-height: 200px; overflow-y: auto; }
+        .admin-config-box { max-width: 75ch; max-height: 200px; overflow-y: auto; }
         .select-auto-width { width: auto; }
     </style>
 </head>

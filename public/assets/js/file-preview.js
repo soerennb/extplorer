@@ -15,6 +15,7 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
     const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '' });
     let modal;
     let element;
+    let opener;
     /** A player that leaves the page keeps playing unless it is stopped first. */
     const stopMedia = () => element?.querySelectorAll('audio, video').forEach((media) => media.pause());
     const update = () => {
@@ -33,6 +34,7 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
             previewState.index = 0;
         }
         onOpen(file);
+        opener = document.activeElement;
         update();
         modal.show();
     };
@@ -53,6 +55,7 @@ function useFilePreview(files, { source, onOpen = () => {} }) {
         element.addEventListener('hidden.bs.modal', () => {
             stopMedia();
             Object.assign(previewState, { src: '', type: '', list: [] });
+            if (opener && document.contains(opener)) opener.focus();
         });
         element.addEventListener('keydown', (event) => {
             // The player uses the arrow keys itself.

@@ -52,7 +52,7 @@ const AdminApp = {
                         <i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{ t('admin_back_to_file_manager', 'Back to File Manager') }}</span>
                     </a>
                     <div class="dropdown">
-                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu', 'User menu')" data-testid="admin-user-menu">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu', 'User menu') + ': ' + currentUsername" data-testid="admin-user-menu">
                             <i class="ri-user-line" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ currentUsername }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow">

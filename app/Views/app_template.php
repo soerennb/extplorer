@@ -1,4 +1,6 @@
     <div id="app" v-cloak data-testid="app-shell">
+        <a href="#contentArea" class="skip-link" @click.prevent="focusList">{{ t('skip_to_files') }}</a>
+        <div class="visually-hidden" role="status" data-testid="announcement">{{ announcement }}</div>
         <!-- Navbar -->
         <nav class="navbar navbar-expand-lg navbar-dark app-navbar" :aria-label="t('primary_navigation') || 'File navigation'">
             <div class="container-fluid">
@@ -371,7 +373,7 @@
                      </div>
 
                      <div class="h6 small fw-bold text-uppercase text-muted mb-2 px-2">{{ t('explorer') || 'Explorer' }}</div>
-                     <file-tree path="" :name="t('root_folder_short')" :root="true" @click="store.isMobile ? closeOffcanvas() : null"></file-tree>
+                     <div role="tree" :aria-label="t('folders')"><file-tree path="" :name="t('root_folder_short')" :root="true" @click="store.isMobile ? closeOffcanvas() : null"></file-tree></div>
 
                      <div class="mt-4 px-2 d-grid gap-1">
                          <button type="button" class="file-item-btn d-flex align-items-center w-100 py-1 px-2 rounded small file-item border-0 bg-transparent"
@@ -399,7 +401,7 @@
 
             <!-- Content -->
             <main id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0}" @click.stop="store.clearSelection(); hideContextMenu()">
-                <h1 class="visually-hidden">{{ breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1].name : t('root_folder') }}</h1>
+                <h1 class="visually-hidden" tabindex="-1">{{ breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1].name : t('root_folder') }}</h1>
                 <div v-if="mobileSearchOpen && !store.isTrashMode" class="mobile-search-panel d-sm-none border-bottom bg-body p-2" role="search">
                     <div class="d-flex align-items-center gap-2">
                         <div class="input-group input-group-sm flex-grow-1">
@@ -436,12 +438,12 @@
                         <span v-if="store.uploadTotal > 1">{{ store.uploadCurrent + 1 }} / {{ store.uploadTotal }}</span>
                     </div>
                     <div class="progress progress-thin">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" :class="'progress-w-' + Math.round(store.uploadProgress / 5) * 5"></div>
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" :aria-label="t('uploading')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="store.uploadProgress" :class="'progress-w-' + Math.round(store.uploadProgress / 5) * 5"></div>
                     </div>
                 </div>
 
                 <div v-if="store.isLoading && store.uploadProgress === 0" class="position-absolute top-50 start-50 translate-middle">
-                    <div class="spinner-border text-primary" role="status"></div>
+                    <div class="spinner-border text-primary" role="status" :aria-label="t('loading')"></div>
                 </div>
 
                 <div v-else-if="store.error" class="alert alert-danger m-3 d-flex flex-wrap align-items-center gap-2" role="alert">
@@ -491,11 +493,11 @@
                                 <i class="ri-arrow-left-s-line" aria-hidden="true"></i><span>{{ t('up_one_level') || 'Up one level' }}</span>
                             </button>
                         </div>
-                        <div :class="containerClass" class="position-relative">
+                        <div :class="containerClass" class="position-relative" role="grid" aria-multiselectable="true" :aria-label="t('files_list_label')">
                         <!-- Header for List View -->
-                        <div v-if="store.viewMode === 'list'" class="list-view-header-table" role="table" :aria-label="t('files_list_label')">
+                        <div v-if="store.viewMode === 'list'" class="list-view-header-table" role="rowgroup">
                         <div class="list-view-header text-muted border-bottom px-3 py-2 small fw-bold user-select-none w-100" role="row">
-                            <div class="list-view-header-spacer" role="columnheader"></div>
+                            <div class="list-view-header-spacer" aria-hidden="true"></div>
                             <div class="list-view-name-col" role="columnheader" :aria-sort="store.sortBy === 'name' ? (store.sortDesc ? 'descending' : 'ascending') : null">
                                 <button type="button" class="list-sort-btn" @click="setSort('name')">
                                     {{ t('name') }}
@@ -518,10 +520,10 @@
                         </div>
 
                         <!-- File Loop -->
-                        <div class="file-items" role="listbox" aria-multiselectable="true" :aria-label="t('files_list_label')">
+                        <div class="file-items" role="rowgroup">
                         <div v-for="(file, index) in filteredFiles" :key="file.path || file.originalPath || file.name" class="file-item"
                              v-memo="rowState(file, index)"
-                             role="option"
+                             role="row"
                              data-testid="file-item"
                              :tabindex="isTabStop(file, index) ? 0 : -1"
                              :aria-selected="isSelected(file) ? 'true' : 'false'"
@@ -541,14 +543,10 @@
                              @touchcancel="cancelPress"
                              @dblclick.stop="handleItemDoubleClick(file)"
                              @contextmenu.prevent.stop="showContextMenu($event, file)"
-                             @keydown.enter.stop.prevent="open(file)"
-                             @keydown.space.stop.prevent="handleItemClick($event, file)"
-                             @keydown.down.prevent="moveItemFocus($event, 'down')"
-                             @keydown.up.prevent="moveItemFocus($event, 'up')"
-                             @keydown.right.prevent="moveItemFocus($event, 'next')"
-                             @keydown.left.prevent="moveItemFocus($event, 'prev')">
+                             @focus="keepFocused(file)"
+                             @keydown="handleItemKey($event, file)">
 
-                            <div class="file-icon position-relative">
+                            <div class="file-icon position-relative" aria-hidden="true">
                                 <img v-if="store.viewMode === 'grid' && isImage(file)"
                                      :src="getThumbUrl(file)"
                                      alt=""
@@ -565,7 +563,7 @@
                                 </span>
                             </div>
 
-                            <div class="file-name" :title="file.name">
+                            <div class="file-name" role="gridcell" :title="file.name">
                                 <span class="file-name-text">{{ file.name }}</span>
                                 <span v-if="file.is_shared" class="shared-pill" :title="t('share_status_shared') || 'Shared'">
                                     <i class="ri-share-forward-line" aria-hidden="true"></i><span class="shared-pill-label">{{ t('shared_badge_label') || 'Shared' }}</span>
@@ -588,10 +586,10 @@
 
                             <!-- List View Meta -->
                             <template v-if="store.viewMode === 'list'">
-                                <div class="file-meta-col size-col tabular-nums">{{ formatSize(file.size) }}</div>
-                                <div class="file-meta-col date-col tabular-nums">{{ formatDate(file.mtime) }}</div>
+                                <div class="file-meta-col size-col tabular-nums" role="gridcell">{{ formatSize(file.size) }}</div>
+                                <div class="file-meta-col date-col tabular-nums" role="gridcell">{{ formatDate(file.mtime) }}</div>
                             </template>
-                            <div v-if="store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size" class="grid-file-meta small text-muted tabular-nums">{{ formatSize(file.size) }}</div>
+                            <div v-if="store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size" class="grid-file-meta small text-muted tabular-nums" role="gridcell">{{ formatSize(file.size) }}</div>
                         </div>
                         </div>
                         </div>

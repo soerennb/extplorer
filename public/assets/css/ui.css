@@ -65,7 +65,9 @@
     --bs-secondary-color: #52627a;
     --bs-secondary-color-rgb: 82, 98, 122;
     --bs-tertiary-bg: #eef2f8;
+    --bs-tertiary-bg-rgb: 238, 242, 248;
     --bs-secondary-bg: #e3e9f3;
+    --bs-secondary-bg-rgb: 227, 233, 243;
     --bs-border-color: #dbe3ef;
     --bs-border-color-translucent: rgba(15, 23, 42, 0.1);
     --bs-primary: #2563eb;
@@ -82,6 +84,7 @@
     --bs-danger-rgb: 180, 35, 47;
     --bs-secondary-rgb: 73, 80, 87;
     --bs-code-color: #9d174d;
+    --ext-control-border: #7b8aa1;
 }
 [data-bs-theme="dark"] {
     --ext-surface: #111a2c;
@@ -102,7 +105,9 @@
     --bs-secondary-color: #9fb0ca;
     --bs-secondary-color-rgb: 159, 176, 202;
     --bs-tertiary-bg: #111a2c;
+    --bs-tertiary-bg-rgb: 17, 26, 44;
     --bs-secondary-bg: #172238;
+    --bs-secondary-bg-rgb: 23, 34, 56;
     --bs-border-color: #27344d;
     --bs-border-color-translucent: rgba(255, 255, 255, 0.12);
     --bs-primary: #60a5fa;
@@ -119,6 +124,7 @@
     --bs-danger-rgb: 241, 161, 168;
     --bs-secondary-rgb: 173, 186, 204;
     --bs-code-color: #f1a7c2;
+    --ext-control-border: #64779a;
 }
 html { color-scheme: light dark; }
 body {
@@ -889,4 +895,28 @@ kbd {
     .swal2-popup.swal2-hide,
     .swal2-container.swal2-center > .swal2-popup.swal2-hide:not(.swal2-toast) { animation: none !important; opacity: 0; }
     .offcanvas { --bs-offcanvas-transition: none; }
+}
+
+/* --- Contrast and target sizes ---------------------------------------------------------
+   Edges of controls reach 3:1 against the page, small text 4.5:1, targets 24 x 24 px. */
+.form-control:not(.border-0):not(.is-invalid):not(:focus),
+.form-select:not(.border-0):not(.is-invalid):not(:focus),
+.form-check-input:not(:checked):not(.is-invalid) { border-color: var(--ext-control-border); }
+.form-control-plaintext.form-control-plaintext { border-color: transparent; }
+.form-control::placeholder { color: var(--bs-secondary-color); opacity: 1; }
+.form-switch { padding-left: 3.25rem; }
+.form-switch .form-check-input { width: 2.75rem; height: 1.5rem; margin-left: -3.25rem; margin-top: 0; }
+.badge { --bs-badge-font-size: 0.75rem; }
+/* In the dark theme these colours are light, so the text on them is dark. */
+[data-bs-theme="dark"] .badge:is(.bg-primary, .bg-success, .bg-secondary, .bg-danger, .bg-info, .text-bg-primary, .text-bg-success, .text-bg-secondary, .text-bg-danger, .text-bg-info) { color: #0a142b !important; }
+
+/* High contrast mode drops backgrounds and shadows; selection and state need an outline. */
+@media (forced-colors: active) {
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-current]:not([aria-current="false"]),
+    .btn.active,
+    .nav-link.active { outline: 2px solid Highlight; outline-offset: -2px; }
+    .file-item.file-item[aria-selected="true"] { outline: 4px solid Highlight !important; outline-offset: -4px; }
+    .progress-bar { background: Highlight; }
 }

@@ -7,7 +7,7 @@ const vm = require('node:vm');
 function openShare(api, config = {}) {
     let setup;
     const Vue = {
-        ref: (value) => ({ value }), reactive: (value) => value, onMounted: () => {},
+        ref: (value) => ({ value }), reactive: (value) => value, onMounted: () => {}, nextTick: () => {},
         computed: (get) => ({ get value() { return get(); } }),
         createApp: (options) => { setup = options.setup; return { mount: () => {} }; }
     };

@@ -92,7 +92,7 @@ const app = createApp({
             return store.files;
         });
 
-        const { focusItem, isSelected, isCut, isTabStop, rowState, moveItemFocus } = useListNavigation(filteredFiles);
+        const { focusItem, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, selectOnly, toggle, selectTo } = useListNavigation(filteredFiles, (file) => open(file));
         const {
             contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, isTap
         } = useContextMenu(focusItem);
@@ -213,6 +213,10 @@ const app = createApp({
             const count = store.pagination.total;
             return count === 1 ? i18n.t('items_count_one') : i18n.t('items_count', { count });
         });
+        const { announcement, announce, focusList, settle } = useFocusKeeper(() => {
+            const place = store.isTrashMode ? i18n.t('trash') : store.activeQuery ? i18n.t('search_files') : store.cwd.split('/').pop() || i18n.t('root_folder');
+            return `${place}: ${itemsCountLabel.value}`;
+        });
         const commandPaletteTooltip = computed(() => `${i18n.t('command_palette')} (${shortcutModifier}+K)`);
 
         const emptyStateIcon = computed(() => {
@@ -266,6 +270,7 @@ const app = createApp({
         const closeDetailsPane = () => {
             detailsPaneOpen.value = false;
             localStorage.setItem('extplorer_details_pane', 'false');
+            settle();
         };
         const toggleBookmark = (file) => {
             store.toggleBookmark(file);
@@ -318,13 +323,9 @@ const app = createApp({
                 open(file);
                 return;
             }
-            if (e.shiftKey && store.selectedItems.length > 0) {
-                store.selectRange(store.selectedItems[store.selectedItems.length - 1], file, filteredFiles.value);
-            } else if (store.selectionMode || e.ctrlKey || e.metaKey) {
-                store.toggleSelection(file);
-            } else {
-                store.selectedItems = [file];
-            }
+            if (e.shiftKey && store.selectedItems.length > 0) selectTo(file);
+            else if (store.selectionMode || e.ctrlKey || e.metaKey) toggle(file);
+            else selectOnly(file);
             hideContextMenu();
         };
 
@@ -454,6 +455,7 @@ const app = createApp({
             else { store.sortBy = k; store.sortDesc = false; }
             localStorage.setItem('extplorer_sort_by', store.sortBy);
             localStorage.setItem('extplorer_sort_desc', String(store.sortDesc));
+            announce(`${i18n.t('sort_by')}: ${i18n.t(sortOptions.find((option) => option.key === k)?.label || k)}, ${i18n.t(store.sortDesc ? 'sort_descending' : 'sort_ascending')}`);
             if (!store.isTrashMode && !store.searchQuery) {
                 store.loadPath(store.cwd, 1);
             }
@@ -486,27 +488,6 @@ const app = createApp({
             loadTransferCapability();
 
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));
-
-            const restoreModalFocus = (target, fallbackSelector) => {
-                const fallback = document.querySelector(fallbackSelector || '[data-testid="user-menu"], [data-testid="toolbar-more-actions"], [data-testid="create-folder"]');
-                const usable = target && document.contains(target) && target.getClientRects().length > 0;
-                if (usable) {
-                    target.focus();
-                } else if (fallback && typeof fallback.focus === 'function') {
-                    fallback.focus();
-                }
-            };
-            ['editorModal', 'diffModal', 'propModal', 'webdavModal'].forEach((id) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                let opener = null;
-                el.addEventListener('show.bs.modal', (event) => {
-                    opener = event.relatedTarget || document.activeElement;
-                });
-                el.addEventListener('hidden.bs.modal', () => {
-                    nextTick(() => restoreModalFocus(opener));
-                });
-            });
 
             const contentArea = document.getElementById('contentArea');
             if (contentArea) {
@@ -546,7 +527,7 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, compareVersion: operations.compareVersion, diffNames: operations.diffNames, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, rowState, moveItemFocus, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, mobileMetaLine, containerClass, filteredFiles, breadcrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             toggleDetailsPane, closeDetailsPane, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,

@@ -11,7 +11,7 @@ const UploadModal = {
                     <div v-if="hasRun && !uploading && failedCount > 0" class="alert alert-danger small" role="alert" data-testid="upload-summary">
                         {{ t('upload_summary', '{done} uploaded, {failed} failed', { done: completedCount, failed: failedCount }) }}
                     </div>
-                    <div class="upload-dropzone p-4 border border-2 border-dashed rounded text-center mb-3 bg-light"
+                    <div class="upload-dropzone p-4 border border-2 border-dashed rounded text-center mb-3 bg-body-tertiary"
                          @dragover.prevent="dragOver = true"
                          @dragleave.prevent="dragOver = false"
                          @drop.prevent="handleDrop"
@@ -54,7 +54,7 @@ const UploadModal = {
                         </div>
                         <div class="col-md-5">
                             <div class="small fw-bold mb-2">{{ t('upload_total_progress', 'Total progress') }}</div>
-                            <div class="progress progress-compact" :aria-label="t('upload_total_progress', 'Total progress')">
+                            <div class="progress progress-compact" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="totalProgress" :aria-label="t('upload_total_progress', 'Total progress')">
                                 <div class="progress-bar" :class="progressClass(totalProgress)"></div>
                             </div>
                             <div class="small text-muted mt-1">{{ completedCount }} / {{ files.length }} {{ t('upload_files_queued', 'files') }} · {{ totalProgress }}%</div>
@@ -101,7 +101,7 @@ const UploadModal = {
                                 </div>
                             </div>
 
-                            <div class="progress progress-compact mt-2" :aria-label="t('upload_file_progress', 'File progress') + ': ' + item.file.name">
+                            <div class="progress progress-compact mt-2" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="item.progress" :aria-label="t('upload_file_progress', 'File progress') + ': ' + item.file.name">
                                 <div class="progress-bar" :class="progressClass(item.progress)"></div>
                             </div>
                             <div v-if="item.errorMessage" class="text-danger small mt-1">{{ item.errorMessage }}</div>

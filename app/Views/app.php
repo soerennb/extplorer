@@ -70,6 +70,7 @@
     <script src="<?= base_url('assets/js/transfer-access.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-preview.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-drag-drop.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/focus-keeper.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/browser-history.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/app.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/sheet-gestures.js?v=' . config('App')->version) ?>"></script>

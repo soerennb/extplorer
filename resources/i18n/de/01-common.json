@@ -199,5 +199,7 @@
     "session_expired_leave": "Seite verlassen",
     "session_restored": "Sie sind wieder angemeldet. Wiederholen Sie Ihren letzten Schritt.",
     "root_folder_short": "Start",
-    "partial_result": "{done} von {total} erledigt. Nicht abgeschlossen:"
+    "partial_result": "{done} von {total} erledigt. Nicht abgeschlossen:",
+    "skip_to_files": "Zur Dateiliste springen",
+    "folders": "Ordner"
 }

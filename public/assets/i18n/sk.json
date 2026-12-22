@@ -200,6 +200,8 @@
     "session_restored": "Opäť ste prihlásený. Zopakujte posledný krok.",
     "root_folder_short": "Koreň",
     "partial_result": "Hotové: {done} z {total}. Nedokončené:",
+    "skip_to_files": "Prejsť na zoznam súborov",
+    "folders": "Priečinky",
     "path": "Cesta:",
     "up": "Nahor",
     "up_one_level": "O úroveň vyššie",
@@ -1297,5 +1299,12 @@
     "error_transfer_recipient_limit": "Priveľa príjemcov za túto hodinu. Skúste to neskôr.",
     "error_webdav_label": "Zadajte označenie s dĺžkou 1 až 64 znakov.",
     "error_webdav_limit": "Maximum je desať hesiel WebDAV. Najprv jedno zrušte.",
-    "error_mode_invalid": "Zadajte oprávnenia ako osmičkové číslo od 000 do 0777."
+    "error_mode_invalid": "Zadajte oprávnenia ako osmičkové číslo od 000 do 0777.",
+    "error_page_home": "Prejsť na úvodnú stránku",
+    "error_page_missing_title": "Stránka sa nenašla",
+    "error_page_missing_text": "Táto adresa neexistuje alebo už nie je dostupná.",
+    "error_page_failed_title": "Niečo sa pokazilo",
+    "error_page_failed_text": "Server nemohol dokončiť vašu požiadavku. Skúste to znova o niekoľko minút.",
+    "error_page_request_title": "Požiadavku sa nepodarilo spracovať",
+    "error_page_request_text": "Skontrolujte adresu alebo sa vráťte a skúste to znova."
 }

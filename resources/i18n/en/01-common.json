@@ -199,5 +199,7 @@
     "session_expired_leave": "Leave this page",
     "session_restored": "You are signed in again. Repeat your last step.",
     "root_folder_short": "Root",
-    "partial_result": "{done} of {total} done. Not completed:"
+    "partial_result": "{done} of {total} done. Not completed:",
+    "skip_to_files": "Skip to the file list",
+    "folders": "Folders"
 }

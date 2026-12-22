@@ -200,6 +200,8 @@
     "session_restored": "Vous êtes de nouveau connecté. Répétez la dernière action.",
     "root_folder_short": "Racine",
     "partial_result": "{done} sur {total} effectués. Non terminés :",
+    "skip_to_files": "Aller à la liste des fichiers",
+    "folders": "Dossiers",
     "path": "Chemin:",
     "up": "Remonter",
     "up_one_level": "Remonter d’un niveau",
@@ -1297,5 +1299,12 @@
     "error_transfer_recipient_limit": "Trop de destinataires cette heure-ci. Réessayez plus tard.",
     "error_webdav_label": "Saisissez un libellé de 1 à 64 caractères.",
     "error_webdav_limit": "Dix mots de passe WebDAV au maximum. Révoquez-en d'abord un.",
-    "error_mode_invalid": "Saisissez les permissions sous forme octale de 000 à 0777."
+    "error_mode_invalid": "Saisissez les permissions sous forme octale de 000 à 0777.",
+    "error_page_home": "Aller à la page d’accueil",
+    "error_page_missing_title": "Page introuvable",
+    "error_page_missing_text": "Cette adresse n’existe pas ou n’est plus disponible.",
+    "error_page_failed_title": "Une erreur est survenue",
+    "error_page_failed_text": "Le serveur n’a pas pu traiter votre demande. Réessayez dans quelques minutes.",
+    "error_page_request_title": "La demande n’a pas pu être traitée",
+    "error_page_request_text": "Vérifiez l’adresse ou revenez en arrière et réessayez."
 }

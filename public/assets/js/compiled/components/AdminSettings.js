@@ -363,7 +363,7 @@ const _hoisted_176 = { class: "mt-4 pt-3 border-top admin-settings-savebar" }
 const _hoisted_177 = { class: "d-flex flex-wrap align-items-center justify-content-end gap-2" }
 const _hoisted_178 = {
   key: 0,
-  class: "text-warning small me-auto",
+  class: "text-warning-emphasis small me-auto",
   role: "status"
 }
 const _hoisted_179 = ["onClick", "disabled"]
@@ -401,7 +401,7 @@ return function render(_ctx, _cache) {
                         role: "tab",
                         id: 'adminSettingsTab-' + tab.id,
                         "aria-selected": settingsTab === tab.id ? 'true' : 'false',
-                        "aria-controls": 'adminSettingsPanel-' + tab.id,
+                        "aria-controls": settingsTab === tab.id ? 'adminSettingsPanel-' + tab.id : null,
                         tabindex: settingsTab === tab.id ? 0 : -1,
                         onClick: $event => (selectTab(tab.id)),
                         onKeydown: [

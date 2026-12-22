@@ -37,7 +37,7 @@ const AdminSettings = {
                             :id="'adminSettingsTab-' + tab.id"
                             :class="{ active: settingsTab === tab.id }"
                             :aria-selected="settingsTab === tab.id ? 'true' : 'false'"
-                            :aria-controls="'adminSettingsPanel-' + tab.id"
+                            :aria-controls="settingsTab === tab.id ? 'adminSettingsPanel-' + tab.id : null"
                             :tabindex="settingsTab === tab.id ? 0 : -1"
                             @click="selectTab(tab.id)"
                             @keydown.right.prevent="focusTab(tab.id, 1)"
@@ -310,7 +310,7 @@ const AdminSettings = {
 
                 <div class="mt-4 pt-3 border-top admin-settings-savebar">
                     <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
-                        <div v-if="settingsDirty" class="text-warning small me-auto" role="status">
+                        <div v-if="settingsDirty" class="text-warning-emphasis small me-auto" role="status">
                             {{ t('admin_settings_unsaved', 'You have unsaved settings changes.') }}
                         </div>
                         <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm" @click="validateEmailSettings" :disabled="!settings || settingsDirty || emailProtocolUnavailable || isValidatingEmail">

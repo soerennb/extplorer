@@ -16,6 +16,10 @@ const FileTree = {
         };
     },
     computed: {
+        /** Only one folder of the tree is in the tab order: the one used last, or else the open one. */
+        isTabStop() {
+            return (this.store.treeFocus ?? this.store.cwd) === this.path;
+        },
         isSelected() {
             return !this.store.isTrashMode && this.store.cwd === this.path;
         }
@@ -33,6 +37,7 @@ const FileTree = {
         async toggle() {
             if (this.root) return;
             this.isOpen = !this.isOpen;
+            if (!this.isOpen && (this.store.treeFocus ?? this.store.cwd).startsWith(this.path + '/')) this.store.treeFocus = this.path;
             if (this.isOpen) {
                 await this.loadChildren();
             }
@@ -59,7 +64,27 @@ const FileTree = {
             return (this.isOpen ? 'ri-folder-open-fill tree-folder' : 'ri-folder-fill tree-folder') + (color ? ' folder-c-' + color : '');
         },
         select() {
+            this.$el.focus({ preventScroll: true });
             this.store.loadPath(this.path);
+        },
+        onKey(event) {
+            const items = [...this.$el.closest('[role="tree"]').querySelectorAll('[role="treeitem"]')];
+            const move = (element) => element?.focus();
+            const index = items.indexOf(this.$el);
+            const actions = {
+                ArrowDown: () => move(items[index + 1]),
+                ArrowUp: () => move(items[index - 1]),
+                Home: () => move(items[0]),
+                End: () => move(items[items.length - 1]),
+                ArrowRight: () => (this.isOpen ? move(this.$el.querySelector('[role="treeitem"]')) : this.toggle()),
+                ArrowLeft: () => (this.isOpen && !this.root ? this.toggle() : move(this.$el.parentElement.closest('[role="treeitem"]'))),
+                Enter: () => this.select(),
+                ' ': () => this.select()
+            };
+            if (event.ctrlKey || event.metaKey || event.altKey || !actions[event.key]) return;
+            event.preventDefault();
+            event.stopPropagation();
+            actions[event.key]();
         },
         onDragOver(e) {
             e.preventDefault();
@@ -81,6 +106,7 @@ const FileTree = {
     },
     watch: {
         'store.cwd'() {
+            if (this.root) this.store.treeFocus = null;
             if (this.holdsCurrentFolder()) {
                 if (!this.isOpen) this.isOpen = true;
                 if (this.children.length === 0) {
@@ -95,7 +121,15 @@ const FileTree = {
         }
     },
     template: `
-        <div class="file-tree-item" :class="{'tree-indent': !root}">
+        <div class="file-tree-item" :class="{'tree-indent': !root}"
+             role="treeitem"
+             :tabindex="isTabStop ? 0 : -1"
+             :aria-label="name"
+             :aria-expanded="isOpen ? 'true' : 'false'"
+             :aria-selected="isSelected ? 'true' : 'false'"
+             :aria-current="isSelected ? 'location' : null"
+             @focus.self="store.treeFocus = path"
+             @keydown.self="onKey">
             <div class="d-flex align-items-center rounded tree-item-interactive"
                  :class="{'bg-primary text-white': isSelected, 'bg-info-subtle': isDragOver}"
                  @dragover="onDragOver"
@@ -105,20 +139,20 @@ const FileTree = {
                         type="button"
                         class="tree-toggle-btn me-1"
                         :aria-label="isOpen ? t('collapse', 'Collapse') : t('expand', 'Expand')"
-                        :aria-expanded="isOpen ? 'true' : 'false'"
+                        tabindex="-1"
                         @click.stop="toggle">
                     <i class="ri-arrow-right-s-line tree-toggle" :class="{'rotate-90': isOpen}" aria-hidden="true"></i>
                 </button>
                 <button type="button"
                         class="tree-select-btn flex-grow-1 d-flex align-items-center"
-                        :aria-current="isSelected ? 'location' : null"
+                        tabindex="-1"
                         @click="select">
                     <i class="me-2" :class="getIcon(item || {type: 'dir'})" aria-hidden="true"></i>
                     <span class="text-truncate">{{ name }}</span>
                 </button>
             </div>
 
-            <div v-if="isOpen" class="ms-2 border-start border-secondary-subtle ps-1">
+            <div v-if="isOpen" role="group" class="ms-2 border-start border-secondary-subtle ps-1">
                 <div v-if="isLoading && children.length === 0" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
                 <file-tree
                     v-for="child in children"

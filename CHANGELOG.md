@@ -22,6 +22,11 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- The keyboard focus stays in the file list after opening a folder, sorting, renaming, deleting and closing a dialog. A link at the start of the page jumps to the files, and the folder tree is a single tab stop with arrow keys.
+- In the file list Shift with the arrow keys extends the selection, Ctrl moves without selecting, Space selects, Home and End jump, and typing goes to a name.
+- Screen readers announce the opened folder, search results, sorting and upload progress, and read size and date with their columns.
+- Labels, form fields, the active settings tab and the audit log buttons have enough contrast in both themes. Selected files are visible in high contrast mode.
+- Error pages use the design, the language and the theme of the application and work on phones.
 - The editor stays open after saving, offers to save when it is closed with changes, and warns before the page is left.
 - The upload dialog no longer refuses files that are larger than PHP accepts in one request. Such files were always sent in parts.
 - Version dates use the time zone and format of the user. A version can be compared with the current file before it is restored.

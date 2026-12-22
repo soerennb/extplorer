@@ -16,6 +16,7 @@ const store = Vue.reactive({
     sortBy: ['name', 'size', 'mtime'].includes(localStorage.getItem('extplorer_sort_by')) ? localStorage.getItem('extplorer_sort_by') : 'name',
     sortDesc: localStorage.getItem('extplorer_sort_desc') === 'true',
     clipboard: { items: [], mode: null },
+    treeFocus: null,
     bookmarks: JSON.parse(localStorage.getItem('extplorer_bookmarks') || '[]'),
     recentFiles: JSON.parse(localStorage.getItem('extplorer_recent_files') || '[]'),
     // Folder colour labels are stored per account; this browser keeps a copy for the first paint.

@@ -199,5 +199,7 @@
     "session_expired_leave": "Opustiť stránku",
     "session_restored": "Opäť ste prihlásený. Zopakujte posledný krok.",
     "root_folder_short": "Koreň",
-    "partial_result": "Hotové: {done} z {total}. Nedokončené:"
+    "partial_result": "Hotové: {done} z {total}. Nedokončené:",
+    "skip_to_files": "Prejsť na zoznam súborov",
+    "folders": "Priečinky"
 }

@@ -1,5 +1,5 @@
 function createSharedApp(config) {
-    const { createApp, ref, computed, onMounted } = Vue;
+    const { createApp, ref, computed, nextTick, onMounted } = Vue;
     const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareCreatedBy, filename, size } = config;
     window.routeBaseUrl = baseUrl;
     window.csrfTokenName = csrfTokenName;
@@ -65,7 +65,13 @@ function createSharedApp(config) {
                 } catch (e) {
                     if (load === loadCount && !uploadMode) loadError.value = e.message;
                 } finally {
-                    if (load === loadCount) loading.value = false;
+                    if (load === loadCount) {
+                        loading.value = false;
+                        // The entry that was used is gone; without this the focus would start over at the top of the page.
+                        if (record) nextTick(() => {
+                            if (document.activeElement === document.body) document.querySelector('.shared-file-open, .shared-breadcrumbs button:last-of-type')?.focus();
+                        });
+                    }
                 }
             };
             const retryLoad = () => loadPath(requestedPath);

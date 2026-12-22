@@ -17,7 +17,7 @@ const _hoisted_4 = { class: "table table-sm table-bordered align-middle" }
 const _hoisted_5 = { class: "admin-meta-label" }
 const _hoisted_6 = { class: "badge bg-success" }
 const _hoisted_7 = { class: "h6" }
-const _hoisted_8 = { class: "small text-muted p-2 bg-light border rounded admin-config-box" }
+const _hoisted_8 = { class: "small text-muted p-2 bg-body-tertiary border rounded admin-config-box" }
 
 return function render(_ctx, _cache) {
   with (_ctx) {

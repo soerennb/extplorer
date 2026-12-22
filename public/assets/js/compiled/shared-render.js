@@ -184,7 +184,10 @@ const _hoisted_84 = { value: "mtime_desc" }
 const _hoisted_85 = { value: "mtime_asc" }
 const _hoisted_86 = { value: "size_desc" }
 const _hoisted_87 = { value: "size_asc" }
-const _hoisted_88 = { class: "small text-muted" }
+const _hoisted_88 = {
+  class: "small text-muted",
+  role: "status"
+}
 const _hoisted_89 = ["onClick", "title", "aria-label"]
 const _hoisted_90 = { class: "file-item-name" }
 const _hoisted_91 = { class: "file-name" }
