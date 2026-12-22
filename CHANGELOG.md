@@ -43,6 +43,7 @@ All notable changes to eXtplorer 3 are documented here.
 - The profile lists the devices where an account is signed in and can sign them out, one by one or all others. `GET` and `DELETE profile/sessions` and `DELETE profile/sessions/<id>` offer the same.
 - "Stay signed in" works on up to ten browsers per account. Until now, a second browser ended it on the first one.
 - When the disk of the server is full, the API answers `507` with the code `storage_full`, and WebDAV answers `507` as well.
+- The language chosen in the profile is stored on the account and applies on every device. `PUT profile/locale` sets it.
 - The storages Home and Shared have translated names in German, French and Slovak. Paths in addresses, links and the API are unchanged.
 - The installer is available in all interface languages, checks for PHP 8.2 and names the token file of a custom `EXTPLORER_WRITE_PATH`.
 

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function page(address, { lastPath = '', total = 1, languages = ['sk-SK'] } = {}) {
+function page(address, { lastPath = '', total = 1, languages = ['sk-SK'], accountLocale = '' } = {}) {
     const entries = [{ state: null, url: address }];
     let position = 0;
     let onPopstate = null;
@@ -14,16 +14,16 @@ function page(address, { lastPath = '', total = 1, languages = ['sk-SK'] } = {})
         pushState(state, _, url) { entries.splice(position + 1); entries.push({ state: structuredClone(state), url }); position++; },
         replaceState(state, _, url) { entries[position] = { state: structuredClone(state), url }; }
     };
-    const window = { innerWidth: 1200, location, history, addEventListener: (name, listener) => { if (name === 'popstate') onPopstate = listener; } };
+    const window = { accountLocale, innerWidth: 1200, location, history, addEventListener: (name, listener) => { if (name === 'popstate') onPopstate = listener; } };
     const context = vm.createContext({
         window, history, URLSearchParams, console, navigator: { languages },
         document: { querySelectorAll: () => [], querySelector: () => null }, Swal: { isVisible: () => false }, bootstrap: {},
         Vue: { reactive: (value) => value }, localStorage: { getItem: (key) => (key === 'extplorer_last_path' ? lastPath : null), setItem() {} },
-        Api: { get: async (endpoint, params) => { requests.push([endpoint, { ...params }]); return { items: [], total }; } }
+        Api: { get: async (endpoint, params) => { requests.push([endpoint, { ...params }]); return { items: [], total }; }, put: async (endpoint, data) => { requests.push([endpoint, { ...data }]); } }
     });
     for (const file of ['store.js', 'browser-history.js', 'i18n.js']) vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), context);
     const store = vm.runInContext('store', context);
-    return { store, requests, i18n: vm.runInContext('i18n', context), start: () => vm.runInContext('useBrowserHistory().start()', context),
+    return { window, store, requests, i18n: vm.runInContext('i18n', context), start: () => vm.runInContext('useBrowserHistory().start()', context),
         address: () => entries[position].url, count: () => entries.length, back: async () => { position--; onPopstate({}); await new Promise(setImmediate); } };
 }
 
@@ -70,4 +70,19 @@ test('typing a search leaves one history entry and can be limited to the folder'
 test('the interface starts in the language of the browser', () => {
     assert.equal(page('/files/', { languages: ['pl', 'sk-SK', 'en'] }).i18n.preferredLocale(), 'sk');
     assert.equal(page('/files/', { languages: ['pl'] }).i18n.preferredLocale(), 'en');
+});
+
+test('the language of the account comes before the one of the browser and is stored there', async () => {
+    const app = page('/files/', { languages: ['sk'], accountLocale: 'fr' });
+    assert.equal(app.i18n.preferredLocale(), 'fr');
+    app.i18n.load = async (locale) => { app.i18n.locale = locale; };
+    await app.i18n.setLocale('de');
+    assert.deepEqual(app.requests.at(-1), ['profile/locale', { locale: 'de' }]);
+    assert.equal(app.i18n.preferredLocale(), 'de');
+    app.window.accountLocale = 'xx';
+    assert.equal(app.i18n.preferredLocale(), 'sk');
+    app.window.remoteSession = true;
+    const count = app.requests.length;
+    await app.i18n.setLocale('fr');
+    assert.equal(app.requests.length, count);
 });

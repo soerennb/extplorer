@@ -2,7 +2,7 @@
     "profile_settings": "Profil a nastavenia",
     "home_dir": "Domovský adresár",
     "language": "Jazyk",
-    "language_desc": "Vyberte jazyk rozhrania pre tento prehliadač.",
+    "language_desc": "Vyberte jazyk rozhrania. Platí pre váš účet na všetkých zariadeniach.",
     "language_updated": "Jazyk aktualizovaný",
     "language_english": "English",
     "language_german": "Deutsch",
@@ -14,5 +14,7 @@
     "webdav_revoked": "Heslo aplikácie „{name}“ bolo zrušené.",
     "profile_email_desc": "Príjemcovia vašich súborov túto adresu vidia a môžu na ňu odpovedať. Posielajú sa na ňu aj upozornenia. Na prihlásenie sa nepoužíva.",
     "profile_email_saved": "E-mailová adresa bola uložená.",
-    "profile_email_removed": "E-mailová adresa bola odstránená."
+    "profile_email_removed": "E-mailová adresa bola odstránená.",
+    "language_desc_browser": "Vyberte jazyk rozhrania pre tento prehliadač.",
+    "language_not_stored": "Jazyk platí iba v tomto prehliadači, pretože sa ho nepodarilo uložiť k účtu: {reason}"
 }

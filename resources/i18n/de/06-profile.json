@@ -2,7 +2,7 @@
     "profile_settings": "Profil & Einstellungen",
     "home_dir": "Home-Verzeichnis",
     "language": "Sprache",
-    "language_desc": "Wählen Sie die Oberflächensprache für diesen Browser.",
+    "language_desc": "Wählen Sie die Sprache der Oberfläche. Sie gilt für Ihr Konto auf allen Geräten.",
     "language_updated": "Sprache aktualisiert",
     "language_english": "English",
     "language_german": "Deutsch",
@@ -14,5 +14,7 @@
     "webdav_revoked": "Das App-Passwort „{name}“ wurde widerrufen.",
     "profile_email_desc": "An diese Adresse können Empfänger Ihrer Dateien antworten; sie sehen sie auch. Benachrichtigungen gehen ebenfalls dorthin. Zum Anmelden dient sie nicht.",
     "profile_email_saved": "E-Mail-Adresse gespeichert.",
-    "profile_email_removed": "E-Mail-Adresse entfernt."
+    "profile_email_removed": "E-Mail-Adresse entfernt.",
+    "language_desc_browser": "Wählen Sie die Sprache der Oberfläche für diesen Browser.",
+    "language_not_stored": "Die Sprache gilt nur in diesem Browser, weil sie nicht am Konto gespeichert werden konnte: {reason}"
 }

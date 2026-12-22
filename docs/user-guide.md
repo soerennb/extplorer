@@ -3,6 +3,7 @@
 ## 1. Logging In
 *   **Local:** Use the username/password provided by your administrator.
 *   **FTP/SFTP:** Select "FTP" or "SFTP" from the dropdown. Enter the remote Host, Port, Username, and Password. This mode connects directly to the remote server; the local eXtplorer user database is bypassed.
+*   **Language:** Choose it under **Profile → General**. It is stored on your account and applies on every device. The sign-in page follows the language of the browser.
 *   **Signed-in devices:** **Profile → Security** lists where you are signed in and signs out single devices or all others. "Stay signed in" works on up to ten browsers at a time. WebDAV app passwords are not affected; revoke them in the same place.
 
 ## 2. File Operations

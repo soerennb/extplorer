@@ -722,7 +722,7 @@ return function render(_ctx, _cache) {
                 : _createCommentVNode("v-if", true),
               _createElementVNode("div", _hoisted_39, [
                 _createElementVNode("h3", _hoisted_40, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
-                _createElementVNode("div", _hoisted_41, _toDisplayString(t('language_desc') || 'Choose the interface language for this browser.'), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_41, _toDisplayString(t(remoteSession ? 'language_desc_browser' : 'language_desc')), 1 /* TEXT */),
                 _createElementVNode("div", _hoisted_42, [
                   _createElementVNode("label", _hoisted_43, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
                   _createElementVNode("div", _hoisted_44, [
@@ -1695,6 +1695,7 @@ return function render(_ctx, _cache) {
         const details = ref({});
         const loading = ref(false);
         const activeTab = ref('general');
+        const remoteSession = Boolean(window.remoteSession);
         const messages = [];
         /** Results of the security section. The next action clears them, so an old error never stands next to a new result. */
         const notices = {
@@ -1808,8 +1809,14 @@ return function render(_ctx, _cache) {
 
         const updateLocale = async () => {
             const nextLocale = selectedLocale.value || 'en';
-            await i18n.setLocale(nextLocale);
-            selectedLocale.value = i18n.locale;
+            try {
+                await i18n.setLocale(nextLocale);
+            } catch (e) {
+                Swal.fire(i18n.t('error'), i18n.t('language_not_stored', { reason: e.message }), 'error');
+                return;
+            } finally {
+                selectedLocale.value = i18n.locale;
+            }
             Swal.fire({
                 icon: 'success',
                 title: t('language_updated') || 'Language updated',
@@ -1906,7 +1913,7 @@ return function render(_ctx, _cache) {
             selectedLocale,
             updateLocale,
             details,
-            email, emailSaving, emailMessage, saveEmail,
+            remoteSession, email, emailSaving, emailMessage, saveEmail,
             loading,
             passwordForm,
             showPassword,

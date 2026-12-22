@@ -83,6 +83,8 @@ const i18n = Vue.reactive({
         }
     },
     preferredLocale() {
+        // The choice for the account applies on every device.
+        if (this.availableLocales.includes(window.accountLocale)) return window.accountLocale;
         try {
             const stored = localStorage.getItem(this.storageKey);
             if (stored && this.availableLocales.includes(stored)) {
@@ -107,6 +109,10 @@ const i18n = Vue.reactive({
     },
     async setLocale(locale) {
         await this.load(locale);
+        // A direct remote sign-in has no account, so the choice stays in this browser.
+        if (window.remoteSession) return this.locale;
+        await Api.put('profile/locale', { locale: this.locale });
+        window.accountLocale = this.locale;
         return this.locale;
     },
 

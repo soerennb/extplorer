@@ -108,7 +108,7 @@ const UserProfile = {
 
                         <div class="mt-4 pt-3 border-top">
                             <h3 class="h6 mb-2">{{ t('language') || 'Language' }}</h3>
-                            <div class="small text-muted mb-2">{{ t('language_desc') || 'Choose the interface language for this browser.' }}</div>
+                            <div class="small text-muted mb-2">{{ t(remoteSession ? 'language_desc_browser' : 'language_desc') }}</div>
                             <div class="row g-2 align-items-center">
                                 <label class="col-sm-3 col-form-label fw-bold" for="profile-language-select">{{ t('language') || 'Language' }}</label>
                                 <div class="col-sm-9">
@@ -663,6 +663,7 @@ const UserProfile = {
         const details = ref({});
         const loading = ref(false);
         const activeTab = ref('general');
+        const remoteSession = Boolean(window.remoteSession);
         const messages = [];
         /** Results of the security section. The next action clears them, so an old error never stands next to a new result. */
         const notices = {
@@ -776,8 +777,14 @@ const UserProfile = {
 
         const updateLocale = async () => {
             const nextLocale = selectedLocale.value || 'en';
-            await i18n.setLocale(nextLocale);
-            selectedLocale.value = i18n.locale;
+            try {
+                await i18n.setLocale(nextLocale);
+            } catch (e) {
+                Swal.fire(i18n.t('error'), i18n.t('language_not_stored', { reason: e.message }), 'error');
+                return;
+            } finally {
+                selectedLocale.value = i18n.locale;
+            }
             Swal.fire({
                 icon: 'success',
                 title: t('language_updated') || 'Language updated',
@@ -874,7 +881,7 @@ const UserProfile = {
             selectedLocale,
             updateLocale,
             details,
-            email, emailSaving, emailMessage, saveEmail,
+            remoteSession, email, emailSaving, emailMessage, saveEmail,
             loading,
             passwordForm,
             showPassword,

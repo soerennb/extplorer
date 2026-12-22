@@ -218,6 +218,10 @@ class UserModel
             }
         }
 
+        if (array_key_exists('locale', $data) && !in_array($data['locale'], config('I18n')->supportedLocales(), true)) {
+            throw new InvalidArgumentException('Unknown language.');
+        }
+
         return AtomicFileStore::transaction($this->usersFile, function (array &$users) use ($username, $data, $actor): bool {
             foreach ($users as &$user) {
                 if (($user['username'] ?? null) !== $username) {
@@ -251,6 +255,7 @@ class UserModel
 
                 // Only for replies and notifications, so sessions stay valid.
                 if (array_key_exists('email', $data)) $user['email'] = $data['email'];
+                if (array_key_exists('locale', $data)) $user['locale'] = $data['locale'];
 
                 // 2FA Fields
                 if (array_key_exists('2fa_secret', $data)) {
@@ -503,6 +508,7 @@ class UserModel
     {
         $user['auth_source'] = $user['auth_source'] ?? 'local';
         $user['email'] = self::normalizeEmail($user['email'] ?? '') ?? '';
+        $user['locale'] = is_string($user['locale'] ?? null) ? $user['locale'] : '';
         $user['must_change_password'] = (bool)($user['must_change_password'] ?? false);
         $user['auth_version'] = max(1, (int)($user['auth_version'] ?? 1));
         $user['disabled'] = (bool)($user['disabled'] ?? false);

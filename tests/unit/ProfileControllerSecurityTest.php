@@ -135,6 +135,24 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
         $this->assertSame(403, $save('other@example.test')[0]);
     }
 
+    public function testTheLanguageIsStoredOnTheAccountWithoutEndingSessions(): void
+    {
+        $save = static function (mixed $locale): int {
+            $request = Services::request(null, false);
+            $request->setBody(json_encode(['locale' => $locale]));
+            $controller = new ProfileController();
+            $controller->initController($request, Services::response(null, false), Services::logger());
+            return $controller->updateLocale()->getStatusCode();
+        };
+        $version = (new UserModel())->getUser('alice')['auth_version'];
+        $this->assertSame('', \App\Services\SessionAccount::locale());
+        $this->assertSame(200, $save('sk'));
+        foreach (['xx', '', null, ['de'], '../en'] as $invalid) $this->assertSame(422, $save($invalid));
+        $this->assertSame(['sk', $version], [\App\Services\SessionAccount::locale(), (new UserModel())->getUser('alice')['auth_version']]);
+        session()->set('connection', ['mode' => 'ftp']);
+        $this->assertSame([403, ''], [$save('de'), \App\Services\SessionAccount::locale()]);
+    }
+
     public function testTheCurrentPasswordIsNotAcceptedAsTheNewOne(): void
     {
         (new UserModel())->updateUser('alice', ['password' => 'Same-Password!2026', 'must_change_password' => true]);

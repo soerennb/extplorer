@@ -313,6 +313,18 @@ class ProfileController extends BaseController
         return $this->respond(['status' => 'success', 'email' => $email]);
     }
 
+    /** Language of the interface on every device. */
+    public function updateLocale()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        $locale = is_array($json) ? $json['locale'] ?? null : null;
+        if (!in_array($locale, config('I18n')->supportedLocales(), true)) return $this->fail('Invalid value for: locale', 422);
+        if (!(new UserModel())->updateUser($username, ['locale' => $locale])) return $this->failNotFound('User not found');
+        return $this->respond(['status' => 'success', 'locale' => $locale]);
+    }
+
     public function updatePassword()
     {
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
