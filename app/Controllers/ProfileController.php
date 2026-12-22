@@ -13,6 +13,7 @@ use App\Services\WebDavCredentialService;
 class ProfileController extends BaseController
 {
     use ApiResponseTrait;
+    use JsonInputTrait;
 
     private function externalSecurityDenied()
     {
@@ -154,6 +155,7 @@ class ProfileController extends BaseController
         if (($stepUp = $this->requireStepUp('two-factor.enable')) !== true) return $stepUp;
 
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['code'])) !== null) return $invalid;
         $code = trim((string)($json->code ?? ''));
         $pending = session('pending_2fa');
         $secret = is_array($pending) && (int)($pending['expires_at'] ?? 0) > time()
@@ -201,6 +203,7 @@ class ProfileController extends BaseController
         if (!$username) return $this->failForbidden('Not logged in');
 
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['password', 'code'])) !== null) return $invalid;
         $password = (string)($json->password ?? '');
         $code = trim((string)($json->code ?? ''));
 
@@ -252,6 +255,7 @@ class ProfileController extends BaseController
     {
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['password', 'old_password'])) !== null) return $invalid;
         $password = $json->password ?? '';
         $oldPassword = $json->old_password ?? '';
 

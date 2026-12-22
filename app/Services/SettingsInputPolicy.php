@@ -73,7 +73,8 @@ final class SettingsInputPolicy
                 throw new SettingsValidationException(lang('Mail.' . $error->reason), 422, $error->reason);
             }
         }
-        return $input;
+        // Drop fields the application does not know instead of persisting them.
+        return array_intersect_key($input, array_flip((new SettingsService())->knownKeys()));
     }
 
     /**

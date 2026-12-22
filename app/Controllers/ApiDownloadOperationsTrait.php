@@ -195,6 +195,7 @@ trait ApiDownloadOperationsTrait
     {
         if (!can('archive')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['name', 'cwd'], ['paths'])) !== null) return $invalid;
         $paths = $json->paths ?? [];
         $name = $json->name ?? 'archive.zip';
         $cwd = $json->cwd ?? '';
@@ -227,6 +228,7 @@ trait ApiDownloadOperationsTrait
     {
         if (!can('extract')) return $this->failForbidden();
         $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'cwd'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $cwd = $json->cwd ?? '';
 
@@ -251,6 +253,7 @@ trait ApiDownloadOperationsTrait
             if (!can('chmod')) return $this->failForbidden();
 
             $json = $this->request->getJSON();
+            if (($invalid = $this->invalidJsonInput($json, ['path', 'mode'], ['paths'])) !== null) return $invalid;
 
             $paths = $json->paths ?? [$json->path ?? null];
 
