@@ -450,25 +450,27 @@ const AdminSettings = {
         async loadSettings() {
             this.error = null;
             try {
-                this.settings = await Api.get('settings');
-                this.systemInfo = await Api.get('system').catch(() => null);
-                if (!this.settings.mount_root_allowlist_text && Array.isArray(this.settings.mount_root_allowlist)) {
-                    this.settings.mount_root_allowlist_text = this.settings.mount_root_allowlist.join('\n');
+                const settings = await Api.get('settings');
+                if (!settings.mount_root_allowlist_text && Array.isArray(settings.mount_root_allowlist)) {
+                    settings.mount_root_allowlist_text = settings.mount_root_allowlist.join('\n');
                 }
-                if (typeof this.settings.remote_endpoint_allowlist_text !== 'string' && Array.isArray(this.settings.remote_endpoint_allowlist)) {
-                    this.settings.remote_endpoint_allowlist_text = this.settings.remote_endpoint_allowlist.map((entry) => {
+                if (typeof settings.remote_endpoint_allowlist_text !== 'string' && Array.isArray(settings.remote_endpoint_allowlist)) {
+                    settings.remote_endpoint_allowlist_text = settings.remote_endpoint_allowlist.map((entry) => {
                         if (typeof entry === 'string') return entry;
                         return `${entry.protocol}://${entry.host}:${entry.port}`;
                     }).join('\n');
                 }
-                if (!this.settings.share_upload_allowed_extensions_text && Array.isArray(this.settings.share_upload_allowed_extensions)) {
-                    this.settings.share_upload_allowed_extensions_text = this.settings.share_upload_allowed_extensions.join('\n');
+                if (!settings.share_upload_allowed_extensions_text && Array.isArray(settings.share_upload_allowed_extensions)) {
+                    settings.share_upload_allowed_extensions_text = settings.share_upload_allowed_extensions.join('\n');
                 }
-                if (!this.settings.email_protocol) {
-                    this.settings.email_protocol = 'smtp';
+                if (!settings.email_protocol) {
+                    settings.email_protocol = 'smtp';
                 }
-                this.settingsOriginal = JSON.parse(JSON.stringify(this.settings));
+                // The form appears with this assignment, so its saved state must be complete by then.
+                this.settingsOriginal = JSON.parse(JSON.stringify(settings));
+                this.settings = settings;
                 this.clearEmailValidation();
+                this.systemInfo = await Api.get('system').catch(() => null);
             } catch (e) {
                 this.error = e.message;
             }

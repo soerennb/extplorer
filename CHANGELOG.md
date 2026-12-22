@@ -15,6 +15,7 @@ All notable changes to eXtplorer 3 are documented here.
 ### Fixed
 
 - After a failed FTPS transfer, the next command no longer takes a late reply of the server for its own result. A refused data connection is always reported as a failed certificate check.
+- Settings changed while the settings page is still loading system information can be saved.
 
 ## [3.2.5] - 2026-12-22
 
