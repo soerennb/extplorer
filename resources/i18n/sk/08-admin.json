@@ -347,7 +347,7 @@
     "admin_users_delete_own": "Vlastný účet nemožno odstrániť.",
     "admin_groups_users_count": "Používatelia: {count}",
     "admin_groups_roles_count": "Roly: {count}",
-    "admin_desc_shares": "Prehľad toho, čo účty zverejnili pomocou odkazov, a ukončenie odkazov.",
+    "admin_desc_shares": "Zobraziť, čo účty zdieľajú odkazmi a s inými účtami, a zdieľanie ukončiť.",
     "admin_shares_empty": "Neexistujú žiadne odkazy.",
     "admin_shares_search": "Hľadať odkazy",
     "admin_shares_search_placeholder": "Účet, súbor alebo priečinok",

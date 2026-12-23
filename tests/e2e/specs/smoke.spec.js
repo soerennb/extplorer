@@ -646,3 +646,99 @@ test("editor tabs keep unsaved text, also when the session ends", async ({ page,
   await page.getByTestId("selection-delete").click();
   await expect(fileItem(page, "e2e-editor-tabs")).toHaveCount(0);
 });
+
+/** Requests of an administrator that ask for the password first. */
+async function confirmed(page, method, route, data = {}) {
+  const result = page.evaluate(([name, address, body]) => Api[name](address, body), [method, route, data]);
+  const field = page.locator("#step-up-password");
+  await Promise.race([result, field.waitFor()]);
+  if (await field.isVisible()) {
+    await field.fill(password);
+    await confirmDialog(page);
+  }
+  return result;
+}
+
+test("a folder shared with another account can be read, then edited, then no longer opened", async ({ page, browser }) => {
+  const other = `e2e-ben-${Date.now()}`;
+  const folder = "E2E Pläne";
+  await login(page);
+  await confirmed(page, "post", "users", { username: other, password: updatedPassword, role: "user", home_dir: `/${other}` });
+  await page.evaluate(async (path) => {
+    await Api.post("mkdir", { path });
+    await Api.post("save", { path: `${path}/plan.txt`, content: "first plan" });
+  }, `Home/${folder}`);
+  const context = await browser.newContext();
+  try {
+    await page.goto("/?path=Home");
+
+    const openShare = async () => {
+      await fileItem(page, folder).click();
+      await page.getByTestId("selection-share").click();
+      await expect(page.locator("#folderRecipientName")).toBeEnabled();
+    };
+    await openShare();
+    await page.locator("#folderRecipientName").fill(other.slice(0, 10));
+    await page.getByRole("option", { name: other }).click();
+    await expect(page.getByTestId("folder-recipient")).toContainText(other);
+    await page.locator("#shareModal .btn-close").click();
+    await expect(fileItem(page, folder).locator(".shared-pill")).toBeVisible();
+
+    const guest = await context.newPage();
+    const assertCleanBrowser = await monitorPage(guest);
+    await guest.goto("/login");
+    await guest.locator("#login_username").fill(other);
+    await guest.locator("#login_password").fill(updatedPassword);
+    await guest.getByTestId("login-submit").click();
+    await expect(guest.getByTestId("app-shell")).toBeVisible();
+    await guest.locator("#profile-current-password").fill(updatedPassword);
+    await guest.locator("#profile-new-password").fill(`${updatedPassword}-2`);
+    await guest.locator("#profile-confirm-password").fill(`${updatedPassword}-2`);
+    await guest.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
+    await expect(guest.locator("#profile-new-password")).toHaveValue("");
+    await guest.goto("/");
+
+    // Reading: marked as new, with the owner, and without anything that changes files
+    const entry = guest.getByRole("treeitem", { name: `${folder}, shared by ${username}, New`, exact: true });
+    await expect(entry).toBeVisible();
+    await entry.locator(".tree-select-btn").click();
+    await expect(fileItem(guest, "plan.txt")).toBeVisible();
+    await expect(guest.getByTestId("share-new")).toHaveCount(0);
+    await fileItem(guest, "plan.txt").click();
+    await expect(guest.getByTestId("selection-delete")).toBeDisabled();
+    await expect(guest.getByTestId("selection-share")).toHaveCount(0);
+    await guest.keyboard.press("Enter");
+    await expect(guest.locator("#aceEditor")).toContainText("first plan");
+    expect(await guest.evaluate(() => window.ace.edit("aceEditor").getReadOnly())).toBe(true);
+    await guest.locator("#editorModal .modal-header .btn-close").click();
+    await expect(guest.locator("#editorModal")).toBeHidden();
+
+    // Editing: what is deleted goes to the owner
+    await openShare();
+    await page.getByTestId("folder-recipient").locator("select").selectOption("write");
+    await expect(page.getByTestId("folder-recipients").getByRole("status")).toContainText(other);
+    await page.locator("#shareModal .btn-close").click();
+    await guest.reload();
+    await fileItem(guest, "plan.txt").click();
+    await guest.getByTestId("selection-delete").click();
+    await expect(guest.locator(".swal2-toast")).toContainText(`recycle bin of ${username}`);
+    await expect(fileItem(guest, "plan.txt")).toHaveCount(0);
+    const { items } = await page.evaluate(() => Api.get("trash/list"));
+    expect(items.map((item) => item.original_path || item.originalPath)).toContain(`Home/${folder}/plan.txt`);
+    await assertCleanBrowser();
+
+    // Ending it takes effect with the next request
+    await page.getByTestId("shared-links-toggle").click();
+    await page.getByTestId("shared-folders").getByRole("button", { name: `Stop Sharing: ${folder}` }).click();
+    await confirmDialog(page);
+    await expect(page.getByTestId("shared-folders")).toHaveCount(0);
+    await page.locator("#sharedLinksModal .btn-close").click();
+    await guest.goto("/?path=Home");
+    await expect(guest.getByRole("treeitem", { name: "Home", exact: true })).toBeVisible();
+    await expect(guest.getByRole("treeitem", { name: folder })).toHaveCount(0);
+  } finally {
+    await context.close();
+    await confirmed(page, "delete", `users/${other}`);
+    await page.evaluate((path) => Api.post("rm", { path }), `Home/${folder}`);
+  }
+});

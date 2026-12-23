@@ -66,6 +66,13 @@ $routes->group('api', function($routes) {
     $routes->get('share/all', 'ApiShareController::shareListAll');
     $routes->post('share/restore', 'ApiShareController::shareRestore');
     $routes->get('share/policy', 'ApiShareController::sharePolicy');
+    $routes->get('folder-shares', 'ApiFolderShareController::index');
+    $routes->get('folder-shares/all', 'ApiFolderShareController::all');
+    $routes->get('folder-shares/candidates', 'ApiFolderShareController::candidates');
+    $routes->post('folder-shares/save', 'ApiFolderShareController::save');
+    $routes->post('folder-shares/end', 'ApiFolderShareController::end');
+    $routes->post('folder-shares/leave', 'ApiFolderShareController::leave');
+    $routes->post('folder-shares/seen', 'ApiFolderShareController::seen');
 
     // Trash
     $routes->get('trash/list', 'ApiFileController::trashList');

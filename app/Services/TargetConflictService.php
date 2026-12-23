@@ -39,7 +39,7 @@ final class TargetConflictService
      *
      * @param callable(string): bool $write Receives the path to create
      * @param string|null $source Entry that is copied or moved to $path
-     * @return array{path: string, replaced_trash_id?: string}
+     * @return array{path: string, replaced_trash_id?: string, replaced_trash_owner?: string}
      */
     public function run(string $path, string $mode, callable $write, ?string $source = null, bool $move = false): array
     {
@@ -83,14 +83,17 @@ final class TargetConflictService
         return ['path' => $path];
     }
 
-    /** @return array{path: string, replaced_trash_id?: string} */
+    /** @return array{path: string, replaced_trash_id?: string, replaced_trash_owner?: string} */
     private function replace(string $path, callable $write): array
     {
         $local = FileCapabilities::localPath($this->fs, $path);
         if ($local !== null) {
-            $trash = new TrashService($this->owner);
-            $id = $trash->moveToTrash($local, $path);
-            return $this->writeOrRestore($path, $write, fn() => $trash->restore($id, $this->fs)) + ['replaced_trash_id' => $id];
+            $owner = FileOwner::forChange($this->fs, $this->owner, $path);
+            $trash = $owner->trash();
+            $id = $trash->moveToTrash($local, $owner->path);
+            $result = $this->writeOrRestore($path, $write, fn() => $trash->restore($id, $owner->fileSystem()));
+            // Only the owner can bring something back from the own recycle bin.
+            return $result + ($owner->isActor() ? ['replaced_trash_id' => $id] : ['replaced_trash_owner' => $owner->username]);
         }
 
         $parent = dirname($path);

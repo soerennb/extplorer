@@ -126,5 +126,7 @@
     "admin_settings_files_heading": "Types de fichiers",
     "admin_settings_program_files": "Autoriser les fichiers de programme",
     "admin_settings_program_files_hint": "Les fichiers PHP, Python, shell, .exe et similaires peuvent alors être envoyés, créés, renommés et extraits. Les listes d’un utilisateur peuvent limiter cela. Les liens d’envoi pour visiteurs ne les acceptent jamais. Les fichiers qui configurent le serveur web, comme .htaccess, restent bloqués.",
-    "admin_settings_program_files_warning": "Assurez-vous qu’aucun serveur web n’exécute les fichiers de vos emplacements. Sinon, toute personne autorisée à envoyer des fichiers peut prendre le contrôle du serveur."
+    "admin_settings_program_files_warning": "Assurez-vous qu’aucun serveur web n’exécute les fichiers de vos emplacements. Sinon, toute personne autorisée à envoyer des fichiers peut prendre le contrôle du serveur.",
+    "admin_settings_share_find_accounts": "Trouver les comptes par une partie de leur nom",
+    "admin_settings_share_find_accounts_help": "Les personnes autorisées à partager des dossiers voient les comptes et groupes correspondants. Si l’option est désactivée, il faut connaître le nom exact."
 }

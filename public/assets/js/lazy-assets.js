@@ -89,7 +89,7 @@
             scripts: ['assets/js/password-rules.js', 'assets/js/profile/mounts.js', 'assets/js/profile/webdav.js', 'assets/js/profile/sessions.js', 'assets/js/profile/security.js', components + 'UserProfile.js'],
             component: () => UserProfile,
         },
-        shareModal: { scripts: [components + 'ShareModal.js'], component: () => ShareModal },
+        shareModal: { scripts: [components + 'FolderRecipients.js', components + 'ShareModal.js'], component: () => ShareModal },
         sharedLinksModal: { scripts: [components + 'SharedLinks.js'], component: () => SharedLinksModal },
         uploadModal: { scripts: [...uploads, components + 'UploadModal.js'], component: () => UploadModal },
         fileHistoryModal: { scripts: [components + 'FileHistoryModal.js'], component: () => FileHistoryModal },

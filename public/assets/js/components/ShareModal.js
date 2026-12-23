@@ -1,4 +1,5 @@
 const ShareModal = {
+    components: { FolderRecipients },
     template: `
     <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalTitle">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -16,6 +17,8 @@ const ShareModal = {
                             <div class="text-muted text-break">{{ displayPath(targetPath) }}</div>
                         </div>
                     </div>
+                    <folder-recipients v-if="ownFolder" :key="targetPath" :path="targetPath" @change="onRecipientsChange"></folder-recipients>
+                    <h3 v-if="ownFolder" class="h6 mb-1">{{ t('share_public_link') }}</h3>
                     <div v-if="loading" class="text-center py-3"><div class="spinner-border" role="status" :aria-label="t('loading') || 'Loading'"></div></div>
 
                     <div v-else-if="currentShare">
@@ -292,6 +295,17 @@ const ShareModal = {
         let modalEl = null;
         let lastFocus = null;
 
+        /** Folders of the own files can also go to accounts and groups. */
+        const ownFolder = computed(() => isDirectory.value && targetPath.value.startsWith('Home/') && hasPermission('share'));
+        const hasRecipients = ref(false);
+        /** The mark in the file list stays as long as there is a link or a recipient. */
+        const announce = () => context.emit('change', { path: targetPath.value, shared: Boolean(currentShare.value) || hasRecipients.value });
+        const onRecipientsChange = (shared) => {
+            if (hasRecipients.value === shared) return;
+            hasRecipients.value = shared;
+            if (!loading.value) announce();
+        };
+
         const shareUrl = computed(() => {
             if (!currentShare.value) return '';
             return Api.route('s/' + currentShare.value.hash);
@@ -410,6 +424,7 @@ const ShareModal = {
             createError.password = '';
             createError.confirm = '';
             currentShare.value = null;
+            hasRecipients.value = false;
             policyLoaded.value = false;
 
             if (!modalEl) modalEl = document.getElementById('shareModal');
@@ -499,7 +514,7 @@ const ShareModal = {
                 currentShare.value = res.share;
                 form.password = form.passwordConfirm = '';
                 resetEditForm(res.share);
-                context.emit('change', { path: targetPath.value, shared: true });
+                announce();
             } catch (e) {
                 if (!createError.password && !createError.confirm) {
                     Swal.fire(i18n.t('error'), e.message, 'error');
@@ -586,7 +601,7 @@ const ShareModal = {
                 currentShare.value = res.share;
                 knownPassword.value = password;
                 resetEditForm(res.share);
-                context.emit('change', { path: res.share.path, shared: true });
+                announce();
             } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
             } finally {
@@ -617,7 +632,7 @@ const ShareModal = {
                 await Api.post('share/delete', { hash: share.hash });
                 currentShare.value = null;
                 knownPassword.value = '';
-                context.emit('change', { path: share.path || targetPath.value, shared: false });
+                announce();
             } catch (e) {
                 Swal.fire(i18n.t('error'), e.message, 'error');
                 loading.value = false;
@@ -701,7 +716,7 @@ const ShareModal = {
             formatSize, displayName, displayPath,
             open, loading, shareExpired, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
             usedUp, editOpen, createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
-            expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,
+            expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory, ownFolder, onRecipientsChange,
             modeLabel, sendCopy, t
         };
     }

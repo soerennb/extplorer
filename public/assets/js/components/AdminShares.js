@@ -60,10 +60,35 @@ const AdminShares = {
                 </table>
             </div>
         </template>
+        <section v-if="folders.length" class="mt-4" aria-labelledby="adminFolderSharesTitle">
+            <h3 class="h6" id="adminFolderSharesTitle">{{ t('folder_share_owned') }}</h3>
+            <div class="table-responsive admin-table-scroll">
+                <table class="table table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminFolderSharesTitle">
+                    <thead class="sticky-top bg-body">
+                        <tr>
+                            <th>{{ t('admin_shares_col_owner', 'Account') }}</th>
+                            <th>{{ t('admin_shares_col_target', 'Shared') }}</th>
+                            <th>{{ t('admin_shares_col_access', 'Access') }}</th>
+                            <th class="text-end">{{ t('admin_actions', 'Actions') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="folder in folders" :key="folder.id" data-testid="admin-folder-share">
+                            <td class="fw-semibold" :data-label="t('admin_shares_col_owner', 'Account')">{{ folder.owner }}</td>
+                            <td class="text-break" :data-label="t('admin_shares_col_target', 'Shared')">{{ targetName(folder) }}</td>
+                            <td class="text-break" :data-label="t('admin_shares_col_access', 'Access')">{{ recipientList(folder) }}</td>
+                            <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
+                                <button type="button" class="btn btn-sm btn-outline-danger" @click="endFolder(folder)" :aria-label="t('stop_sharing', 'Stop sharing') + ': ' + targetName(folder)">{{ t('stop_sharing', 'Stop sharing') }}</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
     `,
     data() {
-        return { shares: [], loading: false, error: null, searchQuery: '', onlyReachable: false };
+        return { shares: [], folders: [], loading: false, error: null, searchQuery: '', onlyReachable: false };
     },
     computed: {
         filteredShares() {
@@ -79,7 +104,11 @@ const AdminShares = {
         async load() {
             this.loading = true;
             this.error = null;
-            try { this.shares = (await Api.get('share/all')).items; }
+            try {
+                const [links, folders] = await Promise.all([Api.get('share/all'), Api.get('folder-shares/all')]);
+                this.shares = links.items;
+                this.folders = folders.items;
+            }
             catch (e) { this.error = e.message; }
             finally { this.loading = false; }
         },
@@ -93,6 +122,23 @@ const AdminShares = {
         },
         modeName(mode) {
             return mode === 'upload' ? this.t('share_mode_upload_short', 'Upload only') : mode === 'write' ? this.t('share_mode_write', 'Write') : this.t('share_mode_read_short', 'View and download');
+        },
+        recipientList(folder) {
+            return folder.recipients.map(({ name, level }) => name + ' (' + this.t(level === 'write' ? 'folder_share_write' : 'folder_share_read') + ')').join(', ');
+        },
+        async endFolder(folder) {
+            const confirmed = await this.confirmDanger(this.t('share_stop_confirm_title', 'Stop sharing?'),
+                this.t('folder_share_end_text', '', { target: folder.owner + ': ' + this.targetName(folder) }), this.t('stop_sharing', 'Stop sharing'));
+            if (!confirmed) return;
+            this.error = null;
+            try {
+                await Api.post('folder-shares/end', { id: folder.id });
+                this.folders = this.folders.filter((other) => other !== folder);
+                this.toastSuccess(this.t('share_stopped', 'Sharing stopped.'));
+                this.restoreFocus();
+            } catch (e) {
+                this.reportFailure(e, this.t('error', 'Error'));
+            }
         },
         async stop(share) {
             const confirmed = await this.confirmDanger(

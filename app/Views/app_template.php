@@ -5,7 +5,7 @@
         <nav class="navbar navbar-expand-lg navbar-dark app-navbar" :aria-label="t('primary_navigation') || 'File navigation'">
             <div class="container-fluid">
                 <!-- Mobile Sidebar Toggle -->
-                <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" :aria-label="t('menu') || 'Menu'">
+                <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" :aria-label="t('menu') + (newSharedFolders ? ', ' + t('folder_share_new_available') : '')" :class="{ 'has-news': newSharedFolders }">
                     <i class="ri-menu-line" aria-hidden="true"></i>
                 </button>
 
@@ -632,6 +632,10 @@
                                 <span v-else-if="file.is_shared_by_others" class="shared-pill" :title="t('share_status_others')">
                                     <i class="ri-share-forward-line" aria-hidden="true"></i><span class="shared-pill-label">{{ t('share_status_others') }}</span>
                                 </span>
+                                <span v-if="file.shared_by" class="shared-pill" :title="t('shared_from', { name: file.shared_by })">
+                                    <i class="ri-user-line" aria-hidden="true"></i><span class="shared-owner-label">{{ t('shared_from', { name: file.shared_by }) }}</span>
+                                </span>
+                                <span v-if="file.share_id && store.sharedFolders[file.path]?.isNew" class="badge text-bg-primary ms-1">{{ t('folder_share_new') }}</span>
                                 <span v-if="file.is_mount && file.is_external" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle ms-1 mount-badge">{{ t('mount') || 'Mount' }}</span>
                                 <button v-if="file.type === 'dir' && !store.isTrashMode" type="button" tabindex="-1" class="folder-open-btn d-md-none" @click.stop="open(file)" :aria-label="(t('open') || 'Open') + ': ' + displayName(file)" :title="t('open') || 'Open'">
                                     <i class="ri-arrow-right-line" aria-hidden="true"></i>
@@ -1235,11 +1239,14 @@
                             </div>
                         </div>
                         <p v-if="store.selectedItems.length === 0" class="small text-muted mt-2 mb-0">{{ t(touchOnly ? 'touch_select_hint' : 'mobile_actions_select_hint') }}</p>
-                        <details v-if="['properties', 'perms', 'diff', 'history'].some(can)" class="mobile-actions-group">
+                        <details v-if="['properties', 'perms', 'leave-share', 'diff', 'history'].some(can)" class="mobile-actions-group">
                             <summary>{{ t('section_file') || 'File' }}</summary>
                             <div class="mobile-actions-grid">
                                 <button v-if="can('properties')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('properties')">
                                     <i class="ri-information-line" aria-hidden="true"></i>{{ t('properties') }}
+                                </button>
+                                <button v-if="can('leave-share')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('leave-share')">
+                                    <i class="ri-link-unlink" aria-hidden="true"></i>{{ t('folder_share_leave') }}
                                 </button>
                                 <button v-if="can('perms')" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" @click="run('perms')">
                                     <i class="ri-lock-2-line" aria-hidden="true"></i>{{ t('perms') }}
@@ -1349,6 +1356,9 @@
                 </button>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('diff')" class="dropdown-item d-flex align-items-center" @click="run('diff')">
                     <i class="ri-git-merge-line me-2" aria-hidden="true"></i>{{ t('compare') }}
+                </button>
+                <button type="button" role="menuitem" tabindex="-1" v-if="can('leave-share')" class="dropdown-item d-flex align-items-center" @click="run('leave-share')" data-testid="context-leave-share">
+                    <i class="ri-link-unlink me-2" aria-hidden="true"></i>{{ t('folder_share_leave') }}
                 </button>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('perms')" class="dropdown-item d-flex align-items-center" @click="run('perms')">
                     <i class="ri-lock-2-line me-2" aria-hidden="true"></i>{{ t('perms') }}

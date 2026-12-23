@@ -322,6 +322,7 @@ class MountService
 
     private function isReservedMountName(string $name): bool
     {
+        if (FolderShareService::idOf($name) !== null) return true;
         $reserved = ['Home', 'Shared', 'Public'];
         foreach ($reserved as $item) {
             if (strcasecmp($name, $item) === 0) {

@@ -15,15 +15,33 @@ const SharedLinksModal = {
                         </button>
                     </div>
                     <div v-if="error" class="alert alert-danger small" role="alert">{{ error }}</div>
+                    <section v-if="folders.length" class="mb-4" aria-labelledby="sharedFoldersTitle" data-testid="shared-folders">
+                        <h3 class="h6 mb-2" id="sharedFoldersTitle">{{ t('folder_share_owned') }}</h3>
+                        <article v-for="folder in folders" :key="folder.id" class="border rounded p-3 mb-2">
+                            <div class="fw-semibold text-break">{{ shareName(folder) }}</div>
+                            <div class="small text-muted text-break">{{ displayPath(folder.path) }}</div>
+                            <div class="small mt-1 text-break">{{ recipientList(folder) }}</div>
+                            <p v-if="folder.missing" class="small text-danger mt-2 mb-0">{{ t('folder_share_missing') }}</p>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button v-if="canShare && !folder.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('edit') + ': ' + shareName(folder)" @click="editShare({ path: folder.path, type: 'dir' })">
+                                    <i class="ri-edit-line" aria-hidden="true"></i><span>{{ t('edit') }}</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto" :aria-label="t('stop_sharing') + ': ' + shareName(folder)" @click="endFolder(folder)">
+                                    <i class="ri-link-unlink" aria-hidden="true"></i><span>{{ t('stop_sharing') }}</span>
+                                </button>
+                            </div>
+                        </article>
+                    </section>
+                    <h3 v-if="folders.length && shares.length" class="h6 mb-2">{{ t('folder_share_links') }}</h3>
                     <div v-if="loading && shares.length === 0" class="text-center py-5">
                         <div class="spinner-border text-primary" role="status" :aria-label="t('loading', 'Loading')"></div>
                     </div>
-                    <div v-else-if="!loading && shares.length === 0" class="shared-links-empty text-center border rounded p-5 text-muted">
+                    <div v-else-if="!loading && shares.length === 0 && folders.length === 0" class="shared-links-empty text-center border rounded p-5 text-muted">
                         <i class="ri-links-line fs-1 d-block mb-2" aria-hidden="true"></i>
                         <p class="fw-semibold text-body mb-1">{{ t('shared_links_empty', 'No active share links') }}</p>
                         <p class="small mb-0">{{ t(canShare ? 'shared_links_empty_desc' : 'shared_links_no_permission') }}</p>
                     </div>
-                    <div v-else class="shared-links-list">
+                    <div v-else-if="shares.length" class="shared-links-list">
                         <input v-if="shares.length > 9" type="search" class="form-control form-control-sm mb-3" v-model.trim="query" :placeholder="t('shared_links_search')" :aria-label="t('shared_links_search')" data-testid="shared-links-search">
                         <p v-if="orderedShares.length === 0" class="text-center text-muted py-4 mb-0" role="status">{{ t('shared_links_no_match') }}</p>
                         <template v-for="(share, index) in orderedShares" :key="share.hash">
@@ -79,6 +97,8 @@ const SharedLinksModal = {
             return value;
         };
         const shares = ref([]);
+        /** Own folders that accounts and groups may use */
+        const folders = ref([]);
         const canShare = hasPermission('share');
         const loading = ref(false);
         const acceptsUploads = ref(true);
@@ -101,7 +121,8 @@ const SharedLinksModal = {
             loading.value = true;
             error.value = '';
             try {
-                const res = await Api.get('share/list');
+                const [res, { owned }] = await Promise.all([Api.get('share/list'), Api.get('folder-shares')]);
+                folders.value = [...owned].sort((a, b) => shareName(a).localeCompare(shareName(b)));
                 shares.value = Array.isArray(res.items) ? res.items : [];
                 acceptsUploads.value = res.accepts_uploads !== false;
             } catch (e) {
@@ -130,6 +151,28 @@ const SharedLinksModal = {
         const shareName = (share) => {
             if (share.is_transfer) return share.subject || t('shared_links_transfer', 'File transfer');
             return displayPath(share.path).split('/').filter(Boolean).pop() || t('shared_item', 'Shared Item');
+        };
+
+        const recipientList = (folder) => folder.recipients.map(({ name, level }) => name + ' (' + t(level === 'write' ? 'folder_share_write' : 'folder_share_read') + ')').join(', ');
+        const endFolder = async (folder) => {
+            const { isConfirmed } = await Swal.fire({
+                icon: 'warning',
+                title: t('share_stop_confirm_title'),
+                text: t('folder_share_end_text', '', { target: displayPath(folder.path) }),
+                showCancelButton: true,
+                showCloseButton: true,
+                focusCancel: true,
+                confirmButtonText: t('stop_sharing'),
+                cancelButtonText: t('cancel'),
+                confirmButtonColor: '#b02a37'
+            });
+            if (!isConfirmed) return;
+            try {
+                await Api.post('folder-shares/end', { id: folder.id });
+                folders.value = folders.value.filter((other) => other !== folder);
+                context.emit('change', { path: folder.path, shared: shares.value.some((share) => share.path === folder.path) });
+                AppDialogs.showToast(t('share_stopped'));
+            } catch (e) { Swal.fire(t('error'), e.message, 'error'); }
         };
 
         const shareUrl = (share) => Api.route('s/' + share.hash);
@@ -178,7 +221,7 @@ const SharedLinksModal = {
             if (!confirmed.isConfirmed) return;
             try {
                 await Api.post('share/delete', { hash: share.hash });
-                context.emit('change', { path: share.path, shared: false });
+                context.emit('change', { path: share.path, shared: folders.value.some((folder) => folder.path === share.path) });
                 shares.value = shares.value.filter((item) => item.hash !== share.hash);
             } catch (e) {
                 Swal.fire(t('error', 'Error'), e.message, 'error');
@@ -223,7 +266,7 @@ const SharedLinksModal = {
         });
 
         return {
-            canShare, usedUp, shares, query, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
+            canShare, usedUp, folders, recipientList, endFolder, shares, query, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

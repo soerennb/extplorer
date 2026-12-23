@@ -28,6 +28,20 @@ const FileTree = {
         canExpand() {
             return this.root || this.children.length > 0 || this.item?.has_folders !== false;
         },
+        /** The own storages first, then the folders of others under a heading of their own. */
+        sortedChildren() {
+            return [...this.children].sort((a, b) => Boolean(a.share_id) - Boolean(b.share_id) || this.displayName(a).localeCompare(this.displayName(b)));
+        },
+        firstSharedPath() {
+            return this.root ? this.sortedChildren.find((child) => child.share_id)?.path : null;
+        },
+        isNewShare() {
+            return Boolean(this.item?.share_id && this.store.sharedFolders[this.path]?.isNew);
+        },
+        label() {
+            if (!this.item?.shared_by) return this.name;
+            return i18n.t('folder_share_from', { name: this.name, owner: this.item.shared_by }) + (this.isNewShare ? ', ' + i18n.t('folder_share_new') : '');
+        },
         isSelected() {
             return !this.store.isTrashMode && this.store.cwd === this.path;
         }
@@ -64,7 +78,7 @@ const FileTree = {
             try {
                 const res = await Api.get('ls', { path: this.path, type: 'dir', showHidden: this.store.showHidden });
                 this.children = res.items;
-                this.children.sort((a, b) => this.displayName(a).localeCompare(this.displayName(b)));
+                if (this.root) this.store.rememberSharedFolders(res.items);
             } catch (e) {
                 console.error("Tree load error:", e);
             } finally {
@@ -81,6 +95,7 @@ const FileTree = {
         },
         getIcon(item) {
             if (this.root) return 'ri-hard-drive-2-line';
+            if (item.share_id) return 'ri-folder-shared-fill tree-folder';
             if (item.is_mount && item.is_external) {
                 if (item.mount_type === 'ftp' || item.mount_type === 'ftps' || item.mount_type === 'ssh2' || item.mount_type === 'sftp') return 'ri-cloud-fill ft ft-mount-remote';
                 return 'ri-hard-drive-2-fill ft ft-mount';
@@ -121,7 +136,7 @@ const FileTree = {
         onDrop(e) {
             this.isDragOver = false;
             // Use the global onDrop handler from the parent app instance
-            this.$root.onDrop(e, { path: this.path, type: 'dir' });
+            this.$root.onDrop(e, { path: this.path, type: 'dir', capabilities: this.item?.capabilities });
         }
     },
     mounted() {
@@ -149,7 +164,7 @@ const FileTree = {
         <div class="file-tree-item"
              role="treeitem"
              :tabindex="isTabStop ? 0 : -1"
-             :aria-label="name"
+             :aria-label="label"
              :aria-expanded="canExpand ? (isOpen ? 'true' : 'false') : null"
              :aria-selected="isSelected ? 'true' : 'false'"
              :aria-current="isSelected ? 'location' : null"
@@ -175,21 +190,23 @@ const FileTree = {
                         tabindex="-1"
                         @click="select">
                     <i class="me-2" :class="getIcon(item || {type: 'dir'})" aria-hidden="true"></i>
-                    <span class="text-truncate">{{ name }}</span>
+                    <span class="text-truncate">{{ name }}<span v-if="item?.shared_by" class="tree-share-owner"> · {{ item.shared_by }}</span></span>
+                    <span v-if="isNewShare" class="badge text-bg-primary ms-2" data-testid="share-new">{{ t('folder_share_new') }}</span>
                 </button>
             </div>
 
             <div v-if="isOpen" role="group" :class="{'tree-level': depth < 5}">
                 <div v-if="isLoading && children.length === 0" class="ps-3 py-1 small text-muted">{{ t('loading', 'Loading') }}…</div>
-                <file-tree
-                    ref="nodes"
-                    v-for="child in children"
-                    :key="child.path"
-                    :path="child.path"
-                    :name="displayName(child)"
-                    :item="child"
-                    :depth="depth + 1"
-                ></file-tree>
+                <template v-for="child in sortedChildren" :key="child.path">
+                    <div v-if="child.path === firstSharedPath" class="tree-heading" aria-hidden="true">{{ t('folder_share_incoming') }}</div>
+                    <file-tree
+                        ref="nodes"
+                        :path="child.path"
+                        :name="displayName(child)"
+                        :item="child"
+                        :depth="depth + 1"
+                    ></file-tree>
+                </template>
             </div>
         </div>
     `

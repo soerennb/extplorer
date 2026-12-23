@@ -201,7 +201,7 @@ const UploadModal = {
                         position: files.value.length > 1 ? t('progress_position', '', { index: files.value.indexOf(item) + 1, total: files.value.length }) : '',
                         incoming: { type: 'file', size: item.file.size, mtime: Math.floor(item.file.lastModified / 1000) } }, send)
                     : await send(conflictMode.value);
-                item.replacedId = payload.replaced_trash_id || null;
+                item.replacedId = AppDialogs.replacedEntry(payload);
                 return { status: payload.status, path: payload.path || item.relativePath || item.file.name };
             });
             if (!ran) return;

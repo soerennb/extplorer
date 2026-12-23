@@ -347,7 +347,7 @@
     "admin_users_delete_own": "Das eigene Konto lässt sich nicht löschen.",
     "admin_groups_users_count": "{count} Benutzer",
     "admin_groups_roles_count": "{count} {count|Rolle|Rollen}",
-    "admin_desc_shares": "Sehen, was Konten über Links öffentlich gemacht haben, und Links beenden.",
+    "admin_desc_shares": "Sehen, was Konten über Links und mit anderen Konten teilen, und Freigaben beenden.",
     "admin_shares_empty": "Es gibt keine Links.",
     "admin_shares_search": "Links suchen",
     "admin_shares_search_placeholder": "Konto, Datei oder Ordner",

@@ -81,6 +81,7 @@ class SettingsService
             'share_max_expiry_days' => 30,
             'share_require_password' => false,
             'share_show_creator' => false,
+            'share_find_accounts' => true,
             'upload_max_file_mb' => 100,
             'share_upload_allowed_extensions' => [],
             'share_upload_quota_mb' => 0,

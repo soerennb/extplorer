@@ -15,10 +15,11 @@ final class UploadTarget
         public readonly string $fingerprint,
         public readonly int $authVersion,
     ) {
-        if ($owner === '' || !in_array($kind, ['local', 'mount', 'remote'], true)
+        if ($owner === '' || !in_array($kind, ['local', 'mount', 'share', 'remote'], true)
             || preg_match('/\A[a-f0-9]{64}\z/', $fingerprint) !== 1 || $authVersion < 0) throw new RuntimeException('Invalid upload target reference.');
         if (PathPolicy::normalizeRelative($path) !== $path || $path === '') throw new RuntimeException('Invalid upload target path.');
         if ($kind === 'remote' && preg_match('/\A[a-f0-9]{32}\z/', $identity) !== 1) throw new RuntimeException('Invalid remote upload reference.');
+        if ($kind === 'share' && \App\Services\FolderShareService::idOf($identity) === null) throw new RuntimeException('Invalid shared folder reference.');
         if ($kind === 'mount' && ($identity === '' || preg_match('/\A[A-Za-z0-9_-]+\z/', $identity) !== 1)) throw new RuntimeException('Invalid mount upload reference.');
     }
 

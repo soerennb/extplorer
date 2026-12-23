@@ -132,6 +132,7 @@ const app = createApp({
                 fileAction('rename', 'rename', 'ri-edit-line', oneItem, 'F2'),
                 fileAction('delete', 'delete', 'ri-delete-bin-line', someItems, 'Delete'),
                 fileAction('properties', 'properties', 'ri-information-line', someItems),
+                fileAction('leave-share', 'folder_share_leave', 'ri-link-unlink', oneItem),
                 fileAction('perms', 'perms', 'ri-lock-2-line', someItems),
                 fileAction('download', 'download', 'ri-download-line', someItems),
                 fileAction('copy', 'copy', 'ri-file-copy-line', someItems, shortcutModifier.value + '+C'),
@@ -567,6 +568,7 @@ const app = createApp({
             copy: operations.copySelected,
             cut: operations.cutSelected,
             perms: operations.chmodSelected,
+            'leave-share': operations.leaveShare,
             delete: operations.deleteSelected,
             properties: showProperties,
             archive: operations.createArchive,
@@ -650,6 +652,9 @@ const app = createApp({
         };
 
         // Initial Load
+        const newSharedFolders = computed(() => Object.values(store.sharedFolders).some((folder) => folder.isNew));
+        watch(() => [store.cwd, store.sharedFolders], () => { if (!store.isTrashMode) store.noticeSharedFolder(store.cwd); });
+
         onMounted(async () => {
             applyTheme();
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme.value === 'auto') applyTheme(); });
@@ -668,7 +673,8 @@ const app = createApp({
             watch(() => commandPaletteOpen.value || contextMenu.visible || mobileActionsOpen.value || mobileSearchOpen.value || (detailsPaneOpen.value && store.isMobile), (open) => { if (open) guard(); });
             for (const event of ['show.bs.modal', 'show.bs.offcanvas', 'show.bs.dropdown']) document.addEventListener(event, guard);
             new MutationObserver(() => { if (document.querySelector('body > .swal2-container .swal2-popup:not(.swal2-toast)')) guard(); }).observe(document.body, { childList: true });
-            loadTransferCapability();
+            // Until the password is changed the server refuses everything else.
+            if (!window.forcePasswordChange) loadTransferCapability();
             if (adminDenied) AppDialogs.showToast(i18n.t('admin_denied'), 'info');
 
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));
@@ -718,7 +724,7 @@ const app = createApp({
             transferAvailable, transferSetupUrl, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorTabs, editorTab, editorFiles, showTab, closeTab, tabFolder, editorWrap, toggleEditorWrap, editorTools, findInEditor, commandPaletteTooltip,
-            startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
+            newSharedFolders, startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,

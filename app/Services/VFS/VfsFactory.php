@@ -59,6 +59,15 @@ class VfsFactory
             log_message('error', 'Failed to load user mounts: ' . $e->getMessage());
         }
 
+        foreach ((new \App\Services\FolderShareService())->incoming($username) as $share) {
+            try {
+                $vfs->mount($share['alias'], \App\Services\FolderShareService::fileSystem($share),
+                    ['share_id' => $share['id'], 'shared_by' => $share['owner'], 'display_name' => $share['name'], 'share_level' => $share['level'], 'share_new' => $share['new']]);
+            } catch (\Throwable $e) {
+                log_message('error', 'Shared folder {id} is unavailable: {error}', ['id' => $share['id'], 'error' => $e->getMessage()]);
+            }
+        }
+
         // Common writable storage for every account; operators opt in explicitly.
         $publicPath = config('Storage')->root . '/public';
         if (self::publicMountEnabled() && is_dir($publicPath)) {

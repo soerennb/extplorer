@@ -126,5 +126,7 @@
     "admin_settings_files_heading": "File types",
     "admin_settings_program_files": "Allow program files",
     "admin_settings_program_files_hint": "PHP, Python, shell scripts, .exe and similar files can then be uploaded, created, renamed and extracted. Lists of a user can limit this. Upload links for visitors never accept them. Files that configure the web server, such as .htaccess, stay blocked.",
-    "admin_settings_program_files_warning": "Make sure that no web server runs files from your storage locations. Otherwise anybody who may upload can take over the server."
+    "admin_settings_program_files_warning": "Make sure that no web server runs files from your storage locations. Otherwise anybody who may upload can take over the server.",
+    "admin_settings_share_find_accounts": "Find accounts by part of their name",
+    "admin_settings_share_find_accounts_help": "Whoever may share folders sees matching accounts and groups. When this is off, the exact name must be known."
 }

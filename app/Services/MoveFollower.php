@@ -33,6 +33,7 @@ final class MoveFollower
         $this->target = FileCapabilities::localPath($this->fs, $to);
         if ($this->source === null || $this->target === null || $this->source === $this->target) return;
         (new ShareService())->movePaths(fn(string $owner, string $path): ?string => $this->shareable($this->translate($owner, $path)));
+        (new FolderShareService())->movePaths(fn(string $owner, string $path): ?string => $this->shareable($this->translate($owner, $path)));
         $this->moveVersions();
     }
 

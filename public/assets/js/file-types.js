@@ -89,6 +89,7 @@ const FileTypes = (() => {
         return FILE_KINDS.find((entry) => entry.exts.includes(ext)) || { kind: 'other', icon: 'ri-file-3-fill' };
     };
     const getIcon = (f) => {
+        if (f.type === 'dir' && StorageNames.sharedFolder(f.path)) return 'ri-folder-shared-fill folder-icon';
         if (f.is_mount && f.is_external) {
             if (['ftp', 'ftps', 'ssh2'].includes(f.mount_type)) return 'ri-cloud-fill ft ft-mount-remote';
             return 'ri-hard-drive-2-fill ft ft-mount';

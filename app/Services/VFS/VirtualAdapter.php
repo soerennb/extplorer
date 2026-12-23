@@ -190,6 +190,9 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
             return $adapterFrom->move($pathFrom, $pathTo);
         }
 
+        // The source is removed after copying. Find out before that whether this is allowed.
+        if ($adapterFrom instanceof SharedFolderAdapter) $adapterFrom->assertWritable();
+
         // Cross-mount move
         // Check if directory to support recursive move
         $meta = $adapterFrom->getMetadata($pathFrom);
@@ -340,7 +343,7 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
     /** @return list<string> */
     private static function skippedBy(string $alias, IFileSystem $adapter): array
     {
-        return $adapter instanceof LocalAdapter
+        return $adapter instanceof LocalAdapter || $adapter instanceof SharedFolderAdapter
             ? array_map(static fn(string $path): string => $alias . '/' . $path, $adapter->unsearched()) : [];
     }
 

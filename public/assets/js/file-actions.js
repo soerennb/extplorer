@@ -8,26 +8,31 @@ const FILE_ACTION_PERMISSIONS = {
 /** The storages in the overview are fixed. Only what is inside them can be changed. */
 const hasStorage = (items) => items.some((item) => item.is_mount);
 
+/** Folders of other accounts may be shared for reading only. */
+const writable = (items) => items.every((item) => FileTypes.supports(item, 'write'));
+const folderWritable = () => Boolean(store.cwd) && store.capabilities?.write !== false;
+
 /** When each permitted action is available. Toolbar, menus, command palette and shortcuts all use these rules. */
 const FILE_ACTION_RULES = {
     open: ({ item }) => Boolean(item),
     upload: ({ busy, trash, canUploadHere }) => !busy && !trash && canUploadHere,
-    'new-folder': ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd),
-    'new-file': ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd),
+    'new-folder': ({ busy, trash }) => !busy && !trash && !store.error && folderWritable(),
+    'new-file': ({ busy, trash }) => !busy && !trash && !store.error && folderWritable(),
     'show-in-folder': ({ item, trash }) => Boolean(item) && !trash && Boolean(store.activeQuery),
-    paste: ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd) && store.clipboard.items.length > 0,
+    paste: ({ busy, trash }) => !busy && !trash && !store.error && folderWritable() && store.clipboard.items.length > 0,
     download: ({ items, trash }) => items.length > 0 && !trash,
     edit: ({ items }) => items.length > 0 && items.every(FileTypes.isEditable),
-    rename: ({ item, trash }) => Boolean(item) && !trash && !item.is_mount,
+    rename: ({ item, trash }) => Boolean(item) && !trash && !item.is_mount && writable([item]),
     share: ({ item, trash }) => !trash && FileTypes.supports(item, 'share'),
     history: ({ item, trash }) => !trash && FileTypes.supports(item, 'versions') && item.type !== 'dir',
     copy: ({ items, trash }) => items.length > 0 && !trash,
-    cut: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items),
-    perms: ({ items, trash }) => items.length > 0 && !trash,
+    cut: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items) && writable(items),
+    perms: ({ items, trash }) => items.length > 0 && !trash && items.every((item) => FileTypes.supports(item, 'chmod')),
+    'leave-share': ({ item, trash }) => Boolean(item?.share_id) && !trash,
     delete: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items) && items.every((item) => FileTypes.supports(item, 'trash')),
     properties: ({ items }) => items.length > 0,
-    archive: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items),
-    extract: ({ item, trash }) => Boolean(item) && !trash && FileTypes.isArchive(item),
+    archive: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items) && folderWritable(),
+    extract: ({ item, trash }) => Boolean(item) && !trash && folderWritable() && FileTypes.isArchive(item),
     diff: ({ items, trash }) => items.length === 2 && !trash && items.every((item) => item.type !== 'dir' && FileTypes.isEditable(item)),
     restore: ({ items, trash }) => items.length > 0 && trash,
     'delete-permanent': ({ items, trash }) => items.length > 0 && trash

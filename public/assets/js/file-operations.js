@@ -1,7 +1,7 @@
 /** Changes to files and folders. Operations work on the current selection. */
 function useFileOperations(reload, openEditor) {
     const { onMounted, nextTick, reactive } = Vue;
-    const { confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, withNewNames, showError, forEachEntry, trackProgress, conflictHandler } = AppDialogs;
+    const { confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, replacedEntry, withNewNames, showError, forEachEntry, trackProgress, conflictHandler } = AppDialogs;
     let diffModal = null;
     onMounted(() => { diffModal = new bootstrap.Modal(document.getElementById('diffModal')); });
 
@@ -33,8 +33,8 @@ function useFileOperations(reload, openEditor) {
     const removeEmptied = async (path) => {
         const { items } = await Api.get('ls', { path, showHidden: true });
         if (items.length) return null;
-        const { trash_id: trashId } = await Api.post('rm', { path });
-        return { emptied: path, replaced: trashId };
+        const { trash_id: trashId, trash_owner: owner } = await Api.post('rm', { path });
+        return { emptied: path, replaced: owner ? { owner } : trashId };
     };
 
     /** Copy or move items into a folder. Returns the items that were not handled because of an error or cancellation. */
@@ -77,7 +77,7 @@ function useFileOperations(reload, openEditor) {
                         } else {
                             const path = result.path || to;
                             if (mode !== 'copy') store.followMove(item.path, path);
-                            done.push({ from: item.path, path, replaced: result.replaced_trash_id });
+                            done.push({ from: item.path, path, replaced: replacedEntry(result) });
                         }
                     }
                 }
@@ -242,8 +242,28 @@ function useFileOperations(reload, openEditor) {
                 .map(({ result }) => result.path.split('/').pop()));
         };
         if (failed) await report();
+        const foreign = done.filter(({ result }) => result?.trash_owner);
+        if (foreign.length && !failed) {
+            const name = foreign[0].result.trash_owner;
+            showToast(foreign.length === 1 ? i18n.t('moved_to_trash_of_one', { name: foreign[0].item.name, owner: name }) : i18n.t('moved_to_trash_of_count', { count: foreign.length, owner: name }), 'success', 6000);
+        }
         const trashed = done.filter(({ result }) => result?.trash_id);
         if (trashed.length) showUndoToast(trashed.length === 1 ? i18n.t('moved_to_trash_one', { name: trashed[0].item.name }) : i18n.t('moved_to_trash_count', { count: trashed.length }), undo, trashed.map(({ result }) => result.trash_id));
+    };
+
+    /** Take a folder of someone else off the own list. */
+    const leaveShare = async () => {
+        const [folder] = store.selectedItems;
+        const confirmed = await confirmDialog(i18n.t('folder_share_leave_title'),
+            i18n.t('folder_share_leave_text', { name: folder.display_name, owner: folder.shared_by }), i18n.t('folder_share_leave'));
+        if (!confirmed) return;
+        try {
+            await Api.post('folder-shares/leave', { id: folder.share_id });
+            store.selectedItems = [];
+            await reload();
+            store.refreshTree();
+            showToast(i18n.t('folder_share_left', { name: folder.display_name }));
+        } catch (e) { showError(e); }
     };
 
     const renameSelected = async () => {
@@ -287,11 +307,11 @@ function useFileOperations(reload, openEditor) {
                 showUndoToast(withNewNames(i18n.t('renamed_to', { name: StorageNames.name(file), next: newName }), renamedTo === newName ? [] : [renamedTo]) + hidden, async () => {
                     await Api.post('mv', { from: renamedPath, to: file.path });
                     store.followMove(renamedPath, file.path);
-                    await restoreReplaced([result.replaced_trash_id]);
+                    await restoreReplaced([replacedEntry(result)]);
                     await reload();
                     store.refreshTree();
                     await reveal(file.path);
-                }, [result.replaced_trash_id]);
+                }, [replacedEntry(result)]);
             } catch (e) { showError(e); }
         }
     };
@@ -364,10 +384,10 @@ function useFileOperations(reload, openEditor) {
                 store.refreshTree();
                 showUndoToast(i18n.t('archived'), async () => {
                     await Api.post('rm', { path: result.path || (cwd ? cwd + '/' : '') + name });
-                    await restoreReplaced([result.replaced_trash_id]);
+                    await restoreReplaced([replacedEntry(result)]);
                     reload();
                     store.refreshTree();
-                }, [result.replaced_trash_id]);
+                }, [replacedEntry(result)]);
             } catch (e) { showError(e); }
         }
     };
@@ -483,7 +503,7 @@ function useFileOperations(reload, openEditor) {
     );
 
     return {
-        selectedTargetSummary, transferItems, createFolder, createTextFile, showInFolder, deleteSelected, renameSelected, copySelected, cutSelected, clearClipboard,
+        selectedTargetSummary, transferItems, createFolder, createTextFile, showInFolder, deleteSelected, renameSelected, leaveShare, copySelected, cutSelected, clearClipboard,
         paste, downloadSelected, createArchive, extractArchive, chmodSelected, diffSelected, compareVersion, diffNames
     };
 }
