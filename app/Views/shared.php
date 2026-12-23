@@ -109,7 +109,7 @@
         .file-meta { font-size: 0.8125rem; color: var(--bs-secondary-color); white-space: nowrap; }
         .shared-folder-icon { color: var(--ext-blue-500); }
         .file-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.5rem; }
-        .file-actions .btn { opacity: 0.85; }
+        .file-actions .btn { opacity: 0.85; min-width: 1.75rem; min-height: 1.75rem; display: inline-flex; align-items: center; justify-content: center; }
         .file-actions .btn:hover { opacity: 1; }
         .preview-box { display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column; }
         .preview-icon { font-size: 5rem; color: var(--bs-border-color); }
@@ -156,6 +156,9 @@
             .file-name { white-space: normal; overflow-wrap: anywhere; }
             .shared-file-open .file-meta { font-size: 0.8125rem; }
             .shared-file-open .file-item-name + .file-meta { margin-left: 2.25rem; }
+        }
+        /* The size follows the finger, not only the width: phones on their side are wide. */
+        @media (max-width: 767.98px), (pointer: coarse) {
             .shared-actions .btn,
             .shared-toolbar .btn,
             .shared-toolbar .form-control,
@@ -175,6 +178,8 @@
                 justify-content: center;
             }
             .shared-toolbar .input-group .btn { min-width: 44px; }
+            .shared-actions .btn,
+            .preview-box .btn { display: inline-flex; align-items: center; justify-content: center; }
         }
 
         /* eXtplorer 3 shared page identity */

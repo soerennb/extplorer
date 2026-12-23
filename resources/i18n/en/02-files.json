@@ -242,7 +242,7 @@
     "conflict_folder": "Folder",
     "conflict_existing": "Existing",
     "conflict_new": "New",
-    "conflict_replace_folder": "The whole folder is replaced. Its contents are not merged.",
+    "conflict_replace_folder": "This affects the whole folder, including files that only exist there.",
     "new_names": "Saved as:",
     "skipped_count": "{count} skipped",
     "hidden_not_shown": "Hidden files are not shown.",
@@ -284,5 +284,8 @@
     "drop_move_to": "Move to “{name}”",
     "drop_upload_to": "Upload to “{name}”",
     "editor_row": "{name}, line {row}",
-    "read_only_here": "You may only read here."
+    "read_only_here": "You may only read here.",
+    "conflict_merge": "Merge",
+    "conflict_merge_hint": "Puts the content into the existing folder. You are asked again about files with the same name.",
+    "open_pdf": "Open PDF"
 }

@@ -217,7 +217,8 @@ final class MailSecurityTest extends CIUnitTestCase
         yield 'unknown host' => ['fsockopen(): php_network_getaddresses: getaddrinfo for mail.example.test failed', 'email_failed_connection'];
         yield 'certificate' => ['stream_socket_enable_crypto(): SSL operation failed with code 1. certificate verify failed', 'email_failed_encryption'];
         yield 'login' => ["hello: 250-STARTTLS\n250 AUTH LOGIN\nFailed to authenticate password. Error: 535 5.7.8 rejected", 'email_failed_login'];
-        yield 'recipient' => ["hello: 250-STARTTLS\nfrom: 250 ok\nto: 550 no such user", 'email_failed_address'];
+        yield 'recipient' => ["hello: 250-STARTTLS\nfrom: 250 ok\nto: 550 no such user", 'email_failed_recipient'];
+        yield 'sender' => ["hello: 250-STARTTLS\nfrom: 553 not allowed", 'email_failed_address'];
         yield 'something else' => ["hello: 250-STARTTLS\n250 AUTH LOGIN\ndata: 451 try later", 'email_delivery_failed'];
     }
 

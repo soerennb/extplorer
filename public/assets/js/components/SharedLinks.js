@@ -174,18 +174,6 @@ const SharedLinksModal = {
                 Swal.fire(t('error', 'Error'), e.message, 'error');
                 return;
             }
-            if (share.password_protected) {
-                await Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'info',
-                    title: t('share_stopped_password_recreate', 'Password-protected share stopped. Create a new link to set a new password.'),
-                    timer: 5000,
-                    showConfirmButton: false,
-                    timerProgressBar: true
-                });
-                return;
-            }
             if (!canShare || isExpired(share) || share.missing || share.is_transfer) {
                 AppDialogs.showToast(t('share_stopped', 'Sharing stopped.'));
                 return;
@@ -202,13 +190,7 @@ const SharedLinksModal = {
             });
             if (!result.isConfirmed) return;
             try {
-                await Api.post('share/create', {
-                    path: share.path,
-                    password: '',
-                    expires: share.expires_at || null,
-                    mode: share.mode || 'read',
-                    max_downloads: share.max_downloads || null
-                });
+                await Api.post('share/restore', { hash: share.hash });
                 context.emit('change', { path: share.path, shared: true });
                 await load();
             } catch (e) {

@@ -291,7 +291,8 @@ The following controls are enabled in the application and should be considered p
   `auth_version` change. Enrolling two-factor authentication also requires it.
 - Password guessing is limited per IP (`5/minute`), per username (`5/5 minutes`)
   and per account: five failed passwords lock password sign-in for 15 minutes,
-  after which a new failure window starts. The lock only protects the
+  after which a new failure window starts. An administrator can end the lock in
+  the user form, and a new password ends it as well. The lock only protects the
   password. Existing sessions, remembered logins, WebDAV app passwords and
   public shares keep working, and a browser that has completed a sign-in for
   the account (device cookie `extplorer_device`, 180 days) is exempt from the

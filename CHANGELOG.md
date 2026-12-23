@@ -8,6 +8,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 - The log no longer contains the content of rejected uploads. Logs written since 3.2.2 may contain parts of binary files that failed to upload.
 - Downloads, thumbnails, public shares, archives, the recycle bin, version history, approved uploads and permission changes also detect when another process replaces a folder with a symbolic link while they run.
+- Deleting an account also deletes its shared links and the files it sent by email, and the dialog says so. Until now, a new account with the same name made them reachable again.
 
 ### Changed
 
@@ -17,7 +18,7 @@ All notable changes to eXtplorer 3 are documented here.
 - `share/list` marks links whose file or folder is gone with `missing`.
 - `POST roles` and `POST groups` accept `create: true` and then answer `409` with `role_exists` or `group_exists` instead of replacing an existing entry.
 - The API endpoints `mv`, `cp`, `archive`, `extract` and `mkdir` no longer replace an existing entry. They answer `409` with the code `target_exists`. Except for `mkdir`, clients can send `conflict` with `replace` or `keep_both`; `replace` requires the delete permission. Uploads accept `conflict: fail` for the same answer.
-- Deleting a transfer from the list of shared links requires the delete permission, as it already did in the transfer history.
+- Everybody can end the files they sent themselves, without the permission to delete files.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
 - `transfer/send` accepts the `files` of the transfer and refuses to send if one of them has not arrived. Invalid or too many recipients are an error instead of being left out. The answer states `file_count`, `total_size`, `recipients` and `expires_at`.
@@ -58,8 +59,23 @@ All notable changes to eXtplorer 3 are documented here.
 - Accounts without access are told so when they open `/admin`, and the keys F2 and Del explain a missing permission.
 - Touch targets, field borders, file symbols, line numbers of the dark editor and the preview on phones held sideways are easier to see and use.
 
+- Folders of the same name can be merged when copying or moving. Files with the same name are asked about one by one, and the change can be undone.
+- Bookmarks are stored on the account and appear on every device. The list of a browser moves there once. `GET` and `PUT profile/bookmarks` read and change them.
+- The admin console lists the shared links of all accounts and can stop them. `GET share/all` returns them within the authority of the administrator.
+- Undo brings a stopped link back with the same address, password and count. `POST share/restore` does the same for 15 minutes.
+- Administrators can end the lock after wrong passwords, and a new password ends it as well. Unlocking leaves open sessions alone.
+- Roles and groups beyond the own rights cannot be chosen in the user form.
+
 ### Fixed
 
+- One address that the mail server refuses no longer turns off sending for everybody. If no address was accepted, the message names them.
+- Sent files stay reachable in the history while no email can be sent.
+- A failed undo no longer reports success, and the offer ends when the recycle bin no longer holds the entries.
+- Links with a limited number of downloads tell visitors how many are left.
+- Phones: larger buttons in the admin console and in landscape, a readable editor head, Undo in the menu of further actions, and a button that opens a PDF outside of the preview.
+- High contrast mode shows ticks in checkboxes, and red buttons are readable in the dark theme.
+- Dragging files outlines the list instead of the sidebar, and the selection bar stays on one line.
+- Back leaves the admin console, and the folder tree is up to date after restoring from the recycle bin.
 - Archives unpack into a folder of their own, and unpacking can be undone.
 - Files chosen in the upload dialog start at once, like files dropped on the list.
 - Changes to many entries show their progress and say what was left out. Without a connection the open list stays on screen.

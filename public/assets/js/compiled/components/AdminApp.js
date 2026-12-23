@@ -67,6 +67,7 @@ return function render(_ctx, _cache) {
     const _component_admin_users = _resolveComponent("admin-users")
     const _component_admin_groups = _resolveComponent("admin-groups")
     const _component_admin_roles = _resolveComponent("admin-roles")
+    const _component_admin_shares = _resolveComponent("admin-shares")
     const _component_admin_logs = _resolveComponent("admin-logs")
     const _component_admin_settings = _resolveComponent("admin-settings")
     const _component_admin_system = _resolveComponent("admin-system")
@@ -298,24 +299,29 @@ return function render(_ctx, _cache) {
                     key: 2,
                     ref: "roles"
                   }, null, 512 /* NEED_PATCH */))
-                : (activeSection === 'logs')
-                  ? (_openBlock(), _createBlock(_component_admin_logs, {
+                : (activeSection === 'shares')
+                  ? (_openBlock(), _createBlock(_component_admin_shares, {
                       key: 3,
-                      ref: "logs"
+                      ref: "shares"
                     }, null, 512 /* NEED_PATCH */))
-                  : (activeSection === 'settings')
-                    ? (_openBlock(), _createBlock(_component_admin_settings, {
+                  : (activeSection === 'logs')
+                    ? (_openBlock(), _createBlock(_component_admin_logs, {
                         key: 4,
-                        ref: "settings",
-                        "initial-tab": activeSettingsTab,
-                        "on-tab-change": handleSettingsTabChange
-                      }, null, 8 /* PROPS */, ["initial-tab", "on-tab-change"]))
-                    : (activeSection === 'system')
-                      ? (_openBlock(), _createBlock(_component_admin_system, {
+                        ref: "logs"
+                      }, null, 512 /* NEED_PATCH */))
+                    : (activeSection === 'settings')
+                      ? (_openBlock(), _createBlock(_component_admin_settings, {
                           key: 5,
-                          ref: "system"
-                        }, null, 512 /* NEED_PATCH */))
-                      : _createCommentVNode("v-if", true)
+                          ref: "settings",
+                          "initial-tab": activeSettingsTab,
+                          "on-tab-change": handleSettingsTabChange
+                        }, null, 8 /* PROPS */, ["initial-tab", "on-tab-change"]))
+                      : (activeSection === 'system')
+                        ? (_openBlock(), _createBlock(_component_admin_system, {
+                            key: 6,
+                            ref: "system"
+                          }, null, 512 /* NEED_PATCH */))
+                        : _createCommentVNode("v-if", true)
         ])
       ])
     ]))
@@ -327,7 +333,7 @@ return function render(_ctx, _cache) {
         const usersAllowed = permissions.includes('*') || permissions.includes('admin_users');
         const settingsAllowed = permissions.includes('*') || permissions.includes('admin_settings');
         const [hashSection, hashTab] = window.location.hash.replace(/^#\/?/, '').split('/');
-        const allowedSection = (section) => (section === 'settings' ? settingsAllowed : usersAllowed && ['users', 'groups', 'roles', 'logs', 'system'].includes(section));
+        const allowedSection = (section) => (section === 'settings' ? settingsAllowed : usersAllowed && ['users', 'groups', 'roles', 'shares', 'logs', 'system'].includes(section));
         return {
             baseUrl: Api.route(''),
             currentUsername: window.username || '',
@@ -339,6 +345,7 @@ return function render(_ctx, _cache) {
                 { section: 'users', labelKey: 'admin_nav_users', labelFallback: 'Users', icon: 'ri-user-line' },
                 { section: 'groups', labelKey: 'admin_nav_groups', labelFallback: 'Groups', icon: 'ri-team-line' },
                 { section: 'roles', labelKey: 'admin_nav_roles', labelFallback: 'Roles', icon: 'ri-shield-user-line' },
+                { section: 'shares', labelKey: 'shared_links', labelFallback: 'Shared links', icon: 'ri-links-line' },
                 { section: 'logs', labelKey: 'admin_nav_logs', labelFallback: 'Logs', icon: 'ri-file-list-3-line' },
                 { section: 'settings', labelKey: 'admin_nav_settings', labelFallback: 'Settings', icon: 'ri-settings-3-line' },
                 { section: 'system', labelKey: 'admin_nav_system', labelFallback: 'System', icon: 'ri-information-line' }
@@ -361,6 +368,12 @@ return function render(_ctx, _cache) {
                     labelFallback: 'Roles',
                     descriptionKey: 'admin_desc_roles',
                     descriptionFallback: 'Define role permission sets used across the system.'
+                },
+                shares: {
+                    labelKey: 'shared_links',
+                    labelFallback: 'Shared links',
+                    descriptionKey: 'admin_desc_shares',
+                    descriptionFallback: 'See what accounts have made public, and stop links.'
                 },
                 logs: {
                     labelKey: 'admin_nav_logs',
@@ -417,7 +430,8 @@ return function render(_ctx, _cache) {
         async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
-                this.navigate(this.navItems[0].section);
+                // Without an own entry in the history, Back leaves the console.
+                this.navigate(this.navItems[0].section, null, true);
                 return;
             }
 
@@ -452,28 +466,28 @@ return function render(_ctx, _cache) {
             const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
             if (instance) instance.hide();
         },
-        async navigate(section, tab = null) {
+        async navigate(section, tab = null, replace = false) {
             if (!this.navItems.some((item) => item.section === section)) return;
             if (section !== this.activeSection && !(await this.confirmDiscard())) return;
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
-            this.updateHash();
+            this.updateHash(replace);
             this.closeMobileNav();
         },
         handleSettingsTabChange(tab) {
             this.activeSettingsTab = tab || 'email';
             this.updateHash();
         },
-        updateHash() {
+        updateHash(replace = false) {
             let nextHash = `#${this.activeSection}`;
             if (this.activeSection === 'settings' && this.activeSettingsTab) {
                 nextHash += `/${this.activeSettingsTab}`;
             }
             if (window.location.hash !== nextHash) {
                 // The entry of the open menu becomes the one of the chosen section.
-                if (window.history.state?.drawer) window.history.replaceState(null, '', nextHash);
+                if (replace || window.history.state?.drawer) window.history.replaceState(null, '', nextHash);
                 else window.location.hash = nextHash;
             }
         },

@@ -341,6 +341,8 @@ class UserAdminController extends BaseController
             $created = $this->userModel->addUser($username, $password, $role, $homeDir, $groups, $allowedExt, $blockedExt, true, (string)session('username'), $email);
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         if ($created) {
+            // Links that an earlier version left behind when it deleted an account with this name
+            (new ShareService())->deleteOwner($username);
             LogService::log('Create User', $username);
             return $this->respondCreated(['status' => 'success']);
         } else {
@@ -483,8 +485,10 @@ class UserAdminController extends BaseController
 
         try {
             if ($this->userModel->deleteUser($username, (string)session('username'))) {
-                // A later account with the same name must not inherit the labels.
+                // A later account with the same name must not inherit anything.
+                (new ShareService())->deleteOwner($username);
                 (new \App\Services\FolderLabelService())->deleteUser($username);
+                (new \App\Services\BookmarkService())->deleteUser($username);
                 (new \App\Services\DeviceSessionService())->endOthers($username);
                 (new AuthenticationService($this->userModel))->revokeUserTokens($username);
                 (new WebDavCredentialService())->revokeUser($username);

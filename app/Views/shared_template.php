@@ -19,6 +19,9 @@
                     <span v-else class="badge shared-meta-pill">
                         <i class="ri-infinity-line me-1"></i>{{ t('shared_no_expiry', 'No expiry') }}
                     </span>
+                    <span v-if="typeof share.downloads_left === 'number'" class="badge shared-meta-pill" data-testid="share-downloads-left">
+                        <i class="ri-download-line me-1" aria-hidden="true"></i>{{ share.downloads_left === 1 ? t('shared_downloads_left_one', '1 download left') : t('shared_downloads_left', '{count} downloads left', { count: share.downloads_left }) }}
+                    </span>
                     <span v-if="shareSender" class="badge shared-meta-pill" data-testid="share-sender">
                         <i class="ri-user-3-line me-1" aria-hidden="true"></i>{{ t('shared_from', 'From {name}', { name: shareSender }) }}
                     </span>
@@ -63,6 +66,7 @@
                     <div class="file-preview-facts text-center">
                     <p class="fw-semibold fs-5 mt-3 mb-1 text-break">{{ filename }}</p>
                     <p class="text-muted mb-0">{{ formatSize(size) }} · {{ fileExtLabel(filename) }}</p>
+                    <a v-if="filePreviewKind === 'pdf'" :href="filePreviewUrl" target="_blank" rel="noopener" class="btn btn-outline-primary mt-3 me-2 touch-only">{{ t('open_pdf', 'Open PDF') }}</a>
                     <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">
                         <i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ t('shared_download_file', 'Download File') }}
                     </a>
@@ -261,6 +265,7 @@
                         <h2 class="h6 modal-title text-white" id="sharedPreviewModalTitle">{{ previewState.filename }}</h2>
                         <span v-if="previewState.position" class="small text-white-50 ms-3 text-nowrap">{{ previewState.position }}</span>
                         <a v-if="previewState.download" :href="previewState.download" download class="btn btn-sm btn-outline-light btn-icon-label ms-auto" data-testid="preview-download" :aria-label="t('download', 'Download')" :title="t('download', 'Download')"><i class="ri-download-line" aria-hidden="true"></i></a>
+                        <a v-if="previewState.type === 'pdf'" :href="previewState.src" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light touch-only ms-2">{{ t('open_pdf', 'Open PDF') }}</a>
                         <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" :class="{ 'preview-stage': previewState.list.length > 1 }">

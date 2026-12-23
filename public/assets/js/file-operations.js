@@ -19,47 +19,84 @@ function useFileOperations(reload, openEditor) {
         for (const id of ids) if (id) await Api.post('trash/restore', { id });
     };
 
+    /**
+     * The content of a folder that goes into an existing one of the same name. A moved folder follows at the
+     * end, when nothing is left in it.
+     */
+    const mergeSteps = async ({ item, root }, folder, mode) => {
+        const { items } = await Api.get('ls', { path: item.path, showHidden: true });
+        const steps = items.map((child) => ({ item: child, folder, root }));
+        // Without the right to delete, or without a recycle bin, the empty folder stays.
+        return mode === 'copy' || !hasPermission('delete') || !keepsReplaced(item.capabilities) ? steps : [...steps, { emptied: item.path, root }];
+    };
+    /** Remove a folder whose content has moved. Skipped entries keep it. */
+    const removeEmptied = async (path) => {
+        const { items } = await Api.get('ls', { path, showHidden: true });
+        if (items.length) return null;
+        const { trash_id: trashId } = await Api.post('rm', { path });
+        return { emptied: path, replaced: trashId };
+    };
+
     /** Copy or move items into a folder. Returns the items that were not handled because of an error or cancellation. */
     const transferItems = async (items, target, mode, capabilities) => {
-        const resolve = conflictHandler({ single: items.length === 1 });
+        const resolve = conflictHandler({ merge: true });
         const done = [];
         let skipped = 0;
-        const pending = [...items];
+        const pending = items.map((item) => ({ item, folder: target, root: item }));
+        let total = items.length;
+        const open = () => pending.filter((step) => !step.emptied).length;
         const searching = Boolean(store.activeQuery);
         let failure = null;
         let canceled = false;
-        const progress = trackProgress(items.length);
+        let progress = trackProgress(total);
         while (pending.length) {
-            const item = pending[0];
-            const to = (target ? target + '/' : '') + item.name;
-            if (mode === 'copy' || to !== item.path) {
-                const send = (conflict) => Api.post(mode === 'copy' ? 'cp' : 'mv', { from: item.path, to, conflict });
-                try {
-                    const result = to === item.path
-                        ? await send('keep_both')
-                        : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities), incoming: item,
-                            position: items.length > 1 ? i18n.t('progress_position', { index: items.length - pending.length + 1, total: items.length }) : '' }, send);
-                    if (result.status === 'canceled') { canceled = true; break; }
-                    if (result.status === 'skipped') skipped++;
-                    else {
-                        const path = result.path || to;
-                        if (mode !== 'copy') store.followMove(item.path, path);
-                        done.push({ from: item.path, path, replaced: result.replaced_trash_id });
+            const step = pending[0];
+            const { item, folder } = step;
+            try {
+                if (step.emptied) {
+                    const removed = await removeEmptied(step.emptied);
+                    if (removed) done.push(removed);
+                } else {
+                    const to = (folder ? folder + '/' : '') + item.name;
+                    if (mode === 'copy' || to !== item.path) {
+                        const send = (conflict) => Api.post(mode === 'copy' ? 'cp' : 'mv', { from: item.path, to, conflict });
+                        const result = to === item.path
+                            ? await send('keep_both')
+                            : await resolve({ name: item.name, path: folder, permanent: !keepsReplaced(capabilities), incoming: item, single: total === 1,
+                                position: total > 1 ? i18n.t('progress_position', { index: total - open() + 1, total }) : '' }, send);
+                        if (result.status === 'canceled') { canceled = true; break; }
+                        if (result.status === 'skipped') skipped++;
+                        else if (result.status === 'merge') {
+                            const steps = await mergeSteps(step, to, mode);
+                            pending.splice(1, 0, ...steps);
+                            // Tidying up at the end is no entry of its own.
+                            total += steps.filter((entry) => !entry.emptied).length;
+                            const handled = total - open();
+                            progress.end();
+                            progress = trackProgress(total, handled);
+                        } else {
+                            const path = result.path || to;
+                            if (mode !== 'copy') store.followMove(item.path, path);
+                            done.push({ from: item.path, path, replaced: result.replaced_trash_id });
+                        }
                     }
-                } catch (error) { failure = error; break; }
-            }
+                }
+            } catch (error) { failure = error; break; }
             pending.shift();
-            progress.step();
+            if (!step.emptied) progress.step();
         }
         progress.end();
         await reload();
         store.refreshTree();
-        const message = (text) => withNewNames(text, done.map(({ path }) => path.split('/').pop()).filter((name, index) => name !== done[index].from.split('/').pop()))
-            + (skipped ? ' ' + i18n.t('skipped_count', { count: skipped }) : '') + (canceled ? ' ' + i18n.t('left_count', { count: pending.length }) : '')
+        const left = open();
+        const named = done.filter(({ path }) => path);
+        const message = (text) => withNewNames(text, named.map(({ path }) => path.split('/').pop()).filter((name, index) => name !== named[index].from.split('/').pop()))
+            + (skipped ? ' ' + i18n.t('skipped_count', { count: skipped }) : '') + (canceled ? ' ' + i18n.t('left_count', { count: left }) : '')
             // Search results hide the folder that is open.
             + (searching ? ' ' + i18n.t('destination_folder', { path: StorageNames.path(target) }) : '');
+        const replacedIds = done.map(({ replaced }) => replaced);
         if (failure) showError(failure);
-        else if (!done.length && (skipped || canceled)) showToast([skipped && i18n.t('skipped_count', { count: skipped }), canceled && i18n.t('left_count', { count: pending.length })].filter(Boolean).join(' '), 'info');
+        else if (!done.length && (skipped || canceled)) showToast([skipped && i18n.t('skipped_count', { count: skipped }), canceled && i18n.t('left_count', { count: left })].filter(Boolean).join(' '), 'info');
         else if (done.length && mode === 'copy') {
             // A copy on a storage without recycle bin could only be removed for good.
             if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(message(i18n.t('copied')));
@@ -70,19 +107,23 @@ function useFileOperations(reload, openEditor) {
                 }
                 await reload();
                 store.refreshTree();
-            });
+            }, replacedIds);
         } else if (done.length) {
             showUndoToast(message(i18n.t('moved')), async () => {
                 for (const entry of [...done].reverse()) {
+                    if (entry.emptied) {
+                        await restoreReplaced([entry.replaced]);
+                        continue;
+                    }
                     await Api.post('mv', { from: entry.path, to: entry.from });
                     store.followMove(entry.path, entry.from);
                     await restoreReplaced([entry.replaced]);
                 }
                 await reload();
                 store.refreshTree();
-            });
+            }, replacedIds);
         }
-        return pending;
+        return [...new Set(pending.map(({ root }) => root))];
     };
 
     /** Select an entry after a change and bring it into view. False when it is not on this page. */
@@ -188,13 +229,16 @@ function useFileOperations(reload, openEditor) {
             );
             await reload();
             store.refreshTree();
-            if (undoFailed) reportUndo();
+            if (undoFailed) {
+                await reportUndo();
+                return false;
+            }
             return withNewNames(i18n.t('undone'), restored.filter(({ item, result }) => result?.path && result.path.split('/').pop() !== item.name)
                 .map(({ result }) => result.path.split('/').pop()));
         };
         if (failed) await report();
         const trashed = done.filter(({ result }) => result?.trash_id);
-        if (trashed.length) showUndoToast(trashed.length === 1 ? i18n.t('moved_to_trash_one', { name: trashed[0].item.name }) : i18n.t('moved_to_trash_count', { count: trashed.length }), undo);
+        if (trashed.length) showUndoToast(trashed.length === 1 ? i18n.t('moved_to_trash_one', { name: trashed[0].item.name }) : i18n.t('moved_to_trash_count', { count: trashed.length }), undo, trashed.map(({ result }) => result.trash_id));
     };
 
     const renameSelected = async () => {
@@ -241,7 +285,7 @@ function useFileOperations(reload, openEditor) {
                     await restoreReplaced([result.replaced_trash_id]);
                     reload();
                     store.refreshTree();
-                });
+                }, [result.replaced_trash_id]);
             } catch (e) { showError(e); }
         }
     };
@@ -317,7 +361,7 @@ function useFileOperations(reload, openEditor) {
                     await restoreReplaced([result.replaced_trash_id]);
                     reload();
                     store.refreshTree();
-                });
+                }, [result.replaced_trash_id]);
             } catch (e) { showError(e); }
         }
     };

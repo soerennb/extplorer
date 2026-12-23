@@ -97,5 +97,7 @@
     "error_recipient_count": "Súbory môžete naraz odoslať najviac {count} príjemcom.",
     "error_archive_entry_name": "Archív sa nerozbalil, pretože obsahuje „{name}“. Takéto názvy, napríklad programov a serverových skriptov, tu nie sú povolené.",
     "error_extension_invalid": "„{name}“ nie je prípona súboru. Napíšte napríklad: jpg, png, pdf",
-    "error_share_download_limit": "Zadajte počet stiahnutí od 1 do 9999."
+    "error_share_download_limit": "Zadajte počet stiahnutí od 1 do 9999.",
+    "error_share_not_restorable": "Tento odkaz sa už nedá obnoviť. Vytvorte nový.",
+    "error_recipient_refused": "Nič sa neodoslalo. Poštový server neprijal tieto adresy: {addresses}. Skontrolujte pravopis."
 }

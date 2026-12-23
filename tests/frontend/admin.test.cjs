@@ -129,3 +129,30 @@ test('the log reads structured events and changed settings aloud', () => {
     assert.equal(view.logText('{"provider":"corp","outcome":"failed"}'), 'Failed · provider: corp');
     assert.equal(view.logText('Areas: email, sharing'), 'Email, Sharing');
 });
+
+test('only roles within the own rights can be chosen', async () => {
+    const { view, context } = section('AdminUsers');
+    context.window.userPermissions = ['read', 'admin_users'];
+    view.rolesList = { admin: ['*'], user: ['read', 'write'], viewer: ['read'] };
+    view.groupsList = { Editors: ['user'], Guests: ['viewer'] };
+    assert.deepEqual(['admin', 'user', 'viewer'].filter((role) => view.mayGrant([role])), ['viewer']);
+    assert.equal(view.hasLimitedChoice, true);
+    await view.showAddForm();
+    assert.equal(view.editingUser.role, 'viewer');
+    context.window.userPermissions = ['*'];
+    assert.equal(view.hasLimitedChoice, false);
+});
+
+test('a lock against guessing can be ended without saving the form', async () => {
+    const { view, context } = section('AdminUsers');
+    const sent = [];
+    context.Api.put = async (path, data) => { sent.push([path, { ...data }]); };
+    context.Api.get = async () => [];
+    view.toastSuccess = () => {};
+    await view.editUser({ username: 'anna', role: 'user', home_dir: '/anna', groups: [], locked_until: Date.now() / 1000 + 600, failed_login_count: 5 });
+    assert.equal(view.isLocked(view.editingUser), true);
+    await view.unlock();
+    assert.deepEqual(sent, [['users/anna', { locked_until: 0, failed_login_count: 0 }]]);
+    assert.equal(view.isLocked(view.editingUser), false);
+    assert.equal(view.hasUnsavedChanges(), false);
+});

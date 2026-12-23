@@ -290,6 +290,8 @@ class UserModel
                 }
 
                 if (!empty($data['password'])) {
+                    // A new password ends the lock against guessing the old one.
+                    $data['locked_until'] = $data['failed_login_count'] = 0;
                     $user['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
                     $securityChanged = true;
                 }
@@ -301,7 +303,8 @@ class UserModel
                 }
                 if (array_key_exists('locked_until', $data)) {
                     $lockedUntil = max(0, (int)$data['locked_until']);
-                    $securityChanged = $securityChanged || $user['locked_until'] !== $lockedUntil;
+                    // Ending a lock gives nobody new rights, so open sessions stay.
+                    $securityChanged = $securityChanged || $lockedUntil > $user['locked_until'];
                     $user['locked_until'] = $lockedUntil;
                 }
                 if (array_key_exists('failed_login_count', $data)) {

@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\UserModel;
 use App\Services\AuthenticationService;
 use App\Services\DeviceSessionService;
+use App\Services\BookmarkService;
 use App\Services\FolderLabelService;
 use App\Services\LogService;
 use App\Services\PasswordPolicy;
@@ -55,6 +56,36 @@ class ProfileController extends BaseController
             return $this->failWith($exception, 422);
         }
         return $this->respond(['stored' => true, 'labels' => (object)$labels]);
+    }
+
+    public function bookmarks()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $this->response->setHeader('Cache-Control', 'no-store');
+        return $this->respondBookmarks((new BookmarkService())->forUser($username));
+    }
+
+    public function updateBookmarks()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        if (!is_array($json) || !is_array($json['bookmarks'] ?? null)) return $this->fail('Invalid value for: bookmarks', 422);
+        try {
+            return $this->respondBookmarks((new BookmarkService())->update($username, $json['bookmarks']));
+        } catch (\RuntimeException | \InvalidArgumentException $exception) {
+            return $this->failWith($exception, 422);
+        }
+    }
+
+    /** @param array<string, string>|null $bookmarks null until the account has stored bookmarks */
+    private function respondBookmarks(?array $bookmarks)
+    {
+        $items = [];
+        // A list keeps the order in the browser, also for names that are numbers.
+        foreach (array_reverse($bookmarks ?? [], true) as $path => $type) $items[] = ['path' => (string)$path, 'type' => $type];
+        return $this->respond(['stored' => $bookmarks !== null, 'items' => $items]);
     }
 
     /** Where the account is signed in. */

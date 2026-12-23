@@ -203,13 +203,13 @@ const store = Vue.reactive({
         this.saveFolderColors();
     },
 
-    // Direct FTP/SFTP logins have no local account, so their labels stay in this browser.
-    syncsFolderColors() {
+    // Direct FTP/SFTP logins have no local account, so their labels and bookmarks stay in this browser.
+    syncsWithAccount() {
         return (window.connectionMode || 'local') === 'local';
     },
 
     async loadFolderColors() {
-        if (!this.syncsFolderColors()) return;
+        if (!this.syncsWithAccount()) return;
         const local = Object.fromEntries(Object.entries(this.folderColors).filter(([, color]) => FOLDER_COLORS.includes(color)));
         let result = await Api.get('profile/folder-labels');
         if (!result.stored && Object.keys(local).length > 0) result = await Api.put('profile/folder-labels', { labels: local });
@@ -220,7 +220,7 @@ const store = Vue.reactive({
     async updateFolderColor(path, color) {
         const previous = this.folderColor(path);
         this.setFolderColor(path, color);
-        if (!this.syncsFolderColors()) return;
+        if (!this.syncsWithAccount()) return;
         try {
             await Api.put('profile/folder-labels', { labels: { [String(path)]: color || null } });
         } catch (error) {
@@ -289,22 +289,51 @@ const store = Vue.reactive({
         };
         this.bookmarks = this.bookmarks.filter((item) => item.path !== entry.path);
         this.bookmarks.unshift(entry);
-        if (this.bookmarks.length > 20) this.bookmarks.pop();
+        const dropped = this.bookmarks.splice(20);
         this.saveBookmarks();
+        return this.storeBookmarks({ ...Object.fromEntries(dropped.map((item) => [item.path, null])), [entry.path]: entry.type === 'dir' ? 'dir' : 'file' });
     },
 
     removeBookmark(path) {
         this.bookmarks = this.bookmarks.filter((item) => item.path !== path);
         this.saveBookmarks();
+        return this.storeBookmarks({ [path]: null });
+    },
+
+    /** Bookmarks belong to the account; this browser keeps a copy for the first paint and for direct remote logins. */
+    async loadBookmarks() {
+        if (!this.syncsWithAccount()) return;
+        let result = await Api.get('profile/bookmarks');
+        const local = this.bookmarks.filter((item) => item.path);
+        if (!result.stored && local.length) {
+            result = await Api.put('profile/bookmarks', { bookmarks: Object.fromEntries([...local].reverse().map((item) => [item.path, item.type === 'dir' ? 'dir' : 'file'])) });
+        }
+        this.applyBookmarks(result.items);
+    },
+
+    applyBookmarks(items) {
+        // The start level has no path of its own on the server.
+        const root = this.bookmarks.filter((item) => !item.path);
+        this.bookmarks = [...root, ...items.map(({ path, type }) => {
+            const name = path.split('/').pop();
+            return { name, path, type, mime: type === 'dir' ? 'directory' : '', ...(type === 'dir' ? {} : { extension: name.includes('.') ? name.split('.').pop() : '' }) };
+        })];
+        this.saveBookmarks();
+    },
+
+    async storeBookmarks(changes) {
+        delete changes[''];
+        if (!this.syncsWithAccount() || !Object.keys(changes).length) return;
+        const { items } = await Api.put('profile/bookmarks', { bookmarks: changes });
+        this.applyBookmarks(items);
     },
 
     toggleBookmark(file) {
         if (!file || typeof file.path === 'undefined') return;
         if (this.isBookmarked(file)) {
-            this.removeBookmark(file.path);
-        } else {
-            this.addBookmark(file);
+            return this.removeBookmark(file.path);
         }
+        return this.addBookmark(file);
     },
 
     isBookmarked(file) {

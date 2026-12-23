@@ -19,7 +19,7 @@
     "login_title": "Sign in - eXtplorer 3",
     "login_too_many_attempts": "Too many login attempts. Please try again in a minute.",
     "login_invalid_2fa": "The two-factor code is not correct.",
-    "login_invalid_credentials": "The username or password is not correct. An administrator can reset the password or unlock the account.",
+    "login_invalid_credentials": "The username or password is not correct. After several failed attempts, sign-in is locked for 15 minutes. An administrator can reset the password or unlock the account.",
     "login_welcome_back": "Welcome back",
     "login_intro": "Secure, fast file access across local and remote mounts.",
     "login_sign_in": "Sign in",

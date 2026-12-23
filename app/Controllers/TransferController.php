@@ -34,10 +34,17 @@ class TransferController extends BaseController
     {
         if (!can('share')) return $this->failForbidden();
         $status = $this->emailService->deliveryStatus();
-        return $this->respond(['available' => $status['ready'], 'reason' => $status['reason'], 'settings_url' => null,
+        return $this->respond(['available' => $status['ready'], 'has_history' => $this->hasHistory(), 'reason' => $status['reason'], 'settings_url' => null,
             'sender_email' => $this->senderEmail(), 'notify_default' => $this->policy->notifiesByDefault(),
             'default_expiry_days' => $this->policy->expiryDays(0), 'max_expiry_days' => $this->policy->expiryDays(365),
             'max_file_bytes' => $this->policy->maxFileBytes(), 'max_recipients' => TransferPolicy::MAX_RECIPIENTS]);
+    }
+
+    /** Sent files can be ended even while no email can be sent. */
+    private function hasHistory(): bool
+    {
+        $shares = $this->shareService->listUserShares((string)session('username'));
+        return array_filter($shares, static fn(array $share): bool => ($share['source'] ?? '') === 'transfer') !== [];
     }
 
     /** Address of the signed-in account; a direct FTP or SFTP sign-in has none. */
@@ -143,7 +150,8 @@ class TransferController extends BaseController
 
     public function delete($hash)
     {
-        if (!can('delete') && !can('admin_users')) return $this->failForbidden();
+        // Stopping withdraws what the own account has published. mayActFor() protects the transfers of others.
+        if (!can('read') && !can('admin_users')) return $this->failForbidden();
         $hash = is_scalar($hash) ? (string)$hash : '';
         $share = $this->shareService->getShareRaw($hash);
         if (!$share) return $this->failNotFound();

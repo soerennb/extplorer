@@ -842,7 +842,12 @@ kbd {
 }
 .swal2-popup .swal2-styled.swal2-cancel { color: var(--bs-body-color); }
 .swal2-popup .swal2-styled.swal2-cancel:hover { background: var(--ext-tonal-bg-hover); }
-[data-bs-theme="dark"] .swal2-popup .swal2-styled.swal2-confirm { color: #06101f; }
+[data-bs-theme="dark"] .swal2-popup .swal2-styled.swal2-confirm:not(.swal2-on-dark, .swal2-tonal) { color: #06101f; }
+.swal2-popup .swal2-styled.swal2-on-dark { color: #fff; }
+/* The dialog offers a better answer above the buttons. */
+.swal2-popup .swal2-styled.swal2-confirm.swal2-tonal { background: var(--ext-tonal-bg) !important; color: var(--bs-body-color); }
+.swal2-popup .swal2-styled.swal2-confirm.swal2-tonal:hover { background: var(--ext-tonal-bg-hover) !important; }
+.swal2-popup .swal2-styled.swal2-on-dark:hover { filter: brightness(0.9); background-image: none; }
 .swal2-popup:not(.swal2-toast) .swal2-close {
     z-index: 2;
     margin: 1.1rem 1.1rem -3.35rem 0;
@@ -929,6 +934,8 @@ kbd {
     .file-item.file-item[aria-selected="true"] { outline: 4px solid Highlight !important; outline-offset: -4px; }
     .command-palette .command-palette-item.command-palette-item.active { outline: 2px solid Highlight; outline-offset: -2px; }
     .progress-bar { background: Highlight; }
+    /* The tick is a background image that would vanish; the browser draws its own. */
+    .form-check-input { appearance: auto; background-image: none !important; }
     /* The colour is the content here. */
     .folder-swatch { forced-color-adjust: none; }
 }
@@ -942,4 +949,9 @@ kbd {
 /* Dragging needs a mouse. */
 @media not all and (pointer: fine) {
     .needs-mouse { display: none; }
+}
+/* Browsers on phones often cannot show a PDF inside of a page. */
+.touch-only.touch-only { display: none; }
+@media (pointer: coarse) {
+    .touch-only.touch-only { display: inline-flex; align-items: center; }
 }

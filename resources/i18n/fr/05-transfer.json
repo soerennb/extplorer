@@ -63,5 +63,8 @@
     "transfer_deleted": "Retiré de l’historique.",
     "transfer_uploading": "Téléversement : {progress} %",
     "transfer_blocked_files": "Retirez les fichiers marqués comme bloqués. Rien n’a été envoyé.",
-    "transfer_upload_incomplete": "Certains fichiers n’ont pas été téléversés ; rien n’a donc été envoyé. Réessayez ou retirez ces fichiers."
+    "transfer_upload_incomplete": "Certains fichiers n’ont pas été téléversés ; rien n’a donc été envoyé. Réessayez ou retirez ces fichiers.",
+    "transfer_sent_files": "Fichiers envoyés",
+    "transfer_off_hint": "Aucun nouveau fichier ne peut être envoyé pour le moment.",
+    "transfer_open_settings": "Ouvrir les paramètres d’e-mail"
 }

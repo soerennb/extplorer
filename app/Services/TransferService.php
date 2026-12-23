@@ -67,6 +67,7 @@ final class TransferService
                     ]);
                 });
                 $link = site_url('s/' . $share['hash']);
+                $serverFailed = false;
                 foreach ($request['recipients'] as $recipient) {
                     try {
                         $delivered = $this->email->sendTransferNotification([
@@ -79,10 +80,16 @@ final class TransferService
                         log_message('error', 'Transfer notification failed: {message}', ['message' => $exception->getMessage()]);
                         $delivered = false;
                     }
-                    if (!$delivered) $emailFailures[] = $recipient;
+                    if (!$delivered) {
+                        $emailFailures[] = $recipient;
+                        $serverFailed = $serverFailed || $this->email->lastFailureConcernsServer();
+                    }
                 }
-                if ($emailFailures !== []) $this->email->invalidateDeliveryVerification();
-                if (count($emailFailures) === count($request['recipients'])) throw new RuntimeException('Unable to send the transfer notification. Email delivery must be tested again.', 502);
+                // An address that the server refuses says nothing about the mail settings. Others must still be able to send.
+                if ($serverFailed) $this->email->invalidateDeliveryVerification();
+                if (count($emailFailures) === count($request['recipients'])) throw !$serverFailed
+                    ? new RuntimeException('The mail server did not accept: ' . implode(', ', $emailFailures), 422)
+                    : new RuntimeException('Unable to send the transfer notification. Email delivery must be tested again.', 502);
             } catch (\Throwable $exception) {
                 if ($share !== null) $this->shares->deleteShare($share['hash']);
                 PrivateFileTree::remove($destination);
@@ -98,9 +105,14 @@ final class TransferService
         });
     }
 
-    public function delete(array $share): void
+    /** @param bool $restorable Whether the owner can undo it; what an administrator stops stays stopped */
+    public function delete(array $share, bool $restorable = false): void
     {
-        if (($share['source'] ?? '') === 'transfer') PrivateFileTree::remove($this->shares->resolveTransferDirectory((string)$share['path'], true));
+        if (($share['source'] ?? '') !== 'transfer') {
+            $restorable ? $this->shares->stopShare($share['hash']) : $this->shares->deleteShare($share['hash']);
+            return;
+        }
+        PrivateFileTree::remove($this->shares->resolveTransferDirectory((string)$share['path'], true));
         $this->shares->deleteShare($share['hash']);
     }
 

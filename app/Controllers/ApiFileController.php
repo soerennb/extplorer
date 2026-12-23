@@ -471,6 +471,7 @@ final class ApiFileController extends ApiBaseController
         if ($username === null) return;
         try {
             (new \App\Services\FolderLabelService())->move($username, $from, $to);
+            (new \App\Services\BookmarkService())->move($username, $from, $to);
         } catch (\Throwable $exception) {
             log_message('error', 'Folder labels could not follow a move: {message}', ['message' => $exception->getMessage()]);
         }

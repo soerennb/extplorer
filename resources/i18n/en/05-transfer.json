@@ -63,5 +63,8 @@
     "transfer_deleted": "Removed from history.",
     "transfer_uploading": "Uploading: {progress} %",
     "transfer_blocked_files": "Remove the files marked as blocked. Nothing was sent.",
-    "transfer_upload_incomplete": "Some files were not uploaded, so nothing was sent. Try again or remove these files."
+    "transfer_upload_incomplete": "Some files were not uploaded, so nothing was sent. Try again or remove these files.",
+    "transfer_sent_files": "Sent files",
+    "transfer_off_hint": "No new files can be sent at the moment.",
+    "transfer_open_settings": "Open email settings"
 }

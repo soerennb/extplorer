@@ -1,5 +1,5 @@
 function useTrash(selectedTargetSummary, closeOffcanvas) {
-    const { showToast, confirmDialog, showError, forEachEntry, withNewNames } = AppDialogs;
+    const { showToast, confirmDialog, showError, forEachEntry, withNewNames, forgetUndo } = AppDialogs;
     const toggleTrash = () => {
         if (store.isTrashMode) {
             store.exitTrash();
@@ -19,7 +19,9 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         try {
             store.isLoading = true;
             const { done, failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/restore', { id: item.id }));
+            forgetUndo(done.map(({ item }) => item.id));
             await store.loadTrash();
+            store.refreshTree();
             if (failed) report();
             else showToast(restoredMessage(done));
         } catch(e) { showError(e); }
@@ -31,7 +33,9 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         try {
             store.isLoading = true;
             const result = await Api.post('trash/restore', { id: item.id });
+            forgetUndo([item.id]);
             await store.loadTrash();
+            store.refreshTree();
             showToast(restoredMessage([{ item, result }]));
         } catch (e) {
             showError(e);
@@ -67,7 +71,8 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         if (!confirmed) return;
         try {
             store.isLoading = true;
-            const { failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/delete', { id: item.id }));
+            const { done, failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('trash/delete', { id: item.id }));
+            forgetUndo(done.map(({ item }) => item.id));
             await store.loadTrash();
             if (failed) report();
             else showToast(i18n.t('deleted_permanently'));
@@ -86,6 +91,7 @@ function useTrash(selectedTargetSummary, closeOffcanvas) {
         if (!confirmed) return;
         try {
             await Api.post('trash/empty', {});
+            forgetUndo();
             await store.loadTrash();
             showToast(i18n.t('trash_emptied'));
         } catch(e) { showError(e); }

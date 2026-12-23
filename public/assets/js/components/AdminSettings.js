@@ -190,8 +190,9 @@ const AdminSettings = {
                         </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check form-switch mb-1">
-                                <input class="form-check-input" type="checkbox" id="adminShareRequirePassword" v-model="settings.share_require_password">
+                                <input class="form-check-input" type="checkbox" id="adminShareRequirePassword" v-model="settings.share_require_password" aria-describedby="adminShareRequirePasswordHelp">
                                 <label class="form-check-label small fw-bold" for="adminShareRequirePassword">{{ t('admin_settings_sharing_require_password', 'Require Password') }}</label>
+                                <div id="adminShareRequirePasswordHelp" class="form-text">{{ t('admin_settings_sharing_require_password_help') }}</div>
                             </div>
                         </div>
                         <div class="col-md-6">

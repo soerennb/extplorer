@@ -14,6 +14,7 @@ return [
     'email_failed_encryption' => 'The encrypted connection to the mail server failed. Check the encryption setting, the port and the certificate of the server.',
     'email_failed_login' => 'The mail server rejected the sign-in. Check the user name and the password.',
     'email_failed_address' => 'The mail server refused the sender or recipient address.',
+    'email_failed_recipient' => 'The mail server refused the recipient address.',
     'email_probe_rate_limited' => 'Too many email checks. Try again in a minute.',
     'transfer_recipient_limit' => 'Too many transfer recipients this hour. Please try again later.',
     'smtp_target_denied' => 'This SMTP server address is not allowed. Internal addresses require operator approval.',

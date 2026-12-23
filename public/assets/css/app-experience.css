@@ -611,7 +611,16 @@
     .modal-header .btn-close,
     .details-pane .btn-close { flex: 0 0 auto; box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.875rem; }
     .swal2-popup:not(.swal2-toast) .swal2-close { width: 2.75rem; height: 2.75rem; }
-    .sidebar .file-item-btn { min-height: 2.75rem; }
+    .sidebar .file-item-btn,
+    .tree-item-interactive { min-height: 2.75rem; }
+    .details-pane .btn:not(.btn-close),
+    .modal .btn:not(.btn-close),
+    .modal .nav-link,
+    .modal .form-control,
+    .modal .form-select { min-height: 2.75rem; }
+    .details-pane a.btn,
+    .modal a.btn { display: inline-flex; align-items: center; justify-content: center; }
+    .dropdown-menu .dropdown-item { padding-block: 0.65rem; }
     .tree-item-interactive .tree-toggle-btn { min-width: 2.75rem; min-height: 2.75rem; }
     .search-scope .btn { min-height: 2.75rem; display: inline-flex; align-items: center; }
     .swal2-popup .perm-options .form-check,
@@ -795,6 +804,12 @@
     .perm-cell { min-height: 2.75rem; }
     .perm-cell .form-check-input { width: 1.5rem; height: 1.5rem; }
     .editor-hint { display: none; }
+}
+
+/* Phones: the name needs the space, a dot shows the state. */
+@media (max-width: 575.98px) {
+    .editor-state { flex: 0 0 auto; width: 0.75rem; height: 0.75rem; padding: 0; border-radius: 50%; }
+    .editor-state > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Line numbers of the dark editor belong to the navy palette and stay readable. */

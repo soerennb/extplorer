@@ -91,7 +91,6 @@
     "share_stop_confirm_title": "Arrêter le partage de ce lien ?",
     "share_stop_confirm_text": "Toutes les personnes disposant du lien vers « {target} » perdront l’accès immédiatement.",
     "share_stopped": "Partage arrêté.",
-    "share_stopped_password_recreate": "Partage protégé par mot de passe arrêté. Créez un nouveau lien pour définir un nouveau mot de passe.",
     "shared_links": "Liens partagés",
     "shared_links_desc": "Gérez les liens que vous avez créés. Modifiez leurs réglages sans changer le lien.",
     "shared_links_empty": "Aucun lien de partage actif",
@@ -184,5 +183,7 @@
     "share_used_up": "Tous les téléchargements sont épuisés. Personne ne peut ouvrir ce lien tant que vous n’augmentez pas le nombre.",
     "shared_link_used_up_desc": "Ce lien a atteint son nombre de téléchargements. Demandez un nouveau lien à l’expéditeur.",
     "share_uploads": "Fichiers reçus",
-    "share_password_confirm": "Confirmer le mot de passe"
+    "share_password_confirm": "Confirmer le mot de passe",
+    "shared_downloads_left_one": "Encore 1 téléchargement possible",
+    "shared_downloads_left": "Encore {count} téléchargements possibles"
 }

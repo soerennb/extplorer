@@ -168,6 +168,29 @@ final class TransferLifecycleTest extends CIUnitTestCase
         $this->assertFileExists($shares->resolveTransferDirectory($share['path'], true) . '/source.txt');
     }
 
+    public function testARefusedAddressDoesNotTurnOffSendingForEveryone(): void
+    {
+        $email = new class extends EmailService {
+            public bool $invalidated = false;
+            public function __construct() {}
+            public function isDeliveryReady(?array $settings = null): bool { return true; }
+            public function sendTransferNotification(array $transfer, string $link): bool { return false; }
+            public function lastFailureConcernsServer(): bool { return false; }
+            public function invalidateDeliveryVerification(): void { $this->invalidated = true; }
+        };
+        $shares = new ShareService();
+        try {
+            (new TransferService($shares, $email, $this->staging))->send('alice', $this->request());
+            $this->fail('Expected a refusal.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame(422, $exception->getCode());
+            $error = \App\Services\ApiErrorCatalog::identify($exception->getMessage());
+            $this->assertSame('error_recipient_refused', $error['key'] ?? null);
+        }
+        $this->assertFalse($email->invalidated);
+        $this->assertSame([], $shares->getAllShares());
+    }
+
     public function testTheAddressOfTheAccountReceivesRepliesAndNotifications(): void
     {
         helper('auth');

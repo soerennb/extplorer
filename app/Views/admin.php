@@ -187,6 +187,8 @@
             /* Ten tabs would fill half of the screen. */
             .admin-settings-tabs { display: none !important; }
             .admin-settings-select { display: block; }
+            /* The buttons of the bar stand below each other here. */
+            html:has(.admin-settings-savebar) { scroll-padding-block: 1rem 13rem; }
         }
         @media (max-width: 991.98px) {
             .admin-page { flex-direction: column; }
@@ -201,7 +203,7 @@
             .admin-main .form-control-sm,
             .admin-main .form-select,
             .admin-main .form-select-sm,
-            .admin-main .nav-pills .nav-link,
+            .admin-main .nav-pills .nav-link { min-height: 44px; }
             .admin-log-list { height: auto; min-height: 0; }
             .admin-settings-tablist .nav-link { min-height: 44px; display: inline-flex; align-items: center; }
             .admin-main .btn,
@@ -351,6 +353,7 @@
     <script src="<?= base_url('assets/js/compiled/components/AdminUsers.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminGroups.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminRoles.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/compiled/components/AdminShares.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminLogs.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminSettings.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminSystem.js?v=' . config('App')->version) ?>"></script>
@@ -365,6 +368,7 @@
             app.component('admin-users', AdminUsers);
             app.component('admin-groups', AdminGroups);
             app.component('admin-roles', AdminRoles);
+            app.component('admin-shares', AdminShares);
             app.component('admin-logs', AdminLogs);
             app.component('admin-settings', AdminSettings);
             app.component('admin-system', AdminSystem);

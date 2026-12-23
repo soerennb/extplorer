@@ -80,6 +80,21 @@ final class LoginLockoutTest extends CIUnitTestCase
         $this->assertNotSame('', (new ShareService())->resolveSharePaths($share)[1]);
     }
 
+    public function testANewPasswordAndUnlockingEndTheLock(): void
+    {
+        $model = new UserModel();
+        $this->lockByAnonymousFailures();
+        // Ending the lock leaves open sessions alone.
+        $model->updateUser('alice', ['locked_until' => 0, 'failed_login_count' => 0]);
+        $this->assertSame(1, (int)$model->getUser('alice')['auth_version']);
+        $this->assertNotNull($model->verifyUser('alice', 'correct-password'));
+
+        $this->lockByAnonymousFailures();
+        // The form of the administration sends the whole account.
+        $model->updateUser('alice', ['password' => 'another-password', 'locked_until' => time() + 600, 'failed_login_count' => 5]);
+        $this->assertNotNull($model->verifyUser('alice', 'another-password'));
+    }
+
     public function testRememberedLoginSurvivesPasswordLock(): void
     {
         $response = Services::response();

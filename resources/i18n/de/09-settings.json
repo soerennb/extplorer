@@ -121,5 +121,6 @@
     "admin_settings_email_host_invalid": "Geben Sie nur den Servernamen oder die IP-Adresse ein, ohne „https://“ und ohne Pfad.",
     "admin_settings_share_show_creator": "Kontonamen auf Freigabeseiten anzeigen",
     "admin_settings_share_show_creator_help": "Besucher sehen, welches Konto die Dateien freigegeben hat.",
-    "admin_settings_email_incomplete": "Geben Sie zuerst den Server und die Absenderadresse ein."
+    "admin_settings_email_incomplete": "Geben Sie zuerst den Server und die Absenderadresse ein.",
+    "admin_settings_sharing_require_password_help": "Gilt für Freigabelinks. Per E-Mail gesendete Dateien kann jeder öffnen, der den Link aus der E-Mail hat."
 }

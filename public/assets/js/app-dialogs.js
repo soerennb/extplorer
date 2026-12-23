@@ -20,8 +20,7 @@ const AppDialogs = (() => {
     };
     const showError = (error) => Swal.fire(i18n.t('error'), error.message, 'error');
     /** Show how far a change to several entries is. Short ones finish before the message appears. */
-    const trackProgress = (total) => {
-        let done = 0;
+    const trackProgress = (total, done = 0) => {
         const show = () => { store.progress = i18n.t('progress_count', { done, total }); };
         const timer = total > 1 ? setTimeout(() => { show(); }, 600) : null;
         return {
@@ -74,13 +73,20 @@ const AppDialogs = (() => {
         return Boolean(result.isConfirmed);
     };
     /** Offer to take a change back. The bar belongs to the page, so dialogs do not remove it; Ctrl+Z uses the same offer. */
-    const showUndoToast = (message, undo) => { store.undoOffer = { message, visible: true, run: undo }; };
+    /** @param trashIds Entries of the recycle bin that the way back needs */
+    const showUndoToast = (message, undo, trashIds = []) => { store.undoOffer = { message, visible: true, run: undo, trashIds: trashIds.filter(Boolean) }; };
+    /** The recycle bin no longer holds these entries (or any, without a list), so what depends on them cannot be undone. */
+    const forgetUndo = (ids = null) => {
+        if (store.undoOffer?.trashIds?.some((id) => !ids || ids.includes(id))) store.undoOffer = null;
+    };
     const runUndo = async () => {
         const offer = store.undoOffer;
         if (!offer) return;
         store.undoOffer = null;
         try {
-            showToast(await offer.run() || i18n.t('undone'));
+            const message = await offer.run();
+            // False: the reason was already shown.
+            if (message !== false) showToast(message || i18n.t('undone'));
         } catch (e) {
             // The change is still there, so it can still be taken back.
             store.undoOffer ??= offer;
@@ -152,26 +158,30 @@ const AppDialogs = (() => {
         const facts = [entry.type === 'dir' ? i18n.t('conflict_folder') : formatBytes(Number(entry.size) || 0, i18n.locale), entry.mtime ? i18n.formatDate(entry.mtime, { timeStyle: 'medium' }) : ''];
         return `<dt class="col-4">${escapeHtml(label)}</dt><dd class="col-8 mb-1">${escapeHtml(facts.filter(Boolean).join(' · '))}</dd>`;
     };
-    const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, position = '', single = false }) => {
+    const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, position = '', single = false, mergeable = false }) => {
         const facts = existing?.type && incoming ? `<dl class="row small text-start mb-2" data-testid="conflict-facts">${describeEntry(i18n.t('conflict_existing'), existing)}${describeEntry(i18n.t('conflict_new'), incoming)}</dl>` : '';
         const notes = [replaceNote, existing?.type === 'dir' ? i18n.t('conflict_replace_folder') : ''];
+        const merge = mergeable ? `<div class="d-grid gap-1 mb-3"><button type="button" class="btn btn-primary" data-testid="conflict-merge">${escapeHtml(i18n.t('conflict_merge'))}</button><span class="small">${escapeHtml(i18n.t('conflict_merge_hint'))}</span></div>` : '';
         let all = false;
+        let merged = false;
         const result = await Swal.fire({
             icon: 'warning',
             title: title || i18n.t('conflict_title'),
-            html: `${position ? `<p class="small text-muted mb-1">${escapeHtml(position)}</p>` : ''}<p class="mb-2">${escapeHtml(text)}</p>${facts}<p class="small mb-0">${escapeHtml(notes.filter(Boolean).join(' '))}</p>`,
+            html: `${position ? `<p class="small text-muted mb-1">${escapeHtml(position)}</p>` : ''}<p class="mb-2">${escapeHtml(text)}</p>${facts}${merge}<p class="small mb-0">${escapeHtml(notes.filter(Boolean).join(' '))}</p>`,
             showCloseButton: true,
             showDenyButton: hasPermission('delete'),
             showCancelButton: true,
             confirmButtonText: keepBothText || i18n.t('upload_conflict_keep_both_short'),
             denyButtonText: i18n.t('upload_conflict_replace_short'),
             denyButtonColor: '#b02a37',
+            ...(mergeable ? { customClass: { confirmButton: 'swal2-tonal' } } : {}),
             cancelButtonText: i18n.t(single ? 'cancel' : 'upload_conflict_skip_short'),
             allowOutsideClick: false,
             ...(single ? {} : { input: 'checkbox', inputValue: 0, inputPlaceholder: i18n.t('conflict_apply_all') }),
+            didOpen: (popup) => popup?.querySelector('[data-testid="conflict-merge"]')?.addEventListener('click', () => { merged = true; Swal.clickConfirm(); }),
             willClose: () => { all = Boolean(Swal.getInput()?.checked); }
         });
-        if (result.isConfirmed) return { choice: 'keep_both', all };
+        if (result.isConfirmed) return { choice: merged ? 'merge' : 'keep_both', all };
         if (result.isDenied) return { choice: 'replace', all };
         return { choice: !single && result.dismiss === 'cancel' ? 'skip' : null, all };
     };
@@ -179,11 +189,15 @@ const AppDialogs = (() => {
     /**
      * Send requests that leave existing targets alone, and ask when the server reports one.
      * Returns a function that keeps an answer meant for all further conflicts.
+     * With `merge` it can also return the status "merge" for two folders; the caller then goes through the content.
+     * Folders and files keep separate answers in this case: "replace" for files must not replace whole folders.
      */
-    const conflictHandler = (options = {}) => {
-        let remembered = null;
+    const conflictHandler = ({ merge = false, ...options } = {}) => {
+        const answers = {};
         /** @param known Details of the existing entry if an earlier request already found it */
-        return async ({ name, path, permanent = false, incoming, position = '' }, send, known = null) => {
+        return async ({ name, path, permanent = false, incoming, position = '', single = options.single }, send, known = null) => {
+            const kind = merge && incoming?.type === 'dir' ? 'dir' : 'file';
+            const remembered = answers[kind];
             let existing = known;
             if (!known) try {
                 return await send(['replace', 'keep_both'].includes(remembered) ? remembered : 'fail');
@@ -191,7 +205,9 @@ const AppDialogs = (() => {
                 if (error.code !== 'target_exists') throw error;
                 existing = error.details;
             }
-            let choice = remembered;
+            const mergeable = merge && incoming?.type === 'dir' && existing?.type === 'dir';
+            // A file with the name of a folder cannot be merged.
+            let choice = remembered === 'merge' && !mergeable ? null : remembered;
             if (!choice) {
                 const answer = await askConflict({
                     text: i18n.t('conflict_text', { name, path: StorageNames.path(path) }),
@@ -199,13 +215,16 @@ const AppDialogs = (() => {
                     existing,
                     incoming,
                     position,
-                    ...options
+                    ...options,
+                    single,
+                    mergeable
                 });
                 choice = answer.choice;
-                if (answer.all) remembered = choice;
+                if (answer.all) answers[kind] = choice;
             }
             if (choice === null) return { status: 'canceled' };
             if (choice === 'skip') return { status: 'skipped' };
+            if (choice === 'merge') return { status: 'merge' };
             return send(choice);
         };
     };
@@ -217,7 +236,7 @@ const AppDialogs = (() => {
             showCancelButton: true,
             confirmButtonText: i18n.t('confirm_recursive_apply'),
             cancelButtonText: i18n.t('cancel'),
-            confirmButtonColor: '#d97706'
+            confirmButtonColor: '#b45309'
         });
         return Boolean(result.isConfirmed);
     };
@@ -255,5 +274,5 @@ const AppDialogs = (() => {
         });
         return false;
     };
-    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, trackProgress, confirmDialog, showUndoToast, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
+    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, trackProgress, confirmDialog, showUndoToast, forgetUndo, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
 })();

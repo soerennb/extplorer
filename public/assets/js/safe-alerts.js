@@ -14,7 +14,9 @@
         return {
             ...(params.showCancelButton && !params.cancelButtonText ? { cancelButtonText: i18n.t('cancel') } : {}),
             ...(params.showCloseButton && !params.closeButtonAriaLabel ? { closeButtonAriaLabel: i18n.t('close') } : {}),
-            ...params
+            ...params,
+            // Own colours are dark, so their text stays white in both themes.
+            ...(params.confirmButtonColor ? { customClass: { ...params.customClass, confirmButton: 'swal2-on-dark' } } : {})
         };
     };
 

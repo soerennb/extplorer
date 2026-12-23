@@ -91,7 +91,6 @@
     "share_stop_confirm_title": "Zastaviť zdieľanie tohto odkazu?",
     "share_stop_confirm_text": "Všetci s odkazom na „{target}“ okamžite stratia prístup.",
     "share_stopped": "Zdieľanie zastavené.",
-    "share_stopped_password_recreate": "Zdieľanie chránené heslom bolo zastavené. Vytvorte nový odkaz a nastavte nové heslo.",
     "shared_links": "Zdieľané odkazy",
     "shared_links_desc": "Spravujte odkazy, ktoré ste vytvorili. Nastavenia zmeníte bez zmeny odkazu.",
     "shared_links_empty": "Žiadne aktívne odkazy na zdieľanie",
@@ -184,5 +183,7 @@
     "share_used_up": "Všetky stiahnutia sú vyčerpané. Odkaz nikto neotvorí, kým nezvýšite ich počet.",
     "shared_link_used_up_desc": "Tento odkaz dosiahol povolený počet stiahnutí. Požiadajte odosielateľa o nový odkaz.",
     "share_uploads": "Prijaté súbory",
-    "share_password_confirm": "Potvrdiť heslo"
+    "share_password_confirm": "Potvrdiť heslo",
+    "shared_downloads_left_one": "Zostáva 1 stiahnutie",
+    "shared_downloads_left": "Zostávajúce stiahnutia: {count}"
 }

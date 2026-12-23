@@ -97,5 +97,7 @@
     "error_recipient_count": "Vous pouvez envoyer des fichiers à {count} destinataires au maximum à la fois.",
     "error_archive_entry_name": "L’archive n’a pas été extraite, car elle contient « {name} ». De tels noms, par exemple de programmes ou de scripts serveur, ne sont pas autorisés ici.",
     "error_extension_invalid": "« {name} » n’est pas une extension de fichier. Écrivez par exemple : jpg, png, pdf",
-    "error_share_download_limit": "Indiquez un nombre de téléchargements entre 1 et 9999."
+    "error_share_download_limit": "Indiquez un nombre de téléchargements entre 1 et 9999.",
+    "error_share_not_restorable": "Ce lien ne peut plus être rétabli. Créez-en un nouveau.",
+    "error_recipient_refused": "Rien n’a été envoyé. Le serveur de messagerie n’a pas accepté ces adresses : {addresses}. Vérifiez l’orthographe."
 }

@@ -97,5 +97,7 @@
     "error_recipient_count": "Sie können Dateien an höchstens {count} Empfänger auf einmal senden.",
     "error_archive_entry_name": "Das Archiv wurde nicht entpackt, weil es „{name}“ enthält. Solche Namen, zum Beispiel von Programmen und Serverskripten, sind hier nicht erlaubt.",
     "error_extension_invalid": "„{name}“ ist keine Dateiendung. Schreiben Sie zum Beispiel: jpg, png, pdf",
-    "error_share_download_limit": "Geben Sie eine Anzahl von 1 bis 9999 Downloads ein."
+    "error_share_download_limit": "Geben Sie eine Anzahl von 1 bis 9999 Downloads ein.",
+    "error_share_not_restorable": "Dieser Link lässt sich nicht mehr wiederherstellen. Erstellen Sie einen neuen.",
+    "error_recipient_refused": "Es wurde nichts gesendet. Der Mailserver hat diese Adressen nicht angenommen: {addresses}. Prüfen Sie die Schreibweise."
 }

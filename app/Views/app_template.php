@@ -351,6 +351,12 @@
                              <i class="ri-send-plane-fill me-1" aria-hidden="true"></i> {{ t('send_files') }}
                          </button>
                      </div>
+                     <div v-else-if="transferHistoryOnly" class="mb-4 px-2 d-grid gap-1">
+                         <button class="btn btn-outline-secondary btn-sm" type="button" @click="openTransferHistory" data-testid="transfer-history-only" aria-describedby="transferOffHint">
+                             <i class="ri-history-line me-1" aria-hidden="true"></i> {{ t('transfer_sent_files') }}
+                         </button>
+                         <p id="transferOffHint" class="small text-muted mb-0">{{ t('transfer_off_hint') }}</p>
+                     </div>
 
                      <!-- Bookmarks -->
                      <div class="mb-4">
@@ -367,7 +373,7 @@
                                  <i :class="getIcon(bookmark)" class="me-2"></i>
                                  <span class="text-truncate">{{ displayName(bookmark) }}</span>
                              </button>
-                             <button class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="store.removeBookmark(bookmark.path)" :aria-label="t('remove_bookmark') + ': ' + displayName(bookmark)" :title="t('remove_bookmark')">
+                             <button class="btn btn-link btn-sm p-0 text-muted bookmark-item-action" @click.stop="removeBookmark(bookmark.path)" :aria-label="t('remove_bookmark') + ': ' + displayName(bookmark)" :title="t('remove_bookmark')">
                                  <i class="ri-close-line" aria-hidden="true"></i>
                              </button>
                          </div>
@@ -847,7 +853,7 @@
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
-                        <h2 class="h5 modal-title fs-6" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate">{{ t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name}) }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span><span v-else-if="editorSaveStatus" class="badge text-bg-success ms-2" data-testid="editor-saved">{{ editorSaveStatus }}</span></h2>
+                        <h2 class="h5 modal-title fs-6 min-w-0" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate d-none d-sm-inline">{{ t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name}) }}</span><span class="text-truncate d-sm-none">{{ editorFile?.name }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2 editor-state" :title="t('unsaved_changes')" data-testid="editor-dirty"><span>{{ t('unsaved_changes') }}</span></span><span v-else-if="editorSaveStatus" class="badge text-bg-success ms-2 editor-state" data-testid="editor-saved"><span>{{ editorSaveStatus }}</span></span></h2>
                         <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label ms-auto me-2" @click="findInEditor" :disabled="editorLoading" :aria-label="t('editor_search')" :title="t('editor_search') + ' (' + shortcutModifier + '+F)'" data-testid="editor-find">
                             <i class="ri-search-line" aria-hidden="true"></i>
                         </button>
@@ -902,6 +908,7 @@
                         <span v-if="previewState.position" class="small text-white-50 ms-3 text-nowrap" aria-hidden="true">{{ previewState.position }}</span>
                         <span class="visually-hidden" role="status">{{ previewState.filename ? [previewState.filename, previewState.position].filter(Boolean).join(', ') : '' }}</span>
                         <a v-if="previewState.download" :href="previewState.download" download class="btn btn-sm btn-outline-light btn-icon-label ms-auto" data-testid="preview-download" :aria-label="t('download')" :title="t('download')"><i class="ri-download-line" aria-hidden="true"></i></a>
+                        <a v-if="previewState.type === 'pdf'" :href="previewState.src" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light touch-only ms-2">{{ t('open_pdf') }}</a>
                         <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" :class="{ 'preview-stage': previewState.list.length > 1 }">
@@ -1082,6 +1089,9 @@
                     <button type="button" class="btn-close" @click="closeMobileActions" :aria-label="t('close') || 'Close'"></button>
                 </div>
                 <div class="mobile-actions-body">
+                    <button v-if="store.undoOffer" type="button" class="btn btn-outline-secondary btn-icon-label w-100 mb-3" @click="closeMobileActions(); undoLast()" data-testid="mobile-undo">
+                        <i class="ri-arrow-go-back-line" aria-hidden="true"></i><span class="text-truncate">{{ t('undo') }}: {{ store.undoOffer.message }}</span>
+                    </button>
                     <template v-if="!store.isTrashMode">
                         <div class="mobile-actions-grid mobile-actions-quick">
                             <button v-if="can('download')" type="button" class="btn btn-outline-primary btn-sm btn-icon-label" @click="run('download')">

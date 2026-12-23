@@ -19,7 +19,7 @@
     "login_title": "Anmeldung - eXtplorer 3",
     "login_too_many_attempts": "Zu viele Anmeldeversuche. Bitte versuchen Sie es in einer Minute erneut.",
     "login_invalid_2fa": "Der Zwei-Faktor-Code ist nicht richtig.",
-    "login_invalid_credentials": "Benutzername oder Passwort ist nicht richtig. Die Administration kann das Passwort zurücksetzen oder ein gesperrtes Konto freigeben.",
+    "login_invalid_credentials": "Benutzername oder Passwort ist nicht richtig. Nach mehreren Fehlversuchen ist die Anmeldung 15 Minuten gesperrt. Die Administration kann das Passwort zurücksetzen oder das Konto freigeben.",
     "login_welcome_back": "Willkommen zurück",
     "login_intro": "Sicherer, schneller Zugriff auf Dateien auf diesem und anderen Servern.",
     "login_sign_in": "Anmelden",

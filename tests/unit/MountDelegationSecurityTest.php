@@ -159,7 +159,44 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
         $this->assertNotNull((new ShareService())->getShareRaw($share['hash']));
     }
 
-    public function testDeletingTransfersNeedsTheSamePermissionThroughBothEndpoints(): void
+    public function testTheListOfAllLinksEndsWhereTheAuthorityEnds(): void
+    {
+        $service = new ShareService();
+        $service->createShare('Home/a', 'root');
+        $bob = $service->createShare('Home/b', 'bob');
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(403, $this->shareController([])->shareListAll()->getStatusCode());
+
+        $this->actAs('dana', ['read', 'admin_users']);
+        $response = $this->shareController([])->shareListAll();
+        $items = json_decode($response->getBody(), true)['items'];
+        $this->assertSame([$bob['hash']], array_column($items, 'hash'));
+        $this->assertSame(['bob', false], [$items[0]['owner'], $items[0]['reachable']]);
+        $this->assertStringNotContainsString('password_hash', $response->getBody());
+    }
+
+    public function testOnlyTheOwnStoppedLinkComesBack(): void
+    {
+        $service = new ShareService();
+        $hash = $service->createShare('Home/b', 'bob')['hash'];
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(200, $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode());
+        $this->actAs('dana', ['read', 'share', 'admin_users']);
+        $this->assertSame(404, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+        $this->actAs('bob', ['read']);
+        $this->assertSame(403, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(200, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+        $this->assertNotNull($service->getShareRaw($hash));
+
+        // What an administrator stops stays stopped.
+        $this->actAs('dana', ['read', 'share', 'admin_users']);
+        $this->assertSame(200, $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode());
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(404, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+    }
+
+    public function testTheOwnTransfersCanBeEndedWithoutThePermissionToDeleteFiles(): void
     {
         $service = new ShareService();
         foreach (['share', 'transfer'] as $endpoint) {
@@ -169,11 +206,11 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
             file_put_contents($directory . '/file.txt', 'content');
             $hash = $service->createShare($relative, 'bob', null, null, 'read', ['source' => 'transfer', 'is_transfer' => true])['hash'];
 
-            $this->actAs('bob', ['read']);
+            $this->actAs('bob', ['write']);
             $this->assertSame(403, $this->deleteTransfer($endpoint, $hash), $endpoint);
             $this->assertFileExists($directory . '/file.txt');
 
-            $this->actAs('bob', ['read', 'delete']);
+            $this->actAs('bob', ['read']);
             $this->assertSame(200, $this->deleteTransfer($endpoint, $hash), $endpoint);
             $this->assertNull($service->getShareRaw($hash));
             $this->assertDirectoryDoesNotExist($directory);

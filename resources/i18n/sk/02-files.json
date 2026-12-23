@@ -242,7 +242,7 @@
     "conflict_folder": "Priečinok",
     "conflict_existing": "Existujúce",
     "conflict_new": "Nové",
-    "conflict_replace_folder": "Nahradí sa celý priečinok. Obsah sa nezlúči.",
+    "conflict_replace_folder": "Týka sa to celého priečinka vrátane súborov, ktoré sú iba v ňom.",
     "new_names": "Uložené ako:",
     "skipped_count": "Preskočené: {count}",
     "hidden_not_shown": "Skryté súbory sa nezobrazujú.",
@@ -284,5 +284,8 @@
     "drop_move_to": "Presunúť do „{name}“",
     "drop_upload_to": "Nahrať do „{name}“",
     "editor_row": "{name}, riadok {row}",
-    "read_only_here": "Tu môžete iba čítať."
+    "read_only_here": "Tu môžete iba čítať.",
+    "conflict_merge": "Zlúčiť",
+    "conflict_merge_hint": "Vloží obsah do existujúceho priečinka. Pri súboroch s rovnakým názvom sa zobrazí ďalšia otázka.",
+    "open_pdf": "Otvoriť PDF"
 }

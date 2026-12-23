@@ -169,7 +169,7 @@ final class ApiShareController extends ApiBaseController
     /** Links can be stopped without the permission to create them. */
     public function shareDelete()
     {
-        if (!can('read')) return $this->failForbidden();
+        if (!can('read') && !can('admin_users')) return $this->failForbidden();
 
         $json = $this->request->getJSON();
         if (($invalid = $this->invalidJsonInput($json, ['hash'])) !== null) return $invalid;
@@ -188,13 +188,65 @@ final class ApiShareController extends ApiBaseController
                 (string)\App\Services\SessionAccount::localUsername(),
                 (string)($share['created_by'] ?? '')
             )) {
-                // This also removes the stored files of a transfer.
-                if (($share['source'] ?? '') === 'transfer' && !can('delete') && !can('admin_users')) return $this->failForbidden();
-                (new \App\Services\TransferService($service))->delete($share);
+                (new \App\Services\TransferService($service))->delete($share, ($share['created_by'] ?? '') === session('username'));
                 LogService::log('Delete Share', \App\Services\ShareService::auditName($share));
                 return $this->respond(['status' => 'success']);
             }
             return $this->failForbidden();
+        } catch (\Throwable $e) {
+            return $this->failWith($e);
+        }
+    }
+
+    /** Undo: bring back a link that was just stopped, with the same address, password and count. */
+    public function shareRestore()
+    {
+        if (!can('share')) return $this->failForbidden();
+
+        $json = $this->request->getJSON();
+        if (($invalid = $this->invalidJsonInput($json, ['hash'])) !== null) return $invalid;
+        $hash = isset($json->hash) && is_scalar($json->hash) ? (string)$json->hash : '';
+
+        try {
+            $service = new \App\Services\ShareService();
+            $share = $service->getStoppedShare($hash);
+            // Only the own links; the rules may have changed in the meantime.
+            if ($share === null || ($share['created_by'] ?? '') !== session('username')) {
+                return $this->fail('This link can no longer be brought back.', 404, 'share_not_restorable');
+            }
+            $policy = SharePolicy::current();
+            $mode = (string)($share['mode'] ?? 'read');
+            if (!in_array($mode, $policy->modes(), true)) return $this->fail('Share mode is not allowed by policy.');
+            if ($mode === 'upload' && !can('upload')) return $this->failForbidden('Upload permission is required for upload shares.');
+            if ($policy->requiresPassword() && empty($share['password_hash'])) {
+                return $this->fail('A password is required by policy for shared links.', 422, 'share_password_required');
+            }
+            $share = $service->restoreShare($hash);
+            if ($share === null) return $this->fail('This link can no longer be brought back.', 404, 'share_not_restorable');
+            LogService::log('Restore Share', (string)$share['path']);
+            return $this->respond(['status' => 'success', 'share' => $service->ownerView($share)]);
+        } catch (\Throwable $e) {
+            return $this->failWith($e);
+        }
+    }
+
+    /** Links of all accounts that the current account may manage. */
+    public function shareListAll()
+    {
+        if (!can('admin_users')) return $this->failForbidden();
+
+        try {
+            $service = new \App\Services\ShareService();
+            $shares = $service->getAllShares();
+            $owners = array_values(array_unique(array_map(static fn(array $share): string => (string)($share['created_by'] ?? ''), $shares)));
+            $allowed = (new \App\Services\AdminDelegationPolicy())->mayActForEach((string)\App\Services\SessionAccount::localUsername(), $owners);
+            $items = [];
+            foreach ($shares as $share) {
+                $owner = (string)($share['created_by'] ?? '');
+                if (!empty($allowed[$owner])) $items[] = ['owner' => $owner] + $service->adminView($share);
+            }
+            usort($items, static fn(array $a, array $b): int => $b['created_at'] <=> $a['created_at']);
+            return $this->respond(['items' => $items]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

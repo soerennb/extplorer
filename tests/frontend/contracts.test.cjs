@@ -206,8 +206,8 @@ test('mail checks send only a recipient or an empty body', async () => {
 
 for (const [permissions, expected] of [
     [['admin_settings'], ['settings']],
-    [['admin_users'], ['users', 'groups', 'roles', 'logs', 'system']],
-    [['*'], ['users', 'groups', 'roles', 'logs', 'settings', 'system']]
+    [['admin_users'], ['users', 'groups', 'roles', 'shares', 'logs', 'system']],
+    [['*'], ['users', 'groups', 'roles', 'shares', 'logs', 'settings', 'system']]
 ]) {
     test(`administration navigation respects ${permissions}`, () => {
         const location = { hash: '' };
@@ -224,6 +224,47 @@ for (const [permissions, expected] of [
         assert.equal(component.data().activeSection, expected.includes('logs') ? 'logs' : expected[0]);
     });
 }
+
+test('opening the console adds no step to the history of the browser', async () => {
+    const steps = [];
+    const window = { userPermissions: ['*'], innerWidth: 1200, location: { hash: '' }, history: { state: null, replaceState: (state, title, hash) => { steps.push(hash); window.location.hash = hash; } } };
+    const component = load('components/AdminApp.js', 'AdminApp', { window, Api: { route: (value) => value } });
+    const view = { ...component.data(), ...component.methods, confirmDiscard: async () => true };
+    await view.applyHash();
+    assert.deepEqual(steps, ['#users']);
+    await view.navigate('groups');
+    assert.deepEqual(steps, ['#users']);
+    assert.equal(window.location.hash, '#groups');
+});
+
+test('bookmarks belong to the account and an earlier list moves there once', async () => {
+    const saved = { 'extplorer_bookmarks:alice': JSON.stringify([{ name: 'New', path: 'Home/New', type: 'dir' }, { name: 'a.txt', path: 'Home/a.txt', type: 'file' }]) };
+    const localStorage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; }, removeItem() {} };
+    const sent = [];
+    let items = [];
+    let stored = false;
+    const Api = { get: async () => ({ stored, items }), put: async (_, { bookmarks }) => {
+        sent.push(JSON.parse(JSON.stringify(bookmarks)));
+        stored = true;
+        for (const [path, type] of Object.entries(bookmarks)) {
+            items = items.filter((item) => item.path !== path);
+            if (type) items.unshift({ path, type });
+        }
+        return { stored, items };
+    } };
+    const store = load('store.js', 'store', { localStorage, Api, window: { innerWidth: 1280, username: 'alice', connectionMode: 'local', addEventListener() {} } });
+    const paths = () => Array.from(store.bookmarks, (item) => item.path);
+    await store.loadBookmarks();
+    assert.deepEqual(sent, [{ 'Home/a.txt': 'file', 'Home/New': 'dir' }]);
+    assert.deepEqual(paths(), ['Home/New', 'Home/a.txt']);
+    items = [{ path: 'Home/Other', type: 'dir' }];
+    await store.loadBookmarks();
+    assert.deepEqual(paths(), ['Home/Other']);
+    await store.toggleBookmark({ name: 'b.txt', path: 'Home/b.txt', type: 'file' });
+    assert.deepEqual(paths(), ['Home/b.txt', 'Home/Other']);
+    await store.toggleBookmark({ path: 'Home/Other' });
+    assert.deepEqual(sent.slice(1), [{ 'Home/b.txt': 'file' }, { 'Home/Other': null }]);
+});
 
 test('range selection covers the anchor-to-target span and selection mode toggles', () => {
     const store = load('store.js', 'store');
@@ -258,6 +299,7 @@ test('admin add user requires an explicit home directory and validates inline', 
         fieldErrors: { username: '', password: '', home_dir: '' },
         editingUser: null,
         savedForm: '',
+        rolesList: {},
         $options: component,
         $el: { querySelector: () => null },
         $nextTick: (fn) => fn(),

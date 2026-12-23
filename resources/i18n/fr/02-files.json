@@ -242,7 +242,7 @@
     "conflict_folder": "Dossier",
     "conflict_existing": "Existant",
     "conflict_new": "Nouveau",
-    "conflict_replace_folder": "Le dossier entier est remplacé. Les contenus ne sont pas fusionnés.",
+    "conflict_replace_folder": "Cela concerne tout le dossier, y compris les fichiers qui n’existent que là.",
     "new_names": "Enregistré sous :",
     "skipped_count": "{count} {count|ignoré|ignorés}",
     "hidden_not_shown": "Les fichiers cachés ne sont pas affichés.",
@@ -284,5 +284,8 @@
     "drop_move_to": "Déplacer vers « {name} »",
     "drop_upload_to": "Téléverser vers « {name} »",
     "editor_row": "{name}, ligne {row}",
-    "read_only_here": "Vous pouvez uniquement lire ici."
+    "read_only_here": "Vous pouvez uniquement lire ici.",
+    "conflict_merge": "Fusionner",
+    "conflict_merge_hint": "Place le contenu dans le dossier existant. Pour les fichiers du même nom, la question vous sera de nouveau posée.",
+    "open_pdf": "Ouvrir le PDF"
 }

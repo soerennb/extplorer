@@ -73,6 +73,7 @@ const AdminApp = {
                 <admin-users v-if="activeSection === 'users'" ref="users"></admin-users>
                 <admin-groups v-else-if="activeSection === 'groups'" ref="groups"></admin-groups>
                 <admin-roles v-else-if="activeSection === 'roles'" ref="roles"></admin-roles>
+                <admin-shares v-else-if="activeSection === 'shares'" ref="shares"></admin-shares>
                 <admin-logs v-else-if="activeSection === 'logs'" ref="logs"></admin-logs>
                 <admin-settings v-else-if="activeSection === 'settings'"
                                 ref="settings"
@@ -89,7 +90,7 @@ const AdminApp = {
         const usersAllowed = permissions.includes('*') || permissions.includes('admin_users');
         const settingsAllowed = permissions.includes('*') || permissions.includes('admin_settings');
         const [hashSection, hashTab] = window.location.hash.replace(/^#\/?/, '').split('/');
-        const allowedSection = (section) => (section === 'settings' ? settingsAllowed : usersAllowed && ['users', 'groups', 'roles', 'logs', 'system'].includes(section));
+        const allowedSection = (section) => (section === 'settings' ? settingsAllowed : usersAllowed && ['users', 'groups', 'roles', 'shares', 'logs', 'system'].includes(section));
         return {
             baseUrl: Api.route(''),
             currentUsername: window.username || '',
@@ -101,6 +102,7 @@ const AdminApp = {
                 { section: 'users', labelKey: 'admin_nav_users', labelFallback: 'Users', icon: 'ri-user-line' },
                 { section: 'groups', labelKey: 'admin_nav_groups', labelFallback: 'Groups', icon: 'ri-team-line' },
                 { section: 'roles', labelKey: 'admin_nav_roles', labelFallback: 'Roles', icon: 'ri-shield-user-line' },
+                { section: 'shares', labelKey: 'shared_links', labelFallback: 'Shared links', icon: 'ri-links-line' },
                 { section: 'logs', labelKey: 'admin_nav_logs', labelFallback: 'Logs', icon: 'ri-file-list-3-line' },
                 { section: 'settings', labelKey: 'admin_nav_settings', labelFallback: 'Settings', icon: 'ri-settings-3-line' },
                 { section: 'system', labelKey: 'admin_nav_system', labelFallback: 'System', icon: 'ri-information-line' }
@@ -123,6 +125,12 @@ const AdminApp = {
                     labelFallback: 'Roles',
                     descriptionKey: 'admin_desc_roles',
                     descriptionFallback: 'Define role permission sets used across the system.'
+                },
+                shares: {
+                    labelKey: 'shared_links',
+                    labelFallback: 'Shared links',
+                    descriptionKey: 'admin_desc_shares',
+                    descriptionFallback: 'See what accounts have made public, and stop links.'
                 },
                 logs: {
                     labelKey: 'admin_nav_logs',
@@ -179,7 +187,8 @@ const AdminApp = {
         async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
-                this.navigate(this.navItems[0].section);
+                // Without an own entry in the history, Back leaves the console.
+                this.navigate(this.navItems[0].section, null, true);
                 return;
             }
 
@@ -214,28 +223,28 @@ const AdminApp = {
             const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
             if (instance) instance.hide();
         },
-        async navigate(section, tab = null) {
+        async navigate(section, tab = null, replace = false) {
             if (!this.navItems.some((item) => item.section === section)) return;
             if (section !== this.activeSection && !(await this.confirmDiscard())) return;
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
-            this.updateHash();
+            this.updateHash(replace);
             this.closeMobileNav();
         },
         handleSettingsTabChange(tab) {
             this.activeSettingsTab = tab || 'email';
             this.updateHash();
         },
-        updateHash() {
+        updateHash(replace = false) {
             let nextHash = `#${this.activeSection}`;
             if (this.activeSection === 'settings' && this.activeSettingsTab) {
                 nextHash += `/${this.activeSettingsTab}`;
             }
             if (window.location.hash !== nextHash) {
                 // The entry of the open menu becomes the one of the chosen section.
-                if (window.history.state?.drawer) window.history.replaceState(null, '', nextHash);
+                if (replace || window.history.state?.drawer) window.history.replaceState(null, '', nextHash);
                 else window.location.hash = nextHash;
             }
         },

@@ -11,6 +11,7 @@ class EmailService
     private $email;
     private SettingsService $settingsService;
     private ?string $lastError = null;
+    private ?string $lastFailure = null;
 
     public function __construct()
     {
@@ -21,11 +22,12 @@ class EmailService
     private function prepare(array $settings): bool
     {
         $this->lastError = null;
+        $this->lastFailure = null;
         try {
             $config = (new MailConfigPolicy())->deliveryConfig($settings);
         } catch (MailConfigurationException $error) {
             log_message('warning', 'Mail operation denied: {reason}', ['reason' => $error->reason]);
-            $this->lastError = $error->reason;
+            $this->lastError = $this->lastFailure = $error->reason;
             return false;
         }
         $this->email->initialize($config);
@@ -79,7 +81,24 @@ class EmailService
         }
 
         if ($address !== null) $this->email->setReplyTo($address);
-        return $this->deliver($transfer['recipient_email'], $subject !== '' ? mb_substr($subject, 0, 200) : $texts->get('mail_transfer_subject'), $parts, $texts);
+        $exception = null;
+        try {
+            if ($this->deliver($transfer['recipient_email'], $subject !== '' ? mb_substr($subject, 0, 200) : $texts->get('mail_transfer_subject'), $parts, $texts)) return true;
+        } catch (\Throwable $exception) {
+            log_message('error', 'Transfer email failed: {message}', ['message' => $exception->getMessage()]);
+        }
+        $this->lastFailure = $this->failureClass($this->email, $exception, 'email_delivery_failed');
+        // The next recipient must not inherit the headers and the log of this one.
+        $this->email->clear();
+        return false;
+    }
+
+    /** Whether the last transfer email failed because of the mail settings or the server instead of the recipient. */
+    public function lastFailureConcernsServer(): bool
+    {
+        // An SMTP server that is reached and lets us sign in can still refuse a single message, for example as spam.
+        return $this->lastFailure !== 'email_failed_recipient'
+            && !($this->lastFailure === 'email_delivery_failed' && $this->email->protocol === 'smtp');
     }
 
     public function sendDownloadNotification(array $share): bool
@@ -167,7 +186,8 @@ class EmailService
             preg_match('/certificate|SSL operation|SSL:|crypto|^starttls: [45]\d\d/mi', $log) === 1 => 'email_failed_encryption',
             preg_match('/fsockopen|stream_socket|getaddrinfo|Connection (?:refused|timed out)/i', $log) === 1 => 'email_failed_connection',
             preg_match('/Failed to (?:authenticate|send AUTH)|\b53[0458][ -]/i', $log) === 1 => 'email_failed_login',
-            preg_match('/^(?:from|to): 5\d\d/m', $log) === 1 => 'email_failed_address',
+            preg_match('/^from: [45]\d\d/m', $log) === 1 => 'email_failed_address',
+            preg_match('/^to: [45]\d\d/m', $log) === 1 => 'email_failed_recipient',
             default => $fallback,
         };
     }

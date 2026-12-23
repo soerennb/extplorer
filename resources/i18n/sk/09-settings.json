@@ -121,5 +121,6 @@
     "admin_settings_email_host_invalid": "Zadajte iba názov servera alebo IP adresu, bez „https://“ a bez cesty.",
     "admin_settings_share_show_creator": "Zobrazovať názov účtu na stránkach zdieľania",
     "admin_settings_share_show_creator_help": "Návštevníci vidia, ktorý účet súbory zdieľal.",
-    "admin_settings_email_incomplete": "Najprv zadajte server a adresu odosielateľa."
+    "admin_settings_email_incomplete": "Najprv zadajte server a adresu odosielateľa.",
+    "admin_settings_sharing_require_password_help": "Platí pre zdieľané odkazy. Súbory odoslané e-mailom môže otvoriť každý, kto má odkaz z e-mailu."
 }

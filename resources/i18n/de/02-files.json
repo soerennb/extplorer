@@ -242,7 +242,7 @@
     "conflict_folder": "Ordner",
     "conflict_existing": "Vorhanden",
     "conflict_new": "Neu",
-    "conflict_replace_folder": "Der ganze Ordner wird ersetzt. Die Inhalte werden nicht zusammengeführt.",
+    "conflict_replace_folder": "Das betrifft den ganzen Ordner, auch Dateien, die es nur dort gibt.",
     "new_names": "Gespeichert als:",
     "skipped_count": "{count} übersprungen",
     "hidden_not_shown": "Versteckte Dateien sind ausgeblendet.",
@@ -284,5 +284,8 @@
     "drop_move_to": "Nach „{name}“ verschieben",
     "drop_upload_to": "Nach „{name}“ hochladen",
     "editor_row": "{name}, Zeile {row}",
-    "read_only_here": "Sie dürfen hier nur lesen."
+    "read_only_here": "Sie dürfen hier nur lesen.",
+    "conflict_merge": "Zusammenführen",
+    "conflict_merge_hint": "Legt den Inhalt in den vorhandenen Ordner. Bei gleichnamigen Dateien werden Sie erneut gefragt.",
+    "open_pdf": "PDF öffnen"
 }

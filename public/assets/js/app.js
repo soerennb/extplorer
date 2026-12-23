@@ -323,9 +323,18 @@ const app = createApp({
                 else settle();
             });
         };
-        const toggleBookmark = (file) => {
-            store.toggleBookmark(file);
+        /** The change shows at once. If the account did not take it, show what the account has. */
+        const changeBookmark = async (change) => {
+            const before = [...store.bookmarks];
+            try { await change(); }
+            catch (error) {
+                store.bookmarks = before;
+                store.saveBookmarks();
+                AppDialogs.showError(error);
+            }
         };
+        const toggleBookmark = (file) => changeBookmark(() => store.toggleBookmark(file));
+        const removeBookmark = (path) => changeBookmark(() => store.removeBookmark(path));
         const mobileActionsSheet = ref(null);
         let mobileActionsOpener = null;
         const openMobileActions = () => {
@@ -527,12 +536,14 @@ const app = createApp({
         });
 
         // --- Remote/Auth ---
-        const { transferAvailable, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
+        const { transferAvailable, transferHistoryOnly, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
         const openProfile = (tab = null) => withDialog('userProfile', (dialog) => dialog.open(tab));
         const openTransfer = async () => {
             if (!(await ensureTransferAvailable())) return;
             await withDialog('transferModal', (dialog) => dialog.open());
         };
+
+        const openTransferHistory = () => withDialog('transferModal', (dialog) => dialog.openHistory());
 
         const openTransferWithFile = async (file) => {
             if (!(await ensureTransferAvailable())) return;
@@ -613,7 +624,10 @@ const app = createApp({
             }
 
             // Without a connection the copy in this browser stays in use.
-            if (!window.forcePasswordChange) store.loadFolderColors().catch((e) => console.warn('Folder labels unavailable', e));
+            if (!window.forcePasswordChange) {
+                store.loadFolderColors().catch((e) => console.warn('Folder labels unavailable', e));
+                store.loadBookmarks().catch((e) => console.warn('Bookmarks unavailable', e));
+            }
 
             nextTick(() => {
                 if (window.forcePasswordChange) {
@@ -639,10 +653,10 @@ const app = createApp({
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
             goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, formatDateExact, mobileMetaLine, containerClass, filteredFiles, displayName, displayPath, resultFolder, breadcrumbs, pathCrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
-            detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark,
+            detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark, removeBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
-            transferAvailable,
+            transferAvailable, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, commandPaletteTooltip,
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,

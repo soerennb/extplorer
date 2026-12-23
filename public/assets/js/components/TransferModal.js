@@ -103,6 +103,11 @@ const TransferModal = {
                         </div>
                     </div>
 
+                    <div v-else-if="tab === 'new' && capability.available === false" class="alert alert-info mb-0" data-testid="transfer-off">
+                        <p class="mb-0">{{ t(mayConfigure ? 'transfer_email_unavailable' : 'transfer_email_admin_required') }}</p>
+                        <a v-if="mayConfigure" class="btn btn-primary btn-sm mt-2" :href="settingsUrl">{{ t('transfer_open_settings') }}</a>
+                    </div>
+
                     <div v-else-if="tab === 'new'">
                         <div v-if="draft" class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div><i class="ri-history-line me-2" aria-hidden="true"></i>{{ t('transfer_draft_found', { count: draft.items.length }) }}</div>
@@ -214,7 +219,7 @@ const TransferModal = {
                         </ul>
                     </div>
                 </div>
-                <div v-if="tab === 'new' && !result" class="modal-footer">
+                <div v-if="tab === 'new' && !result && capability.available !== false" class="modal-footer">
                     <span class="small text-muted me-auto" role="status">{{ busy ? (uploading ? t('transfer_uploading', { progress: totalProgress }) : t('transfer_sending')) : '' }}</span>
                     <button v-if="uploading" type="button" class="btn btn-outline-secondary" @click="stop">{{ t('cancel') }}</button>
                     <button type="submit" form="transferForm" class="btn btn-primary" :disabled="busy || !files.length" data-testid="transfer-submit">
@@ -451,6 +456,10 @@ const TransferModal = {
             if (result.value && !busy.value) reset();
             show();
         };
+        const openHistory = () => {
+            show();
+            showHistory();
+        };
         const openWithFiles = (entries) => {
             if (!busy.value) {
                 reset();
@@ -481,7 +490,8 @@ const TransferModal = {
             files, totalSize, totalProgress, limitText, fileDetail, addDropped, remove, cancel, retry, stop, skippedFolders,
             recipients, recipientInput, recipientError, addRecipients, handleRecipientKey, removeRecipient, expiryChoices,
             draft, expected, resumeDraft, reset, send, copyLink: AppDialogs.copyText,
-            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, open, openWithFiles
+            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, open, openHistory, openWithFiles,
+            mayConfigure: hasPermission('admin_settings'), settingsUrl: Api.route('admin') + '#settings/email'
         };
     }
 };

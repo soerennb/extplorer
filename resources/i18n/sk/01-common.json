@@ -19,7 +19,7 @@
     "login_title": "Prihlásenie - eXtplorer 3",
     "login_too_many_attempts": "Príliš veľa pokusov o prihlásenie. Skúste to znova o minútu.",
     "login_invalid_2fa": "Dvojfaktorový kód nie je správny.",
-    "login_invalid_credentials": "Používateľské meno alebo heslo nie je správne. Správca môže heslo obnoviť alebo účet odblokovať.",
+    "login_invalid_credentials": "Používateľské meno alebo heslo nie je správne. Po viacerých neúspešných pokusoch je prihlásenie na 15 minút zablokované. Správca môže obnoviť heslo alebo odblokovať účet.",
     "login_welcome_back": "Vitajte späť",
     "login_intro": "Bezpečný a rýchly prístup k súborom cez lokálne a vzdialené pripojenia.",
     "login_sign_in": "Prihlásiť sa",

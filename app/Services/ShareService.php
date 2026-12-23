@@ -12,6 +12,9 @@ class ShareService
     public const MIN_PASSWORD_LENGTH = 8;
 
     private string $sharesFile;
+    /** How long a stopped link can be brought back. */
+    private const RESTORE_SECONDS = 900;
+
     private object $storage;
 
     public function __construct(?string $sharesFile = null)
@@ -160,6 +163,73 @@ class ShareService
             unset($shares[$hash]);
             return true;
         });
+    }
+
+    /** Removes a link but keeps its record for a while, so that the owner can bring back the same address. */
+    public function stopShare(string $hash): bool
+    {
+        $share = $this->getShareRaw($hash);
+        if ($share === null) return false;
+        AtomicFileStore::transaction($this->stoppedFile(), static function (array &$stopped) use ($hash, $share): void {
+            $stopped = array_filter($stopped, self::isRestorable(...));
+            $stopped[$hash] = ['stopped_at' => time(), 'share' => $share];
+        });
+        return $this->deleteShare($hash);
+    }
+
+    /** @return array<string, mixed>|null The record of a link that was stopped a short time ago */
+    public function getStoppedShare(string $hash): ?array
+    {
+        $entry = $this->isValidHash($hash) ? AtomicFileStore::read($this->stoppedFile())[$hash] ?? null : null;
+        return self::isRestorable($entry) ? $entry['share'] : null;
+    }
+
+    public function restoreShare(string $hash): ?array
+    {
+        $share = AtomicFileStore::transaction($this->stoppedFile(), static function (array &$stopped) use ($hash): ?array {
+            $entry = $stopped[$hash] ?? null;
+            unset($stopped[$hash]);
+            return self::isRestorable($entry) ? $entry['share'] : null;
+        });
+        if ($share === null) return null;
+        return AtomicFileStore::transaction($this->sharesFile, static fn(array &$shares): array => $shares[$hash] ??= $share);
+    }
+
+    /**
+     * Removes everything an account has published, including files sent by email. A later account with the
+     * same name must not bring the links back.
+     */
+    public function deleteOwner(string $username): int
+    {
+        $owned = static fn(array $share): bool => (string)($share['created_by'] ?? '') === $username;
+        if (AtomicFileStore::exists($this->stoppedFile())) {
+            AtomicFileStore::transaction($this->stoppedFile(), static function (array &$stopped) use ($owned): void {
+                $stopped = array_filter($stopped, static fn($entry): bool => self::isRestorable($entry) && !$owned($entry['share']));
+            });
+        }
+        if (array_filter($this->getShares(), $owned) === []) return 0;
+        // The links go first: files that cannot be removed must not stay reachable.
+        $removed = AtomicFileStore::transaction($this->sharesFile, static function (array &$shares) use ($owned): array {
+            $removed = array_filter($shares, $owned);
+            $shares = array_diff_key($shares, $removed);
+            return $removed;
+        });
+        foreach ($removed as $share) {
+            if (($share['source'] ?? '') !== 'transfer') continue;
+            try { PrivateFileTree::remove($this->resolveTransferDirectory((string)$share['path'], true)); }
+            catch (\Throwable $exception) { log_message('error', 'Unable to remove the files of a transfer: {message}', ['message' => $exception->getMessage()]); }
+        }
+        return count($removed);
+    }
+
+    private function stoppedFile(): string
+    {
+        return preg_replace('/\.php\z/', '', $this->sharesFile) . '_stopped.php';
+    }
+
+    private static function isRestorable(mixed $entry): bool
+    {
+        return is_array($entry) && is_array($entry['share'] ?? null) && (int)($entry['stopped_at'] ?? 0) > time() - self::RESTORE_SECONDS;
     }
 
     public function updateShare(string $hash, array $data): void
@@ -355,6 +425,23 @@ class ShareService
     }
 
     /**
+     * What an administrator needs to judge a link. `reachable` is false when visitors get an error page.
+     *
+     * @param array<string, mixed> $share
+     * @return array<string, mixed>
+     */
+    public function adminView(array $share): array
+    {
+        $reachable = !self::isExpired($share) && !self::isUsedUp($share);
+        if ($reachable) {
+            try { $reachable = file_exists($this->resolveSharePaths($share)[1]); }
+            catch (\Throwable) { $reachable = false; }
+        }
+        // The subject of an email is a matter between its sender and the recipients.
+        return array_diff_key($this->ownerView($share), ['subject' => true]) + ['reachable' => $reachable];
+    }
+
+    /**
      * Projection for an unauthenticated/public share page.
      *
      * @param array<string, mixed> $share
@@ -371,6 +458,8 @@ class ShareService
             'source' => (string)($share['source'] ?? ''),
             // Previews would hand out the content without counting.
             'preview' => empty($share['max_downloads']),
+            'downloads_left' => empty($share['max_downloads']) || ($share['mode'] ?? 'read') !== 'read' ? null
+                : max(0, (int)$share['max_downloads'] - (int)($share['downloads'] ?? 0)),
             'display_name' => basename((string)($share['path'] ?? '')),
         ] + (($share['source'] ?? '') === 'transfer' ? [
             // The recipients already know both from the email.

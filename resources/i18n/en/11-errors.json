@@ -97,5 +97,7 @@
     "error_recipient_count": "You can send files to at most {count} recipients at once.",
     "error_archive_entry_name": "The archive was not extracted because it contains “{name}”. Names like this, for example programs and server scripts, are not allowed here.",
     "error_extension_invalid": "“{name}” is not a file extension. Write for example: jpg, png, pdf",
-    "error_share_download_limit": "Enter a number of downloads between 1 and 9999."
+    "error_share_download_limit": "Enter a number of downloads between 1 and 9999.",
+    "error_share_not_restorable": "This link can no longer be brought back. Create a new one.",
+    "error_recipient_refused": "Nothing was sent. The mail server did not accept these addresses: {addresses}. Check the spelling."
 }

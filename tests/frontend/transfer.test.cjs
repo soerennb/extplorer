@@ -12,8 +12,10 @@ function dialog({ capability = {}, refuse = () => null } = {}) {
     const listeners = {};
     const api = {
         genericServerError: () => 'error',
+        route: (path) => 'https://x/' + path,
         get: async (path) => {
             if (path === 'transfer/capability') return { max_expiry_days: 30, default_expiry_days: 7, max_recipients: 25, ...capability };
+            if (path === 'transfer/history') return [{ hash: 'h', subject: 'Plan', status: 'active', recipients: [] }];
             const name = new URL('http://x/' + path).searchParams.get('fileName');
             return name in arrived ? { status: arrived[name].complete ? 'complete' : 'partial', uploaded: arrived[name].size } : { status: 'new', uploaded: 0 };
         },
@@ -40,7 +42,8 @@ function dialog({ capability = {}, refuse = () => null } = {}) {
         bootstrap: { Modal: class { show() { return listeners['show.bs.modal'](); } } },
         i18n: { locale: 'de', t: (key, params) => params ? key + ' ' + Object.values(params).join(' ') : key, formatDate: String },
         accountStorage: { get: (key) => saved.get(key) ?? null, set: (key, value) => saved.set(key, value) },
-        AppDialogs: { showToast() {}, showError() {}, confirmDialog: async () => true }, formatBytes: String, UploadDropzone: {}, UploadFileList: {}
+        AppDialogs: { showToast() {}, showError() {}, confirmDialog: async () => true }, formatBytes: String, UploadDropzone: {}, UploadFileList: {},
+        hasPermission: () => true
     });
     for (const file of ['upload-queue.js', 'components/TransferModal.js']) vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), context);
     const setup = () => vm.runInContext('TransferModal', context).setup();
@@ -116,4 +119,14 @@ test('an interrupted transfer is offered again and asks for the files of this co
     assert.deepEqual([names(next), plain(next.recipients.value), next.expected.value[0].name], [['server.txt'], ['a@example.test'], 'a.txt']);
     next.addDropped(dropped(['a.txt']));
     assert.equal(next.expected.value.length, 0);
+});
+
+test('what was sent stays reachable while no email can be sent', async () => {
+    const view = dialog({ capability: { available: false, has_history: true } });
+    view.openHistory();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(view.tab.value, 'history');
+    assert.deepEqual(plain(view.shownHistory.value).map((item) => item.subject), ['Plan']);
+    assert.equal(view.capability.value.available, false);
+    assert.equal(view.settingsUrl, 'https://x/admin#settings/email');
 });

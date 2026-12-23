@@ -121,5 +121,6 @@
     "admin_settings_email_host_invalid": "Saisissez uniquement le nom du serveur ou l’adresse IP, sans « https:// » ni chemin.",
     "admin_settings_share_show_creator": "Afficher le nom du compte sur les pages de partage",
     "admin_settings_share_show_creator_help": "Les visiteurs voient quel compte a partagé les fichiers.",
-    "admin_settings_email_incomplete": "Indiquez d’abord le serveur et l’adresse d’expédition."
+    "admin_settings_email_incomplete": "Indiquez d’abord le serveur et l’adresse d’expédition.",
+    "admin_settings_sharing_require_password_help": "S’applique aux liens de partage. Les fichiers envoyés par e-mail sont accessibles à toute personne disposant du lien de l’e-mail."
 }

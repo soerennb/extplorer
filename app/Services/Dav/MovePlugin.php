@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services\Dav;
 
+use App\Services\BookmarkService;
 use App\Services\FolderLabelService;
 use App\Services\MoveFollower;
 use App\Services\VFS\VfsFactory;
 use Sabre\DAV\Server;
 use Sabre\DAV\ServerPlugin;
 
-/** Shared links, versions and folder colours follow a rename or move that a WebDAV client makes. */
+/** Shared links, versions, bookmarks and folder colours follow a rename or move that a WebDAV client makes. */
 final class MovePlugin extends ServerPlugin
 {
     private ?MoveFollower $follower = null;
@@ -40,6 +41,7 @@ final class MovePlugin extends ServerPlugin
     private function afterMove(string $from, string $to): void
     {
         $this->quietly(fn() => (new FolderLabelService())->move($this->username, $this->virtualPath($from), $this->virtualPath($to)));
+        $this->quietly(fn() => (new BookmarkService())->move($this->username, $this->virtualPath($from), $this->virtualPath($to)));
         $this->quietly(fn() => $this->follower?->follow($this->virtualPath($to)));
     }
 

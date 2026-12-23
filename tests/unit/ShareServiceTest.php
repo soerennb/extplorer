@@ -64,6 +64,46 @@ class ShareServiceTest extends CIUnitTestCase
         $this->assertNotNull($service->getShareRaw($share2['hash']));
     }
 
+    public function testAStoppedLinkComesBackUnchangedForAWhile(): void
+    {
+        $service = new ShareService($this->testFile);
+        $share = $service->createShare('Secret', 'admin', 'mysecret');
+        $this->assertTrue($service->stopShare($share['hash']));
+        $this->assertNull($service->getShareRaw($share['hash']));
+        $this->assertSame($share, $service->restoreShare($share['hash']));
+        $this->assertSame($share, $service->getShareRaw($share['hash']));
+        $this->assertNull($service->restoreShare($share['hash']));
+
+        $service->stopShare($share['hash']);
+        $stopped = str_replace('.php', '_stopped.php', $this->testFile);
+        \App\Services\AtomicFileStore::transaction($stopped, static function (array &$all): void {
+            foreach ($all as &$entry) $entry['stopped_at'] -= 3600;
+        });
+        $this->assertNull($service->restoreShare($share['hash']));
+        unlink($stopped);
+    }
+
+    public function testDeletingAnOwnerRemovesOnlyTheirLinks(): void
+    {
+        $service = new ShareService($this->testFile);
+        $first = $service->createShare('A', 'anna');
+        $stopped = $service->createShare('B', 'anna');
+        $other = $service->createShare('A', 'ben');
+        $service->stopShare($stopped['hash']);
+        $path = bin2hex(random_bytes(8));
+        $directory = $service->resolveTransferDirectory($path);
+        mkdir($directory, 0700, true);
+        file_put_contents($directory . '/file.txt', 'content');
+        $service->createShare($path, 'anna', null, null, 'read', ['source' => 'transfer', 'is_transfer' => true]);
+
+        $this->assertSame(2, $service->deleteOwner('anna'));
+        $this->assertNull($service->getShareRaw($first['hash']));
+        $this->assertNull($service->restoreShare($stopped['hash']));
+        $this->assertNotNull($service->getShareRaw($other['hash']));
+        $this->assertDirectoryDoesNotExist($directory);
+        unlink(str_replace('.php', '_stopped.php', $this->testFile));
+    }
+
     public function testPasswordProtection()
     {
         $service = new ShareService($this->testFile);

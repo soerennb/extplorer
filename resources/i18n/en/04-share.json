@@ -91,7 +91,6 @@
     "share_stop_confirm_title": "Stop sharing this link?",
     "share_stop_confirm_text": "Everyone with the link to “{target}” will lose access immediately.",
     "share_stopped": "Sharing stopped.",
-    "share_stopped_password_recreate": "Password-protected share stopped. Create a new link to set a new password.",
     "shared_links": "Shared links",
     "shared_links_desc": "Manage the links you created. Edit settings without changing the link.",
     "shared_links_empty": "No active share links",
@@ -184,5 +183,7 @@
     "share_used_up": "All downloads are used up. Nobody can open this link until you raise the number.",
     "shared_link_used_up_desc": "This link has reached its number of downloads. Ask the sender for a new link.",
     "share_uploads": "Received files",
-    "share_password_confirm": "Confirm password"
+    "share_password_confirm": "Confirm password",
+    "shared_downloads_left_one": "1 download left",
+    "shared_downloads_left": "{count} downloads left"
 }

@@ -62,6 +62,8 @@ $routes->group('api', function($routes) {
     $routes->post('share/update', 'ApiShareController::shareUpdate');
     $routes->post('share/delete', 'ApiShareController::shareDelete');
     $routes->get('share/list', 'ApiShareController::shareList');
+    $routes->get('share/all', 'ApiShareController::shareListAll');
+    $routes->post('share/restore', 'ApiShareController::shareRestore');
     $routes->get('share/policy', 'ApiShareController::sharePolicy');
 
     // Trash
@@ -138,6 +140,8 @@ $routes->group('api', function($routes) {
     $routes->post('profile/2fa/disable', 'ProfileController::disable2fa');
     $routes->get('profile/folder-labels', 'ProfileController::folderLabels');
     $routes->put('profile/folder-labels', 'ProfileController::updateFolderLabels');
+    $routes->get('profile/bookmarks', 'ProfileController::bookmarks');
+    $routes->put('profile/bookmarks', 'ProfileController::updateBookmarks');
     $routes->get('profile/sessions', 'ProfileController::sessions');
     $routes->delete('profile/sessions', 'ProfileController::endOtherSessions');
     $routes->delete('profile/sessions/(:segment)', 'ProfileController::endSession/$1');

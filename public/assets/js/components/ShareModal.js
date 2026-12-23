@@ -578,18 +578,13 @@ const ShareModal = {
             }
         };
 
-        const recreateShare = async (share, password) => {
+        /** Undo: the same address works again. */
+        const restoreShare = async (share, password) => {
             loading.value = true;
             try {
-                const res = await Api.post('share/create', {
-                    path: share.path || targetPath.value,
-                    password: password || '',
-                    expires: share.expires_at || null,
-                    mode: share.mode || 'read',
-                    max_downloads: share.max_downloads || null
-                });
+                const res = await Api.post('share/restore', { hash: share.hash });
                 currentShare.value = res.share;
-                knownPassword.value = password || '';
+                knownPassword.value = password;
                 resetEditForm(res.share);
                 context.emit('change', { path: res.share.path, shared: true });
             } catch (e) {
@@ -630,32 +625,17 @@ const ShareModal = {
             }
             loading.value = false;
             focus('#shareModeSelect');
-            const canUndo = !share.password_protected || passwordAtStop !== '';
-            if (share.password_protected && passwordAtStop === '') {
-                await Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'info',
-                    title: t('share_stopped_password_recreate', 'Password-protected share stopped. Create a new link to set a new password.'),
-                    timer: 5000,
-                    showConfirmButton: false,
-                    timerProgressBar: true
-                });
-                return;
-            }
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',
                 icon: 'success',
                 title: t('share_stopped', 'Sharing stopped.'),
-                showConfirmButton: canUndo,
+                showConfirmButton: true,
                 confirmButtonText: t('undo', 'Undo'),
-                timer: canUndo ? 8000 : 3500,
+                timer: 10000,
                 timerProgressBar: true
             });
-            if (result.isConfirmed && canUndo) {
-                await recreateShare(share, passwordAtStop);
-            }
+            if (result.isConfirmed) await restoreShare(share, passwordAtStop);
         };
 
         const copyLink = () => AppDialogs.copyText(shareUrl.value);

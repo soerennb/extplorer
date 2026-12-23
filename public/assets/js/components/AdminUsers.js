@@ -193,9 +193,10 @@ const AdminUsers = {
                             {{ t('admin_users_col_role', 'Role') }} <span class="text-danger" aria-hidden="true">*</span>
                         </label>
                         <select id="adminUserRole" class="form-select form-select-sm" v-model="editingUser.role" :disabled="editingUser.auth_source === 'external'" required aria-describedby="adminUserRoleHint" data-testid="admin-user-role">
-                            <option v-for="name in roleNames" :key="name" :value="name">{{ roleName(name) }}</option>
+                            <option v-for="name in roleNames" :key="name" :value="name" :disabled="!mayGrant([name])">{{ roleName(name) }}</option>
                         </select>
                         <div id="adminUserRoleHint" class="form-text">{{ t('admin_users_role_hint', 'The role sets the basic permissions. Groups can add more but never remove any.') }}</div>
+                        <div v-if="hasLimitedChoice" class="form-text" id="adminUserChoiceHint">{{ t('admin_users_choice_limited') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small" for="adminUserAllowedExt">{{ t('admin_users_field_allowed_ext', 'Allowed extensions (comma-separated)') }}</label>
@@ -239,7 +240,7 @@ const AdminUsers = {
                         </div>
                         <div v-else class="d-flex flex-wrap gap-2">
                             <div v-for="(roles, gname) in groupsList" :key="gname" class="form-check small">
-                                <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external'">
+                                <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external' || !mayGrant(roles)" :aria-describedby="mayGrant(roles) ? null : 'adminUserChoiceHint'">
                                 <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ groupName(gname) }}</label>
                             </div>
                         </div>
@@ -252,6 +253,10 @@ const AdminUsers = {
                             <span v-for="perm in selectedPermissions" :key="perm" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
                         </div>
                     </div>
+                </div>
+                <div v-if="!isNew && isLocked(editingUser)" class="alert alert-warning small mt-3 mb-0" data-testid="admin-user-locked">
+                    <p class="mb-2">{{ t('admin_users_locked_text') }}</p>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" @click="unlock" :disabled="isSavingUser" data-testid="admin-user-unlock">{{ t('admin_users_unlock') }}</button>
                 </div>
                 <div v-if="!isNew" class="form-check mt-3">
                     <input id="adminUserDisabled" type="checkbox" class="form-check-input" v-model="editingUser.disabled" :disabled="editingUser.username === currentUsername" :aria-describedby="editingUser.username === currentUsername ? 'adminUserDisabledHint' : null">
@@ -307,6 +312,9 @@ const AdminUsers = {
             const permissions = [...new Set(roles.flatMap((name) => this.rolesList[name] || []))];
             return permissions.includes('*') ? ['*'] : permissions;
         },
+        hasLimitedChoice() {
+            return this.roleNames.some((name) => !this.mayGrant([name])) || Object.values(this.groupsList).some((roles) => !this.mayGrant(roles));
+        },
         roleNames() {
             const names = Object.keys(this.rolesList);
             const current = this.editingUser && this.editingUser.role;
@@ -353,7 +361,29 @@ const AdminUsers = {
         },
         userStatus(user) {
             if (user.disabled) return this.t('admin_users_status_blocked', 'Blocked');
-            return Number(user.locked_until || 0) > Date.now() / 1000 ? this.t('admin_users_status_locked', 'Temporarily locked') : '';
+            return this.isLocked(user) ? this.t('admin_users_status_locked', 'Temporarily locked') : '';
+        },
+        isLocked(user) {
+            return Number(user.locked_until || 0) > Date.now() / 1000;
+        },
+        /** The server refuses to give anybody rights that the own account lacks. */
+        mayGrant(roles) {
+            const own = window.userPermissions || [];
+            return own.includes('*') || roles.every((name) => (this.rolesList[name] || []).every((permission) => own.includes(permission)));
+        },
+        async unlock() {
+            const user = this.editingUser;
+            this.isSavingUser = true;
+            this.formError = null;
+            const open = { locked_until: 0, failed_login_count: 0 };
+            try {
+                await Api.put('users/' + user.username, open);
+                Object.assign(user, open);
+                this.savedForm = JSON.stringify({ ...JSON.parse(this.savedForm), ...open });
+                await this.loadUsers();
+                this.toastSuccess(this.t('admin_users_unlocked', '', { name: user.username }));
+            } catch (e) { if (!e.cancelled) this.formError = e.message; }
+            finally { this.isSavingUser = false; }
         },
         async loadSystemInfo() {
             try {
@@ -408,7 +438,7 @@ const AdminUsers = {
                 username: '',
                 password: '',
                 email: '',
-                role: 'user',
+                role: this.mayGrant(['user']) ? 'user' : (Object.keys(this.rolesList).find((name) => this.mayGrant([name])) || 'user'),
                 home_dir: '',
                 groups: [],
                 allowed_extensions: '',

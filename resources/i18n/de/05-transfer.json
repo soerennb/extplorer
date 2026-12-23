@@ -63,5 +63,8 @@
     "transfer_deleted": "Aus dem Verlauf entfernt.",
     "transfer_uploading": "Wird hochgeladen: {progress} %",
     "transfer_blocked_files": "Entfernen Sie die als blockiert markierten Dateien. Es wurde nichts gesendet.",
-    "transfer_upload_incomplete": "Einige Dateien wurden nicht hochgeladen, daher wurde nichts gesendet. Versuchen Sie es erneut oder entfernen Sie diese Dateien."
+    "transfer_upload_incomplete": "Einige Dateien wurden nicht hochgeladen, daher wurde nichts gesendet. Versuchen Sie es erneut oder entfernen Sie diese Dateien.",
+    "transfer_sent_files": "Gesendete Dateien",
+    "transfer_off_hint": "Zurzeit lassen sich keine neuen Dateien senden.",
+    "transfer_open_settings": "E-Mail-Einstellungen öffnen"
 }

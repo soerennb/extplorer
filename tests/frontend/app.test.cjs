@@ -205,6 +205,95 @@ test('undoing a copy removes it and restores what it replaced', async () => {
     assert.deepEqual(requests, ['rm Target/b', 'rm Target/a', 'trash/restore old']);
 });
 
+/** Folders by path. Reports conflicts and moves entries like the server. */
+function withFolders(app, folders, answers) {
+    const { dialogs } = withServer(app, [], answers);
+    const typeOf = (path) => { const [name, ...parents] = path.split('/').reverse(); return folders[parents.reverse().join('/')]?.[name]; };
+    const requests = [];
+    app.Api.get = async (endpoint, { path }) => ({ items: Object.entries(folders[path] || {}).map(([name, type]) => file(name, { path: path + '/' + name, type })), total: 0 });
+    app.Api.post = async (endpoint, { from, to, path, id, conflict }) => {
+        requests.push([endpoint, from ?? path ?? id, to].filter(Boolean).join(' '));
+        if (endpoint === 'rm') return { trash_id: 'trashed' };
+        if (endpoint === 'trash/restore') return {};
+        if (conflict === 'fail' && typeOf(to)) { requests.pop(); throw Object.assign(new Error('exists'), { code: 'target_exists', details: { type: typeOf(to) } }); }
+        const split = from.lastIndexOf('/');
+        if (endpoint === 'mv') delete folders[from.slice(0, split)]?.[from.slice(split + 1)];
+        return { path: to, ...(conflict === 'replace' ? { replaced_trash_id: 'old' } : {}) };
+    };
+    const fire = app.Swal.fire;
+    app.Swal.clickConfirm = () => {};
+    app.Swal.fire = async (options) => {
+        const merge = answers[0] === MERGE;
+        const answer = fire(options);
+        if (merge) options.didOpen({ querySelector: () => options.html.includes('conflict-merge') ? { addEventListener: (_, run) => run() } : null });
+        return answer;
+    };
+    return { dialogs, requests };
+}
+const MERGE = { isConfirmed: true };
+
+test('a folder can be merged into one of the same name, and back', async () => {
+    const app = loadApp();
+    app.applyToAll = false;
+    const folders = { Target: { Plans: 'dir' }, 'Target/Plans': { 'a.txt': 'file' }, 'Home/Plans': { 'a.txt': 'file', 'b.txt': 'file' } };
+    const { dialogs, requests } = withFolders(app, folders, [MERGE, REPLACE]);
+    app.store.clipboard = { mode: 'cut', items: [file('Plans', { type: 'dir' })] };
+    await act(app, 'paste');
+    assert.equal(dialogs.length, 2);
+    // A folder with several files needs a way to skip one, also when it was the only entry.
+    assert.equal(dialogs[0].input, undefined);
+    assert.equal(dialogs[1].input, 'checkbox');
+    assert.deepEqual(requests, ['mv Home/Plans/a.txt Target/Plans/a.txt', 'mv Home/Plans/b.txt Target/Plans/b.txt', 'rm Home/Plans']);
+    assert.equal(app.store.clipboard.items.length, 0);
+    requests.length = 0;
+    await app.bindings.undoLast();
+    assert.deepEqual(requests, ['trash/restore trashed', 'mv Target/Plans/b.txt Home/Plans/b.txt', 'mv Target/Plans/a.txt Home/Plans/a.txt', 'trash/restore old']);
+});
+
+test('a merged folder keeps what was skipped', async () => {
+    const app = loadApp();
+    const folders = { Target: { Plans: 'dir' }, 'Target/Plans': { 'a.txt': 'file' }, 'Home/Plans': { 'a.txt': 'file', 'b.txt': 'file' } };
+    const { requests } = withFolders(app, folders, [MERGE, SKIP]);
+    app.store.clipboard = { mode: 'cut', items: [file('Plans', { type: 'dir' })] };
+    await act(app, 'paste');
+    assert.deepEqual(requests, ['mv Home/Plans/b.txt Target/Plans/b.txt']);
+});
+
+test('replacing all files does not replace a folder without asking', async () => {
+    const app = loadApp();
+    app.applyToAll = true;
+    const folders = { Target: { 'a.txt': 'file', Plans: 'dir' } };
+    const { dialogs } = withFolders(app, folders, [REPLACE, SKIP]);
+    app.store.clipboard = { mode: 'copy', items: [file('a.txt'), file('Plans', { type: 'dir' })] };
+    await act(app, 'paste');
+    assert.equal(dialogs.length, 2);
+});
+
+test('a failed undo reports the reason and no success', async () => {
+    const app = loadApp();
+    withServer(app, [], []);
+    const shown = [];
+    app.Swal.fire = async (options, text) => { shown.push(typeof options === 'object' ? options.title : text); return {}; };
+    app.Api.post = async (endpoint) => { if (endpoint === 'rm') return { trash_id: 't1' }; throw new Error('gone'); };
+    app.store.selectedItems = [file('a.txt')];
+    await act(app, 'delete');
+    await app.bindings.undoLast();
+    assert.deepEqual(shown, ['gone']);
+});
+
+test('the offer to undo ends when the recycle bin no longer holds the entry', async () => {
+    const app = loadApp();
+    withServer(app, [], [{ isConfirmed: true }]);
+    app.Api.post = async () => ({ trash_id: 't1' });
+    app.store.selectedItems = [file('a.txt')];
+    await act(app, 'delete');
+    assert.ok(app.store.undoOffer);
+    app.store.loadTrash = async () => {};
+    app.store.trashItems = [{ id: 't1' }];
+    await app.bindings.emptyTrash();
+    assert.equal(app.store.undoOffer, null);
+});
+
 test('a copy on a storage without recycle bin offers no undo', async () => {
     const app = loadApp();
     withServer(app, [], []);

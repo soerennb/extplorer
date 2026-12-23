@@ -3,6 +3,8 @@ function useTransferAccess(isAdmin) {
     const { computed, ref } = Vue;
     const transferCapability = ref(null);
     const transferAvailable = computed(() => transferCapability.value?.available === true);
+    /** Without email nothing new can be sent, but what was sent can still be ended. */
+    const transferHistoryOnly = computed(() => transferCapability.value?.available === false && transferCapability.value.has_history === true);
     const transferSettingsUrl = computed(() => {
         if (transferCapability.value?.settings_url) return transferCapability.value.settings_url;
         return isAdmin.value ? `${window.routeBaseUrl || window.baseUrl}admin#settings/email` : '';
@@ -42,5 +44,5 @@ function useTransferAccess(isAdmin) {
         const available = await loadTransferCapability();
         return available || redirectToTransferSettings();
     };
-    return { transferAvailable, loadTransferCapability, ensureTransferAvailable };
+    return { transferAvailable, transferHistoryOnly, loadTransferCapability, ensureTransferAvailable };
 }

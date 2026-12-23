@@ -91,7 +91,6 @@
     "share_stop_confirm_title": "Freigabe beenden?",
     "share_stop_confirm_text": "Alle mit dem Link zu „{target}“ verlieren sofort den Zugriff.",
     "share_stopped": "Freigabe beendet.",
-    "share_stopped_password_recreate": "Passwortgeschützte Freigabe beendet. Erstellen Sie einen neuen Link, um ein neues Passwort zu setzen.",
     "shared_links": "Freigabelinks",
     "shared_links_desc": "Verwalten Sie die Links, die Sie erstellt haben. Ändern Sie Einstellungen, ohne den Link zu wechseln.",
     "shared_links_empty": "Keine aktiven Freigabelinks",
@@ -184,5 +183,7 @@
     "share_used_up": "Alle Downloads sind aufgebraucht. Niemand kann den Link öffnen, bis Sie die Anzahl erhöhen.",
     "shared_link_used_up_desc": "Dieser Link hat die erlaubte Anzahl an Downloads erreicht. Bitten Sie den Absender um einen neuen Link.",
     "share_uploads": "Erhaltene Dateien",
-    "share_password_confirm": "Passwort bestätigen"
+    "share_password_confirm": "Passwort bestätigen",
+    "shared_downloads_left_one": "Noch 1 Download möglich",
+    "shared_downloads_left": "Noch {count} Downloads möglich"
 }

@@ -63,5 +63,8 @@
     "transfer_deleted": "Odstránené z histórie.",
     "transfer_uploading": "Nahráva sa: {progress} %",
     "transfer_blocked_files": "Odstráňte súbory označené ako blokované. Nič sa neodoslalo.",
-    "transfer_upload_incomplete": "Niektoré súbory sa nenahrali, preto sa nič neodoslalo. Skúste to znova alebo tieto súbory odstráňte."
+    "transfer_upload_incomplete": "Niektoré súbory sa nenahrali, preto sa nič neodoslalo. Skúste to znova alebo tieto súbory odstráňte.",
+    "transfer_sent_files": "Odoslané súbory",
+    "transfer_off_hint": "Momentálne sa nedajú odosielať nové súbory.",
+    "transfer_open_settings": "Otvoriť nastavenia e-mailu"
 }
