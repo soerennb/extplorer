@@ -605,6 +605,11 @@
     "archive_contents_summary": "Files: {files} · {size} when extracted",
     "archive_contents_more": "… and {count} more",
     "archive_contents_empty": "This archive is empty.",
+    "editor_encoding": "Character encoding, kept when saving",
+    "editor_encoding_title": "Save as UTF-8?",
+    "editor_encoding_text": "The text contains characters that {encoding} does not have. UTF-8 has all characters, but very old programs may show accented letters wrongly.",
+    "editor_encoding_save": "Save as UTF-8",
+    "editor_binary": "This file contains no readable text. You see its bytes, at most the first 64 KB. It cannot be edited here.",
     "upload": "Upload",
     "uploaded": "Uploaded.",
     "upload_files": "Upload Files",
@@ -1699,5 +1704,6 @@
     "error_filename_reserved": "Windows reserves this name for devices such as printers. Choose another one.",
     "error_share_target_missing": "This file or folder no longer exists, so it cannot be shared. Reload the folder.",
     "error_filename_program": "This server blocks program files such as PHP or shell scripts. An administrator can allow them under Settings → Security.",
-    "error_program_files_admin": "Only administrators with all permissions can change this."
+    "error_program_files_admin": "Only administrators with all permissions can change this.",
+    "error_encoding_lacks_character": "The text contains characters that the encoding of this file does not have."
 }

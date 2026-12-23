@@ -143,6 +143,10 @@ final class ApiFileController extends ApiBaseController
                     fclose($stream);
                 }
             }
+            // Only for clients that send the encoding back when they save
+            if ($this->request->getGet('encoding') === 'auto') {
+                return $this->respond(\App\Services\TextEncoding::decode($content) + ['revision' => self::revision($content)]);
+            }
             return $this->respondText($content);
         } catch (\Throwable $e) {
             return $this->failWith($e);
@@ -172,7 +176,7 @@ final class ApiFileController extends ApiBaseController
     /** Binary data cannot round-trip through JSON or the text editor. */
     private function respondText(string $content)
     {
-        if (str_contains($content, "\0") || !mb_check_encoding($content, 'UTF-8')) {
+        if (!\App\Services\TextEncoding::isPlainText($content)) {
             return $this->fail(lang('Files.not_a_text_file'), 415, 'not_a_text_file');
         }
         return $this->respond(['content' => $content, 'revision' => self::revision($content)]);
@@ -182,14 +186,17 @@ final class ApiFileController extends ApiBaseController
     {
         if (!can('write')) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['path', 'content', 'revision'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['path', 'content', 'revision', 'encoding'])) !== null) return $invalid;
         $path = $json->path ?? null;
         $content = $json->content ?? null;
+        $encoding = $json->encoding ?? 'UTF-8';
 
         if (!$path) return $this->fail('Path required');
 
         try {
-            $content = (string)($content ?? '');
+            if (!in_array($encoding, \App\Services\TextEncoding::EDITABLE, true)) return $this->fail('Invalid value for: encoding', 422);
+            $content = \App\Services\TextEncoding::encode((string)($content ?? ''), $encoding);
+            if ($content === null) return $this->fail('The encoding of the file lacks a character of the text.', 422, 'encoding_lacks_character');
             $this->assertWritableTargetName((string)$path);
             AccountFilePolicy::forCurrentSession()->assertFile((string)$path);
             if (strlen($content) > (new ResourcePolicy())->maxContentBytes()) {

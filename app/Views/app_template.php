@@ -934,6 +934,7 @@
                             </div>
                         </div>
                     </div>
+                    <div v-if="editorTools.encoding === 'binary'" class="alert alert-info rounded-0 border-0 small py-2 px-3 mb-0" role="status" data-testid="editor-binary">{{ t('editor_binary') }}</div>
                     <div class="modal-body p-0 overflow-hidden position-relative">
                         <div v-if="editorLoading" class="d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3" role="status">
                             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
@@ -944,6 +945,7 @@
                     </div>
                     <div class="modal-footer py-2">
                         <span v-if="!editorReadOnly" id="editorKeyboardHint" class="small text-muted me-auto editor-hint">{{ t('editor_keyboard_hint', { modifier: shortcutModifier }) }}</span>
+                        <span v-if="!['UTF-8', 'binary'].includes(editorTools.encoding)" class="small text-muted" :title="t('editor_encoding')" data-testid="editor-encoding">{{ editorTools.encoding }}</span>
                         <span v-if="editorTools.selected" class="small text-muted tabular-nums">{{ t('editor_selected', { count: editorTools.selected }) }}</span>
                         <button type="button" class="btn btn-sm btn-link text-reset text-decoration-none tabular-nums" @click="editorTools.askLine()" :disabled="editorLoading" :title="t('editor_goto') + ' (' + shortcutModifier + '+L)'" data-testid="editor-position">{{ t('editor_position', { line: editorTools.line, column: editorTools.column }) }}</button>
                         <button v-if="!editorReadOnly" type="button" class="btn btn-primary btn-sm" :disabled="editorLoading || !editorDirty" @click="saveFile">{{ t('save') }}</button>

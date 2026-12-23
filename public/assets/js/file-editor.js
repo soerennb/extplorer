@@ -54,7 +54,7 @@ function useFileEditor(reload) {
     const editorTools = reactive({
         view: { size: FONT_SIZES.usual, numbers: true, invisibles: false, guide: false, ...savedView() },
         sizes: FONT_SIZES, languages: FileTypes.EDITOR_LANGUAGES,
-        language: 'text', indent: '4', line: 1, column: 1, selected: 0, canUndo: false, canRedo: false,
+        language: 'text', indent: '4', encoding: 'UTF-8', line: 1, column: 1, selected: 0, canUndo: false, canRedo: false,
         applyView() {
             const { size, numbers, invisibles, guide } = editorTools.view;
             aceEditor.setOptions({ fontSize: size, showGutter: numbers, showInvisibles: invisibles, showPrintMargin: guide, printMarginColumn: 80 });
@@ -128,11 +128,13 @@ function useFileEditor(reload) {
             editorDirty.value = false;
             editorAllowClose = false;
             editorSaveStatus.value = '';
-            const [res] = await Promise.all([Api.get('content', { path: file.path }), LazyAssets.ace()]);
+            const [res] = await Promise.all([Api.get('content', { path: file.path, encoding: 'auto' }), LazyAssets.ace()]);
             store.addToRecent(file);
             editorFile.value = file;
             editorRevision = res.revision;
-            editorReadOnly.value = !FileTypes.isEditable(file);
+            editorTools.encoding = res.encoding;
+            // The table of bytes is no text that could be saved.
+            editorReadOnly.value = res.encoding === 'binary' || !FileTypes.isEditable(file);
             editorModal.show();
             const setContent = () => {
                 if (!aceEditor) return;
@@ -144,7 +146,7 @@ function useFileEditor(reload) {
                 aceEditor.session.getUndoManager().reset();
                 followHistory();
                 followCursor();
-                editorTools.setLanguage(FileTypes.editorMode(file));
+                editorTools.setLanguage(res.encoding === 'binary' ? 'text' : FileTypes.editorMode(file));
                 editorTools.setIndent(detectIndent(res.content, editorTools.language));
                 applyEditorWrap();
                 aceEditor.setReadOnly(editorReadOnly.value);
@@ -180,7 +182,7 @@ function useFileEditor(reload) {
         for (let number = 1; ; number++) {
             const name = `${stem} (${number})${extension || ''}`;
             try {
-                const result = await Api.post('save', { path: folder + name, content, revision: '' });
+                const result = await Api.post('save', { path: folder + name, content, encoding: editorTools.encoding, revision: '' });
                 return { file: { ...file, name, path: folder + name }, result };
             } catch (e) { if (e.code !== 'content_changed' || number >= 99) throw e; }
         }
@@ -203,13 +205,23 @@ function useFileEditor(reload) {
         return answer.isConfirmed ? 'copy' : (answer.isDenied ? 'overwrite' : null);
     };
     const storeContent = async (file, content) => {
+        const encoding = editorTools.encoding;
         try {
-            return { file, result: await Api.post('save', { path: file.path, content, revision: editorRevision }) };
+            return { file, result: await Api.post('save', { path: file.path, content, encoding, revision: editorRevision }) };
         } catch (e) {
+            if (e.code === 'encoding_lacks_character') {
+                const { isConfirmed } = await Swal.fire({
+                    icon: 'question', title: i18n.t('editor_encoding_title'), text: i18n.t('editor_encoding_text', { encoding }),
+                    showCancelButton: true, confirmButtonText: i18n.t('editor_encoding_save'), cancelButtonText: i18n.t('editor_keep_editing')
+                });
+                if (!isConfirmed) return null;
+                editorTools.encoding = 'UTF-8';
+                return storeContent(file, content);
+            }
             if (e.code !== 'content_changed') throw e;
             const choice = await askAboutChangedFile(file);
             if (choice === 'copy') return saveCopy(file, content);
-            return choice && { file, result: await Api.post('save', { path: file.path, content }) };
+            return choice && { file, result: await Api.post('save', { path: file.path, content, encoding }) };
         }
     };
     const saveFile = async () => {

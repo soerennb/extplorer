@@ -321,5 +321,10 @@
     "archive_contents_loading": "Lecture du contenu…",
     "archive_contents_summary": "Fichiers : {files} · {size} après extraction",
     "archive_contents_more": "… et {count} de plus",
-    "archive_contents_empty": "Cette archive est vide."
+    "archive_contents_empty": "Cette archive est vide.",
+    "editor_encoding": "Encodage des caractères, conservé à l’enregistrement",
+    "editor_encoding_title": "Enregistrer en UTF-8 ?",
+    "editor_encoding_text": "Le texte contient des caractères absents de {encoding}. UTF-8 les connaît tous, mais de très anciens programmes peuvent mal afficher les accents.",
+    "editor_encoding_save": "Enregistrer en UTF-8",
+    "editor_binary": "Ce fichier ne contient pas de texte lisible. Vous voyez ses octets, au plus les 64 premiers Ko. Il ne peut pas être modifié ici."
 }

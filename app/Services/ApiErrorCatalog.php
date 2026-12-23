@@ -43,6 +43,7 @@ final class ApiErrorCatalog
         'reset_2fa_own_account' => 'error_reset_2fa_own_account',
         'storage_root_locked' => 'error_storage_root_locked',
         'not_a_text_file' => 'error_not_a_text_file',
+        'encoding_lacks_character' => 'error_encoding_lacks_character',
         StorageFullDetector::CODE => 'error_storage_full',
         'external_account_managed' => 'external_auth_managed',
     ];

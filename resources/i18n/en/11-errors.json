@@ -103,5 +103,6 @@
     "error_filename_reserved": "Windows reserves this name for devices such as printers. Choose another one.",
     "error_share_target_missing": "This file or folder no longer exists, so it cannot be shared. Reload the folder.",
     "error_filename_program": "This server blocks program files such as PHP or shell scripts. An administrator can allow them under Settings → Security.",
-    "error_program_files_admin": "Only administrators with all permissions can change this."
+    "error_program_files_admin": "Only administrators with all permissions can change this.",
+    "error_encoding_lacks_character": "The text contains characters that the encoding of this file does not have."
 }

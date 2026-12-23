@@ -321,5 +321,10 @@
     "archive_contents_loading": "Načítava sa obsah…",
     "archive_contents_summary": "Súbory: {files} · po rozbalení {size}",
     "archive_contents_more": "… a ďalšie: {count}",
-    "archive_contents_empty": "Tento archív je prázdny."
+    "archive_contents_empty": "Tento archív je prázdny.",
+    "editor_encoding": "Kódovanie znakov, pri uložení sa zachová",
+    "editor_encoding_title": "Uložiť ako UTF-8?",
+    "editor_encoding_text": "Text obsahuje znaky, ktoré {encoding} nemá. UTF-8 pozná všetky znaky, veľmi staré programy však môžu diakritiku zobraziť nesprávne.",
+    "editor_encoding_save": "Uložiť ako UTF-8",
+    "editor_binary": "Tento súbor neobsahuje čitateľný text. Vidíte jeho bajty, najviac prvých 64 KB. Tu ho nemožno upraviť."
 }
