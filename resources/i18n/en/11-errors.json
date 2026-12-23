@@ -28,7 +28,7 @@
     "error_share_full": "This share cannot take any more files. Contact the person who sent you the link.",
     "error_share_uploads_disabled": "Uploads through links are switched off.",
     "error_share_upload_folder": "Only a folder can receive uploads.",
-    "error_share_upload_permission": "You need the upload permission to share a folder for uploads.",
+    "error_share_upload_permission": "You need the upload permission to create an upload link.",
     "error_share_scope": "Only files in Home and Shared can be shared by link.",
     "error_share_gone": "This share has expired or was removed.",
     "error_share_password_required": "Shared links need a password on this server.",
@@ -45,7 +45,7 @@
     "error_user_settings_invalid": "The role, groups or other values of this account are not valid. Reload the page and try again.",
     "error_delete_yourself": "You cannot delete your own account.",
     "error_last_admin": "This is the last active administrator. Appoint another one first.",
-    "error_role_name_invalid": "This name is not valid. Use only a–z, A–Z, 0–9, hyphens and underscores, no accents.",
+    "error_role_name_invalid": "This name is not valid. Use letters, digits, spaces, hyphens and underscores, and start with a letter or digit.",
     "error_role_missing": "This role no longer exists.",
     "error_group_missing": "This group no longer exists.",
     "error_role_unknown_permission": "The role contains a permission this version does not know.",
@@ -99,5 +99,7 @@
     "error_extension_invalid": "“{name}” is not a file extension. Write for example: jpg, png, pdf",
     "error_share_download_limit": "Enter a number of downloads between 1 and 9999.",
     "error_share_not_restorable": "This link can no longer be brought back. Create a new one.",
-    "error_recipient_refused": "Nothing was sent. The mail server did not accept these addresses: {addresses}. Check the spelling."
+    "error_recipient_refused": "Nothing was sent. The mail server did not accept these addresses: {addresses}. Check the spelling.",
+    "error_filename_reserved": "Windows reserves this name for devices such as printers. Choose another one.",
+    "error_share_target_missing": "This file or folder no longer exists, so it cannot be shared. Reload the folder."
 }

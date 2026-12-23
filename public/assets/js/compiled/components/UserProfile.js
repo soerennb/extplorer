@@ -686,7 +686,7 @@ return function render(_ctx, _cache) {
                         type: "text",
                         readonly: "",
                         class: "form-control-plaintext profile-readonly",
-                        value: details.role
+                        value: roleLabel(details.role)
                       }, null, 8 /* PROPS */, _hoisted_27)
                     ]),
                     _createElementVNode("label", _hoisted_28, _toDisplayString(t('home_dir') || 'Home Directory'), 1 /* TEXT */),
@@ -1303,7 +1303,7 @@ return function render(_ctx, _cache) {
                             type: "button",
                             class: "btn btn-outline-secondary btn-sm d-block mt-2",
                             onClick: copyWebDavSecret
-                          }, _toDisplayString(t('copy_code') || 'Copy'), 9 /* TEXT, PROPS */, _hoisted_165)
+                          }, _toDisplayString(t('copy_password')), 9 /* TEXT, PROPS */, _hoisted_165)
                         ]))
                       : _createCommentVNode("v-if", true),
                     _createElementVNode("div", _hoisted_166, [
@@ -1955,7 +1955,9 @@ return function render(_ctx, _cache) {
             });
         });
 
+        const roleLabel = (name) => ({ admin: t('role_name_admin'), user: t('role_name_user') }[name] || name);
         return {
+            roleLabel,
             activeTab,
             availableLocales,
             selectedLocale,

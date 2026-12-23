@@ -563,3 +563,22 @@ test('deep paths keep their start and end in the header', () => {
     store.cwd = 'Home/a/b/c/d/e';
     assert.deepEqual(Array.from(bindings.pathCrumbs.value, ({ name, path }) => name + ' ' + path), ['storage_home Home', '… Home/a/b/c', 'd Home/a/b/c/d', 'e Home/a/b/c/d/e']);
 });
+
+test('long names keep their end and the extension', () => {
+    const { bindings, store } = loadApp();
+    store.viewMode = 'grid';
+    assert.equal(bindings.nameParts(file('short.pdf')), null);
+    assert.deepEqual(Array.from(bindings.nameParts(file('Protokoll der Sitzung vom Vorstand 2026-11-03.pdf'))), ['Protokoll der …', '26-11-03.pdf']);
+    store.viewMode = 'list';
+    assert.equal(bindings.nameParts(file('Protokoll der Sitzung vom Vorstand 2026-11-03.pdf')).join(''), 'Protokoll der Sitzung vom Vorstand 2026-11-03.pdf');
+});
+
+test('nothing can be added to a folder that could not be opened', () => {
+    const { rules, store } = loadApp();
+    const state = { items: [], item: null, busy: false, trash: false, canUploadHere: true };
+    store.cwd = 'Home/a';
+    assert.equal(rules['new-folder'](state), true);
+    store.error = 'gone';
+    assert.equal(rules['new-folder'](state), false);
+    assert.equal(rules['new-file'](state), false);
+});

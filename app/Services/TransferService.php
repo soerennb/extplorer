@@ -99,7 +99,7 @@ final class TransferService
             // recipients already received, or report a misleading send failure.
             try { $this->staging->finish($owner, $request['session_id']); }
             catch (\Throwable $exception) { log_message('error', 'Unable to remove committed transfer staging: {message}', ['message' => $exception->getMessage()]); }
-            LogService::log('Transfer Sent', 'Hash: ' . $share['hash'] . ', Files: ' . count($files['files']), '', $owner);
+            LogService::log('Transfer Sent', ShareService::auditName($share), 'Files: ' . count($files['files']), $owner);
             return ['status' => 'success', 'link' => $link, 'email_failures' => $emailFailures,
                 'file_count' => count($files['files']), 'total_size' => $files['bytes'], 'recipients' => $request['recipients'], 'expires_at' => $request['expires_at']];
         });

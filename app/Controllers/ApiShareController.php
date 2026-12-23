@@ -53,13 +53,15 @@ final class ApiShareController extends ApiBaseController
             return $this->failWith($e);
         }
 
+        if (!file_exists($absolutePath)) return $this->failNotFound('The file or folder to share does not exist.');
+
         try {
             $policy = SharePolicy::current();
             if (!in_array($mode, $policy->modes(), true)) {
                 return $this->fail('Share mode is not allowed by policy.');
             }
 
-            if ($mode === 'upload' && !empty($absolutePath) && !is_dir($absolutePath)) {
+            if ($mode === 'upload' && !is_dir($absolutePath)) {
                 return $this->fail('Upload-mode shares must target a folder.');
             }
 

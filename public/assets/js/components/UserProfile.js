@@ -87,7 +87,7 @@ const UserProfile = {
                             <div class="col-sm-9"><input id="profile-username" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.display_name || details.username"></div>
 
                             <label class="col-sm-3 col-form-label fw-bold" for="profile-role">{{ t('role') || 'Role' }}</label>
-                            <div class="col-sm-9"><input id="profile-role" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.role"></div>
+                            <div class="col-sm-9"><input id="profile-role" type="text" readonly class="form-control-plaintext profile-readonly" :value="roleLabel(details.role)"></div>
 
                             <label class="col-sm-3 col-form-label fw-bold" for="profile-home-dir">{{ t('home_dir') || 'Home Directory' }}</label>
                             <div class="col-sm-9"><input id="profile-home-dir" type="text" readonly class="form-control-plaintext profile-readonly" :value="details.home_dir"></div>
@@ -431,7 +431,7 @@ const UserProfile = {
                         <div v-if="webDavSecret" id="profile-webdav-secret" class="alert alert-warning" role="alert" tabindex="-1">
                             <strong class="d-block mb-2">{{ t('webdav_secret_once') || 'Copy this password now. It will not be shown again.' }}</strong>
                             <code class="user-select-all text-break">{{ webDavSecret }}</code>
-                            <button type="button" class="btn btn-outline-secondary btn-sm d-block mt-2" @click="copyWebDavSecret">{{ t('copy_code') || 'Copy' }}</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm d-block mt-2" @click="copyWebDavSecret">{{ t('copy_password') }}</button>
                         </div>
                         <div class="input-group input-group-sm mb-3">
                             <label class="visually-hidden" for="profile-webdav-label">{{ t('webdav_device_label') || 'Device name' }}</label>
@@ -884,7 +884,9 @@ const UserProfile = {
             });
         });
 
+        const roleLabel = (name) => ({ admin: t('role_name_admin'), user: t('role_name_user') }[name] || name);
         return {
+            roleLabel,
             activeTab,
             availableLocales,
             selectedLocale,

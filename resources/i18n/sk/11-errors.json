@@ -28,7 +28,7 @@
     "error_share_full": "Toto zdieľanie už neprijíma ďalšie súbory. Obráťte sa na osobu, ktorá vám poslala odkaz.",
     "error_share_uploads_disabled": "Nahrávanie cez odkazy je vypnuté.",
     "error_share_upload_folder": "Nahrané súbory môže prijímať iba priečinok.",
-    "error_share_upload_permission": "Na zdieľanie priečinka na nahrávanie potrebujete oprávnenie nahrávať.",
+    "error_share_upload_permission": "Na vytvorenie odkazu na nahrávanie potrebujete oprávnenie nahrávať.",
     "error_share_scope": "Odkazom možno zdieľať iba súbory v priečinkoch „Moje súbory“ a „Spoločné súbory“.",
     "error_share_gone": "Toto zdieľanie vypršalo alebo bolo odstránené.",
     "error_share_password_required": "Zdieľané odkazy na tomto serveri vyžadujú heslo.",
@@ -45,7 +45,7 @@
     "error_user_settings_invalid": "Rola, skupiny alebo iné údaje tohto účtu nie sú platné. Načítajte stránku znova a skúste to ešte raz.",
     "error_delete_yourself": "Vlastný účet nemôžete odstrániť.",
     "error_last_admin": "Toto je posledný aktívny správca. Najprv určte ďalšieho.",
-    "error_role_name_invalid": "Tento názov nie je platný. Použite iba a–z, A–Z, 0–9, spojovníky a podčiarkovníky, bez diakritiky.",
+    "error_role_name_invalid": "Tento názov nie je platný. Použite písmená, číslice, medzery, spojovníky a podčiarkovníky a začnite písmenom alebo číslicou.",
     "error_role_missing": "Táto rola už neexistuje.",
     "error_group_missing": "Táto skupina už neexistuje.",
     "error_role_unknown_permission": "Rola obsahuje oprávnenie, ktoré táto verzia nepozná.",
@@ -99,5 +99,7 @@
     "error_extension_invalid": "„{name}“ nie je prípona súboru. Napíšte napríklad: jpg, png, pdf",
     "error_share_download_limit": "Zadajte počet stiahnutí od 1 do 9999.",
     "error_share_not_restorable": "Tento odkaz sa už nedá obnoviť. Vytvorte nový.",
-    "error_recipient_refused": "Nič sa neodoslalo. Poštový server neprijal tieto adresy: {addresses}. Skontrolujte pravopis."
+    "error_recipient_refused": "Nič sa neodoslalo. Poštový server neprijal tieto adresy: {addresses}. Skontrolujte pravopis.",
+    "error_filename_reserved": "Systém Windows si tento názov vyhradzuje pre zariadenia, napríklad tlačiarne. Zvoľte iný.",
+    "error_share_target_missing": "Tento súbor alebo priečinok už neexistuje, preto sa nedá zdieľať. Načítajte priečinok znova."
 }

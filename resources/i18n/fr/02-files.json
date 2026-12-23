@@ -69,9 +69,9 @@
     "webdav_macos_hint": "Finder : Aller → Se connecter au serveur → collez l’URL.",
     "webdav_linux_title": "Linux",
     "webdav_linux_hint": "Utilisez l’option Se connecter au serveur du gestionnaire de fichiers ou montez avec davfs2.",
-    "webdav_credentials_note": "Connectez-vous comme « {username} » avec un mot de passe d’application WebDAV créé dans Profil & Paramètres → Sécurité. Avec la 2FA, le mot de passe normal est refusé.",
+    "webdav_credentials_note": "Connectez-vous comme « {username} » avec un mot de passe WebDAV créé dans Profil & Paramètres → Sécurité. Avec la double authentification, le mot de passe normal est refusé.",
     "webdav_https_note": "Utilisez HTTPS en production. Certains systèmes refusent WebDAV en HTTP simple.",
-    "webdav_policy_note": "L’accès suit le réglage WebDAV de l’administrateur et vos permissions de fichiers.",
+    "webdav_policy_note": "WebDAV vous donne le même accès à vos fichiers qu’ici. Un administrateur peut le désactiver.",
     "recent_files": "Fichiers récents",
     "confirm_title": "Êtes-vous sûr ?",
     "confirm_text": "Cette action est irréversible.",
@@ -287,5 +287,13 @@
     "read_only_here": "Vous pouvez uniquement lire ici.",
     "conflict_merge": "Fusionner",
     "conflict_merge_hint": "Place le contenu dans le dossier existant. Pour les fichiers du même nom, la question vous sera de nouveau posée.",
-    "open_pdf": "Ouvrir le PDF"
+    "open_pdf": "Ouvrir le PDF",
+    "copy_password": "Copier le mot de passe",
+    "containing_folder": "Dossier : {path}",
+    "bookmark_this_folder": "Ajouter ce dossier aux signets",
+    "no_file_access": "Votre compte ne peut voir aucun fichier.",
+    "confirm_trash_shared_others": "Quelqu’un d’autre a partagé une partie de ces éléments par un lien. Ce lien ne fonctionnera plus.",
+    "extract_question": "Extraire cette archive dans un nouveau dossier ?",
+    "search_wildcard_hint": "* remplace n’importe quels caractères et ? un seul : *.pdf ou photo-??.jpg. Une telle recherche décrit le nom entier.",
+    "select_first_hint": "Sélectionnez un élément pour voir d’autres actions."
 }

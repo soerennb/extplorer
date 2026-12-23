@@ -649,6 +649,7 @@ const ShareModal = {
         const hasUnsavedInput = () => (currentShare.value
             ? Boolean(editForm.newPassword || editForm.newPasswordConfirm || editForm.removePassword)
                 || editForm.mode !== (currentShare.value.mode || 'read')
+                || (editForm.mode === 'read' && Number(editForm.maxDownloads || 0) !== Number(currentShare.value.max_downloads || 0))
                 // An expired link starts with a suggested period.
                 || (editForm.initialExpiryDays >= 0 && Number(editForm.expiryDays) !== Number(editForm.initialExpiryDays))
             : Boolean(form.password || form.passwordConfirm));

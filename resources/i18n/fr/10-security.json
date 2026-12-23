@@ -41,11 +41,11 @@
     "password_optional": "Mot de passe (facultatif)",
     "password_protected": "Protégé par mot de passe",
     "step_up_title": "Confirmez votre identité",
-    "step_up_description": "Cette modification concerne la sécurité. Saisissez votre mot de passe actuel et, si l’authentification à deux facteurs est activée, votre code. La confirmation reste valable 10 minutes.",
+    "step_up_description": "Pour protéger votre compte, saisissez votre mot de passe actuel et le code de votre application d’authentification. La confirmation reste valable 10 minutes.",
     "step_up_confirm": "Continuer",
     "step_up_password_required": "Le mot de passe actuel est requis.",
     "webdav_credentials": "Mots de passe d’application WebDAV",
-    "webdav_credentials_desc": "Utilisez un mot de passe distinct et révocable pour les clients WebDAV. Le secret ne s’affiche qu’une fois.",
+    "webdav_credentials_desc": "Les programmes qui se connectent par WebDAV reçoivent leur propre mot de passe, révocable à tout moment. Il ne s’affiche qu’une fois.",
     "webdav_secret_once": "Copiez ce mot de passe maintenant. Il ne sera plus affiché.",
     "webdav_label_placeholder": "Nom de l’appareil",
     "webdav_create": "Créer un mot de passe",
@@ -69,7 +69,7 @@
     "current_password_placeholder": "Saisissez le mot de passe actuel",
     "show_password": "Afficher le mot de passe",
     "hide_password": "Masquer le mot de passe",
-    "step_up_code_placeholder": "Code d’authentification (si activé)",
+    "step_up_code_placeholder": "Code de l’application d’authentification",
     "step_up_cancelled": "Authentification annulée. Aucune modification n’a été enregistrée.",
     "session_list_title": "Appareils connectés",
     "session_list_desc": "Déconnectez les appareils que vous n’utilisez plus. Si vous ne reconnaissez pas un appareil, changez aussi votre mot de passe.",
@@ -93,5 +93,5 @@
     "secret_close_confirm": "Enregistré, fermer",
     "recovery_codes_close_text": "Les codes ne seront plus affichés après la fermeture.",
     "open_authenticator": "Ouvrir dans l’application d’authentification",
-    "step_up_description_password": "Cette modification concerne la sécurité. Saisissez votre mot de passe actuel. La confirmation reste valable 10 minutes."
+    "step_up_description_password": "Pour protéger votre compte, saisissez votre mot de passe actuel. La confirmation reste valable 10 minutes."
 }

@@ -400,6 +400,23 @@ class ShareService
     }
 
     /**
+     * Files and folders on the server that others share by a working link. Says nothing about who or how.
+     *
+     * @return array<string, true> Absolute paths
+     */
+    public function pathsSharedByOthers(string $user): array
+    {
+        $paths = [];
+        foreach ($this->getShares() as $share) {
+            $owner = (string)($share['created_by'] ?? '');
+            if ($owner === $user || ($share['source'] ?? '') === 'transfer' || self::isExpired($share) || self::isUsedUp($share)) continue;
+            try { $paths[$this->resolveSharePaths($share)[1]] = true; }
+            catch (\Throwable) { continue; } // Visitors cannot open this one either.
+        }
+        return $paths;
+    }
+
+    /**
      * Projection for authenticated share-management clients.
      * Password hashes and transfer message/recipient metadata never leave the
      * server through this view.
@@ -460,8 +477,11 @@ class ShareService
             'preview' => empty($share['max_downloads']),
             'downloads_left' => empty($share['max_downloads']) || ($share['mode'] ?? 'read') !== 'read' ? null
                 : max(0, (int)$share['max_downloads'] - (int)($share['downloads'] ?? 0)),
-            'display_name' => basename((string)($share['path'] ?? '')),
+            // A whole storage and a transfer have no name of their own that visitors would recognize.
+            'display_name' => ($share['source'] ?? '') === 'transfer' || in_array($share['path'] ?? '', ['Home', 'Shared'], true) ? '' : basename((string)($share['path'] ?? '')),
         ] + (($share['source'] ?? '') === 'transfer' ? [
+            'file_count' => (int)($share['file_count'] ?? 0),
+            'total_size' => (int)($share['total_size'] ?? 0),
             // The recipients already know both from the email.
             'sender' => trim((string)($share['sender_name'] ?? '')) ?: (string)($share['sender_email'] ?? ''),
             'message' => (string)($share['message'] ?? ''),

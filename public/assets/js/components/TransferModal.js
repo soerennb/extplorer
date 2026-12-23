@@ -213,6 +213,7 @@ const TransferModal = {
                                 </div>
                                 <div class="d-flex flex-wrap gap-2">
                                     <button v-if="!item.is_expired" type="button" class="btn btn-sm btn-outline-primary" @click="copyLink(linkOf(item))">{{ t('transfer_copy_link') }}</button>
+                                    <button v-if="!item.is_expired && mayExtend(item)" type="button" class="btn btn-sm btn-outline-secondary" :aria-label="t('transfer_extend') + ': ' + (item.subject || t('transfer_no_subject'))" @click="extendTransfer(item)" data-testid="transfer-extend">{{ t('transfer_extend') }}</button>
                                     <button type="button" class="btn btn-sm btn-outline-danger" @click="endTransfer(item)">{{ t(item.is_expired ? 'transfer_delete' : 'transfer_end') }}</button>
                                 </div>
                             </li>
@@ -434,6 +435,26 @@ const TransferModal = {
             catch (error) { historyError.value = error.message; }
             finally { historyLoading.value = false; }
         };
+        // A transfer that already runs as long as allowed has nothing to gain.
+        const mayExtend = (item) => hasPermission('share') && Number(item.expires_in) < (capability.value.max_expiry_days - 1) * 86400;
+        const extendTransfer = async (item) => {
+            const choices = expiryChoices.value.filter((days) => days * 86400 > item.expires_in);
+            const { value } = await Swal.fire({
+                title: t('transfer_extend'),
+                input: 'select',
+                inputLabel: t('transfer_extend_from_today'),
+                inputOptions: Object.fromEntries(choices.map((days) => [days, t('transfer_days', { days })])),
+                showCancelButton: true,
+                confirmButtonText: t('transfer_extend'),
+                cancelButtonText: t('cancel')
+            });
+            if (!value) return;
+            try {
+                await Api.post(`transfer/${item.hash}/extend`, { days: Number(value) });
+                AppDialogs.showToast(t('transfer_extended'));
+                await showHistory();
+            } catch (error) { AppDialogs.showError(error); }
+        };
         const linkOf = (item) => Api.route('s/' + item.hash);
         const countdown = (seconds) => {
             const days = Math.ceil(seconds / 86400);
@@ -490,7 +511,7 @@ const TransferModal = {
             files, totalSize, totalProgress, limitText, fileDetail, addDropped, remove, cancel, retry, stop, skippedFolders,
             recipients, recipientInput, recipientError, addRecipients, handleRecipientKey, removeRecipient, expiryChoices,
             draft, expected, resumeDraft, reset, send, copyLink: AppDialogs.copyText,
-            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, open, openHistory, openWithFiles,
+            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, mayExtend, extendTransfer, open, openHistory, openWithFiles,
             mayConfigure: hasPermission('admin_settings'), settingsUrl: Api.route('admin') + '#settings/email'
         };
     }

@@ -4,7 +4,7 @@ const LOG_ACTIONS = [
     'Step-up authentication failed', 'Step-up authentication throttled', 'Change password', 'Enable 2FA', 'Disable 2FA', 'Reset 2FA', 'Upload',
     'Upload (Chunked)', 'Save File', 'Restore Version', 'Create Directory', 'Move', 'Copy', 'Move to Trash', 'Restore from Trash',
     'Permanent Delete', 'Empty Trash', 'Archive', 'Extract', 'Chmod', 'Chmod (Recursive)', 'Chown', 'Chown (Recursive)',
-    'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Add Mount',
+    'Create Share', 'Update Share', 'Delete Share', 'Share Auth Failed', 'Share Access Denied', 'Transfer Sent', 'Transfer Extended', 'Add Mount',
     'Update Mount', 'Remove Mount', 'Create WebDAV credential', 'Delete WebDAV credential', 'WebDAV Login', 'WebDAV Auth Failed',
     'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings',
     'Update Email', 'End Session', 'End Other Sessions', 'User Locked', 'Installation Claim', 'Installation Claim Failed', 'Remote Endpoint Denied', 'Share Auth Throttled',
@@ -28,6 +28,7 @@ const LOG_DETAILS = {
 const LOG_DETAIL_VALUES = [
     [/^To: (?<value>.+)$/, 'log_detail_to'], [/^Mode: (?<value>.+)$/, 'log_detail_mode'], [/^Version: (?<value>.+)$/, 'log_detail_version'],
     [/^Sources: (?<count>\d+)$/, 'log_detail_sources'], [/^Hash: (?<value>\w+), Files: (?<count>\d+)$/, 'log_detail_transfer'],
+    [/^Files: (?<count>\d+)$/, 'log_detail_files'],
     [/^Type: (?<value>.+)$/, 'log_detail_type'], [/^File: (?<value>.+)$/, 'log_detail_file'],
     [/^User: (?<user>.*), Group: (?<group>.*)$/, 'log_detail_owner_group']
 ];
@@ -496,8 +497,11 @@ return function render(_ctx, _cache) {
                     log.action ?? ''
                 ];
             });
-                const csvLines = [header.join(',')].concat(rows.map((row) => row.map(this.csvEscape).join(',')));
-                this.downloadBlob(csvLines.join('\n'), `audit-logs-${stamp}.csv`, 'text/csv;charset=utf-8;');
+                // Spreadsheets split by the character that is no decimal sign in their language.
+                const separator = (1.5).toLocaleString(i18n.locale).includes(',') ? ';' : ',';
+                const csvLines = [header, ...rows].map((row) => row.map(this.csvEscape).join(separator));
+                // The mark at the start tells Excel that letters with accents are UTF-8.
+                this.downloadBlob('\uFEFF' + csvLines.join('\r\n'), `audit-logs-${stamp}.csv`, 'text/csv;charset=utf-8;');
             } catch (e) {
                 this.error = e.message;
             } finally {
@@ -505,8 +509,9 @@ return function render(_ctx, _cache) {
             }
         },
         csvEscape(value) {
-            const str = String(value ?? '');
-            if (/[",\n]/.test(str)) {
+            // Names from outside must not run as a formula in a spreadsheet.
+            const str = String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&");
+            if (/[",;\r\n]/.test(str)) {
                 return `"${str.replace(/"/g, '""')}"`;
             }
             return str;

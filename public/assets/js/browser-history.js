@@ -29,10 +29,16 @@ function useBrowserHistory(layers = []) {
 
     /** Close what lies above the file list. True when something was open. */
     const closeOverlay = () => {
-        const modals = [...document.querySelectorAll('.modal.show')];
+        // A dialog counts from the moment it starts to open.
+        const modals = [...document.querySelectorAll('.modal')].filter((element) => bootstrap.Modal.getInstance(element)?._isShown);
         const drawer = document.querySelector('.offcanvas-lg.show, .offcanvas.show');
         if (Swal.isVisible() && !Swal.isLoading() && !Swal.getPopup()?.classList.contains('swal2-toast')) Swal.close();
-        else if (modals.length) bootstrap.Modal.getInstance(modals.at(-1))?.hide();
+        else if (modals.length) {
+            const modal = bootstrap.Modal.getInstance(modals.at(-1));
+            // Bootstrap ignores hide() until the dialog has finished opening.
+            if (modal._isTransitioning || !modals.at(-1).classList.contains('show')) modals.at(-1).addEventListener('shown.bs.modal', () => modal.hide(), { once: true });
+            else modal.hide();
+        }
         else if (drawer) bootstrap.Offcanvas.getInstance(drawer)?.hide();
         else {
             const layer = layers.find((entry) => entry.isOpen());

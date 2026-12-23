@@ -130,7 +130,10 @@ const AdminShared = {
             this.$nextTick(() => {
                 const form = this.$el.querySelector('.admin-form');
                 form?.scrollIntoView({ block: 'nearest' });
-                form?.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled])')?.focus();
+                // On a touch screen the keyboard would cover the form before anybody has read it.
+                const heading = window.matchMedia('(pointer: coarse)').matches ? form?.querySelector('h2, h3, .admin-form-title') : null;
+                if (heading) heading.tabIndex = -1;
+                (heading || form?.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled])'))?.focus();
             });
         },
         async closeForm() {

@@ -70,9 +70,9 @@
     "webdav_macos_hint": "Finder: Gehe zu → Mit Server verbinden → URL einfügen.",
     "webdav_linux_title": "Linux",
     "webdav_linux_hint": "Im Dateimanager „Mit Server verbinden“ nutzen oder mit davfs2 einbinden.",
-    "webdav_credentials_note": "Als „{username}“ mit einem WebDAV-App-Passwort aus Profil & Einstellungen → Sicherheit anmelden. Bei aktivierter 2FA wird das normale Kontopasswort abgelehnt.",
+    "webdav_credentials_note": "Melden Sie sich als „{username}“ mit einem WebDAV-Passwort aus Profil & Einstellungen → Sicherheit an. Bei eingeschalteter Zwei-Faktor-Anmeldung wird das normale Kontopasswort abgelehnt.",
     "webdav_https_note": "In Produktion HTTPS verwenden. Einige Betriebssysteme lehnen WebDAV über reines HTTP ab.",
-    "webdav_policy_note": "Der Zugriff folgt der WebDAV-Admin-Einstellung und Ihren Dateiberechtigungen.",
+    "webdav_policy_note": "Über WebDAV haben Sie dieselben Rechte an Ihren Dateien wie hier. Die Administration kann WebDAV ausschalten.",
     "recent_files": "Zuletzt geöffnete Dateien",
     "confirm_title": "Sind Sie sicher?",
     "confirm_text": "Dies kann nicht rückgängig gemacht werden.",
@@ -287,5 +287,13 @@
     "read_only_here": "Sie dürfen hier nur lesen.",
     "conflict_merge": "Zusammenführen",
     "conflict_merge_hint": "Legt den Inhalt in den vorhandenen Ordner. Bei gleichnamigen Dateien werden Sie erneut gefragt.",
-    "open_pdf": "PDF öffnen"
+    "open_pdf": "PDF öffnen",
+    "copy_password": "Passwort kopieren",
+    "containing_folder": "Ordner: {path}",
+    "bookmark_this_folder": "Diesen Ordner merken",
+    "no_file_access": "Ihr Konto darf keine Dateien sehen.",
+    "confirm_trash_shared_others": "Jemand anderes hat etwas davon per Link geteilt. Dieser Link funktioniert dann nicht mehr.",
+    "extract_question": "Dieses Archiv in einen neuen Ordner entpacken?",
+    "search_wildcard_hint": "* steht für beliebige Zeichen, ? für genau eines: *.pdf oder foto-??.jpg. So eine Suche beschreibt den ganzen Namen.",
+    "select_first_hint": "Wählen Sie ein Element aus, um weitere Aktionen zu sehen."
 }

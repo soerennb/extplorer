@@ -41,11 +41,11 @@
     "password_optional": "Passwort (optional)",
     "password_protected": "Passwortgeschützt",
     "step_up_title": "Identität bestätigen",
-    "step_up_description": "Diese Änderung betrifft die Sicherheit. Geben Sie Ihr aktuelles Passwort und bei aktivierter Zwei-Faktor-Anmeldung Ihren Authenticator-Code ein. Die Bestätigung gilt 10 Minuten.",
+    "step_up_description": "Geben Sie zum Schutz des Kontos Ihr aktuelles Passwort und den Code aus Ihrer Authenticator-App ein. Die Bestätigung gilt 10 Minuten.",
     "step_up_confirm": "Fortfahren",
     "step_up_password_required": "Das aktuelle Passwort ist erforderlich.",
     "webdav_credentials": "WebDAV-App-Passwörter",
-    "webdav_credentials_desc": "Verwenden Sie ein separates, widerrufbares Passwort für WebDAV-Clients. Das Geheimnis wird nur einmal angezeigt.",
+    "webdav_credentials_desc": "Programme, die sich über WebDAV verbinden, bekommen ein eigenes Passwort, das Sie jederzeit widerrufen können. Es wird nur einmal angezeigt.",
     "webdav_secret_once": "Kopieren Sie dieses Passwort jetzt. Es wird nicht erneut angezeigt.",
     "webdav_label_placeholder": "Gerätename",
     "webdav_create": "App-Passwort erstellen",
@@ -69,7 +69,7 @@
     "current_password_placeholder": "Aktuelles Passwort eingeben",
     "show_password": "Passwort anzeigen",
     "hide_password": "Passwort ausblenden",
-    "step_up_code_placeholder": "Authenticator-Code (falls aktiviert)",
+    "step_up_code_placeholder": "Code der Authenticator-App",
     "step_up_cancelled": "Authentifizierung abgebrochen. Es wurden keine Änderungen gespeichert.",
     "session_list_title": "Angemeldete Geräte",
     "session_list_desc": "Melden Sie Geräte ab, die Sie nicht mehr verwenden. Kennen Sie ein Gerät nicht, ändern Sie danach auch Ihr Passwort.",
@@ -93,5 +93,5 @@
     "secret_close_confirm": "Gesichert, schließen",
     "recovery_codes_close_text": "Nach dem Schließen werden die Codes nicht noch einmal angezeigt.",
     "open_authenticator": "In Authenticator-App öffnen",
-    "step_up_description_password": "Diese Änderung betrifft die Sicherheit. Geben Sie Ihr aktuelles Passwort ein. Die Bestätigung gilt 10 Minuten."
+    "step_up_description_password": "Geben Sie zum Schutz des Kontos Ihr aktuelles Passwort ein. Die Bestätigung gilt 10 Minuten."
 }

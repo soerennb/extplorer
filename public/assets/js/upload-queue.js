@@ -74,5 +74,11 @@ const useUploadQueue = () => {
     const completedCount = computed(() => files.value.filter(isFinished).length);
     const failedCount = computed(() => files.value.filter(isFailed).length);
 
-    return { files, uploading, isFinished, isFailed, add, remove, cancel, retry, stop, run, totalProgress, completedCount, failedCount };
+    const canceledCount = computed(() => files.value.filter((item) => item.status === 'canceled').length);
+    /** What became of the files, such as "3 uploaded, 1 failed" */
+    const summary = computed(() => [
+        [completedCount.value, 'upload_summary_done'], [failedCount.value - canceledCount.value, 'upload_summary_failed'], [canceledCount.value, 'upload_summary_canceled']
+    ].filter(([count]) => count > 0).map(([count, key]) => i18n.t(key, { count })).join(', '));
+
+    return { summary, canceledCount, files, uploading, isFinished, isFailed, add, remove, cancel, retry, stop, run, totalProgress, completedCount, failedCount };
 };

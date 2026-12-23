@@ -14,10 +14,15 @@
     <meta name="description" content="eXtplorer 3 shared files">
     <?php
         $translations = is_array($translations ?? null) ? $translations : [];
-        $sharedPageTitle = $translations['shared_page_title'] ?? 'Shared - eXtplorer';
-        $sharedName = trim((string)($share['subject'] ?? '')) ?: trim((string)($filename ?? $share['display_name'] ?? ''));
+        $shareSender = trim((string)($share['sender'] ?? ''));
+        $shareTitle = trim((string)($share['subject'] ?? '')) ?: trim((string)($filename ?? $share['display_name'] ?? ''));
+        if ($shareTitle === '') {
+            $shareTitle = $shareSender !== ''
+                ? str_replace('{name}', $shareSender, $translations['shared_files_from'] ?? 'Files from {name}')
+                : ($translations['shared_content'] ?? 'Shared Content');
+        }
     ?>
-    <title><?= esc($sharedName === '' ? $sharedPageTitle : $sharedName . ' - eXtplorer') ?></title>
+    <title><?= esc($shareTitle . ' - eXtplorer') ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
     <script src="<?= base_url('assets/js/theme-init.js?v=' . config('App')->version) ?>"></script>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
@@ -33,15 +38,6 @@
             return $fallback !== '' ? $fallback : $key;
         };
 
-        $shareTitle = $share['subject'] ?? '';
-        if (!is_string($shareTitle) || trim($shareTitle) === '') {
-            $shareTitle = $is_file
-                ? ($filename ?? ($share['display_name'] ?? $st('shared_item', 'Shared Item')))
-                : ($share['display_name'] ?? $st('shared_content', 'Shared Content'));
-        }
-        if (($share['source'] ?? '') === 'transfer' && trim((string)($share['subject'] ?? '')) === '') {
-            $shareTitle = $st('shared_file_transfer', 'File Transfer');
-        }
         $shareMode = $share['mode'] ?? 'read';
         $isUploadMode = $shareMode === 'upload';
         $uploadMaxFileMb = (int)($uploadMaxFileMb ?? 0);
@@ -53,7 +49,6 @@
         ];
         $shareModeLabel = $shareModeLabels[$shareMode] ?? ucfirst($shareMode);
         $shareExpiresAt = $share['expires_at'] ?? null;
-        $shareSender = trim((string)($share['sender'] ?? ''));
         $shareMessage = trim((string)($share['message'] ?? ''));
     ?>
     <style <?= csp_style_nonce() ?>>
@@ -109,8 +104,7 @@
         .file-meta { font-size: 0.8125rem; color: var(--bs-secondary-color); white-space: nowrap; }
         .shared-folder-icon { color: var(--ext-blue-500); }
         .file-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.5rem; }
-        .file-actions .btn { opacity: 0.85; min-width: 1.75rem; min-height: 1.75rem; display: inline-flex; align-items: center; justify-content: center; }
-        .file-actions .btn:hover { opacity: 1; }
+        .file-actions .btn { min-width: 1.75rem; min-height: 1.75rem; display: inline-flex; align-items: center; justify-content: center; }
         .preview-box { display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column; }
         .preview-icon { font-size: 5rem; color: var(--bs-border-color); }
         .max-h-80vh { max-height: calc(100vh - 8rem); }

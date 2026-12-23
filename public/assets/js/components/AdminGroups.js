@@ -193,7 +193,7 @@ const AdminGroups = {
                 this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
                 return;
             }
-            if (!this.editingGroup.isEdit && !/^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,63}$/.test(name)) {
+            if (!this.editingGroup.isEdit && !/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,63}$/u.test(name.normalize('NFC'))) {
                 this.formError = this.t('error_role_name_invalid');
                 this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
                 return;
@@ -244,7 +244,7 @@ const AdminGroups = {
                 );
                 if (!confirmed) return;
 
-                await Api.delete('groups/' + name);
+                await Api.delete('groups/' + encodeURIComponent(name));
                 await this.loadGroups();
                 this.toastSuccess(this.t('admin_groups_deleted', 'Group deleted.'));
                 this.restoreFocus();

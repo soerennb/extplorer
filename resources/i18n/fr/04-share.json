@@ -16,7 +16,7 @@
     "shared_enter_password": "Saisir le mot de passe",
     "shared_unlock": "Déverrouiller",
     "shared_invalid_password": "Mot de passe invalide",
-    "shared_upload_panel_title": "Partage en téléversement",
+    "shared_upload_panel_title": "Lien de téléversement",
     "shared_upload_panel_desc": "Vous pouvez téléverser des fichiers vers ce partage. Les fichiers déjà enregistrés ne sont pas affichés ; seuls vos téléversements depuis cette page sont listés.",
     "shared_upload_panel_note": "Vous pouvez glisser-déposer des fichiers ici.",
     "shared_dropzone_title": "Déposez des fichiers à téléverser",
@@ -58,7 +58,7 @@
     "share_mode_upload": "Téléversement seul (recevoir des fichiers)",
     "share_mode_write": "Écriture",
     "share_mode_upload_folders_only": "Le mode téléversement n’est disponible que pour les dossiers.",
-    "share_mode_upload_title": "Partage en téléversement uniquement",
+    "share_mode_upload_title": "Lien de téléversement",
     "share_mode_upload_desc": "Les destinataires peuvent téléverser des fichiers mais ne peuvent pas télécharger le contenu existant.",
     "share_mode_upload_max_file": "Taille max. par fichier : {size}",
     "share_mode_upload_no_max_file": "Aucune taille max de fichier configurée.",
@@ -176,7 +176,7 @@
     "mail_test_subject": "Message de test d’eXtplorer",
     "mail_test_text": "Si vous pouvez lire ce message, l’envoi d’e-mails fonctionne.",
     "shared_from": "De {name}",
-    "share_max_downloads": "Au plus … téléchargements (facultatif)",
+    "share_max_downloads": "Limite de téléchargements (facultatif)",
     "share_max_downloads_none": "Sans limite",
     "share_max_downloads_hint": "Chaque fichier et chaque ZIP compte pour un téléchargement. Avec une limite, il n’y a pas d’aperçu.",
     "share_downloads_of": "{count} sur {max}",
@@ -185,5 +185,9 @@
     "share_uploads": "Fichiers reçus",
     "share_password_confirm": "Confirmer le mot de passe",
     "shared_downloads_left_one": "Encore 1 téléchargement possible",
-    "shared_downloads_left": "Encore {count} téléchargements possibles"
+    "shared_downloads_left": "Encore {count} téléchargements possibles",
+    "shared_files_from": "Fichiers de {name}",
+    "shared_links_search": "Rechercher par nom ou dossier",
+    "shared_links_no_match": "Aucun lien ne correspond à votre recherche.",
+    "share_status_others": "Partagé par quelqu’un d’autre"
 }

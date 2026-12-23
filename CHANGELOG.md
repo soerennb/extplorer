@@ -62,12 +62,25 @@ All notable changes to eXtplorer 3 are documented here.
 - Folders of the same name can be merged when copying or moving. Files with the same name are asked about one by one, and the change can be undone.
 - Bookmarks are stored on the account and appear on every device. The list of a browser moves there once. `GET` and `PUT profile/bookmarks` read and change them.
 - The admin console lists the shared links of all accounts and can stop them. `GET share/all` returns them within the authority of the administrator.
+- Entries that somebody else shares by a link are marked, and deleting them says that the link stops working. `ls` returns `is_shared_by_others`.
+- Senders can keep sent files online for longer. `POST transfer/<hash>/extend` with `days` does the same and never shortens the time.
+- Dragging a frame with the mouse selects entries. Lists can be sorted by type, also with `sortBy=type` in `ls`.
+- Uploading says how many files went where and can be undone. The help has a search and covers versions, archives and folder colours.
+- Names of roles and groups may contain letters of all languages and spaces, and recipients may have addresses with international domains.
+- `share/create` answers `404` when the file or folder does not exist.
 - Undo brings a stopped link back with the same address, password and count. `POST share/restore` does the same for 15 minutes.
 - Administrators can end the lock after wrong passwords, and a new password ends it as well. Unlocking leaves open sessions alone.
 - Roles and groups beyond the own rights cannot be chosen in the user form.
 
 ### Fixed
 
+- Long names keep their end with the date and the extension. Messages about renaming, moving and copying name the entry, and undo returns the focus to it.
+- Phones: the toolbar and the selection bar have labels, the selection bar fits the screen again, and dialogs fit above the keyboard in landscape.
+- Opening an archive asks whether to extract it. Recently opened files are folded in the sidebar.
+- The CSV export of the audit log opens with correct letters and columns in spreadsheets, and names in it cannot run as formulas.
+- Accounts that may not see files are told so. Uploading and creating are off while a folder cannot be opened.
+- Back closes a dialog that is still opening, and the menu of an entry stays on the screen when the window changes.
+- High contrast mode outlines dialogs and their buttons. Line numbers of comparisons are readable, and the dark editor matches the application.
 - One address that the mail server refuses no longer turns off sending for everybody. If no address was accepted, the message names them.
 - Sent files stay reachable in the history while no email can be sent.
 - A failed undo no longer reports success, and the offer ends when the recycle bin no longer holds the entries.

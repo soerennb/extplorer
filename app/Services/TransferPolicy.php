@@ -46,11 +46,22 @@ final class TransferPolicy
         $result = [];
         foreach ($values as $value) {
             if (!is_scalar($value)) continue;
-            $email = strtolower(trim((string)$value));
+            $email = self::address((string)$value);
             if (filter_var($email, FILTER_VALIDATE_EMAIL)) $result[$email] = true;
             if (count($result) === self::MAX_RECIPIENTS) break;
         }
         return array_keys($result);
+    }
+
+    /** Mail servers know a domain such as müller.de only in its ASCII form. */
+    private static function address(string $value): string
+    {
+        $email = mb_strtolower(trim($value));
+        $at = strrpos($email, '@');
+        $domain = $at === false ? '' : substr($email, $at + 1);
+        if (preg_match('/[^\x00-\x7F]/', $domain) !== 1) return $email;
+        $ascii = idn_to_ascii($domain, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46);
+        return $ascii === false ? $email : substr($email, 0, $at + 1) . $ascii;
     }
 
     public function expiryDays(int $days): int
@@ -82,7 +93,7 @@ final class TransferPolicy
         foreach ($given as $value) {
             if ($this->recipients([$value]) === []) throw new RuntimeException('Invalid recipient address: ' . (is_scalar($value) ? mb_substr(trim((string)$value), 0, 200) : '?'));
         }
-        if (count(array_unique(array_map(static fn($value) => strtolower(trim((string)$value)), $given))) > self::MAX_RECIPIENTS) {
+        if (count(array_unique(array_map(static fn($value) => self::address((string)$value), $given))) > self::MAX_RECIPIENTS) {
             throw new RuntimeException('A transfer can have at most ' . self::MAX_RECIPIENTS . ' recipients.');
         }
         $recipients = $this->recipients($given);

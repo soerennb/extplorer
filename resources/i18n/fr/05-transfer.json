@@ -66,5 +66,8 @@
     "transfer_upload_incomplete": "Certains fichiers n’ont pas été téléversés ; rien n’a donc été envoyé. Réessayez ou retirez ces fichiers.",
     "transfer_sent_files": "Fichiers envoyés",
     "transfer_off_hint": "Aucun nouveau fichier ne peut être envoyé pour le moment.",
-    "transfer_open_settings": "Ouvrir les paramètres d’e-mail"
+    "transfer_open_settings": "Ouvrir les paramètres d’e-mail",
+    "transfer_extend": "Prolonger",
+    "transfer_extend_from_today": "Valable à partir d’aujourd’hui pendant",
+    "transfer_extended": "Les fichiers restent disponibles plus longtemps."
 }

@@ -164,7 +164,10 @@ class ShareServiceTest extends CIUnitTestCase
         $publicView = $service->publicView($share);
         $this->assertArrayNotHasKey('path', $publicView);
         $this->assertArrayNotHasKey('password_hash', $publicView);
-        $this->assertSame('internal', $publicView['display_name']);
+        // The folder of a transfer is named by a random hash, which tells visitors nothing.
+        $this->assertSame('', $publicView['display_name']);
+        $this->assertSame([1, 42], [$publicView['file_count'], $publicView['total_size']]);
+        $this->assertSame('a', $service->publicView(['path' => 'Home/a'])['display_name']);
         $this->assertSame('Home/a', ShareService::auditName(['hash' => 'abc', 'path' => 'Home/a']));
         $this->assertSame('Plans', ShareService::auditName(['hash' => 'abc', 'path' => '.transfers/abc', 'source' => 'transfer', 'subject' => 'Plans']));
         $this->assertSame('abc', ShareService::auditName(['hash' => 'abc', 'path' => '.transfers/abc', 'source' => 'transfer']));

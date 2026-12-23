@@ -66,5 +66,8 @@
     "transfer_upload_incomplete": "Niektoré súbory sa nenahrali, preto sa nič neodoslalo. Skúste to znova alebo tieto súbory odstráňte.",
     "transfer_sent_files": "Odoslané súbory",
     "transfer_off_hint": "Momentálne sa nedajú odosielať nové súbory.",
-    "transfer_open_settings": "Otvoriť nastavenia e-mailu"
+    "transfer_open_settings": "Otvoriť nastavenia e-mailu",
+    "transfer_extend": "Predĺžiť",
+    "transfer_extend_from_today": "Platí odo dneška počas",
+    "transfer_extended": "Súbory zostanú dostupné dlhšie."
 }

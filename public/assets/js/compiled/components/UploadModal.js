@@ -24,63 +24,57 @@ const _hoisted_7 = {
   ref: "body"
 }
 const _hoisted_8 = {
-  key: 0,
-  class: "alert alert-danger small",
-  role: "alert",
-  "data-testid": "upload-summary"
-}
-const _hoisted_9 = {
   key: 1,
   class: "alert alert-info small d-flex align-items-center"
 }
-const _hoisted_10 = { class: "d-flex flex-wrap gap-2 small text-muted mb-3" }
-const _hoisted_11 = { class: "ms-md-auto" }
-const _hoisted_12 = {
+const _hoisted_9 = { class: "d-flex flex-wrap gap-2 small text-muted mb-3" }
+const _hoisted_10 = { class: "ms-md-auto" }
+const _hoisted_11 = {
   key: 2,
   class: "row g-3 mb-3"
 }
-const _hoisted_13 = { class: "col-md-7" }
-const _hoisted_14 = {
+const _hoisted_12 = { class: "col-md-7" }
+const _hoisted_13 = {
   class: "form-label small fw-bold",
   for: "uploadConflictSelect"
 }
-const _hoisted_15 = ["onUpdate:modelValue", "disabled"]
-const _hoisted_16 = { value: "ask" }
-const _hoisted_17 = { value: "replace" }
-const _hoisted_18 = { value: "skip" }
-const _hoisted_19 = { value: "keep_both" }
-const _hoisted_20 = {
+const _hoisted_14 = ["onUpdate:modelValue", "disabled"]
+const _hoisted_15 = { value: "ask" }
+const _hoisted_16 = { value: "replace" }
+const _hoisted_17 = { value: "skip" }
+const _hoisted_18 = { value: "keep_both" }
+const _hoisted_19 = {
   key: 0,
   class: "col-md-5"
 }
-const _hoisted_21 = { class: "small fw-bold mb-2" }
-const _hoisted_22 = ["aria-valuenow", "aria-label"]
-const _hoisted_23 = { class: "small text-muted mt-1" }
-const _hoisted_24 = {
+const _hoisted_20 = { class: "small fw-bold mb-2" }
+const _hoisted_21 = ["aria-valuenow", "aria-label"]
+const _hoisted_22 = { class: "small text-muted mt-1" }
+const _hoisted_23 = {
   key: 3,
   class: "text-center small text-muted my-2"
 }
-const _hoisted_25 = {
+const _hoisted_24 = {
   key: 4,
   class: "alert alert-warning small d-flex align-items-center"
 }
-const _hoisted_26 = {
+const _hoisted_25 = {
   key: 5,
   class: "text-center text-muted py-4 border rounded bg-light-subtle"
 }
-const _hoisted_27 = { class: "modal-footer" }
-const _hoisted_28 = ["onClick", "disabled"]
-const _hoisted_29 = {
+const _hoisted_26 = { class: "modal-footer" }
+const _hoisted_27 = ["onClick", "disabled"]
+const _hoisted_28 = {
   type: "button",
   class: "btn btn-secondary",
   "data-bs-dismiss": "modal",
   "data-testid": "upload-close"
 }
-const _hoisted_30 = ["onClick"]
+const _hoisted_29 = ["onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, createTextVNode: _createTextVNode, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, resolveComponent: _resolveComponent, createVNode: _createVNode, vModelSelect: _vModelSelect, withDirectives: _withDirectives, normalizeClass: _normalizeClass, createBlock: _createBlock } = _Vue
+    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, createTextVNode: _createTextVNode, normalizeClass: _normalizeClass, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, resolveComponent: _resolveComponent, createVNode: _createVNode, vModelSelect: _vModelSelect, withDirectives: _withDirectives, createBlock: _createBlock } = _Vue
 
     const _component_upload_dropzone = _resolveComponent("upload-dropzone")
     const _component_upload_file_list = _resolveComponent("upload-file-list")
@@ -102,7 +96,12 @@ return function render(_ctx, _cache) {
           ]),
           _createElementVNode("div", _hoisted_7, [
             (hasRun && !uploading && failedCount > 0)
-              ? (_openBlock(), _createElementBlock("div", _hoisted_8, _toDisplayString(t('upload_summary', '{done} uploaded, {failed} failed', { done: completedCount, failed: failedCount })), 1 /* TEXT */))
+              ? (_openBlock(), _createElementBlock("div", {
+                  key: 0,
+                  class: _normalizeClass(["alert small", failedCount > canceledCount ? 'alert-danger' : 'alert-info']),
+                  role: "alert",
+                  "data-testid": "upload-summary"
+                }, _toDisplayString(summary), 3 /* TEXT, CLASS */))
               : _createCommentVNode("v-if", true),
             _createVNode(_component_upload_dropzone, {
               "input-id": "upload",
@@ -110,7 +109,7 @@ return function render(_ctx, _cache) {
               onAdd: addAndStart
             }, null, 8 /* PROPS */, ["disabled", "onAdd"]),
             (!canUploadHere)
-              ? (_openBlock(), _createElementBlock("div", _hoisted_9, [
+              ? (_openBlock(), _createElementBlock("div", _hoisted_8, [
                   _cache[1] || (_cache[1] = _createElementVNode("i", {
                     class: "ri-folder-open-line fs-5 me-2",
                     "aria-hidden": "true"
@@ -118,7 +117,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("div", null, _toDisplayString(t('upload_select_target_folder', 'Open a writable folder before uploading files.')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
-            _createElementVNode("div", _hoisted_10, [
+            _createElementVNode("div", _hoisted_9, [
               _createElementVNode("span", null, [
                 _cache[2] || (_cache[2] = _createElementVNode("i", {
                   class: "ri-folder-line me-1",
@@ -126,7 +125,7 @@ return function render(_ctx, _cache) {
                 }, null, -1 /* CACHED */)),
                 _createTextVNode(_toDisplayString(t('upload_target_folder', 'Uploading to: {path}', { path: displayPath(store.cwd) })), 1 /* TEXT */)
               ]),
-              _createElementVNode("span", _hoisted_11, [
+              _createElementVNode("span", _hoisted_10, [
                 _cache[3] || (_cache[3] = _createElementVNode("i", {
                   class: "ri-database-2-line me-1",
                   "aria-hidden": "true"
@@ -135,26 +134,26 @@ return function render(_ctx, _cache) {
               ])
             ]),
             canUploadHere
-              ? (_openBlock(), _createElementBlock("div", _hoisted_12, [
-                  _createElementVNode("div", _hoisted_13, [
-                    _createElementVNode("label", _hoisted_14, _toDisplayString(t('upload_conflict_label', 'If a file already exists')), 1 /* TEXT */),
+              ? (_openBlock(), _createElementBlock("div", _hoisted_11, [
+                  _createElementVNode("div", _hoisted_12, [
+                    _createElementVNode("label", _hoisted_13, _toDisplayString(t('upload_conflict_label', 'If a file already exists')), 1 /* TEXT */),
                     _withDirectives(_createElementVNode("select", {
                       id: "uploadConflictSelect",
                       class: "form-select form-select-sm",
                       "onUpdate:modelValue": $event => ((conflictMode) = $event),
                       disabled: uploading
                     }, [
-                      _createElementVNode("option", _hoisted_16, _toDisplayString(t('upload_conflict_ask', 'Ask each time')), 1 /* TEXT */),
-                      _createElementVNode("option", _hoisted_17, _toDisplayString(t('upload_conflict_replace', 'Replace existing file')), 1 /* TEXT */),
-                      _createElementVNode("option", _hoisted_18, _toDisplayString(t('upload_conflict_skip', 'Skip the new file')), 1 /* TEXT */),
-                      _createElementVNode("option", _hoisted_19, _toDisplayString(t('upload_conflict_keep_both', 'Keep both files')), 1 /* TEXT */)
-                    ], 8 /* PROPS */, _hoisted_15), [
+                      _createElementVNode("option", _hoisted_15, _toDisplayString(t('upload_conflict_ask', 'Ask each time')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_16, _toDisplayString(t('upload_conflict_replace', 'Replace existing file')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_17, _toDisplayString(t('upload_conflict_skip', 'Skip the new file')), 1 /* TEXT */),
+                      _createElementVNode("option", _hoisted_18, _toDisplayString(t('upload_conflict_keep_both', 'Keep both files')), 1 /* TEXT */)
+                    ], 8 /* PROPS */, _hoisted_14), [
                       [_vModelSelect, conflictMode]
                     ])
                   ]),
                   (files.length)
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_20, [
-                        _createElementVNode("div", _hoisted_21, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_19, [
+                        _createElementVNode("div", _hoisted_20, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
                         _createElementVNode("div", {
                           class: "progress progress-compact",
                           role: "progressbar",
@@ -166,20 +165,20 @@ return function render(_ctx, _cache) {
                           _createElementVNode("div", {
                             class: _normalizeClass(["progress-bar", progressClass(totalProgress)])
                           }, null, 2 /* CLASS */)
-                        ], 8 /* PROPS */, _hoisted_22),
-                        _createElementVNode("div", _hoisted_23, _toDisplayString(completedCount) + " / " + _toDisplayString(files.length - failedCount) + " " + _toDisplayString(t('upload_files_queued', 'files')) + " · " + _toDisplayString(totalProgress) + "%", 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_21),
+                        _createElementVNode("div", _hoisted_22, _toDisplayString(completedCount) + " / " + _toDisplayString(files.length - failedCount) + " " + _toDisplayString(t('upload_files_queued', 'files')) + " · " + _toDisplayString(totalProgress) + "%", 1 /* TEXT */)
                       ]))
                     : _createCommentVNode("v-if", true)
                 ]))
               : _createCommentVNode("v-if", true),
             configLoading
-              ? (_openBlock(), _createElementBlock("div", _hoisted_24, [
+              ? (_openBlock(), _createElementBlock("div", _hoisted_23, [
                   _cache[4] || (_cache[4] = _createElementVNode("div", { class: "spinner-border spinner-border-sm me-1" }, null, -1 /* CACHED */)),
                   _createTextVNode(" " + _toDisplayString(t('upload_checking_permissions', 'Checking permissions...')), 1 /* TEXT */)
                 ]))
               : _createCommentVNode("v-if", true),
             (canUploadHere && hasBlockedFiles && !hasRun)
-              ? (_openBlock(), _createElementBlock("div", _hoisted_25, [
+              ? (_openBlock(), _createElementBlock("div", _hoisted_24, [
                   _cache[5] || (_cache[5] = _createElementVNode("i", {
                     class: "ri-alert-line fs-5 me-2",
                     "aria-hidden": "true"
@@ -188,7 +187,7 @@ return function render(_ctx, _cache) {
                 ]))
               : _createCommentVNode("v-if", true),
             (files.length === 0 && canUploadHere)
-              ? (_openBlock(), _createElementBlock("div", _hoisted_26, [
+              ? (_openBlock(), _createElementBlock("div", _hoisted_25, [
                   _cache[6] || (_cache[6] = _createElementVNode("i", {
                     class: "ri-inbox-line fs-2 d-block mb-2",
                     "aria-hidden": "true"
@@ -207,14 +206,14 @@ return function render(_ctx, _cache) {
                   }, null, 8 /* PROPS */, ["files", "uploading", "detail", "onCancel", "onRetry", "onRemove"]))
                 : _createCommentVNode("v-if", true)
           ], 512 /* NEED_PATCH */),
-          _createElementVNode("div", _hoisted_27, [
+          _createElementVNode("div", _hoisted_26, [
             _createElementVNode("button", {
               type: "button",
               class: "btn btn-outline-secondary",
               onClick: clearFinished,
               disabled: uploading || completedCount === 0
-            }, _toDisplayString(t('upload_clear_finished', 'Clear finished')), 9 /* TEXT, PROPS */, _hoisted_28),
-            _createElementVNode("button", _hoisted_29, _toDisplayString(t('close', 'Close')), 1 /* TEXT */),
+            }, _toDisplayString(t('upload_clear_finished', 'Clear finished')), 9 /* TEXT, PROPS */, _hoisted_27),
+            _createElementVNode("button", _hoisted_28, _toDisplayString(t('close', 'Close')), 1 /* TEXT */),
             (uploadableCount > 0 && !uploading)
               ? (_openBlock(), _createElementBlock("button", {
                   key: 0,
@@ -228,7 +227,7 @@ return function render(_ctx, _cache) {
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(t('upload_retry', 'Retry')) + " (" + _toDisplayString(uploadableCount) + ")", 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_30))
+                ], 8 /* PROPS */, _hoisted_29))
               : _createCommentVNode("v-if", true)
           ])
         ])
@@ -244,7 +243,7 @@ return function render(_ctx, _cache) {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
         };
-        const { files, uploading, isFinished, isFailed, totalProgress, completedCount, failedCount, run, add, remove: removeFile, cancel: cancelFile, retry: retryFile } = useUploadQueue();
+        const { files, uploading, isFinished, isFailed, totalProgress, completedCount, failedCount, canceledCount, summary, run, add, remove: removeFile, cancel: cancelFile, retry: retryFile } = useUploadQueue();
         const hasRun = ref(false);
         const body = ref(null);
         const configLoading = ref(false);
@@ -365,9 +364,12 @@ return function render(_ctx, _cache) {
                 const send = (conflict) => FileUploadClient.upload(item.file, { path, relativePath: item.relativePath, conflict, ...options });
                 const payload = conflictMode.value === 'ask'
                     ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: store.capabilities?.trash === false,
+                        // Nothing is left that the answer could apply to.
+                        single: !files.value.some((other) => other !== item && other.valid && other.status === 'pending'),
                         position: files.value.length > 1 ? t('progress_position', '', { index: files.value.indexOf(item) + 1, total: files.value.length }) : '',
                         incoming: { type: 'file', size: item.file.size, mtime: Math.floor(item.file.lastModified / 1000) } }, send)
                     : await send(conflictMode.value);
+                item.replacedId = payload.replaced_trash_id || null;
                 return { status: payload.status, path: payload.path || item.relativePath || item.file.name };
             });
             if (!ran) return;
@@ -382,8 +384,30 @@ return function render(_ctx, _cache) {
             if (files.value.length > 0 && completedCount.value === files.value.length) {
                 const renamed = files.value.filter((item) => item.status === 'done' && item.resultPath)
                     .map((item) => [item.resultPath.split('/').pop(), item.file.name]).filter(([name, original]) => name !== original).map(([name]) => name);
-                AppDialogs.showToast(AppDialogs.withNewNames(i18n.t('uploaded'), renamed), 'success', renamed.length ? 6000 : 2600);
+                reportUploaded(files.value.filter((item) => item.status === 'done'), renamed);
             }
+        };
+
+        /** Say how many files went where, and offer to take them back where that is possible. */
+        const reportUploaded = (done, renamed) => {
+            if (!done.length) return;
+            const target = done[0].target;
+            const sameTarget = done.every((item) => item.target === target);
+            const message = AppDialogs.withNewNames(sameTarget
+                ? t('uploaded_to', '', { count: done.length, folder: displayPath(target).split('/').pop() })
+                : i18n.t('uploaded'), renamed);
+            // Folders may have existed before, so only single files can be taken back safely.
+            const reversible = hasPermission('delete') && store.capabilities?.trash !== false
+                && done.every((item) => item.resultPath && !item.resultPath.includes('/'));
+            if (!reversible) return AppDialogs.showToast(message, 'success', renamed.length ? 6000 : 4000);
+            AppDialogs.showUndoToast(message, async () => {
+                for (const item of [...done].reverse()) {
+                    await Api.post('rm', { path: item.target + '/' + item.resultPath });
+                    if (item.replacedId) await Api.post('trash/restore', { id: item.replacedId });
+                }
+                await store.reload();
+                store.refreshTree();
+            }, done.map((item) => item.replacedId));
         };
 
         const open = () => {
@@ -411,6 +435,7 @@ return function render(_ctx, _cache) {
                 name: files.value.find((item) => item.status === 'uploading')?.file.name || '',
                 done: completedCount.value,
                 failed: failedCount.value,
+                summary: summary.value,
                 total: files.value.length,
                 progress: totalProgress.value
             }));
@@ -430,7 +455,7 @@ return function render(_ctx, _cache) {
         return {
             store,
             files, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
-            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, addAndStart,
+            completedCount, failedCount, canceledCount, summary, hasRun, body, totalProgress, conflictMode, addAndStart,
             displayPath, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll,
             targetLabel, progressClass, t,
             maxSizeLabel

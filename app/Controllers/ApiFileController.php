@@ -40,7 +40,7 @@ final class ApiFileController extends ApiBaseController
         $sortDesc = $this->request->getGet('sortDesc') === 'true';
         $locate = $this->request->getGet('locate');
         $foldersOnly = $this->request->getGet('type') === 'dir';
-        $allowedSorts = ['name', 'size', 'mtime'];
+        $allowedSorts = ['name', 'type', 'size', 'mtime'];
         if (!in_array($sortBy, $allowedSorts, true)) {
             $sortBy = 'name';
         }
@@ -70,6 +70,10 @@ final class ApiFileController extends ApiBaseController
                 $valB = $b[$sortBy] ?? 0;
                 if ($sortBy === 'name') {
                     $cmp = strnatcasecmp((string) $valA, (string) $valB);
+                } elseif ($sortBy === 'type') {
+                    // Folders and files are already apart; files are grouped by their extension.
+                    $extension = static fn(array $entry): string => ($entry['type'] ?? '') === 'dir' ? '' : pathinfo((string)($entry['name'] ?? ''), PATHINFO_EXTENSION);
+                    $cmp = strcasecmp($extension($a), $extension($b)) ?: strnatcasecmp((string)($a['name'] ?? ''), (string)($b['name'] ?? ''));
                 } else {
                     $cmp = ($valA <=> $valB);
                 }
@@ -98,6 +102,13 @@ final class ApiFileController extends ApiBaseController
                 foreach ($data as &$item) {
                     if (isset($shareMap[$item['path']])) $item['is_shared'] = true;
                 }
+                unset($item);
+                $others = $username === null ? [] : $shareService->pathsSharedByOthers($username);
+                if ($others !== []) foreach ($data as &$item) {
+                    $physical = \App\Services\VFS\FileCapabilities::localPath($this->fs, (string)$item['path']);
+                    if ($physical !== null && isset($others[$physical])) $item['is_shared_by_others'] = true;
+                }
+                unset($item);
             } catch (\Exception $e) {
                 // Ignore share service errors to not break ls
             }

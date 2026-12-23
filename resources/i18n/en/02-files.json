@@ -69,9 +69,9 @@
     "webdav_macos_hint": "Finder: Go → Connect to Server → paste the URL.",
     "webdav_linux_title": "Linux",
     "webdav_linux_hint": "Use your file manager's Connect to Server option or mount with davfs2.",
-    "webdav_credentials_note": "Sign in as \"{username}\" with a WebDAV app password from Profile & Settings → Security. With 2FA enabled, the normal account password is rejected.",
+    "webdav_credentials_note": "Sign in as \"{username}\" with a WebDAV password from Profile & Settings → Security. With two-factor sign-in, the normal account password is rejected.",
     "webdav_https_note": "Use HTTPS in production. Some operating systems reject WebDAV over plain HTTP.",
-    "webdav_policy_note": "Access follows the administrator's WebDAV setting and your file permissions.",
+    "webdav_policy_note": "WebDAV gives you the same access to your files as here. An administrator can turn it off.",
     "recent_files": "Recent Files",
     "confirm_title": "Are you sure?",
     "confirm_text": "You won't be able to revert this.",
@@ -287,5 +287,13 @@
     "read_only_here": "You may only read here.",
     "conflict_merge": "Merge",
     "conflict_merge_hint": "Puts the content into the existing folder. You are asked again about files with the same name.",
-    "open_pdf": "Open PDF"
+    "open_pdf": "Open PDF",
+    "copy_password": "Copy password",
+    "containing_folder": "Folder: {path}",
+    "bookmark_this_folder": "Bookmark this folder",
+    "no_file_access": "Your account may not see any files.",
+    "confirm_trash_shared_others": "Someone else shared part of this by a link. That link stops working.",
+    "extract_question": "Extract this archive into a new folder?",
+    "search_wildcard_hint": "* stands for any characters and ? for exactly one: *.pdf or photo-??.jpg. Such a search describes the whole name.",
+    "select_first_hint": "Select an entry to see more actions."
 }

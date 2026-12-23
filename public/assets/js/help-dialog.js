@@ -35,7 +35,11 @@ async function showHelpDialog(shortcutModifier) {
         i18n.t('help_concept_permissions'),
         i18n.t('help_concept_share'),
         i18n.t('help_concept_webdav'),
-        i18n.t('help_concept_trash')
+        i18n.t('help_concept_trash'),
+        i18n.t('help_concept_versions'),
+        i18n.t('help_concept_archives'),
+        i18n.t('help_concept_colors'),
+        i18n.t('search_wildcard_hint')
     ];
     const content = el('div', 'text-start small');
     content.append(el('h3', 'h6 mb-2', i18n.t('help_quick_start', 'Quick start')));
@@ -77,6 +81,22 @@ async function showHelpDialog(shortcutModifier) {
     const docsLine = el('p', 'small mb-0');
     docsLine.append(docs, ` · eXtplorer ${window.appVersion || ''}`);
     content.append(table, singleKeys, docsLine);
+    const search = el('input', 'form-control form-control-sm mt-2 mb-3');
+    Object.assign(search, { type: 'search', placeholder: i18n.t('help_search') });
+    search.setAttribute('aria-label', i18n.t('help_search'));
+    const none = el('p', 'text-muted', i18n.t('help_no_match'));
+    none.setAttribute('role', 'status');
+    none.hidden = true;
+    const entries = [...content.querySelectorAll('li, tr')];
+    const others = [...content.children].filter((node) => !node.matches('ol, ul, table'));
+    search.addEventListener('input', () => {
+        const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        for (const entry of entries) entry.hidden = !words.every((word) => entry.textContent.toLowerCase().includes(word));
+        // Headings and notes without their list would only be in the way.
+        for (const node of others) node.hidden = words.length > 0;
+        none.hidden = entries.some((entry) => !entry.hidden);
+    });
+    content.prepend(search, none);
     await Swal.fire({
         title: i18n.t('help_title') || i18n.t('keyboard_shortcuts'),
         showCloseButton: true,

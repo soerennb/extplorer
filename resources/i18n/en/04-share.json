@@ -16,7 +16,7 @@
     "shared_enter_password": "Enter Password",
     "shared_unlock": "Unlock",
     "shared_invalid_password": "Invalid Password",
-    "shared_upload_panel_title": "Upload-Only Share",
+    "shared_upload_panel_title": "Upload link",
     "shared_upload_panel_desc": "You can upload files to this share. Files already stored here are not shown; only your uploads from this page are listed.",
     "shared_upload_panel_note": "You can drag and drop files here.",
     "shared_dropzone_title": "Drop files to upload",
@@ -58,7 +58,7 @@
     "share_mode_upload": "Upload-only (receive files)",
     "share_mode_write": "Write",
     "share_mode_upload_folders_only": "Upload mode is only available for folders.",
-    "share_mode_upload_title": "Upload-only share",
+    "share_mode_upload_title": "Upload link",
     "share_mode_upload_desc": "Recipients can upload files but cannot download existing content.",
     "share_mode_upload_max_file": "Max file size: {size}",
     "share_mode_upload_no_max_file": "No max file size configured.",
@@ -176,7 +176,7 @@
     "mail_test_subject": "Test message from eXtplorer",
     "mail_test_text": "If you can read this message, sending email works.",
     "shared_from": "From {name}",
-    "share_max_downloads": "At most … downloads (optional)",
+    "share_max_downloads": "Download limit (optional)",
     "share_max_downloads_none": "No limit",
     "share_max_downloads_hint": "Every file and every ZIP counts as one download. With a limit there is no preview.",
     "share_downloads_of": "{count} of {max}",
@@ -185,5 +185,9 @@
     "share_uploads": "Received files",
     "share_password_confirm": "Confirm password",
     "shared_downloads_left_one": "1 download left",
-    "shared_downloads_left": "{count} downloads left"
+    "shared_downloads_left": "{count} downloads left",
+    "shared_files_from": "Files from {name}",
+    "shared_links_search": "Search by name or folder",
+    "shared_links_no_match": "No links match your search.",
+    "share_status_others": "Shared by someone else"
 }

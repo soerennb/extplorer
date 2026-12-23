@@ -126,7 +126,7 @@ async function uploadTextFile(page, name, content) {
     mimeType: "text/plain",
     buffer: Buffer.from(content),
   });
-  await expect(page.locator(".swal2-toast")).toContainText("Uploaded.");
+  await expect(page.getByTestId("undo-bar")).toContainText("uploaded to");
   await closeUpload(page);
   await expect(fileItem(page, name)).toBeVisible();
 }
@@ -327,7 +327,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
-  await expect(page.locator(".swal2-toast")).toContainText("Uploaded.");
+  await expect(page.getByTestId("undo-bar")).toContainText("uploaded to");
   await closeUpload(page);
   await expect(fileItem(page, originalName)).toBeVisible();
 
@@ -494,7 +494,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
-  await expect(page.locator(".swal2-toast")).toContainText("Uploaded.");
+  await expect(page.getByTestId("undo-bar")).toContainText("uploaded to");
   await closeUpload(page);
   await expect(fileItem(page, nestedFileName)).toBeVisible();
 
@@ -526,7 +526,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   );
   await page.locator('button[title="Paste"]').click();
   await copyResponse;
-  await expect(page.getByTestId("undo-bar")).toContainText("Copied.");
+  await expect(page.getByTestId("undo-bar")).toContainText("copied.");
   await expect(fileItem(page, sourceName)).toBeVisible();
 
   await fileItem(page, sourceName).dblclick();

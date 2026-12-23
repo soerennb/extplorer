@@ -107,8 +107,8 @@ const AdminSettings = {
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold" for="adminSmtpPass">{{ t('admin_settings_email_password', 'Password') }}</label>
-                            <input id="adminSmtpPass" name="smtp_pass" type="password" class="form-control form-control-sm" v-model="settings.smtp_pass" :aria-label="t('admin_settings_email_password', 'Password')" :placeholder="t('admin_settings_email_password_placeholder', '********')" autocomplete="new-password">
-                            <div class="form-text">{{ t('admin_settings_email_password_hint', 'Leave masked to keep the existing password.') }}</div>
+                            <input id="adminSmtpPass" name="smtp_pass" type="password" class="form-control form-control-sm" v-model="settings.smtp_pass" :aria-label="t('admin_settings_email_password', 'Password')"  autocomplete="new-password">
+                            <div class="form-text">{{ t(settingsOriginal.smtp_pass ? 'admin_settings_email_password_hint' : 'admin_settings_email_password_none') }}</div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminSmtpCrypto">{{ t('admin_settings_email_encryption', 'Encryption') }}</label>
@@ -182,20 +182,20 @@ const AdminSettings = {
                             <div v-if="fieldErrors.share_max_expiry_days" class="invalid-feedback" id="settingsError-share_max_expiry_days">{{ fieldErrors.share_max_expiry_days }}</div>
                             <div class="form-text">{{ t('admin_settings_sharing_max_expiry_hint', 'Applies to links with an expiry date. Turn on "Require Expiry" to rule out links without one.') }}</div>
                         </div>
-                        <div class="col-md-4 d-flex align-items-end">
+                        <div class="col-12">
                             <div class="form-check form-switch mb-1">
                                 <input class="form-check-input" type="checkbox" id="adminShareRequireExpiry" v-model="settings.share_require_expiry">
                                 <label class="form-check-label small fw-bold" for="adminShareRequireExpiry">{{ t('admin_settings_sharing_require_expiry', 'Require Expiry') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-6 d-flex align-items-end">
+                        <div class="col-12">
                             <div class="form-check form-switch mb-1">
                                 <input class="form-check-input" type="checkbox" id="adminShareRequirePassword" v-model="settings.share_require_password" aria-describedby="adminShareRequirePasswordHelp">
                                 <label class="form-check-label small fw-bold" for="adminShareRequirePassword">{{ t('admin_settings_sharing_require_password', 'Require Password') }}</label>
                                 <div id="adminShareRequirePasswordHelp" class="form-text">{{ t('admin_settings_sharing_require_password_help') }}</div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12">
                             <div class="form-check form-switch mb-1">
                                 <input class="form-check-input" type="checkbox" id="adminShareShowCreator" v-model="settings.share_show_creator" aria-describedby="adminShareShowCreatorHelp">
                                 <label class="form-check-label small fw-bold" for="adminShareShowCreator">{{ t('admin_settings_share_show_creator') }}</label>
@@ -206,15 +206,11 @@ const AdminSettings = {
 
                     <h2 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('admin_settings_sharing_upload_heading', 'Upload-Mode Policy') }}</h2>
                     <div class="row g-3">
-                        <div class="col-md-6 d-flex align-items-end">
+                        <div class="col-12">
                             <div class="form-check form-switch mb-1">
-                                <input class="form-check-input" type="checkbox" id="adminAllowUploadMode" v-model="settings.allow_public_uploads">
-                                <label class="form-check-label small fw-bold" for="adminAllowUploadMode">{{ t('admin_settings_sharing_allow_upload_mode', 'Allow upload-mode shares') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-text">
-                                {{ t('admin_settings_sharing_allow_upload_mode_hint', 'Upload-mode shares are folder-only and block downloads.') }}
+                                <input class="form-check-input" type="checkbox" id="adminAllowUploadMode" v-model="settings.allow_public_uploads" aria-describedby="adminAllowUploadModeHelp">
+                                <label class="form-check-label small fw-bold" for="adminAllowUploadMode">{{ t('admin_settings_sharing_allow_upload_mode', 'Allow upload links') }}</label>
+                                <div id="adminAllowUploadModeHelp" class="form-text">{{ t('admin_settings_sharing_allow_upload_mode_hint', 'Upload links work for folders only and offer no downloads.') }}</div>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -281,7 +277,8 @@ const AdminSettings = {
                                 <label class="form-check-label small fw-bold" for="remoteLoginEnabled">{{ t('admin_settings_remote_login_enabled', 'Enable direct remote login') }}</label>
                             </div>
                             <label class="form-label small fw-bold" for="adminRemoteEndpointAllowlist">{{ t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)') }}</label>
-                            <textarea id="adminRemoteEndpointAllowlist" name="remote_endpoint_allowlist_text" class="form-control form-control-sm" rows="4" v-model="settings.remote_endpoint_allowlist_text" :aria-label="t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')" :placeholder="t('admin_settings_remote_endpoint_allowlist_placeholder', 'sftp://files.example.com:22\\nftps://ftp.example.com:990')"></textarea>
+                            <textarea id="adminRemoteEndpointAllowlist" name="remote_endpoint_allowlist_text" class="form-control form-control-sm" :class="{ 'is-invalid': endpointError }" :aria-invalid="endpointError ? 'true' : null" aria-describedby="adminRemoteEndpointAllowlistError" @input="endpointError = ''" rows="4" v-model="settings.remote_endpoint_allowlist_text" :aria-label="t('admin_settings_remote_endpoint_allowlist', 'Remote endpoint allowlist (one exact endpoint per line)')" :placeholder="t('admin_settings_remote_endpoint_allowlist_placeholder', 'sftp://files.example.com:22\\nftps://ftp.example.com:990')"></textarea>
+                            <div v-if="endpointError" id="adminRemoteEndpointAllowlistError" class="invalid-feedback d-block" role="alert">{{ endpointError }}</div>
                             <div class="form-text">{{ t('admin_settings_remote_endpoint_allowlist_hint', 'Use protocol://hostname:port. Empty means deny all remote connections; wildcards and open networks are not accepted.') }}</div>
                         </div>
                     </div>
@@ -346,12 +343,12 @@ const AdminSettings = {
         return {
             settings: null,
             settingsOriginal: null,
-            systemInfo: null,
             settingsTab: this.initialTab || 'email',
             emailValidation: { ok: null, message: '', timeoutId: null },
             error: null,
             isSavingSettings: false,
             mountRootError: '',
+            endpointError: '',
             isValidatingEmail: false,
             isTestingEmail: false
         };
@@ -439,9 +436,9 @@ const AdminSettings = {
             return errors;
         },
         phpUploadLimitWarning() {
-            if (!this.settings || !this.systemInfo) return '';
+            if (!this.settings) return '';
             const configured = Number(this.settings.upload_max_file_mb) || 0;
-            const phpBytes = this.parseIniSize(this.systemInfo.upload_max_filesize);
+            const phpBytes = this.parseIniSize(this.settings.php_upload_max_filesize);
             if (configured > 0 && phpBytes > 0 && phpBytes < configured * 1024 * 1024) {
                 return this.t('upload_php_limit_warning', 'The server accepts at most {php} per request.', {
                     php: formatBytes(phpBytes, i18n.locale),
@@ -532,7 +529,6 @@ const AdminSettings = {
                 this.settingsOriginal = JSON.parse(JSON.stringify(settings));
                 this.settings = settings;
                 this.clearEmailValidation();
-                this.systemInfo = await Api.get('system').catch(() => null);
             } catch (e) {
                 this.error = e.message;
             }
@@ -556,16 +552,18 @@ const AdminSettings = {
             this.isSavingSettings = true;
             try {
                 await Api.post('settings', this.editableSettings());
-                this.mountRootError = '';
+                this.mountRootError = this.endpointError = '';
                 // The server tidies lists; the form shows what is stored.
                 await this.loadSettings();
                 this.toastSuccess(this.t('admin_settings_saved', 'Settings saved.'));
             } catch (e) {
-                if (e.key === 'error_mount_root_invalid') {
-                    this.mountRootError = e.message;
+                const [problem, field] = e.key === 'error_mount_root_invalid' ? ['mountRootError', 'adminMountAllowlist']
+                    : e.code === 'invalid_remote_endpoint_allowlist' ? ['endpointError', 'adminRemoteEndpointAllowlist'] : [];
+                if (problem) {
+                    this[problem] = e.message;
                     this.selectTab('mounts');
                     await this.$nextTick();
-                    document.getElementById('adminMountAllowlist')?.focus();
+                    document.getElementById(field)?.focus();
                     return;
                 }
                 this.reportFailure(e, this.t('admin_settings_save_failed', 'Failed to save settings.'));

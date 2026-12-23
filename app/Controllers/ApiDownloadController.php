@@ -140,7 +140,8 @@ final class ApiDownloadController extends ApiBaseController
             $staging = new PrivateStaging($policy);
             $image = $staging->add($this->fs, $path, null, $policy->maxImageBytes());
             $dimensions = @getimagesize($image);
-            if (!is_array($dimensions) || ($dimensions[0] * $dimensions[1]) > $policy->maxImagePixels()) {
+            if (!is_array($dimensions)) return $this->fail('Not an image', 422);
+            if (($dimensions[0] * $dimensions[1]) > $policy->maxImagePixels()) {
                 return $this->fail('Image dimensions exceed the configured safety limit.', 413);
             }
 

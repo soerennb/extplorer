@@ -28,7 +28,7 @@
     "error_share_full": "Diese Freigabe nimmt keine weiteren Dateien auf. Wenden Sie sich an die Person, von der Sie den Link haben.",
     "error_share_uploads_disabled": "Uploads über Links sind abgeschaltet.",
     "error_share_upload_folder": "Nur ein Ordner kann Uploads empfangen.",
-    "error_share_upload_permission": "Für eine Upload-Freigabe benötigen Sie das Recht zum Hochladen.",
+    "error_share_upload_permission": "Für einen Upload-Link benötigen Sie das Recht zum Hochladen.",
     "error_share_scope": "Nur „Eigene Dateien“ und „Gemeinsame Dateien“ können per Link geteilt werden.",
     "error_share_gone": "Diese Freigabe ist abgelaufen oder wurde entfernt.",
     "error_share_password_required": "Freigabelinks benötigen auf diesem Server ein Passwort.",
@@ -45,7 +45,7 @@
     "error_user_settings_invalid": "Rolle, Gruppen oder andere Angaben zu diesem Konto sind nicht gültig. Laden Sie die Seite neu und versuchen Sie es erneut.",
     "error_delete_yourself": "Sie können Ihr eigenes Konto nicht löschen.",
     "error_last_admin": "Dies ist der letzte aktive Administrator. Ernennen Sie zuerst einen weiteren.",
-    "error_role_name_invalid": "Dieser Name ist nicht gültig. Verwenden Sie nur a–z, A–Z, 0–9, Binde- und Unterstriche, keine Umlaute.",
+    "error_role_name_invalid": "Dieser Name ist nicht gültig. Verwenden Sie Buchstaben, Ziffern, Leerzeichen, Binde- und Unterstriche, und beginnen Sie mit einem Buchstaben oder einer Ziffer.",
     "error_role_missing": "Diese Rolle existiert nicht mehr.",
     "error_group_missing": "Diese Gruppe existiert nicht mehr.",
     "error_role_unknown_permission": "Die Rolle enthält ein Recht, das diese Version nicht kennt.",
@@ -99,5 +99,7 @@
     "error_extension_invalid": "„{name}“ ist keine Dateiendung. Schreiben Sie zum Beispiel: jpg, png, pdf",
     "error_share_download_limit": "Geben Sie eine Anzahl von 1 bis 9999 Downloads ein.",
     "error_share_not_restorable": "Dieser Link lässt sich nicht mehr wiederherstellen. Erstellen Sie einen neuen.",
-    "error_recipient_refused": "Es wurde nichts gesendet. Der Mailserver hat diese Adressen nicht angenommen: {addresses}. Prüfen Sie die Schreibweise."
+    "error_recipient_refused": "Es wurde nichts gesendet. Der Mailserver hat diese Adressen nicht angenommen: {addresses}. Prüfen Sie die Schreibweise.",
+    "error_filename_reserved": "Windows reserviert diesen Namen für Geräte wie Drucker. Wählen Sie einen anderen.",
+    "error_share_target_missing": "Diese Datei oder dieser Ordner existiert nicht mehr und lässt sich nicht teilen. Laden Sie den Ordner neu."
 }

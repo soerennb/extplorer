@@ -92,7 +92,7 @@ final class AuthorizationState
     /** "Editors" and "editors" would be two roles that nobody can tell apart. */
     private static function isTaken(string $name, array $existing): bool
     {
-        return in_array(strtolower($name), array_map(static fn($key): string => strtolower((string)$key), array_keys($existing)), true);
+        return in_array(mb_strtolower($name), array_map(static fn($key): string => mb_strtolower((string)$key), array_keys($existing)), true);
     }
 
     private function mutate(callable $callback, ?string $actor = null): void

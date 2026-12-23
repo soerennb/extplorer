@@ -21,6 +21,7 @@ function createSharedApp(config) {
             const files = ref([]);
             const loading = ref(false);
             const loadError = ref('');
+            const filePreviewFailed = ref(false);
             let requestedPath = '';
             let loadCount = 0;
             const currentPath = ref('');
@@ -423,7 +424,6 @@ function createSharedApp(config) {
                 texts: TEXT_FILES
             });
             const isPreviewable = (file) => share.preview !== false && hasPreview(file);
-            const previewItem = (file) => openPreview(file);
 
             const open = (file) => {
                 if (file.type === 'dir') loadPath(buildPath(file));
@@ -499,6 +499,10 @@ function createSharedApp(config) {
             const summaryText = computed(() => {
                 // Visitors who may only upload do not see what is stored, so there is nothing to count.
                 if (isFile || uploadMode) return '';
+                // The email counts the files of a transfer, also those in folders.
+                if (share?.file_count > 0 && !currentPath.value && !searchQuery.value.trim()) {
+                    return (share.file_count === 1 ? t('shared_queue_total_one', '1 file') : t('shared_queue_total', '{count} files', { count: share.file_count })) + ` · ${formatSize(share.total_size)}`;
+                }
                 const count = filteredFiles.value.length;
                 const size = filteredFiles.value.reduce((acc, f) => acc + (f.type === 'dir' ? 0 : (Number(f.size) || 0)), 0);
                 return (count === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count })) + (size > 0 ? ` · ${formatSize(size)}` : '');
@@ -682,7 +686,6 @@ function createSharedApp(config) {
                 getIcon,
                 isPreviewable,
                 downloadItem,
-                previewItem,
                 nextPreview,
                 prevPreview,
                 previewError,
@@ -692,6 +695,7 @@ function createSharedApp(config) {
                 fileExtLabel,
                 previewState,
                 filePreviewKind,
+                filePreviewFailed,
                 filePreviewUrl,
                 textPreview,
                 textPreviewLoading,

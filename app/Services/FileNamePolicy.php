@@ -61,7 +61,7 @@ final class FileNamePolicy
         // is appended. Rejecting them keeps the policy consistent across local
         // and remote filesystems and avoids ambiguous archive/extraction names.
         if (preg_match('/\A(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?\z/i', $filename) === 1) {
-            throw new RuntimeException('This filename is not allowed for security reasons.');
+            throw new RuntimeException('This filename is reserved by Windows.');
         }
         if (in_array($normalized, self::BLOCKED_NAMES, true)
             || in_array($extension, self::BLOCKED_EXTENSIONS, true)

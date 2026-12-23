@@ -128,6 +128,7 @@ $routes->group('api', function($routes) {
     $routes->post('transfer/send', 'TransferController::send');
     $routes->get('transfer/history', 'TransferController::history');
     $routes->delete('transfer/(:segment)', 'TransferController::delete/$1');
+    $routes->post('transfer/(:segment)/extend', 'TransferController::extend/$1');
 
     // Profile
     $routes->get('profile/details', 'ProfileController::getDetails');

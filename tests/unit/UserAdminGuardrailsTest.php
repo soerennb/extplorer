@@ -142,6 +142,20 @@ class UserAdminGuardrailsTest extends CIUnitTestCase
         $this->assertSame($version + 1, $model->getUser($name)['auth_version']);
     }
 
+    public function testRoleNamesMayHaveLettersOfOtherLanguagesAndSpaces(): void
+    {
+        foreach (['Büro Süd' => 200, "Bu\u{308}ro Ost" => 200, '../x' => 400, ' ' => 400] as $name => $status) {
+            Services::request()->setBody(json_encode(['name' => $name, 'permissions' => ['read']]));
+            $this->authorizeStepUp('role.save');
+            $controller = new UserAdminController();
+            $this->initController($controller);
+            $this->assertSame($status, $controller->saveRole()->getStatusCode(), $name);
+        }
+        $roles = (new UserModel())->getRoles();
+        $this->assertArrayHasKey('Büro Süd', $roles);
+        $this->assertArrayHasKey('Büro Ost', $roles, 'stored in the composed form');
+    }
+
     private function seedRbacData(): void
     {
         $model = new UserModel();

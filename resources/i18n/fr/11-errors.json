@@ -28,7 +28,7 @@
     "error_share_full": "Ce partage n’accepte plus de fichiers. Contactez la personne qui vous a envoyé le lien.",
     "error_share_uploads_disabled": "Les téléversements par lien sont désactivés.",
     "error_share_upload_folder": "Seul un dossier peut recevoir des téléversements.",
-    "error_share_upload_permission": "Vous devez disposer du droit de téléversement pour partager un dossier de dépôt.",
+    "error_share_upload_permission": "Vous devez disposer du droit de téléversement pour créer un lien de téléversement.",
     "error_share_scope": "Seuls les fichiers de « Mes fichiers » et « Fichiers communs » peuvent être partagés par lien.",
     "error_share_gone": "Ce partage a expiré ou a été supprimé.",
     "error_share_password_required": "Sur ce serveur, les liens de partage exigent un mot de passe.",
@@ -45,7 +45,7 @@
     "error_user_settings_invalid": "Le rôle, les groupes ou d’autres valeurs de ce compte ne sont pas valides. Rechargez la page et réessayez.",
     "error_delete_yourself": "Vous ne pouvez pas supprimer votre propre compte.",
     "error_last_admin": "Il s’agit du dernier administrateur actif. Désignez-en d’abord un autre.",
-    "error_role_name_invalid": "Ce nom n’est pas valide. Utilisez seulement a–z, A–Z, 0–9, tirets et traits de soulignement, sans accents.",
+    "error_role_name_invalid": "Ce nom n’est pas valide. Utilisez des lettres, chiffres, espaces, tirets et traits de soulignement, et commencez par une lettre ou un chiffre.",
     "error_role_missing": "Ce rôle n’existe plus.",
     "error_group_missing": "Ce groupe n’existe plus.",
     "error_role_unknown_permission": "Le rôle contient une permission inconnue de cette version.",
@@ -99,5 +99,7 @@
     "error_extension_invalid": "« {name} » n’est pas une extension de fichier. Écrivez par exemple : jpg, png, pdf",
     "error_share_download_limit": "Indiquez un nombre de téléchargements entre 1 et 9999.",
     "error_share_not_restorable": "Ce lien ne peut plus être rétabli. Créez-en un nouveau.",
-    "error_recipient_refused": "Rien n’a été envoyé. Le serveur de messagerie n’a pas accepté ces adresses : {addresses}. Vérifiez l’orthographe."
+    "error_recipient_refused": "Rien n’a été envoyé. Le serveur de messagerie n’a pas accepté ces adresses : {addresses}. Vérifiez l’orthographe.",
+    "error_filename_reserved": "Windows réserve ce nom à des périphériques comme les imprimantes. Choisissez-en un autre.",
+    "error_share_target_missing": "Ce fichier ou dossier n’existe plus et ne peut pas être partagé. Rechargez le dossier."
 }

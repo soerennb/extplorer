@@ -45,6 +45,12 @@ final class FileNamePolicyTest extends CIUnitTestCase
         }
     }
 
+    public function testANameThatWindowsReservesIsExplained(): void
+    {
+        $this->expectExceptionMessage('This filename is reserved by Windows.');
+        (new FileNamePolicy())->assertSafe('CON.txt');
+    }
+
     public function testSafePathRejectsDangerousIntermediateComponents(): void
     {
         $policy = new FileNamePolicy();

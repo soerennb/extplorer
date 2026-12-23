@@ -12,6 +12,7 @@
     *   Click to select a file, double-click to open it. On phones and tablets a tap opens; a long press or **Select** selects.
     *   `Ctrl+Click` (Cmd+Click) for multiple selection.
     *   `Shift+Click` for range selection.
+    *   Drag a frame with the mouse, starting beside the entries. With `Ctrl` it adds to the selection.
     *   With the keyboard, the arrow keys move and `Shift` extends the selection. `Ctrl` with an arrow key moves without selecting and `Space` selects. Typing goes to a name.
     *   `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste. `Ctrl+Z` takes the last change back. The help lists all shortcuts and can switch off the single keys `E`, `/` and `?`.
     *   **Download** packs several selected files and folders into one ZIP.
@@ -25,13 +26,13 @@
     *   **Permissions:** Change chmod (e.g., 0755).
     *   With several items, boxes with a dash mark permissions that differ. They stay as they are unless you change them.
 *   **New files and the folder menu:** Right-click an empty area for the menu of the open folder, for example to create a folder or a text file.
-*   **Undo:** After renaming, moving, copying, unpacking or deleting, a bar offers to undo the change.
+*   **Undo:** After renaming, moving, copying, uploading, unpacking or deleting, a bar offers to undo the change.
 *   **Bookmarks:** Bookmarks belong to your account and appear on every device. Direct FTP and SFTP sign-ins keep them in the browser.
-*   **Search:** Results can be opened or shown in their folder.
+*   **Search:** Results can be opened or shown in their folder. `*` stands for any characters and `?` for exactly one, for example `*.pdf`.
 *   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. The question shows the size and date of both items. For two folders, **Merge** puts the content into the existing one and asks about files with the same name; **Replace** exchanges the whole folder. On local storage the replaced item moves to the Recycle Bin. On remote storage it cannot be restored.
 *   **Uploading:** Choose files in the upload dialog or drop files and folders on the file list. The upload starts at once. You can close the dialog during an upload; a bar above the list shows the progress and lets you cancel.
-*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them. Choose a new expiry to renew an expired link with the same address. A link can end after a number of downloads; it then has no preview. Upload links show how many files arrived.
-*   **Sending files:** If your administrator has set up email, **Send files** mails a download link. Enter your address under **Profile → General** to receive replies and, if you choose so, a message when the files are downloaded. Recipients see this address.
+*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them. Items that somebody else shares are marked, too. Choose a new expiry to renew an expired link with the same address. A link can end after a number of downloads; it then has no preview. Upload links show how many files arrived.
+*   **Sending files:** If your administrator has set up email, **Send files** mails a download link. Enter your address under **Profile → General** to receive replies and, if you choose so, a message when the files are downloaded. Recipients see this address. The history of sent files can keep them online for longer.
 
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).

@@ -66,6 +66,7 @@ test('sizes use the number format of the language', () => {
     assert.equal(formatBytes(1.5 * 1024 ** 2, 'de'), '1,5 MB');
     assert.equal(formatBytes(1.5 * 1024 ** 2, 'en'), '1.5 MB');
     assert.equal(formatBytes(0, 'de'), '0 B');
+    assert.equal(formatBytes(1024 ** 2 - 1, 'de'), '1 MB', 'never 1.024 KB');
 });
 
 test('numbers select the word form of the language', () => {

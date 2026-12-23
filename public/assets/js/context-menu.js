@@ -7,6 +7,19 @@ function useContextMenu(focusItem) {
     const menuElement = () => document.querySelector('.context-menu');
     const menuItems = () => [...(menuElement()?.querySelectorAll('[role^="menuitem"]:not([disabled])') || [])];
 
+    /** Move the menu so that all of it is on the screen. */
+    const keepInside = () => {
+        const menu = menuElement();
+        const styleEl = document.getElementById('context-menu-style');
+        if (!menu || !styleEl) return;
+        const margin = 8;
+        // The offset size does not include the scale of the opening animation.
+        contextMenu.x = Math.max(margin, Math.min(contextMenu.x, window.innerWidth - menu.offsetWidth - margin));
+        contextMenu.y = Math.max(margin, Math.min(contextMenu.y, window.innerHeight - menu.offsetHeight - margin));
+        styleEl.textContent = `.context-menu{top:${contextMenu.y}px;left:${contextMenu.x}px;}`;
+    };
+    window.addEventListener('resize', () => { if (contextMenu.visible) keepInside(); });
+
     const showContextMenu = (e, f) => {
         contextMenu.visible = true;
         contextMenu.x = e.clientX;
@@ -24,15 +37,8 @@ function useContextMenu(focusItem) {
             styleEl.textContent = `.context-menu{top:${contextMenu.y}px;left:${contextMenu.x}px;}`;
         }
         nextTick(() => {
-            const menu = menuElement();
-            if (!menu || !contextMenu.visible) return;
-            if (styleEl) {
-                const margin = 8;
-                // The offset size does not include the scale of the opening animation.
-                contextMenu.x = Math.max(margin, Math.min(contextMenu.x, window.innerWidth - menu.offsetWidth - margin));
-                contextMenu.y = Math.max(margin, Math.min(contextMenu.y, window.innerHeight - menu.offsetHeight - margin));
-                styleEl.textContent = `.context-menu{top:${contextMenu.y}px;left:${contextMenu.x}px;}`;
-            }
+            if (!menuElement() || !contextMenu.visible) return;
+            keepInside();
             menuItems()[0]?.focus({ preventScroll: true });
         });
     };

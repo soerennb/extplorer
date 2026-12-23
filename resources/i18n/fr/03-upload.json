@@ -44,8 +44,11 @@
     "upload_max_size_unlimited": "Aucune limite de taille configurée",
     "upload_php_limit_warning": "Le serveur accepte au maximum {php} par requête. Cela limite les téléversements par lien ; dans le gestionnaire de fichiers, la limite configurée de {configured} s’applique.",
     "upload_exceeds_limit": "Le fichier dépasse la taille maximale de {size}.",
-    "upload_summary": "{done} téléversés, {failed} en échec",
     "upload_blocked_notice": "Les fichiers marqués comme bloqués ne sont pas téléversés.",
     "upload_tray_progress": "Téléversement {current} sur {total} :",
-    "upload_unreadable": "Ce fichier n’a pas pu être lu."
+    "upload_unreadable": "Ce fichier n’a pas pu être lu.",
+    "uploaded_to": "{count} {count|fichier téléversé|fichiers téléversés} dans « {folder} ».",
+    "upload_summary_done": "{count} {count|téléversé|téléversés}",
+    "upload_summary_failed": "{count} en échec",
+    "upload_summary_canceled": "{count} {count|annulé|annulés}"
 }

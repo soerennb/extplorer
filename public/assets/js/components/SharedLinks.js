@@ -24,6 +24,8 @@ const SharedLinksModal = {
                         <p class="small mb-0">{{ t(canShare ? 'shared_links_empty_desc' : 'shared_links_no_permission') }}</p>
                     </div>
                     <div v-else class="shared-links-list">
+                        <input v-if="shares.length > 9" type="search" class="form-control form-control-sm mb-3" v-model.trim="query" :placeholder="t('shared_links_search')" :aria-label="t('shared_links_search')" data-testid="shared-links-search">
+                        <p v-if="orderedShares.length === 0" class="text-center text-muted py-4 mb-0" role="status">{{ t('shared_links_no_match') }}</p>
                         <template v-for="(share, index) in orderedShares" :key="share.hash">
                         <div v-if="isExpired(share) && (index === 0 || !isExpired(orderedShares[index - 1]))" class="mt-3 mb-2">
                             <h3 class="h6 mb-1">{{ t('shared_links_expired', 'Expired links') }}</h3>
@@ -82,7 +84,14 @@ const SharedLinksModal = {
         const acceptsUploads = ref(true);
         const isExpired = (share) => Boolean(share.expires_at) && Number(share.expires_at) * 1000 <= Date.now();
         const usedUp = (share) => Number(share.max_downloads) > 0 && share.downloads >= share.max_downloads;
-        const orderedShares = computed(() => [...shares.value.filter((share) => !isExpired(share)), ...shares.value.filter(isExpired)]);
+        const query = ref('');
+        const orderedShares = computed(() => {
+            const text = query.value.toLowerCase();
+            const found = shares.value
+                .filter((share) => !text || (shareName(share) + ' ' + (share.is_transfer ? '' : displayPath(share.path))).toLowerCase().includes(text))
+                .sort((a, b) => b.created_at - a.created_at);
+            return [...found.filter((share) => !isExpired(share)), ...found.filter(isExpired)];
+        });
         const error = ref('');
         let modalInstance = null;
         let modalEl = null;
@@ -108,6 +117,7 @@ const SharedLinksModal = {
             if (!modalInstance && modalEl) {
                 modalInstance = new bootstrap.Modal(modalEl);
             }
+            query.value = '';
             if (modalInstance) modalInstance.show();
             await load();
         };
@@ -213,7 +223,7 @@ const SharedLinksModal = {
         });
 
         return {
-            canShare, usedUp, shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
+            canShare, usedUp, shares, query, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

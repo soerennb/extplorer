@@ -16,7 +16,7 @@
     "shared_enter_password": "Zadajte heslo",
     "shared_unlock": "Odomknúť",
     "shared_invalid_password": "Neplatné heslo",
-    "shared_upload_panel_title": "Zdieľanie len na nahrávanie",
+    "shared_upload_panel_title": "Odkaz na nahrávanie",
     "shared_upload_panel_desc": "Na toto zdieľanie môžete nahrávať súbory. Súbory, ktoré tu už sú uložené, sa nezobrazujú; zobrazujú sa len vaše nahrávky z tejto stránky.",
     "shared_upload_panel_note": "Súbory sem môžete presunúť myšou.",
     "shared_dropzone_title": "Presuňte súbory na nahranie",
@@ -58,7 +58,7 @@
     "share_mode_upload": "Iba nahratie (prijímať súbory)",
     "share_mode_write": "Zápis",
     "share_mode_upload_folders_only": "Režim nahrávania je dostupný len pre priečinky.",
-    "share_mode_upload_title": "Zdieľanie len na nahrávanie",
+    "share_mode_upload_title": "Odkaz na nahrávanie",
     "share_mode_upload_desc": "Príjemcovia môžu nahrávať súbory, ale nemôžu sťahovať existujúci obsah.",
     "share_mode_upload_max_file": "Max. veľkosť súboru: {size}",
     "share_mode_upload_no_max_file": "Nie je nastavená max. veľkosť súboru.",
@@ -176,7 +176,7 @@
     "mail_test_subject": "Testovacia správa z eXtplorera",
     "mail_test_text": "Ak čítate túto správu, odosielanie e-mailov funguje.",
     "shared_from": "Od: {name}",
-    "share_max_downloads": "Najviac … stiahnutí (voliteľné)",
+    "share_max_downloads": "Limit stiahnutí (voliteľné)",
     "share_max_downloads_none": "Bez obmedzenia",
     "share_max_downloads_hint": "Každý súbor a každý ZIP sa počíta ako jedno stiahnutie. S obmedzením nie je dostupný náhľad.",
     "share_downloads_of": "{count} z {max}",
@@ -185,5 +185,9 @@
     "share_uploads": "Prijaté súbory",
     "share_password_confirm": "Potvrdiť heslo",
     "shared_downloads_left_one": "Zostáva 1 stiahnutie",
-    "shared_downloads_left": "Zostávajúce stiahnutia: {count}"
+    "shared_downloads_left": "Zostávajúce stiahnutia: {count}",
+    "shared_files_from": "Súbory od {name}",
+    "shared_links_search": "Hľadať podľa názvu alebo priečinka",
+    "shared_links_no_match": "Vášmu hľadaniu nezodpovedajú žiadne odkazy.",
+    "share_status_others": "Zdieľa niekto iný"
 }

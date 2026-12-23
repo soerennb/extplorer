@@ -9,8 +9,8 @@ const UploadModal = {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                 </div>
                 <div class="modal-body" ref="body">
-                    <div v-if="hasRun && !uploading && failedCount > 0" class="alert alert-danger small" role="alert" data-testid="upload-summary">
-                        {{ t('upload_summary', '{done} uploaded, {failed} failed', { done: completedCount, failed: failedCount }) }}
+                    <div v-if="hasRun && !uploading && failedCount > 0" class="alert small" :class="failedCount > canceledCount ? 'alert-danger' : 'alert-info'" role="alert" data-testid="upload-summary">
+                        {{ summary }}
                     </div>
                     <upload-dropzone input-id="upload" :disabled="!canUploadHere" @add="addAndStart"></upload-dropzone>
 
@@ -75,7 +75,7 @@ const UploadModal = {
             const value = i18n.t(key, params);
             return value === key ? (fallback || key) : value;
         };
-        const { files, uploading, isFinished, isFailed, totalProgress, completedCount, failedCount, run, add, remove: removeFile, cancel: cancelFile, retry: retryFile } = useUploadQueue();
+        const { files, uploading, isFinished, isFailed, totalProgress, completedCount, failedCount, canceledCount, summary, run, add, remove: removeFile, cancel: cancelFile, retry: retryFile } = useUploadQueue();
         const hasRun = ref(false);
         const body = ref(null);
         const configLoading = ref(false);
@@ -196,9 +196,12 @@ const UploadModal = {
                 const send = (conflict) => FileUploadClient.upload(item.file, { path, relativePath: item.relativePath, conflict, ...options });
                 const payload = conflictMode.value === 'ask'
                     ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: store.capabilities?.trash === false,
+                        // Nothing is left that the answer could apply to.
+                        single: !files.value.some((other) => other !== item && other.valid && other.status === 'pending'),
                         position: files.value.length > 1 ? t('progress_position', '', { index: files.value.indexOf(item) + 1, total: files.value.length }) : '',
                         incoming: { type: 'file', size: item.file.size, mtime: Math.floor(item.file.lastModified / 1000) } }, send)
                     : await send(conflictMode.value);
+                item.replacedId = payload.replaced_trash_id || null;
                 return { status: payload.status, path: payload.path || item.relativePath || item.file.name };
             });
             if (!ran) return;
@@ -213,8 +216,30 @@ const UploadModal = {
             if (files.value.length > 0 && completedCount.value === files.value.length) {
                 const renamed = files.value.filter((item) => item.status === 'done' && item.resultPath)
                     .map((item) => [item.resultPath.split('/').pop(), item.file.name]).filter(([name, original]) => name !== original).map(([name]) => name);
-                AppDialogs.showToast(AppDialogs.withNewNames(i18n.t('uploaded'), renamed), 'success', renamed.length ? 6000 : 2600);
+                reportUploaded(files.value.filter((item) => item.status === 'done'), renamed);
             }
+        };
+
+        /** Say how many files went where, and offer to take them back where that is possible. */
+        const reportUploaded = (done, renamed) => {
+            if (!done.length) return;
+            const target = done[0].target;
+            const sameTarget = done.every((item) => item.target === target);
+            const message = AppDialogs.withNewNames(sameTarget
+                ? t('uploaded_to', '', { count: done.length, folder: displayPath(target).split('/').pop() })
+                : i18n.t('uploaded'), renamed);
+            // Folders may have existed before, so only single files can be taken back safely.
+            const reversible = hasPermission('delete') && store.capabilities?.trash !== false
+                && done.every((item) => item.resultPath && !item.resultPath.includes('/'));
+            if (!reversible) return AppDialogs.showToast(message, 'success', renamed.length ? 6000 : 4000);
+            AppDialogs.showUndoToast(message, async () => {
+                for (const item of [...done].reverse()) {
+                    await Api.post('rm', { path: item.target + '/' + item.resultPath });
+                    if (item.replacedId) await Api.post('trash/restore', { id: item.replacedId });
+                }
+                await store.reload();
+                store.refreshTree();
+            }, done.map((item) => item.replacedId));
         };
 
         const open = () => {
@@ -242,6 +267,7 @@ const UploadModal = {
                 name: files.value.find((item) => item.status === 'uploading')?.file.name || '',
                 done: completedCount.value,
                 failed: failedCount.value,
+                summary: summary.value,
                 total: files.value.length,
                 progress: totalProgress.value
             }));
@@ -261,7 +287,7 @@ const UploadModal = {
         return {
             store,
             files, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
-            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, addAndStart,
+            completedCount, failedCount, canceledCount, summary, hasRun, body, totalProgress, conflictMode, addAndStart,
             displayPath, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll,
             targetLabel, progressClass, t,
             maxSizeLabel

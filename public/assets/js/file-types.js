@@ -101,6 +101,8 @@ const FileTypes = (() => {
         return icon + ' ft ft-' + kind;
     };
 
+    const extension = (file) => (file?.type === 'dir' ? '' : String(file?.extension || '').toLowerCase());
+
     const EDITABLE_EXTENSIONS = ['php','js','css','html','json','xml','txt','md','sql','gitignore','env',
         'htm','mjs','ts','scss','less','vue','svg','csv','tsv','log','markdown','rst','yml','yaml','toml','ini','conf','cfg',
         'htaccess','sh','py','rb','go','java','c','h','cpp','properties','editorconfig','tpl','twig','phtml'];
@@ -115,7 +117,7 @@ const FileTypes = (() => {
     const opensAsText = (file) => { const extension = file.extension?.toLowerCase(); return extension !== 'svg' && EDITABLE_EXTENSIONS.includes(extension); };
     const editorMode = (file) => EDITOR_MODES[file.extension?.toLowerCase()] || 'text';
     return {
-        supports, friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, isImage, isArchive, getThumbUrl,
+        extension, supports, friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, isImage, isArchive, getThumbUrl,
         formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon, isEditable, opensAsText, editorMode
     };
 })();

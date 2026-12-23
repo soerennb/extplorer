@@ -74,3 +74,10 @@ test('the grid moves by rows and Enter opens the entry', () => {
     list.press('Enter');
     assert.deepEqual(list.opened, ['c']);
 });
+
+test('without a selection Shift selects from the entry that has the focus', () => {
+    const list = openList(['a', 'b', 'c']);
+    list.press('ArrowDown', { ctrlKey: true });
+    list.press('ArrowDown', { shiftKey: true });
+    assert.equal(list.selected(), 'b,c');
+});

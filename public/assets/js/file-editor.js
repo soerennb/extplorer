@@ -17,7 +17,10 @@ function useFileEditor(reload) {
 
     const applyEditorTheme = () => {
         const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-        if (aceEditor) aceEditor.setTheme(dark ? 'ace/theme/monokai' : 'ace/theme/chrome');
+        if (aceEditor) {
+            aceEditor.setTheme(dark ? 'ace/theme/monokai' : 'ace/theme/chrome');
+            aceEditor.container.classList.toggle('editor-dark', dark);
+        }
     };
     /** Long lines of prose break, lines of code do not, unless the user chose otherwise. */
     const applyEditorWrap = () => {
@@ -140,6 +143,8 @@ function useFileEditor(reload) {
             editorLoadedValue = content;
             editorDirty.value = aceEditor.getValue() !== content;
             editorSaveStatus.value = i18n.t('editor_saved');
+            // The button is off now; without this the focus would go to the next one.
+            if (document.activeElement === document.body || document.activeElement?.closest('#editorModal')) aceEditor.focus();
             reload();
             return true;
         } catch (e) { editorSaveStatus.value = ''; showError(e); return false; }

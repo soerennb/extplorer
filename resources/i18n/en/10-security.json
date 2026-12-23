@@ -41,11 +41,11 @@
     "password_optional": "Password (optional)",
     "password_protected": "Password Protected",
     "step_up_title": "Confirm your identity",
-    "step_up_description": "This change affects security. Enter your current password and, when enabled, your authenticator code. The confirmation remains valid for 10 minutes.",
+    "step_up_description": "To protect your account, enter your current password and the code from your authenticator app. The confirmation remains valid for 10 minutes.",
     "step_up_confirm": "Continue",
     "step_up_password_required": "Current password is required.",
     "webdav_credentials": "WebDAV App Passwords",
-    "webdav_credentials_desc": "Use a separate, revocable password for WebDAV clients. The secret is shown only once.",
+    "webdav_credentials_desc": "Programs that connect through WebDAV get a password of their own, which you can revoke at any time. It is shown only once.",
     "webdav_secret_once": "Copy this password now. It will not be shown again.",
     "webdav_label_placeholder": "Device name",
     "webdav_create": "Create app password",
@@ -69,7 +69,7 @@
     "current_password_placeholder": "Enter current password",
     "show_password": "Show password",
     "hide_password": "Hide password",
-    "step_up_code_placeholder": "Authenticator code (if enabled)",
+    "step_up_code_placeholder": "Authenticator code",
     "step_up_cancelled": "Authentication was cancelled. No changes were saved.",
     "session_list_title": "Signed-in devices",
     "session_list_desc": "Sign out devices that you no longer use or do not recognize. Then also change your password if you do not recognize one.",
@@ -93,5 +93,5 @@
     "secret_close_confirm": "Saved, close",
     "recovery_codes_close_text": "The codes are not shown again after closing.",
     "open_authenticator": "Open in authenticator app",
-    "step_up_description_password": "This change affects security. Enter your current password. The confirmation remains valid for 10 minutes."
+    "step_up_description_password": "To protect your account, enter your current password. The confirmation remains valid for 10 minutes."
 }

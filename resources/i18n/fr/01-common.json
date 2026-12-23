@@ -4,7 +4,6 @@
     "paste": "Coller",
     "share": "Partager",
     "created": "Créé.",
-    "renamed": "Renommé.",
     "error": "Erreur",
     "unexpected_error_generic": "Une erreur inattendue s’est produite sur le serveur. Veuillez réessayer.",
     "network_error_generic": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
@@ -182,7 +181,7 @@
     "help_quick_shortcuts_title": "Travailler plus vite au clavier",
     "help_quick_shortcuts_desc": "Appuyez sur {modifier}+K pour les commandes, ? pour cette aide, F2 pour renommer, Suppr pour la Corbeille et les flèches pour naviguer.",
     "help_concepts_title": "Bon à savoir",
-    "help_concept_permissions": "Les permissions comme 755 contrôlent qui peut lire, écrire ou exécuter un fichier. La boîte de dialogue affiche un aperçu en langage clair.",
+    "help_concept_permissions": "Les permissions définissent qui peut lire, modifier ou exécuter un fichier : le propriétaire, le groupe ou les autres. Réglez-les avec les cases, ou par un nombre comme 755 sous « Avancé ».",
     "help_concept_share": "Les liens de partage gardent la même adresse lorsque vous modifiez l’expiration, le mot de passe ou le mode. Arrêter le partage révoque l’accès immédiatement.",
     "help_concept_webdav": "WebDAV permet de connecter eXtplorer à votre gestionnaire de fichiers ou bureau avec un mot de passe d’application depuis votre profil.",
     "help_concept_trash": "La Corbeille conserve les éléments 30 jours. La restauration les remet dans leur dossier d’origine lorsque possible.",
@@ -273,5 +272,14 @@
     "command_words_cut": "déplacer",
     "command_words_logout": "déconnexion quitter",
     "key_alt": "Alt",
-    "admin_denied": "Votre compte n’a pas accès à l’administration."
+    "admin_denied": "Votre compte n’a pas accès à l’administration.",
+    "moved_one": "« {name} » déplacé.",
+    "copied_one": "« {name} » copié.",
+    "renamed_to": "« {name} » renommé en « {next} ».",
+    "help_concept_versions": "Les versions antérieures d’un fichier modifié sont conservées. L’historique des versions permet de les consulter, comparer et restaurer. Pour comparer deux fichiers, sélectionnez-les et choisissez Comparer.",
+    "help_concept_archives": "Regroupez des éléments dans un fichier .zip, .tar ou .tar.gz. Les archives sont extraites dans leur propre dossier.",
+    "help_concept_colors": "Un clic droit sur un dossier permet de lui donner une couleur. Vous seul la voyez.",
+    "help_search": "Rechercher dans l’aide",
+    "help_no_match": "L’aide ne contient rien à ce sujet.",
+    "more_short": "Plus"
 }

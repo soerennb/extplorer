@@ -30,7 +30,7 @@
     "upload_not_allowed": "Not in allowed list",
     "upload_blocked_user": "In blocked list",
     "upload_blocked_system": "Files with this extension are not allowed here.",
-    "file_extensions": "File Extensions",
+    "file_extensions": "File extensions",
     "allowed": "Allowed",
     "blocked_user": "Blocked (User)",
     "blocked_system": "Blocked (System)",
@@ -44,8 +44,11 @@
     "upload_max_size_unlimited": "No size limit configured",
     "upload_php_limit_warning": "The server accepts at most {php} per request. This limits uploads through links; in the file manager the configured limit of {configured} applies.",
     "upload_exceeds_limit": "File exceeds the maximum upload size of {size}.",
-    "upload_summary": "{done} uploaded, {failed} failed",
     "upload_blocked_notice": "Files marked as blocked are not uploaded.",
     "upload_tray_progress": "Uploading {current} of {total}:",
-    "upload_unreadable": "This file could not be read."
+    "upload_unreadable": "This file could not be read.",
+    "uploaded_to": "{count} {count|file|files} uploaded to \"{folder}\".",
+    "upload_summary_done": "{count} uploaded",
+    "upload_summary_failed": "{count} failed",
+    "upload_summary_canceled": "{count} canceled"
 }

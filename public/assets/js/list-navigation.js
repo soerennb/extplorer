@@ -30,7 +30,7 @@ function useListNavigation(files, open) {
     const isCut = (file) => cutKeys.value.has(store.itemKey(file));
     /** Everything a row shows. A row is drawn again only when one of these values changes. */
     const rowState = (file) => [
-        file, isSelected(file), isCut(file), isTabStop(file), file.isDragOver, file.is_shared, file.thumbFailed, FileTypes.getIcon(file),
+        file, isSelected(file), isCut(file), isTabStop(file), file.isDragOver, file.is_shared, file.is_shared_by_others, file.thumbFailed, FileTypes.getIcon(file),
         store.viewMode, store.selectionMode, store.isTrashMode, Boolean(store.searchQuery), i18n.messages
     ];
 
@@ -74,7 +74,11 @@ function useListNavigation(files, open) {
         if (position !== null) {
             done();
             const target = files.value[position];
-            if (event.shiftKey) selectTo(target);
+            if (event.shiftKey) {
+                // Without a selection the range starts at the entry with the focus.
+                if (!store.selectedItems.length) anchor = file;
+                selectTo(target);
+            }
             else if (!modifier) selectOnly(target);
             focusItem(target);
             return;

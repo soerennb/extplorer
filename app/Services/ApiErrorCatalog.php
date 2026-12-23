@@ -83,6 +83,8 @@ final class ApiErrorCatalog
         'error_share_uploads_disabled' => ['Public uploads are disabled.', 'Uploads are not allowed for this share.', 'Share mode is not allowed by policy.'],
         'error_share_upload_folder' => ['Upload-mode shares must target a folder.', 'Upload mode is only available for folders.'],
         'error_share_upload_permission' => ['Upload permission is required for upload shares.'],
+        'error_filename_reserved' => ['This filename is reserved by Windows.'],
+        'error_share_target_missing' => ['The file or folder to share does not exist.'],
         'error_share_scope' => ['Only Home and Shared paths can be published.', 'Publishing is unavailable for this storage.'],
         'error_share_gone' => ['This share has expired or is no longer available.'],
         'error_share_expiry_past' => ['Share expiry must be in the future.', 'Share expiry is not a valid date.'],

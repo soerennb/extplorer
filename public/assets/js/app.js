@@ -65,7 +65,7 @@ const app = createApp({
         });
 
         const webDavUrl = computed(() => Api.route('dav'));
-        const canUploadHere = computed(() => Boolean(store.cwd && store.cwd !== '/' && store.capabilities?.upload !== false));
+        const canUploadHere = computed(() => Boolean(!store.error && store.cwd && store.cwd !== '/' && store.capabilities?.upload !== false));
         /** The text being typed has not been searched for yet. */
         const searchPending = computed(() => !store.isTrashMode && Boolean(store.searchQuery.trim()) && store.searchQuery.trim() !== store.activeQuery);
         const filteredFiles = computed(() => {
@@ -77,6 +77,7 @@ const app = createApp({
                     let valA = a[key];
                     let valB = b[key];
                     if (key === 'name') return valA.localeCompare(valB) * mult;
+                    if (key === 'type') return (FileTypes.extension(a).localeCompare(FileTypes.extension(b)) || a.name.localeCompare(b.name)) * mult;
                     return (valA - valB) * mult;
                 });
             };
@@ -96,6 +97,7 @@ const app = createApp({
         });
 
         const { focusItem, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, selectOnly, toggle, selectTo } = useListNavigation(filteredFiles, (file) => open(file));
+        const { startMarquee, endsMarquee } = useMarqueeSelection(filteredFiles);
         const {
             contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, isTap
         } = useContextMenu(focusItem);
@@ -189,6 +191,16 @@ const app = createApp({
 
         const containerClass = computed(() => store.viewMode === 'grid' ? 'grid-view' : 'list-view');
         const displayName = (entry) => StorageNames.name(entry);
+        /**
+         * The start and the end of a long name, because dates, versions and the extension stand at the end.
+         * The list shortens the start by itself, tiles need a fixed length. Null for names that fit.
+         */
+        const nameParts = (entry) => {
+            const letters = [...displayName(entry)];
+            if (letters.length <= 28) return null;
+            const end = letters.slice(-12).join('');
+            return store.viewMode === 'grid' ? [letters.slice(0, 14).join('') + '…', end] : [letters.slice(0, -12).join(''), end];
+        };
         const displayPath = (path) => StorageNames.path(path);
         /** Folder of a search result. The end of a long path tells results with the same name apart. */
         const resultFolder = (file) => {
@@ -238,7 +250,8 @@ const app = createApp({
         });
         const detailsShareLabel = computed(() => {
             if (!detailsItem.value || detailsItem.value.isBulk) return '';
-            return detailsItem.value.is_shared ? i18n.t('share_status_shared') : i18n.t('share_status_none');
+            if (detailsItem.value.is_shared) return i18n.t('share_status_shared');
+            return i18n.t(detailsItem.value.is_shared_by_others ? 'share_status_others' : 'share_status_none');
         });
         const detailsTypeLabel = computed(() => {
             if (!detailsItem.value) return '';
@@ -377,9 +390,15 @@ const app = createApp({
             if (instance) instance.hide();
         };
 
+        const recentOpen = ref(localStorage.getItem('extplorer_recent_open') === 'true');
+        const toggleRecent = () => {
+            recentOpen.value = !recentOpen.value;
+            localStorage.setItem('extplorer_recent_open', String(recentOpen.value));
+        };
         const clearSelection = () => { store.clearSelection(); settle(); };
         /** In the selection mode only "Clear" and Escape drop what was collected. */
         const clickEmpty = () => {
+            if (endsMarquee()) return;
             if (!store.selectionMode) store.clearSelection();
             hideContextMenu();
         };
@@ -437,9 +456,27 @@ const app = createApp({
             store.setPageSize(next);
         };
 
-        /** A file without viewer or editor can still be downloaded, and an archive extracted. */
+        /** An archive can be extracted. Other files without viewer or editor can still be downloaded. */
         const offerUnsupported = async (file) => {
             store.selectedItems = [file];
+            if (can('extract')) {
+                const answer = await Swal.fire({
+                    icon: 'question',
+                    title: file.name,
+                    text: i18n.t('extract_question'),
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    cancelButtonText: i18n.t('cancel'),
+                    confirmButtonText: i18n.t('extract'),
+                    showDenyButton: can('download'),
+                    denyButtonText: i18n.t('download'),
+                    customClass: { denyButton: 'swal2-tonal' },
+                    width: '36rem'
+                });
+                if (answer.isConfirmed) run('extract');
+                else if (answer.isDenied) run('download');
+                return;
+            }
             const result = await Swal.fire({
                 icon: 'info',
                 title: file.name,
@@ -447,13 +484,9 @@ const app = createApp({
                 showCancelButton: true,
                 cancelButtonText: i18n.t('close'),
                 showConfirmButton: can('download'),
-                confirmButtonText: i18n.t('download'),
-                showDenyButton: can('extract'),
-                denyButtonText: i18n.t('extract'),
-                denyButtonColor: 'var(--bs-secondary)'
+                confirmButtonText: i18n.t('download')
             });
             if (result.isConfirmed) run('download');
-            else if (result.isDenied) run('extract');
         };
 
         const open = async (file) => {
@@ -559,7 +592,7 @@ const app = createApp({
         const { dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop } =
             useFileDragDrop(operations, queueUpload);
 
-        const sortOptions = [['name', 'name'], ['size', 'size'], ['mtime', 'date']].map(([key, label]) => ({ key, label }));
+        const sortOptions = [['name', 'name'], ['type', 'type'], ['size', 'size'], ['mtime', 'date']].map(([key, label]) => ({ key, label }));
         const setSort = (k) => {
             if (store.sortBy === k) store.sortDesc = !store.sortDesc;
             else { store.sortBy = k; store.sortDesc = false; }
@@ -659,6 +692,7 @@ const app = createApp({
             transferAvailable, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, commandPaletteTooltip,
+            startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,

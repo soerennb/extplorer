@@ -41,11 +41,11 @@
     "password_optional": "Heslo (voliteľné)",
     "password_protected": "Chránené heslom",
     "step_up_title": "Potvrďte svoju identitu",
-    "step_up_description": "Táto zmena sa týka bezpečnosti. Zadajte aktuálne heslo a pri zapnutom dvojfaktorovom overení aj kód z aplikácie. Potvrdenie platí 10 minút.",
+    "step_up_description": "Na ochranu účtu zadajte aktuálne heslo a kód z overovacej aplikácie. Potvrdenie platí 10 minút.",
     "step_up_confirm": "Pokračovať",
     "step_up_password_required": "Vyžaduje sa aktuálne heslo.",
     "webdav_credentials": "Heslá aplikácií WebDAV",
-    "webdav_credentials_desc": "Pre klientov WebDAV použite samostatné odvolateľné heslo. Tajný údaj sa zobrazí iba raz.",
+    "webdav_credentials_desc": "Programy pripojené cez WebDAV dostanú vlastné heslo, ktoré môžete kedykoľvek odvolať. Zobrazí sa iba raz.",
     "webdav_secret_once": "Skopírujte toto heslo teraz. Už sa znova nezobrazí.",
     "webdav_label_placeholder": "Názov zariadenia",
     "webdav_create": "Vytvoriť heslo aplikácie",
@@ -69,7 +69,7 @@
     "current_password_placeholder": "Zadajte aktuálne heslo",
     "show_password": "Zobraziť heslo",
     "hide_password": "Skryť heslo",
-    "step_up_code_placeholder": "Kód autentifikátora (ak je zapnutý)",
+    "step_up_code_placeholder": "Kód z overovacej aplikácie",
     "step_up_cancelled": "Overenie bolo zrušené. Žiadne zmeny neboli uložené.",
     "session_list_title": "Prihlásené zariadenia",
     "session_list_desc": "Odhláste zariadenia, ktoré už nepoužívate. Ak niektoré nepoznáte, zmeňte si potom aj heslo.",
@@ -93,5 +93,5 @@
     "secret_close_confirm": "Uložené, zatvoriť",
     "recovery_codes_close_text": "Po zatvorení sa kódy už nezobrazia.",
     "open_authenticator": "Otvoriť v overovacej aplikácii",
-    "step_up_description_password": "Táto zmena sa týka bezpečnosti. Zadajte aktuálne heslo. Potvrdenie platí 10 minút."
+    "step_up_description_password": "Na ochranu účtu zadajte aktuálne heslo. Potvrdenie platí 10 minút."
 }

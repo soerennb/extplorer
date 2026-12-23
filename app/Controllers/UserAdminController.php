@@ -100,16 +100,22 @@ class UserAdminController extends BaseController
         return $this->respond($this->userModel->getRoles());
     }
 
+    /** Letters with accents are stored in one form, so that the same name cannot exist twice. */
+    private static function entryName(mixed $name): string
+    {
+        return is_string($name) ? trim(\Normalizer::normalize($name, \Normalizer::FORM_C) ?: '') : '';
+    }
+
     public function saveRole()
     {
         if (($check = $this->checkAdmin()) !== true) return $check;
         if (($stepUp = $this->requireStepUp('role.save')) !== true) return $stepUp;
         $json = $this->request->getJSON();
-        $name = $json->name ?? '';
+        $name = self::entryName($json->name ?? '');
         $permissions = $json->permissions ?? [];
 
-        if (!is_string($name) || $name === '') return $this->fail('Role name required');
-        if (preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}\z/', $name) !== 1) {
+        if ($name === '') return $this->fail('Role name required');
+        if (preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} _-]{0,31}\z/u', $name) !== 1) {
             return $this->fail('Invalid role name');
         }
         if (!is_array($permissions)) {
@@ -203,11 +209,11 @@ class UserAdminController extends BaseController
         if (($check = $this->checkAdmin()) !== true) return $check;
         if (($stepUp = $this->requireStepUp('group.save')) !== true) return $stepUp;
         $json = $this->request->getJSON();
-        $name = $json->name ?? '';
+        $name = self::entryName($json->name ?? '');
         $roles = $json->roles ?? [];
 
-        if (!is_string($name) || $name === '') return $this->fail('Group name required');
-        if (preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9 _-]{0,63}\z/', $name) !== 1) {
+        if ($name === '') return $this->fail('Group name required');
+        if (preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} _-]{0,63}\z/u', $name) !== 1) {
             return $this->fail('Invalid group name');
         }
         if (!is_array($roles) || array_filter($roles, 'is_string') !== $roles) {

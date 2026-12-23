@@ -40,8 +40,9 @@
 
         <div class="file-list">
             <div v-if="isFile" class="preview-box file-preview-box">
-                    <template v-if="filePreviewKind === 'image'">
-                        <img :src="filePreviewUrl" :alt="filename" class="file-preview-media">
+                    <p v-if="filePreviewFailed" class="text-muted my-4" role="alert"><i class="ri-image-line preview-icon d-block" aria-hidden="true"></i>{{ t('preview_failed') }}</p>
+                    <template v-else-if="filePreviewKind === 'image'">
+                        <img :src="filePreviewUrl" :alt="filename" class="file-preview-media" @error="filePreviewFailed = true">
                     </template>
                     <template v-else-if="filePreviewKind === 'video'">
                         <video :src="filePreviewUrl" controls class="file-preview-media"></video>
@@ -224,16 +225,6 @@
                             <div class="file-meta" :title="formatDate(file.mtime)">{{ formatRelativeDate(file.mtime) }}</div>
                         </button>
                         <div class="file-actions">
-                            <button
-                                v-if="!uploadMode && file.type !== 'dir' && isPreviewable(file)"
-                                type="button"
-                                class="btn btn-link btn-sm p-0 text-decoration-none"
-                                @click.stop="previewItem(file)"
-                                :title="t('shared_preview', 'Preview')"
-                                :aria-label="t('shared_preview_named', 'Preview {name}', { name: file.name })"
-                            >
-                                <i class="ri-eye-line" aria-hidden="true"></i>
-                            </button>
                             <button
                                 v-if="!uploadMode && file.type !== 'dir'"
                                 type="button"

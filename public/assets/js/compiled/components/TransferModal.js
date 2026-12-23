@@ -243,18 +243,19 @@ const _hoisted_84 = { class: "text-break" }
 const _hoisted_85 = { class: "text-muted" }
 const _hoisted_86 = { class: "d-flex flex-wrap gap-2" }
 const _hoisted_87 = ["onClick"]
-const _hoisted_88 = ["onClick"]
-const _hoisted_89 = {
+const _hoisted_88 = ["aria-label", "onClick"]
+const _hoisted_89 = ["onClick"]
+const _hoisted_90 = {
   key: 0,
   class: "modal-footer"
 }
-const _hoisted_90 = {
+const _hoisted_91 = {
   class: "small text-muted me-auto",
   role: "status"
 }
-const _hoisted_91 = ["onClick"]
-const _hoisted_92 = ["disabled"]
-const _hoisted_93 = {
+const _hoisted_92 = ["onClick"]
+const _hoisted_93 = ["disabled"]
+const _hoisted_94 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
@@ -683,11 +684,21 @@ return function render(_ctx, _cache) {
                                             onClick: $event => (copyLink(linkOf(item)))
                                           }, _toDisplayString(t('transfer_copy_link')), 9 /* TEXT, PROPS */, _hoisted_87))
                                         : _createCommentVNode("v-if", true),
+                                      (!item.is_expired && mayExtend(item))
+                                        ? (_openBlock(), _createElementBlock("button", {
+                                            key: 1,
+                                            type: "button",
+                                            class: "btn btn-sm btn-outline-secondary",
+                                            "aria-label": t('transfer_extend') + ': ' + (item.subject || t('transfer_no_subject')),
+                                            onClick: $event => (extendTransfer(item)),
+                                            "data-testid": "transfer-extend"
+                                          }, _toDisplayString(t('transfer_extend')), 9 /* TEXT, PROPS */, _hoisted_88))
+                                        : _createCommentVNode("v-if", true),
                                       _createElementVNode("button", {
                                         type: "button",
                                         class: "btn btn-sm btn-outline-danger",
                                         onClick: $event => (endTransfer(item))
-                                      }, _toDisplayString(t(item.is_expired ? 'transfer_delete' : 'transfer_end')), 9 /* TEXT, PROPS */, _hoisted_88)
+                                      }, _toDisplayString(t(item.is_expired ? 'transfer_delete' : 'transfer_end')), 9 /* TEXT, PROPS */, _hoisted_89)
                                     ])
                                   ]))
                                 }), 128 /* KEYED_FRAGMENT */))
@@ -695,15 +706,15 @@ return function render(_ctx, _cache) {
                     ]))
           ], 512 /* NEED_PATCH */),
           (tab === 'new' && !result && capability.available !== false)
-            ? (_openBlock(), _createElementBlock("div", _hoisted_89, [
-                _createElementVNode("span", _hoisted_90, _toDisplayString(busy ? (uploading ? t('transfer_uploading', { progress: totalProgress }) : t('transfer_sending')) : ''), 1 /* TEXT */),
+            ? (_openBlock(), _createElementBlock("div", _hoisted_90, [
+                _createElementVNode("span", _hoisted_91, _toDisplayString(busy ? (uploading ? t('transfer_uploading', { progress: totalProgress }) : t('transfer_sending')) : ''), 1 /* TEXT */),
                 uploading
                   ? (_openBlock(), _createElementBlock("button", {
                       key: 0,
                       type: "button",
                       class: "btn btn-outline-secondary",
                       onClick: stop
-                    }, _toDisplayString(t('cancel')), 9 /* TEXT, PROPS */, _hoisted_91))
+                    }, _toDisplayString(t('cancel')), 9 /* TEXT, PROPS */, _hoisted_92))
                   : _createCommentVNode("v-if", true),
                 _createElementVNode("button", {
                   type: "submit",
@@ -713,10 +724,10 @@ return function render(_ctx, _cache) {
                   "data-testid": "transfer-submit"
                 }, [
                   busy
-                    ? (_openBlock(), _createElementBlock("span", _hoisted_93))
+                    ? (_openBlock(), _createElementBlock("span", _hoisted_94))
                     : _createCommentVNode("v-if", true),
                   _createTextVNode(_toDisplayString(t('transfer_button')), 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_92)
+                ], 8 /* PROPS */, _hoisted_93)
               ]))
             : _createCommentVNode("v-if", true)
         ])
@@ -929,6 +940,26 @@ return function render(_ctx, _cache) {
             catch (error) { historyError.value = error.message; }
             finally { historyLoading.value = false; }
         };
+        // A transfer that already runs as long as allowed has nothing to gain.
+        const mayExtend = (item) => hasPermission('share') && Number(item.expires_in) < (capability.value.max_expiry_days - 1) * 86400;
+        const extendTransfer = async (item) => {
+            const choices = expiryChoices.value.filter((days) => days * 86400 > item.expires_in);
+            const { value } = await Swal.fire({
+                title: t('transfer_extend'),
+                input: 'select',
+                inputLabel: t('transfer_extend_from_today'),
+                inputOptions: Object.fromEntries(choices.map((days) => [days, t('transfer_days', { days })])),
+                showCancelButton: true,
+                confirmButtonText: t('transfer_extend'),
+                cancelButtonText: t('cancel')
+            });
+            if (!value) return;
+            try {
+                await Api.post(`transfer/${item.hash}/extend`, { days: Number(value) });
+                AppDialogs.showToast(t('transfer_extended'));
+                await showHistory();
+            } catch (error) { AppDialogs.showError(error); }
+        };
         const linkOf = (item) => Api.route('s/' + item.hash);
         const countdown = (seconds) => {
             const days = Math.ceil(seconds / 86400);
@@ -985,7 +1016,7 @@ return function render(_ctx, _cache) {
             files, totalSize, totalProgress, limitText, fileDetail, addDropped, remove, cancel, retry, stop, skippedFolders,
             recipients, recipientInput, recipientError, addRecipients, handleRecipientKey, removeRecipient, expiryChoices,
             draft, expected, resumeDraft, reset, send, copyLink: AppDialogs.copyText,
-            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, open, openHistory, openWithFiles,
+            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, mayExtend, extendTransfer, open, openHistory, openWithFiles,
             mayConfigure: hasPermission('admin_settings'), settingsUrl: Api.route('admin') + '#settings/email'
         };
     }

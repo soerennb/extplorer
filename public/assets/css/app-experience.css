@@ -637,7 +637,7 @@
     .app-toolbar.is-selecting .app-toolbar-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 339.98px) {
-    .app-toolbar .app-toolbar-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .app-toolbar .app-toolbar-primary { flex: 0 1 auto !important; }
 }
 /* Fingers cannot drag files into the page. */
 @media (hover: none) and (pointer: coarse) {
@@ -761,11 +761,9 @@
     .selection-dock ~ .undo-bar { bottom: calc(100% + 8rem); }
     .main-container:has(+ .app-footer .selection-dock ~ .undo-bar) .content-area { padding-bottom: 13rem; scroll-padding-bottom: 13rem; }
     .grid-view .trash-restore-btn { max-width: 100%; justify-content: center; font-size: 0.75rem; }
-    /* The menu behind the three dots offers it as well. */
-    .selection-dock .selection-dock-rename { display: none; }
 }
 /* Seven labelled actions do not fit beside each other on smaller screens. */
-@media (min-width: 768px) and (max-width: 1199.98px) {
+@media (min-width: 768px) and (max-width: 1399.98px) {
     .selection-dock-actions .btn:not(.btn-primary) .selection-dock-label { display: none; }
 }
 /* The details pane takes 320 px from the list. */
@@ -826,4 +824,79 @@
     #previewModal .modal-dialog { min-height: 100dvh; margin-block: 0; }
     #previewModal .modal-content { max-height: 100dvh; }
     #previewModal .max-h-80vh { max-height: calc(100dvh - 3.5rem); }
+}
+
+/* The dark editor uses the surfaces of the application. */
+.ace_editor.editor-dark.editor-dark { background: var(--ext-canvas); color: var(--bs-body-color); }
+.editor-dark .ace_gutter { background: var(--ext-surface) !important; color: var(--bs-secondary-color) !important; }
+.editor-dark .ace_gutter-active-line,
+.editor-dark .ace_marker-layer .ace_active-line { background: var(--ext-tonal-bg) !important; }
+.editor-dark .ace_marker-layer .ace_selection { background: rgba(96, 165, 250, 0.32) !important; }
+
+/* Frame for selecting with the mouse */
+.selection-frame { position: fixed; z-index: 1040; border: 1px solid var(--bs-primary); border-radius: 0.25rem; background: rgba(var(--bs-primary-rgb), 0.14); pointer-events: none; }
+
+/* Long names lose their middle; the end holds dates, versions and the extension. */
+.file-name-text.file-name-split { display: inline-flex; min-width: 0; max-width: 100%; white-space: pre; }
+.file-name-split .file-name-start { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.file-name-split .file-name-end { flex: none; }
+.grid-view .file-name-text.file-name-split { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sidebar-section-toggle { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 1.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; }
+.sidebar-section-toggle:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: 0.25rem; }
+
+/* An own arrow, because a flex summary has none. */
+.perm-options summary { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; list-style: none; }
+.perm-options summary::-webkit-details-marker { display: none; }
+.perm-options summary::before { content: ''; width: 0.45rem; height: 0.45rem; margin-inline: 0.2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.perm-options details[open] > summary::before { transform: rotate(45deg); }
+
+/* Line numbers of the comparison */
+#diffViewer .d2h-code-linenumber,
+#diffViewer .d2h-code-side-linenumber { color: var(--bs-body-color); }
+
+.profile-readonly.form-control-plaintext:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: var(--app-radius-sm); }
+@media (pointer: coarse) {
+    .context-menu .folder-color-picker { display: grid; grid-template-columns: repeat(5, 2.75rem); gap: 0.25rem; }
+    .context-menu .folder-swatch { width: 2.75rem; height: 2.75rem; font-size: 1.15rem; }
+}
+@media (max-width: 575.98px) {
+    /* Symbols alone have to be guessed. */
+    .app-toolbar { flex-wrap: nowrap !important; }
+    .app-toolbar .btn-icon-label { flex-direction: column; justify-content: center; gap: 0.05rem; min-width: 2.75rem; height: 100%; padding: 0.3rem 0.25rem; font-size: 0.6875rem; line-height: 1.15; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+    .app-toolbar > .dropdown { align-self: stretch; }
+    .app-toolbar .btn-icon-label > span.d-none { display: inline !important; }
+    .app-toolbar .btn-icon-label i { font-size: 1.1rem; }
+    .app-toolbar .btn-icon-label.dropdown-toggle::after { display: none; }
+    .grid-view .trash-restore-btn { min-width: 0; padding-inline: 0.25rem; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+}
+/* With the keyboard of a phone in landscape only a strip is left for a dialog. */
+@media (max-height: 320px) {
+    .swal2-popup:not(.swal2-toast) .swal2-title { padding-block: 0.4rem 0; font-size: 1rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-html-container,
+    .swal2-popup:not(.swal2-toast) .swal2-input-label { margin-block: 0; }
+    .swal2-popup:not(.swal2-toast) .swal2-input { margin-block: 0.15rem 0.3rem; min-height: 2.5rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-actions { margin-block: 0; padding-block: 0.2rem 0.3rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-styled { min-height: 2.5rem; padding-block: 0.3rem; }
+    .swal2-container { padding-block: 0.25rem; }
+}
+@media (max-width: 767.98px) {
+    /* The bar reaches from edge to edge. */
+    .selection-dock { width: auto; }
+}
+body.is-framing { user-select: none; }
+/* A tile has no room for the words; the symbol keeps its title. */
+.grid-view .shared-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 399.98px) {
+    /* The menu of an entry shows the details as well. */
+    .app-toolbar.is-selecting [data-testid="toolbar-details"] { display: none; }
+}
+@media (max-width: 575.98px) and (min-height: 481px) {
+    /* Six words fit in two rows of three, not beside each other. */
+    .selection-dock:not(.paste-dock) .selection-dock-actions { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .selection-dock:not(.paste-dock) .selection-dock-actions .btn { flex-direction: row; gap: 0.3rem; min-height: 2.75rem; font-size: 0.75rem; }
+    .content-area.has-selection-dock { padding-bottom: 12rem; scroll-padding-bottom: 12rem; }
+    .selection-dock:not(.paste-dock) ~ .undo-bar { bottom: calc(100% + 11rem); }
+    .main-container:has(+ .app-footer .selection-dock:not(.paste-dock) ~ .undo-bar) .content-area { padding-bottom: 16rem; scroll-padding-bottom: 16rem; }
+    body:has(.selection-dock:not(.paste-dock)) .swal2-container.swal2-bottom { padding-bottom: calc(15rem + env(safe-area-inset-bottom, 0px)); }
 }

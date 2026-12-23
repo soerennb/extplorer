@@ -94,13 +94,15 @@ function useFileOperations(reload, openEditor) {
             + (skipped ? ' ' + i18n.t('skipped_count', { count: skipped }) : '') + (canceled ? ' ' + i18n.t('left_count', { count: left }) : '')
             // Search results hide the folder that is open.
             + (searching ? ' ' + i18n.t('destination_folder', { path: StorageNames.path(target) }) : '');
+        const top = named.filter(({ from }) => items.some((item) => item.path === from));
+        const what = (key) => (top.length === 1 && items.length === 1 ? i18n.t(key + '_one', { name: StorageNames.name(items[0]) }) : i18n.t(key));
         const replacedIds = done.map(({ replaced }) => replaced);
         if (failure) showError(failure);
         else if (!done.length && (skipped || canceled)) showToast([skipped && i18n.t('skipped_count', { count: skipped }), canceled && i18n.t('left_count', { count: left })].filter(Boolean).join(' '), 'info');
         else if (done.length && mode === 'copy') {
             // A copy on a storage without recycle bin could only be removed for good.
-            if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(message(i18n.t('copied')));
-            else showUndoToast(message(i18n.t('copied')), async () => {
+            if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(message(what('copied')));
+            else showUndoToast(message(what('copied')), async () => {
                 for (const entry of [...done].reverse()) {
                     await Api.post('rm', { path: entry.path });
                     await restoreReplaced([entry.replaced]);
@@ -109,7 +111,7 @@ function useFileOperations(reload, openEditor) {
                 store.refreshTree();
             }, replacedIds);
         } else if (done.length) {
-            showUndoToast(message(i18n.t('moved')), async () => {
+            showUndoToast(message(what('moved')), async () => {
                 for (const entry of [...done].reverse()) {
                     if (entry.emptied) {
                         await restoreReplaced([entry.replaced]);
@@ -121,6 +123,7 @@ function useFileOperations(reload, openEditor) {
                 }
                 await reload();
                 store.refreshTree();
+                if (named.length) await reveal(named[0].from);
             }, replacedIds);
         }
         return [...new Set(pending.map(({ root }) => root))];
@@ -208,10 +211,12 @@ function useFileOperations(reload, openEditor) {
         if (!store.selectedItems.length || !store.selectedItems.every(f => FileTypes.supports(f, 'trash'))) return;
         // The recycle bin and undo bring entries back. Ask only where more is at stake.
         const shared = store.selectedItems.some((item) => item.is_shared);
-        if (shared || store.selectedItems.length > 10) {
+        const sharedByOthers = store.selectedItems.some((item) => item.is_shared_by_others);
+        if (shared || sharedByOthers || store.selectedItems.length > 10) {
             const confirmed = await confirmDialog(
                 i18n.t('confirm_move_trash_title'),
-                i18n.t('confirm_move_trash_text', { target: selectedTargetSummary() }) + (shared ? ' ' + i18n.t('confirm_trash_shared') : ''),
+                i18n.t('confirm_move_trash_text', { target: selectedTargetSummary() }) + (shared ? ' ' + i18n.t('confirm_trash_shared') : '')
+                    + (sharedByOthers ? ' ' + i18n.t('confirm_trash_shared_others') : ''),
                 i18n.t('confirm_move_trash_button')
             );
             if (!confirmed) return;
@@ -253,7 +258,7 @@ function useFileOperations(reload, openEditor) {
             inputValue: file.name,
             confirmText: i18n.t('rename'),
             keepExtension: file.type !== 'dir',
-            context: i18n.t('destination_folder', { path: StorageNames.path(parent) }),
+            context: i18n.t('containing_folder', { path: StorageNames.path(parent) }),
             // A name that the server refuses can be corrected in the same dialog.
             submit: async (name) => {
                 try { return { name, result: name === file.name ? null : await move(name, 'fail') }; }
@@ -279,12 +284,13 @@ function useFileOperations(reload, openEditor) {
                 if (!await reveal(renamedPath)) store.selectedItems = [];
                 const hidden = !store.showHidden && renamedPath.split('/').pop().startsWith('.') ? ' ' + i18n.t('hidden_not_shown') : '';
                 const renamedTo = renamedPath.split('/').pop();
-                showUndoToast(withNewNames(i18n.t('renamed'), renamedTo === newName ? [] : [renamedTo]) + hidden, async () => {
+                showUndoToast(withNewNames(i18n.t('renamed_to', { name: StorageNames.name(file), next: newName }), renamedTo === newName ? [] : [renamedTo]) + hidden, async () => {
                     await Api.post('mv', { from: renamedPath, to: file.path });
                     store.followMove(renamedPath, file.path);
                     await restoreReplaced([result.replaced_trash_id]);
-                    reload();
+                    await reload();
                     store.refreshTree();
+                    await reveal(file.path);
                 }, [result.replaced_trash_id]);
             } catch (e) { showError(e); }
         }
@@ -296,7 +302,7 @@ function useFileOperations(reload, openEditor) {
         store.clipboard.items = [...store.selectedItems];
         store.clipboard.mode = mode;
         // Small screens show a bar to paste in place of the selection bar.
-        if (store.isMobile) { store.clearSelection(); store.selectionMode = false; }
+        if (store.isMobile) { store.clearSelection(); store.selectionMode = false; return; }
         showToast(i18n.t(count === 1 ? message + '_one' : message, { count }));
     };
     const copySelected = () => fillClipboard('copy', 'clipboard_copied');

@@ -162,6 +162,21 @@ class TransferController extends BaseController
         } catch (\Throwable $exception) { return $this->failure($exception); }
     }
 
+    /** Gives the recipients more time. The new end counts from today and keeps to the configured maximum. */
+    public function extend($hash)
+    {
+        if (!can('share')) return $this->failForbidden();
+        $share = $this->shareService->getShare(is_scalar($hash) ? (string)$hash : '');
+        if (!$share || ($share['source'] ?? '') !== 'transfer' || ($share['created_by'] ?? '') !== (string)session('username')) return $this->failNotFound();
+        $input = $this->request->getJSON(true);
+        $days = is_array($input) && is_int($input['days'] ?? null) ? $input['days'] : 0;
+        // Never sooner than before
+        $expiresAt = max((int)($share['expires_at'] ?? 0), time() + 86400 * $this->policy->expiryDays($days));
+        $this->shareService->updateShare($share['hash'], ['expires_at' => $expiresAt, 'warning_sent' => false]);
+        \App\Services\LogService::log('Transfer Extended', ShareService::auditName($share));
+        return $this->respond(['status' => 'success', 'expires_at' => $expiresAt]);
+    }
+
     private function emailDeliveryGate()
     {
         return $this->emailService->isDeliveryReady() ? null

@@ -6,7 +6,7 @@ const vm = require('node:vm');
 function load(file, name, overrides = {}) {
     const context = vm.createContext({
         Vue: { reactive: (value) => value },
-        window: { innerWidth: 1200, addEventListener() {} },
+        window: { innerWidth: 1200, addEventListener() {}, matchMedia: () => ({ matches: false }) },
         localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
         i18n: { t: (key) => key }, console, TextEncoder, ...overrides
     });
@@ -356,23 +356,16 @@ test('audit log export fetches every matching page before downloading', async ()
     assert.equal(JSON.parse(downloaded.content).length, 250);
 });
 
-test('settings changed while the system information loads can still be saved', async () => {
-    let finishSystem;
+test('changed settings are noticed after loading', async () => {
     const component = load('compiled/components/AdminSettings.js', 'AdminSettings', { Vue: require('vue'), Api: {
-        get: (route) => route === 'settings'
-            ? Promise.resolve({ email_protocol: 'smtp', remote_endpoint_allowlist: [{ protocol: 'sftp', host: 'files.example.com', port: 22 }] })
-            : new Promise((resolve) => { finishSystem = resolve; })
+        get: async () => ({ email_protocol: 'smtp', remote_endpoint_allowlist: [{ protocol: 'sftp', host: 'files.example.com', port: 22 }] })
     } });
     const form = { ...component.data(), ...component.methods, clearEmailValidation() {} };
     Object.defineProperty(form, 'settingsDirty', { get() { return component.computed.settingsDirty.call(form); } });
 
-    const loading = form.loadSettings();
-    await new Promise(setImmediate);
+    await form.loadSettings();
     assert.equal(form.settings.remote_endpoint_allowlist_text, 'sftp://files.example.com:22');
     assert.equal(form.settingsDirty, false);
     form.settings.remote_endpoint_allowlist_text = '';
-    finishSystem({ php: '8.5' });
-    await loading;
     assert.equal(form.settingsDirty, true);
-    assert.equal(form.systemInfo.php, '8.5');
 });

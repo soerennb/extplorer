@@ -134,7 +134,7 @@ class ProfileController extends BaseController
         $json = $this->request->getJSON(true);
         try {
             $created = (new WebDavCredentialService())->create($username, (string)($json['label'] ?? ''));
-            LogService::log('Create WebDAV credential', $created['credential']['id']);
+            LogService::log('Create WebDAV credential', $created['credential']['label']);
             $this->response->setHeader('Cache-Control', 'no-store');
             return $this->respondCreated($created);
         } catch (\InvalidArgumentException $exception) {
@@ -150,8 +150,10 @@ class ProfileController extends BaseController
         if (($stepUp = $this->requireStepUp('webdav-credential.delete')) !== true) return $stepUp;
         if (!is_string($id) || preg_match('/\A[a-f0-9]{32}\z/', $id) !== 1) return $this->failNotFound();
         $username = (string)SessionAccount::localUsername();
-        if (!(new WebDavCredentialService())->delete($username, $id)) return $this->failNotFound();
-        LogService::log('Delete WebDAV credential', $id);
+        $credentials = new WebDavCredentialService();
+        $label = array_column($credentials->listForUser($username), 'label', 'id')[$id] ?? $id;
+        if (!$credentials->delete($username, $id)) return $this->failNotFound();
+        LogService::log('Delete WebDAV credential', $label);
         return $this->respondDeleted(['status' => 'success']);
     }
 

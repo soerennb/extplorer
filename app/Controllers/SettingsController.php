@@ -56,6 +56,10 @@ class SettingsController extends BaseController
         ));
         $settings['share_upload_allowed_extensions_text'] = implode("\n", $settings['share_upload_allowed_extensions'] ?? []);
 
+        // The upload limit of PHP matters here, too, and api/system needs another permission.
+        $settings['php_upload_max_filesize'] = (string)ini_get('upload_max_filesize');
+        $settings['php_post_max_size'] = (string)ini_get('post_max_size');
+
         return $this->respond($settings);
     }
 

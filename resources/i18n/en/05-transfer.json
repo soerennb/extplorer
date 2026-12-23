@@ -66,5 +66,8 @@
     "transfer_upload_incomplete": "Some files were not uploaded, so nothing was sent. Try again or remove these files.",
     "transfer_sent_files": "Sent files",
     "transfer_off_hint": "No new files can be sent at the moment.",
-    "transfer_open_settings": "Open email settings"
+    "transfer_open_settings": "Open email settings",
+    "transfer_extend": "Extend",
+    "transfer_extend_from_today": "Valid from today for",
+    "transfer_extended": "The files stay available longer."
 }

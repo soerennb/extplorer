@@ -217,6 +217,50 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
         }
     }
 
+    public function testATransferCanStayOnlineLongerButOnlyForItsSender(): void
+    {
+        $service = new ShareService();
+        $expires = time() + 86400;
+        $hash = $service->createShare('aaaaaaaaaaaaaaaa', 'bob', null, $expires, 'read', ['source' => 'transfer', 'is_transfer' => true])['hash'];
+        $extend = function (int $days) use ($hash): int {
+            $request = Services::request();
+            $request->setBody(json_encode(['days' => $days]));
+            $controller = new TransferController();
+            $controller->initController($request, Services::response(), Services::logger());
+            return $controller->extend($hash)->getStatusCode();
+        };
+
+        $this->actAs('bob', ['read']);
+        $this->assertSame(403, $extend(7));
+        $this->actAs('dana', ['share']);
+        $this->assertSame(404, $extend(7));
+        $this->assertSame($expires, $service->getShareRaw($hash)['expires_at']);
+
+        $this->actAs('bob', ['share']);
+        $this->assertSame(200, $extend(7));
+        $extended = $service->getShareRaw($hash)['expires_at'];
+        $this->assertEqualsWithDelta(time() + 7 * 86400, $extended, 5);
+        $this->assertSame(200, $extend(1));
+        $this->assertSame($extended, $service->getShareRaw($hash)['expires_at'], 'never sooner than before');
+    }
+
+    public function testOnlyExistingEntriesCanBeShared(): void
+    {
+        $this->actAs('root', ['*', 'admin_settings']);
+        $response = $this->shareController(['path' => 'Home/missing.txt'])->shareCreate();
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertSame([], (new ShareService())->getAllShares());
+    }
+
+    public function testLinksOfOthersToAnEntryAreKnown(): void
+    {
+        file_put_contents(config('Storage')->shared . '/plan.txt', 'x');
+        $service = new ShareService();
+        $service->createShare('Shared/plan.txt', 'root', null, null, 'read');
+        $this->assertCount(1, $service->pathsSharedByOthers('bob'));
+        $this->assertSame([], $service->pathsSharedByOthers('root'));
+    }
+
     private function deleteTransfer(string $endpoint, string $hash): int
     {
         if ($endpoint === 'share') return $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode();

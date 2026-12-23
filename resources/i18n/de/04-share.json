@@ -16,7 +16,7 @@
     "shared_enter_password": "Passwort eingeben",
     "shared_unlock": "Entsperren",
     "shared_invalid_password": "Ungültiges Passwort",
-    "shared_upload_panel_title": "Upload-Freigabe",
+    "shared_upload_panel_title": "Upload-Link",
     "shared_upload_panel_desc": "Sie können Dateien in diese Freigabe hochladen. Bereits gespeicherte Dateien werden nicht angezeigt; nur Ihre Uploads von dieser Seite sind aufgeführt.",
     "shared_upload_panel_note": "Sie können Dateien hier per Drag & Drop ablegen.",
     "shared_dropzone_title": "Dateien zum Hochladen ablegen",
@@ -58,7 +58,7 @@
     "share_mode_upload": "Nur Upload (Dateien empfangen)",
     "share_mode_write": "Schreiben",
     "share_mode_upload_folders_only": "Der Upload-Modus ist nur für Ordner verfügbar.",
-    "share_mode_upload_title": "Upload-Freigabe",
+    "share_mode_upload_title": "Upload-Link",
     "share_mode_upload_desc": "Empfänger können Dateien hochladen, aber vorhandene Inhalte nicht herunterladen.",
     "share_mode_upload_max_file": "Max. Dateigröße: {size}",
     "share_mode_upload_no_max_file": "Keine maximale Dateigröße konfiguriert.",
@@ -176,7 +176,7 @@
     "mail_test_subject": "Testnachricht von eXtplorer",
     "mail_test_text": "Wenn Sie diese Nachricht lesen können, funktioniert der E-Mail-Versand.",
     "shared_from": "Von {name}",
-    "share_max_downloads": "Höchstens … Downloads (optional)",
+    "share_max_downloads": "Download-Limit (optional)",
     "share_max_downloads_none": "Keine Begrenzung",
     "share_max_downloads_hint": "Jede Datei und jedes ZIP zählt als ein Download. Mit Begrenzung gibt es keine Vorschau.",
     "share_downloads_of": "{count} von {max}",
@@ -185,5 +185,9 @@
     "share_uploads": "Erhaltene Dateien",
     "share_password_confirm": "Passwort bestätigen",
     "shared_downloads_left_one": "Noch 1 Download möglich",
-    "shared_downloads_left": "Noch {count} Downloads möglich"
+    "shared_downloads_left": "Noch {count} Downloads möglich",
+    "shared_files_from": "Dateien von {name}",
+    "shared_links_search": "Nach Name oder Ordner suchen",
+    "shared_links_no_match": "Keine Links entsprechen Ihrer Suche.",
+    "share_status_others": "Von jemand anderem geteilt"
 }

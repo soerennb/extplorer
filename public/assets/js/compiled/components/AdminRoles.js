@@ -517,7 +517,7 @@ return function render(_ctx, _cache) {
                 this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                 return;
             }
-            if (!this.editingRole.isEdit && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(name)) {
+            if (!this.editingRole.isEdit && !/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,31}$/u.test(name.normalize('NFC'))) {
                 this.formError = this.t('error_role_name_invalid');
                 this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                 return;
@@ -590,7 +590,7 @@ return function render(_ctx, _cache) {
                 );
                 if (!confirmed) return;
 
-                await Api.delete('roles/' + name);
+                await Api.delete('roles/' + encodeURIComponent(name));
                 await this.loadRoles();
                 this.toastSuccess(this.t('admin_roles_deleted', 'Role deleted.'));
                 this.restoreFocus();

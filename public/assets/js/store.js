@@ -43,7 +43,7 @@ const store = Vue.reactive({
     /** Whether the keys E, / and ? work without a modifier. */
     singleKeys: localStorage.getItem('extplorer_single_keys') !== 'false',
     searchQuery: '',
-    sortBy: ['name', 'size', 'mtime'].includes(localStorage.getItem('extplorer_sort_by')) ? localStorage.getItem('extplorer_sort_by') : 'name',
+    sortBy: ['name', 'type', 'size', 'mtime'].includes(localStorage.getItem('extplorer_sort_by')) ? localStorage.getItem('extplorer_sort_by') : 'name',
     sortDesc: localStorage.getItem('extplorer_sort_desc') === 'true',
     clipboard: { items: [], mode: null },
     treeFocus: null,
@@ -64,7 +64,7 @@ const store = Vue.reactive({
     isDraggingOver: false,
     treeVersion: 0,
     /** State of the upload queue for the bar outside of its dialog. */
-    uploadQueue: { active: false, dialogOpen: false, name: '', done: 0, failed: 0, total: 0, progress: 0 },
+    uploadQueue: { active: false, dialogOpen: false, name: '', done: 0, failed: 0, summary: '', total: 0, progress: 0 },
     error: null,
     
     // Trash State

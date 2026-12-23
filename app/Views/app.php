@@ -66,6 +66,7 @@
     <script src="<?= base_url('assets/js/file-actions.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/command-palette.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/storage-names.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/marquee-selection.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/list-navigation.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/context-menu.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/keyboard-shortcuts.js?v=' . config('App')->version) ?>"></script>

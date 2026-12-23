@@ -69,9 +69,9 @@
     "webdav_macos_hint": "Finder: Prejsť → Pripojiť k serveru → vložte URL.",
     "webdav_linux_title": "Linux",
     "webdav_linux_hint": "Použite voľbu Pripojiť k serveru v správcovi súborov alebo pripojenie cez davfs2.",
-    "webdav_credentials_note": "Prihláste sa ako „{username}“ pomocou hesla aplikácie WebDAV z Profil a nastavenia → Zabezpečenie. Pri zapnutej 2FA sa bežné heslo účtu odmietne.",
+    "webdav_credentials_note": "Prihláste sa ako „{username}“ heslom WebDAV z Profil a nastavenia → Zabezpečenie. Pri zapnutom dvojfaktorovom overení sa bežné heslo účtu odmietne.",
     "webdav_https_note": "V produkcii používajte HTTPS. Niektoré operačné systémy odmietajú WebDAV cez obyčajné HTTP.",
-    "webdav_policy_note": "Prístup sa riadi administrátorským nastavením WebDAV a vašimi oprávneniami k súborom.",
+    "webdav_policy_note": "Cez WebDAV máte k súborom rovnaký prístup ako tu. Správca ho môže vypnúť.",
     "recent_files": "Nedávne súbory",
     "confirm_title": "Ste si istí?",
     "confirm_text": "Túto akciu nebudete môcť vrátiť.",
@@ -287,5 +287,13 @@
     "read_only_here": "Tu môžete iba čítať.",
     "conflict_merge": "Zlúčiť",
     "conflict_merge_hint": "Vloží obsah do existujúceho priečinka. Pri súboroch s rovnakým názvom sa zobrazí ďalšia otázka.",
-    "open_pdf": "Otvoriť PDF"
+    "open_pdf": "Otvoriť PDF",
+    "copy_password": "Kopírovať heslo",
+    "containing_folder": "Priečinok: {path}",
+    "bookmark_this_folder": "Pridať tento priečinok medzi záložky",
+    "no_file_access": "Váš účet nesmie vidieť žiadne súbory.",
+    "confirm_trash_shared_others": "Niekto iný z toho niečo zdieľa odkazom. Tento odkaz prestane fungovať.",
+    "extract_question": "Rozbaliť tento archív do nového priečinka?",
+    "search_wildcard_hint": "* zastupuje ľubovoľné znaky a ? práve jeden: *.pdf alebo foto-??.jpg. Takéto hľadanie opisuje celý názov.",
+    "select_first_hint": "Vyberte položku a zobrazia sa ďalšie akcie."
 }

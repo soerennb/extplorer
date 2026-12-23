@@ -7,7 +7,7 @@ const vm = require('node:vm');
 function section(name, { answer = {} } = {}) {
     const dialogs = [];
     const context = vm.createContext({
-        TextEncoder, setTimeout, window: { username: 'root' }, document: { getElementById: () => null },
+        TextEncoder, setTimeout, window: { username: 'root', matchMedia: () => ({ matches: false }) }, document: { getElementById: () => null },
         i18n: { t: (key) => key }, Api: {}, Swal: { fire: async (options) => { dialogs.push(options); return answer; } }
     });
     for (const file of ['password-rules.js', 'admin-shared.js', `components/${name}.js`]) {
@@ -111,7 +111,7 @@ test('a role without permissions is saved only after a question', async () => {
     const saved = [];
     context.Api.post = async (path, body) => { saved.push(body.name); };
     await view.showAddRoleForm();
-    view.editingRole.name = 'Prüfer';
+    view.editingRole.name = 'Prüfer/in';
     await view.saveRole();
     assert.equal(view.formError, 'error_role_name_invalid');
     view.editingRole.name = 'guests';

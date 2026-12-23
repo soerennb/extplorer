@@ -12,10 +12,10 @@ const hasStorage = (items) => items.some((item) => item.is_mount);
 const FILE_ACTION_RULES = {
     open: ({ item }) => Boolean(item),
     upload: ({ busy, trash, canUploadHere }) => !busy && !trash && canUploadHere,
-    'new-folder': ({ busy, trash }) => !busy && !trash && Boolean(store.cwd),
-    'new-file': ({ busy, trash }) => !busy && !trash && Boolean(store.cwd),
+    'new-folder': ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd),
+    'new-file': ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd),
     'show-in-folder': ({ item, trash }) => Boolean(item) && !trash && Boolean(store.activeQuery),
-    paste: ({ busy, trash }) => !busy && !trash && Boolean(store.cwd) && store.clipboard.items.length > 0,
+    paste: ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd) && store.clipboard.items.length > 0,
     download: ({ items, trash }) => items.length > 0 && !trash,
     edit: ({ item }) => FileTypes.isEditable(item),
     rename: ({ item, trash }) => Boolean(item) && !trash && !item.is_mount,

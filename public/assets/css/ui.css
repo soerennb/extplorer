@@ -817,6 +817,7 @@ kbd {
     font-size: 0.9375rem;
     box-shadow: none;
 }
+.swal2-popup:not(.swal2-toast) :is(.swal2-input, .swal2-textarea, .swal2-select):focus { box-shadow: var(--swal2-input-focus-box-shadow); }
 .swal2-popup:not(.swal2-toast) .swal2-validation-message { margin: 0 1.5rem 0.75rem; }
 .swal2-popup:not(.swal2-toast) .swal2-actions {
     padding: 0.75rem 1.5rem 1.5rem;
@@ -845,8 +846,8 @@ kbd {
 [data-bs-theme="dark"] .swal2-popup .swal2-styled.swal2-confirm:not(.swal2-on-dark, .swal2-tonal) { color: #06101f; }
 .swal2-popup .swal2-styled.swal2-on-dark { color: #fff; }
 /* The dialog offers a better answer above the buttons. */
-.swal2-popup .swal2-styled.swal2-confirm.swal2-tonal { background: var(--ext-tonal-bg) !important; color: var(--bs-body-color); }
-.swal2-popup .swal2-styled.swal2-confirm.swal2-tonal:hover { background: var(--ext-tonal-bg-hover) !important; }
+.swal2-popup .swal2-styled.swal2-styled.swal2-tonal { background: var(--ext-tonal-bg) !important; color: var(--bs-body-color); }
+.swal2-popup .swal2-styled.swal2-styled.swal2-tonal:hover { background: var(--ext-tonal-bg-hover) !important; }
 .swal2-popup .swal2-styled.swal2-on-dark:hover { filter: brightness(0.9); background-image: none; }
 .swal2-popup:not(.swal2-toast) .swal2-close {
     z-index: 2;
@@ -924,6 +925,29 @@ kbd {
 /* In the dark theme these colours are light, so the text on them is dark. */
 [data-bs-theme="dark"] .badge:is(.bg-primary, .bg-success, .bg-secondary, .bg-danger, .bg-info, .text-bg-primary, .text-bg-success, .text-bg-secondary, .text-bg-danger, .text-bg-info) { color: #0a142b !important; }
 
+/* Quiet actions are filled, not outlined. */
+.sidebar .btn-outline-secondary,
+.content-area .btn-outline-secondary,
+.details-pane .btn-outline-secondary,
+.details-pane .btn-outline-primary,
+.modal-body .btn-outline-secondary,
+.modal-body .btn-outline-primary,
+.admin-main-body .btn-outline-secondary,
+.admin-main-body .btn-outline-primary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-bg: var(--ext-tonal-bg);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--bs-emphasis-color);
+    --bs-btn-hover-bg: var(--ext-tonal-bg-hover);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--bs-primary-text-emphasis);
+    --bs-btn-active-bg: var(--bs-primary-bg-subtle);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-bg: var(--ext-tonal-bg);
+    --bs-btn-disabled-border-color: transparent;
+}
+
 /* High contrast mode drops backgrounds and shadows; selection and state need an outline. */
 @media (forced-colors: active) {
     [aria-selected="true"],
@@ -934,6 +958,10 @@ kbd {
     .file-item.file-item[aria-selected="true"] { outline: 4px solid Highlight !important; outline-offset: -4px; }
     .command-palette .command-palette-item.command-palette-item.active { outline: 2px solid Highlight; outline-offset: -2px; }
     .progress-bar { background: Highlight; }
+    .swal2-popup.swal2-popup { border: 2px solid CanvasText; }
+    .swal2-popup .swal2-styled.swal2-styled { border: 1px solid ButtonText !important; }
+    /* The word mark is light, for the dark bar that this mode removes. */
+    .navbar-logo { forced-color-adjust: none; background: #0f1b33; }
     /* The tick is a background image that would vanish; the browser draws its own. */
     .form-check-input { appearance: auto; background-image: none !important; }
     /* The colour is the content here. */
