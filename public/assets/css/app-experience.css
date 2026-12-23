@@ -804,12 +804,6 @@
     .editor-hint { display: none; }
 }
 
-/* Phones: the name needs the space, a dot shows the state. */
-@media (max-width: 575.98px) {
-    .editor-state { flex: 0 0 auto; width: 0.75rem; height: 0.75rem; padding: 0; border-radius: 50%; }
-    .editor-state > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-
 /* Line numbers of the dark editor belong to the navy palette and stay readable. */
 #editorModal .ace_editor.ace-monokai .ace_gutter { background: #17233b; color: #a9b9d6; }
 
@@ -845,11 +839,61 @@
 .archive-contents li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.125rem; }
 
 /* The editor: tools above the text, room around it */
+/* A tab for every open file in place of a title */
+.editor-header { gap: 0.25rem; padding: 0.75rem 1rem 0.25rem !important; }
+.editor-tabs { display: flex; gap: 0.25rem; flex: 0 1 auto; min-width: 0; margin: -0.25rem; padding: 0.25rem; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.editor-tabs::-webkit-scrollbar { display: none; }
+.editor-tab-item { display: flex; align-items: center; flex: 0 0 auto; max-width: 16rem; height: 2.25rem; border-radius: var(--app-radius-sm); color: var(--bs-secondary-color); transition: background-color 120ms, color 120ms; }
+.editor-tab-item:hover { background: var(--ext-tonal-bg); color: var(--bs-body-color); }
+.editor-tab-item.active { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.editor-tab, .editor-tab-close, .editor-tab-add { display: inline-flex; align-items: center; border: 0; background: none; color: inherit; border-radius: var(--app-radius-sm); }
+.editor-tab { gap: 0.5rem; min-width: 0; height: 100%; padding: 0 0.25rem 0 0.75rem; font-size: 0.875rem; font-weight: 600; }
+.editor-tab > i { flex: 0 0 auto; font-size: 1.0625rem; }
+.editor-tab-name, .editor-tab-folder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-tab-folder { flex: 0 2 auto; font-size: 0.75rem; font-weight: 400; }
+.editor-tab-close { position: relative; justify-content: center; flex: 0 0 auto; width: 1.5rem; height: 1.5rem; margin-right: 0.375rem; border-radius: var(--app-radius-xs); }
+.editor-tab-close:hover, .editor-tab-add:hover { background: var(--ext-tonal-bg-hover); color: var(--bs-emphasis-color); }
+.editor-tab-add { justify-content: center; flex: 0 0 auto; width: 2.25rem; height: 2.25rem; margin-right: auto; font-size: 1.125rem; color: var(--bs-secondary-color); }
+.editor-tab:focus-visible, .editor-tab-close:focus-visible, .editor-tab-add:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+/* Unsaved: a dot in place of the cross, until the pointer or the focus is on it */
+.editor-tab-item.dirty .editor-tab-close:not(:hover, :focus-visible) > i { visibility: hidden; }
+.editor-tab-item.dirty .editor-tab-close:not(:hover, :focus-visible)::after { content: ""; position: absolute; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.editor-tab-add.active { background: var(--ext-tonal-bg); color: var(--bs-emphasis-color); }
+/* The file list beside the text */
+.editor-files { display: flex; flex-direction: column; flex: 0 0 18rem; min-width: 0; border-right: 1px solid var(--bs-border-color); background: var(--ext-elevated); }
+.editor-files-head { display: flex; align-items: center; gap: 0.25rem; padding: 0.75rem 0.5rem 0.25rem 1rem; }
+.editor-files-head .editor-tab-close { width: 2rem; height: 2rem; margin: 0; }
+.editor-files-path { display: flex; flex-wrap: wrap; align-items: center; padding: 0.25rem 1rem 0.25rem 0.625rem; font-size: 0.8125rem; color: var(--bs-secondary-color); }
+.editor-files-path button { max-width: 100%; min-height: 1.75rem; padding: 0 0.375rem; border: 0; border-radius: var(--app-radius-xs); background: none; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-files-path button[aria-current] { color: var(--bs-body-color); font-weight: 600; }
+.editor-files-list { flex: 0 1 auto; min-height: 0; margin: 0; padding: 0.25rem 0.5rem; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.editor-files-list button { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem; border: 0; border-radius: var(--app-radius-sm); background: none; color: var(--bs-body-color); font-size: 0.875rem; text-align: left; }
+.editor-files-list button:hover, .editor-files-path button:hover { background: var(--ext-tonal-bg); color: var(--bs-body-color); }
+.editor-files-list button.active { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); font-weight: 600; }
+.editor-files-list button > i { flex: 0 0 auto; font-size: 1.0625rem; }
+.editor-files-name { flex: 1 1 auto; min-width: 0; }
+.editor-files-name > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-files-name small { white-space: normal; overflow-wrap: anywhere; font-size: 0.75rem; font-weight: 400; color: var(--bs-secondary-color); }
+.editor-files-list button:focus-visible, .editor-files-path button:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.editor-files-note { margin: 0; padding: 0.25rem 1rem 0.75rem; font-size: 0.8125rem; color: var(--bs-secondary-color); overflow-wrap: anywhere; }
+.editor-files-note:empty { display: none; }
+@media (max-width: 767.98px) { .editor-files { position: absolute; inset: 0; z-index: 5; border-right: 0; } }
+@media (pointer: coarse) {
+    .editor-tab-item, .editor-tab-add { height: 2.75rem; }
+    .editor-files-list button, .editor-files-path button { min-height: 2.75rem; }
+    .editor-files-path button { min-width: 2.25rem; }
+    .editor-files-head .editor-tab-close { width: 2.75rem; height: 2.75rem; }
+    .editor-tab-close, .editor-tab-add { width: 2.75rem; }
+    .editor-tab-close { height: 2.75rem; margin-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .editor-tab-item { transition: none; } }
 .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--bs-border-color); }
 .editor-view-menu { width: 17rem; max-width: calc(100vw - 2rem); }
 #aceEditor { font-family: var(--bs-font-monospace); line-height: 1.5; }
 @media (max-width: 575.98px) {
     .editor-toolbar { gap: 0.375rem; padding-inline: 0.5rem; }
+    .editor-header { padding-inline: 0.5rem !important; }
+    .editor-tab-item { max-width: 11rem; }
 }
 
 /* The dark editor uses the surfaces of the application. */

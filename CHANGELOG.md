@@ -4,6 +4,18 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- The editor holds several files in tabs, each with its own undo history, position and encoding. A file list inside the editor reaches and searches all folders, and several selected files open together.
+
+### Changed
+
+- The editor opens text files in Windows-1252, ISO-8859-1 and UTF-16 and saves them in the same encoding. Files without readable text are shown as a table of their bytes, for viewing only. `content` accepts `encoding=auto` and then returns the `encoding`, which `save` accepts; without it, such files still answer `415`.
+
+### Fixed
+
+- The editor no longer shows the text of the previous file for a moment.
+
 ## [3.3.0] - 2026-12-23
 
 **Before you upgrade:** Back up the writable state, the configuration and the encryption keys.

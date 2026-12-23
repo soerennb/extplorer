@@ -61,6 +61,7 @@
     <script src="<?= base_url('assets/js/help-dialog.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-operations.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-properties.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/editor-files.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-editor.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-search.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/file-actions.js?v=' . config('App')->version) ?>"></script>

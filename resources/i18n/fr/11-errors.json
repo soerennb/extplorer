@@ -103,5 +103,6 @@
     "error_filename_reserved": "Windows réserve ce nom à des périphériques comme les imprimantes. Choisissez-en un autre.",
     "error_share_target_missing": "Ce fichier ou dossier n’existe plus et ne peut pas être partagé. Rechargez le dossier.",
     "error_filename_program": "Ce serveur bloque les fichiers de programme tels que PHP ou les scripts shell. Un administrateur peut les autoriser sous Paramètres → Sécurité.",
-    "error_program_files_admin": "Seuls les administrateurs disposant de toutes les permissions peuvent modifier cela."
+    "error_program_files_admin": "Seuls les administrateurs disposant de toutes les permissions peuvent modifier cela.",
+    "error_encoding_lacks_character": "Le texte contient des caractères absents de l’encodage de ce fichier."
 }

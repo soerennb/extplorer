@@ -236,7 +236,7 @@
     "back_to_folder": "Retour à {name}",
     "root_actions_hint": "Ouvrez un espace de stockage comme « Mes fichiers » pour téléverser des fichiers ou créer des dossiers.",
     "entry_is_cut": "coupé",
-    "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme l’éditeur.",
+    "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme le fichier.",
     "preview_position": "{current} sur {total}",
     "remove_recent": "Retirer de la liste",
     "conflict_folder": "Dossier",
@@ -321,5 +321,17 @@
     "archive_contents_loading": "Lecture du contenu…",
     "archive_contents_summary": "Fichiers : {files} · {size} après extraction",
     "archive_contents_more": "… et {count} de plus",
-    "archive_contents_empty": "Cette archive est vide."
+    "archive_contents_empty": "Cette archive est vide.",
+    "editor_encoding": "Encodage des caractères, conservé à l’enregistrement",
+    "editor_encoding_title": "Enregistrer en UTF-8 ?",
+    "editor_encoding_text": "Le texte contient des caractères absents de {encoding}. UTF-8 les connaît tous, mais de très anciens programmes peuvent mal afficher les accents.",
+    "editor_encoding_save": "Enregistrer en UTF-8",
+    "editor_binary": "Ce fichier ne contient pas de texte lisible. Vous voyez ses octets, au plus les 64 premiers Ko. Il ne peut pas être modifié ici.",
+    "editor_tabs": "Fichiers ouverts",
+    "editor_tab_close": "Fermer {name}",
+    "editor_tab_add": "Ouvrir un autre fichier",
+    "editor_save_all": "Tout enregistrer",
+    "editor_files_search": "Rechercher dans tous les dossiers…",
+    "editor_files_close": "Fermer la liste des fichiers",
+    "editor_files_empty": "Il n’y a ici ni dossier ni fichier texte."
 }

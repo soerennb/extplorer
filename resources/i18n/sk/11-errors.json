@@ -103,5 +103,6 @@
     "error_filename_reserved": "Systém Windows si tento názov vyhradzuje pre zariadenia, napríklad tlačiarne. Zvoľte iný.",
     "error_share_target_missing": "Tento súbor alebo priečinok už neexistuje, preto sa nedá zdieľať. Načítajte priečinok znova.",
     "error_filename_program": "Tento server blokuje programové súbory, napríklad PHP alebo shell skripty. Správca ich môže povoliť v časti Nastavenia → Zabezpečenie.",
-    "error_program_files_admin": "Toto môžu zmeniť iba správcovia so všetkými oprávneniami."
+    "error_program_files_admin": "Toto môžu zmeniť iba správcovia so všetkými oprávneniami.",
+    "error_encoding_lacks_character": "Text obsahuje znaky, ktoré kódovanie tohto súboru nemá."
 }

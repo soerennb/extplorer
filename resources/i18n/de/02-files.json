@@ -236,7 +236,7 @@
     "back_to_folder": "Zurück zu {name}",
     "root_actions_hint": "Öffnen Sie einen Speicherort wie „Eigene Dateien“, um Dateien hochzuladen oder Ordner anzulegen.",
     "entry_is_cut": "ausgeschnitten",
-    "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt den Editor.",
+    "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt die Datei.",
     "preview_position": "{current} von {total}",
     "remove_recent": "Aus der Liste entfernen",
     "conflict_folder": "Ordner",
@@ -321,5 +321,17 @@
     "archive_contents_loading": "Inhalt wird gelesen…",
     "archive_contents_summary": "Dateien: {files} · entpackt {size}",
     "archive_contents_more": "… und {count} weitere",
-    "archive_contents_empty": "Dieses Archiv ist leer."
+    "archive_contents_empty": "Dieses Archiv ist leer.",
+    "editor_encoding": "Zeichenkodierung, bleibt beim Speichern erhalten",
+    "editor_encoding_title": "Als UTF-8 speichern?",
+    "editor_encoding_text": "Der Text enthält Zeichen, die es in {encoding} nicht gibt. UTF-8 kennt alle Zeichen, sehr alte Programme zeigen Umlaute dann aber eventuell falsch an.",
+    "editor_encoding_save": "Als UTF-8 speichern",
+    "editor_binary": "Diese Datei enthält keinen lesbaren Text. Sie sehen ihre Bytes, höchstens die ersten 64 KB. Bearbeiten lässt sie sich hier nicht.",
+    "editor_tabs": "Geöffnete Dateien",
+    "editor_tab_close": "{name} schließen",
+    "editor_tab_add": "Weitere Datei öffnen",
+    "editor_save_all": "Alle speichern",
+    "editor_files_search": "Alle Ordner durchsuchen …",
+    "editor_files_close": "Dateiliste schließen",
+    "editor_files_empty": "Hier gibt es keine Ordner oder Textdateien."
 }

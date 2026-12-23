@@ -69,8 +69,9 @@ test('actions follow the selection, the storage and the current view', () => {
     store.selectedItems = [file('photos', { type: 'dir' })];
     assert.deepEqual(allowed(), ['download', 'rename', 'share', 'delete', 'new-folder']);
     store.selectedItems = [file('a.txt'), file('b.txt')];
-    assert.deepEqual(allowed(), ['download', 'delete', 'diff', 'new-folder']);
-    // Only texts can be compared.
+    // Each text gets its own tab in the editor.
+    assert.deepEqual(allowed(), ['download', 'edit', 'delete', 'diff', 'new-folder']);
+    // Only texts can be edited and compared.
     store.selectedItems = [file('a.txt'), file('b.zip')];
     assert.deepEqual(allowed(), ['download', 'delete', 'new-folder']);
     store.isTrashMode = true;
@@ -597,4 +598,24 @@ test('sending files without email leads those who may set it up to the settings'
         await access.loadTransferCapability();
         assert.equal(access.transferSetupUrl.value, '', 'an error is no missing setup');
     }
+});
+
+test('the file list of the editor reaches other folders and ignores late answers', async () => {
+    const { bindings: { editorFiles }, Api } = loadApp();
+    const answers = [];
+    const asked = [];
+    Api.get = (endpoint, query) => { asked.push([endpoint, query.path ?? query.q]); return new Promise((resolve) => answers.push(resolve)); };
+    const first = editorFiles.goTo('Home/a');
+    const second = editorFiles.goTo('Shared');
+    answers[1]({ items: [file('b', { type: 'dir' }), file('c.txt'), file('d.png')] });
+    answers[0]({ items: [file('late.txt')] });
+    await Promise.all([first, second]);
+    assert.deepEqual(Array.from(editorFiles.state.items, (item) => item.name), ['b', 'c.txt']);
+    assert.deepEqual(Array.from(editorFiles.crumbs, (crumb) => crumb.path), ['Shared']);
+    editorFiles.state.query = ' c ';
+    const third = editorFiles.load();
+    answers[2]({ items: [], skipped: ['Archive'] });
+    await third;
+    assert.deepEqual(asked, [['ls', 'Home/a'], ['ls', 'Shared'], ['search', 'c']]);
+    assert.deepEqual([...editorFiles.state.skipped], ['Archive']);
 });

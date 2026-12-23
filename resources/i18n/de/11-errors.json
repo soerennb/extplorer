@@ -103,5 +103,6 @@
     "error_filename_reserved": "Windows reserviert diesen Namen für Geräte wie Drucker. Wählen Sie einen anderen.",
     "error_share_target_missing": "Diese Datei oder dieser Ordner existiert nicht mehr und lässt sich nicht teilen. Laden Sie den Ordner neu.",
     "error_filename_program": "Dieser Server sperrt Programmdateien wie PHP oder Shell-Skripte. Ein Administrator kann sie unter Einstellungen → Sicherheit erlauben.",
-    "error_program_files_admin": "Das können nur Administratoren mit allen Berechtigungen ändern."
+    "error_program_files_admin": "Das können nur Administratoren mit allen Berechtigungen ändern.",
+    "error_encoding_lacks_character": "Der Text enthält Zeichen, die es in der Kodierung dieser Datei nicht gibt."
 }

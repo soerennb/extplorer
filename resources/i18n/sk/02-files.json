@@ -236,7 +236,7 @@
     "back_to_folder": "Späť do {name}",
     "root_actions_hint": "Ak chcete nahrávať súbory alebo vytvárať priečinky, otvorte úložisko, napríklad „Moje súbory“.",
     "entry_is_cut": "vystrihnuté",
-    "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí editor.",
+    "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí súbor.",
     "preview_position": "{current} z {total}",
     "remove_recent": "Odstrániť zo zoznamu",
     "conflict_folder": "Priečinok",
@@ -321,5 +321,17 @@
     "archive_contents_loading": "Načítava sa obsah…",
     "archive_contents_summary": "Súbory: {files} · po rozbalení {size}",
     "archive_contents_more": "… a ďalšie: {count}",
-    "archive_contents_empty": "Tento archív je prázdny."
+    "archive_contents_empty": "Tento archív je prázdny.",
+    "editor_encoding": "Kódovanie znakov, pri uložení sa zachová",
+    "editor_encoding_title": "Uložiť ako UTF-8?",
+    "editor_encoding_text": "Text obsahuje znaky, ktoré {encoding} nemá. UTF-8 pozná všetky znaky, veľmi staré programy však môžu diakritiku zobraziť nesprávne.",
+    "editor_encoding_save": "Uložiť ako UTF-8",
+    "editor_binary": "Tento súbor neobsahuje čitateľný text. Vidíte jeho bajty, najviac prvých 64 KB. Tu ho nemožno upraviť.",
+    "editor_tabs": "Otvorené súbory",
+    "editor_tab_close": "Zavrieť {name}",
+    "editor_tab_add": "Otvoriť ďalší súbor",
+    "editor_save_all": "Uložiť všetko",
+    "editor_files_search": "Hľadať vo všetkých priečinkoch…",
+    "editor_files_close": "Zavrieť zoznam súborov",
+    "editor_files_empty": "Nie sú tu žiadne priečinky ani textové súbory."
 }
