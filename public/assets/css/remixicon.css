@@ -11,7 +11,7 @@
 /* Reduced to the icons in use by scripts/build-icon-font.js. Do not edit. */
 @font-face {
   font-family: "remixicon";
-  src: url("../fonts/remixicon.woff2") format("woff2");
+  src: url("../fonts/remixicon.woff2?v=412812ca") format("woff2");
   font-display: swap;
 }
 
