@@ -19,13 +19,9 @@
     "login_title": "Prihlásenie - eXtplorer 3",
     "login_too_many_attempts": "Príliš veľa pokusov o prihlásenie. Skúste to znova o minútu.",
     "login_invalid_2fa": "Dvojfaktorový kód nie je správny.",
-    "login_invalid_credentials": "Neplatné prihlasovacie údaje.",
+    "login_invalid_credentials": "Používateľské meno alebo heslo nie je správne. Správca môže heslo obnoviť alebo účet odblokovať.",
     "login_welcome_back": "Vitajte späť",
     "login_intro": "Bezpečný a rýchly prístup k súborom cez lokálne a vzdialené pripojenia.",
-    "login_tag_versioned_edits": "Verzované úpravy",
-    "login_tag_smart_sharing": "Inteligentné zdieľanie",
-    "login_tag_mounts_webdav": "Pripojenia a WebDAV",
-    "login_security_note": "Posilnená bezpečnosť, 2FA a riadenie prístupu",
     "login_sign_in": "Prihlásiť sa",
     "login_subtitle": "Vyberte režim pripojenia a pokračujte.",
     "login_connection_mode": "Režim pripojenia",
@@ -214,7 +210,6 @@
     "command_words_profile": "heslo jazyk účet nastavenia",
     "command_words_theme": "tmavý svetlý vzhľad",
     "command_words_help": "skratky klávesnica",
-    "hide_hint": "Skryť poznámku",
     "advanced": "Rozšírené",
     "login_second_step_title": "Potvrdiť prihlásenie",
     "login_second_step_subtitle": "Heslo pre {name} je správne. Teraz zadajte svoj kód.",
@@ -274,5 +269,8 @@
     "install_error_failed": "Nastavenie sa nepodarilo dokončiť. Dôvod je v protokoloch na serveri.",
     "help_quick_touch_title": "Výber prstom",
     "help_quick_touch_desc": "Ťuknutím položku otvoríte. Podržaním zobrazíte všetky jej akcie. Voľba „Vybrať viacero“ v tejto ponuke umožní ťuknutím pridať ďalšie položky.",
-    "install_token_hint_path": "EXTPLORER_WRITE_PATH je dátový priečinok nastavený pre tento server. Príkaz na zobrazenie obsahu:"
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH je dátový priečinok nastavený pre tento server. Príkaz na zobrazenie obsahu:",
+    "command_words_cut": "presunúť",
+    "command_words_logout": "odhlásiť ukončiť",
+    "key_alt": "Alt"
 }

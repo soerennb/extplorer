@@ -49,7 +49,10 @@ const _hoisted_16 = { value: "ask" }
 const _hoisted_17 = { value: "replace" }
 const _hoisted_18 = { value: "skip" }
 const _hoisted_19 = { value: "keep_both" }
-const _hoisted_20 = { class: "col-md-5" }
+const _hoisted_20 = {
+  key: 0,
+  class: "col-md-5"
+}
 const _hoisted_21 = { class: "small fw-bold mb-2" }
 const _hoisted_22 = ["aria-valuenow", "aria-label"]
 const _hoisted_23 = { class: "small text-muted mt-1" }
@@ -73,11 +76,7 @@ const _hoisted_29 = {
   "data-bs-dismiss": "modal",
   "data-testid": "upload-close"
 }
-const _hoisted_30 = ["onClick", "disabled"]
-const _hoisted_31 = {
-  key: 0,
-  class: "spinner-border spinner-border-sm me-1"
-}
+const _hoisted_30 = ["onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -108,7 +107,7 @@ return function render(_ctx, _cache) {
             _createVNode(_component_upload_dropzone, {
               "input-id": "upload",
               disabled: !canUploadHere,
-              onAdd: $event => (addDropped($event, store.cwd))
+              onAdd: addAndStart
             }, null, 8 /* PROPS */, ["disabled", "onAdd"]),
             (!canUploadHere)
               ? (_openBlock(), _createElementBlock("div", _hoisted_9, [
@@ -153,22 +152,24 @@ return function render(_ctx, _cache) {
                       [_vModelSelect, conflictMode]
                     ])
                   ]),
-                  _createElementVNode("div", _hoisted_20, [
-                    _createElementVNode("div", _hoisted_21, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
-                    _createElementVNode("div", {
-                      class: "progress progress-compact",
-                      role: "progressbar",
-                      "aria-valuemin": "0",
-                      "aria-valuemax": "100",
-                      "aria-valuenow": totalProgress,
-                      "aria-label": t('upload_total_progress', 'Total progress')
-                    }, [
-                      _createElementVNode("div", {
-                        class: _normalizeClass(["progress-bar", progressClass(totalProgress)])
-                      }, null, 2 /* CLASS */)
-                    ], 8 /* PROPS */, _hoisted_22),
-                    _createElementVNode("div", _hoisted_23, _toDisplayString(completedCount) + " / " + _toDisplayString(files.length) + " " + _toDisplayString(t('upload_files_queued', 'files')) + " · " + _toDisplayString(totalProgress) + "%", 1 /* TEXT */)
-                  ])
+                  (files.length)
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_20, [
+                        _createElementVNode("div", _hoisted_21, _toDisplayString(t('upload_total_progress', 'Total progress')), 1 /* TEXT */),
+                        _createElementVNode("div", {
+                          class: "progress progress-compact",
+                          role: "progressbar",
+                          "aria-valuemin": "0",
+                          "aria-valuemax": "100",
+                          "aria-valuenow": totalProgress,
+                          "aria-label": t('upload_total_progress', 'Total progress')
+                        }, [
+                          _createElementVNode("div", {
+                            class: _normalizeClass(["progress-bar", progressClass(totalProgress)])
+                          }, null, 2 /* CLASS */)
+                        ], 8 /* PROPS */, _hoisted_22),
+                        _createElementVNode("div", _hoisted_23, _toDisplayString(completedCount) + " / " + _toDisplayString(files.length - failedCount) + " " + _toDisplayString(t('upload_files_queued', 'files')) + " · " + _toDisplayString(totalProgress) + "%", 1 /* TEXT */)
+                      ]))
+                    : _createCommentVNode("v-if", true)
                 ]))
               : _createCommentVNode("v-if", true),
             configLoading
@@ -214,18 +215,21 @@ return function render(_ctx, _cache) {
               disabled: uploading || completedCount === 0
             }, _toDisplayString(t('upload_clear_finished', 'Clear finished')), 9 /* TEXT, PROPS */, _hoisted_28),
             _createElementVNode("button", _hoisted_29, _toDisplayString(t('close', 'Close')), 1 /* TEXT */),
-            _createElementVNode("button", {
-              type: "button",
-              class: "btn btn-primary",
-              onClick: startUpload,
-              disabled: uploading || uploadableCount === 0,
-              "data-testid": "upload-submit"
-            }, [
-              uploading
-                ? (_openBlock(), _createElementBlock("span", _hoisted_31))
-                : _createCommentVNode("v-if", true),
-              _createTextVNode(" " + _toDisplayString(uploading ? t('uploading', 'Uploading...') : t('upload', 'Upload')) + " (" + _toDisplayString(uploadableCount) + ") ", 1 /* TEXT */)
-            ], 8 /* PROPS */, _hoisted_30)
+            (uploadableCount > 0 && !uploading)
+              ? (_openBlock(), _createElementBlock("button", {
+                  key: 0,
+                  type: "button",
+                  class: "btn btn-primary",
+                  onClick: startUpload,
+                  "data-testid": "upload-submit"
+                }, [
+                  _cache[7] || (_cache[7] = _createElementVNode("i", {
+                    class: "ri-restart-line me-1",
+                    "aria-hidden": "true"
+                  }, null, -1 /* CACHED */)),
+                  _createTextVNode(_toDisplayString(t('upload_retry', 'Retry')) + " (" + _toDisplayString(uploadableCount) + ")", 1 /* TEXT */)
+                ], 8 /* PROPS */, _hoisted_30))
+              : _createCommentVNode("v-if", true)
           ])
         ])
       ])
@@ -251,7 +255,9 @@ return function render(_ctx, _cache) {
         let lastFocus = null;
         let canceledAll = false;
 
-        const loadConfig = async () => {
+        let configReady = Promise.resolve();
+        const loadConfig = () => (configReady = readConfig());
+        const readConfig = async () => {
             configLoading.value = true;
             try {
                 const res = await Api.get('profile/details');
@@ -307,6 +313,15 @@ return function render(_ctx, _cache) {
             if (dropped.emptyFolders.length && !dropped.files.length) await store.reload();
         };
 
+        /** Files chosen in the dialog start at once, like files dropped on the list. */
+        const addAndStart = async (dropped) => {
+            const target = store.cwd;
+            await configReady;
+            await addDropped(dropped, target);
+            await runQueue();
+            if (dropped.emptyFolders.length && !dropped.files.length) await store.reload();
+        };
+
         /** Stop everything that is not finished, or put away the result of the last run. */
         const cancelAll = () => {
             if (!uploading.value) { files.value = []; return; }
@@ -350,6 +365,7 @@ return function render(_ctx, _cache) {
                 const send = (conflict) => FileUploadClient.upload(item.file, { path, relativePath: item.relativePath, conflict, ...options });
                 const payload = conflictMode.value === 'ask'
                     ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: store.capabilities?.trash === false,
+                        position: files.value.length > 1 ? t('progress_position', '', { index: files.value.indexOf(item) + 1, total: files.value.length }) : '',
                         incoming: { type: 'file', size: item.file.size, mtime: Math.floor(item.file.lastModified / 1000) } }, send)
                     : await send(conflictMode.value);
                 return { status: payload.status, path: payload.path || item.relativePath || item.file.name };
@@ -414,7 +430,7 @@ return function render(_ctx, _cache) {
         return {
             store,
             files, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
-            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, addDropped,
+            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, addAndStart,
             displayPath, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll,
             targetLabel, progressClass, t,
             maxSizeLabel

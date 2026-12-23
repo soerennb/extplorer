@@ -323,7 +323,7 @@ const Api = {
         const revision = this.csrfRevision;
         let res;
         try { res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }); }
-        catch (error) { throw new Error(this.genericNetworkError()); }
+        catch (error) { throw Object.assign(new Error(this.genericNetworkError()), { offline: true }); }
         if (revision === this.csrfRevision) this.refreshCsrfToken(res);
         const payload = await this.parseResponseBody(res);
         if (!res.ok) return this.handleNonOk(res, payload);

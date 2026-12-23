@@ -60,8 +60,9 @@ const ShareModal = {
                             <div class="small mt-1">{{ t('share_password_session_hint', 'Shown only during this session. Copy it before closing the share.') }}</div>
                         </div>
 
-                        <form class="border-top pt-3" @submit.prevent="updateShare">
-                            <h3 class="h6 mb-2">{{ t('share_edit_settings', 'Change link settings') }}</h3>
+                        <details class="border-top pt-3" :open="editOpen" @toggle="editOpen = $event.target.open">
+                        <summary class="h6 mb-2">{{ t('share_edit_settings', 'Change link settings') }}</summary>
+                        <form @submit.prevent="updateShare">
                             <input type="hidden" name="share_edit_username" autocomplete="username" :value="targetPath || ''">
 
                             <div v-if="editModeOptions.length > 1" class="mb-3">
@@ -117,6 +118,7 @@ const ShareModal = {
                             </button>
                             <div class="form-text mt-2">{{ t('share_edit_hint', 'Changes apply immediately to this same link.') }}</div>
                         </form>
+                        </details>
 
                         <div class="d-flex align-items-center justify-content-between gap-2 border-top mt-3 pt-3">
                             <span class="small text-muted">{{ t('share_stop_secondary_hint', 'Revoke access for everyone with this link.') }}</span>
@@ -296,6 +298,8 @@ const ShareModal = {
         });
         const shareExpired = computed(() => Boolean(currentShare.value?.expires_at) && Number(currentShare.value.expires_at) * 1000 <= Date.now());
         const usedUp = computed(() => Number(currentShare.value?.max_downloads) > 0 && currentShare.value.downloads >= currentShare.value.max_downloads);
+        /** A new link shows its settings once; they open for changing on request. */
+        const editOpen = ref(false);
         /** The form is replaced while it is sent, so the element that had the focus is gone. */
         const focus = (selector) => nextTick(() => document.querySelector('#shareModal ' + selector)?.focus());
         const uploadPolicy = computed(() => policy.upload_policy || {});
@@ -373,6 +377,7 @@ const ShareModal = {
             let days = 0;
             const expired = share && share.expires_at && Number(share.expires_at) * 1000 <= Date.now();
             if (expired) {
+                editOpen.value = true;
                 days = Number(policy.default_expiry_days || 7);
             } else if (share && share.expires_at) {
                 const remaining = Math.ceil((Number(share.expires_at) - Math.floor(Date.now() / 1000)) / 86400);
@@ -390,7 +395,7 @@ const ShareModal = {
             editForm.error = {};
         };
 
-        const open = async (file) => {
+        const open = async (file, edit = false) => {
             currentFile.value = file;
             targetPath.value = file.path;
             isDirectory.value = file.type === 'dir';
@@ -400,6 +405,7 @@ const ShareModal = {
             form.expiryDays = 0;
             form.mode = 'read';
             form.maxDownloads = '';
+            editOpen.value = edit;
             createPasswordVisible.value = false;
             createError.password = '';
             createError.confirm = '';
@@ -713,7 +719,7 @@ const ShareModal = {
         return {
             formatSize, displayName, displayPath,
             open, loading, shareExpired, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
-            usedUp, createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
+            usedUp, editOpen, createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,
             modeLabel, sendCopy, t
         };

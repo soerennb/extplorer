@@ -19,6 +19,16 @@ const AppDialogs = (() => {
         if (action && result?.isConfirmed) await action.run();
     };
     const showError = (error) => Swal.fire(i18n.t('error'), error.message, 'error');
+    /** Show how far a change to several entries is. Short ones finish before the message appears. */
+    const trackProgress = (total) => {
+        let done = 0;
+        const show = () => { store.progress = i18n.t('progress_count', { done, total }); };
+        const timer = total > 1 ? setTimeout(() => { show(); }, 600) : null;
+        return {
+            step: () => { done++; if (store.progress) show(); },
+            end: () => { clearTimeout(timer); store.progress = ''; }
+        };
+    };
     /**
      * Run a request for every entry and carry on after a failure.
      * Returns what worked; failures are listed by name in one message.
@@ -26,13 +36,16 @@ const AppDialogs = (() => {
     const forEachEntry = async (items, send) => {
         const done = [];
         const failures = [];
+        const progress = trackProgress(items.length);
         for (const item of items) {
             try { done.push({ item, result: await send(item) }); }
             catch (error) {
                 failures.push({ name: item.name || item.path, error });
                 if (error.name === 'SessionExpiredError') break;
             }
+            progress.step();
         }
+        progress.end();
         const report = () => {
             if (items.length === 1) return showError(failures[0].error);
             const rows = failures.slice(0, 10).map(({ name, error }) => `<li><strong>${escapeHtml(name)}</strong>: ${escapeHtml(error.message)}</li>`);
@@ -139,14 +152,14 @@ const AppDialogs = (() => {
         const facts = [entry.type === 'dir' ? i18n.t('conflict_folder') : formatBytes(Number(entry.size) || 0, i18n.locale), entry.mtime ? i18n.formatDate(entry.mtime, { timeStyle: 'medium' }) : ''];
         return `<dt class="col-4">${escapeHtml(label)}</dt><dd class="col-8 mb-1">${escapeHtml(facts.filter(Boolean).join(' · '))}</dd>`;
     };
-    const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, single = false }) => {
+    const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, position = '', single = false }) => {
         const facts = existing?.type && incoming ? `<dl class="row small text-start mb-2" data-testid="conflict-facts">${describeEntry(i18n.t('conflict_existing'), existing)}${describeEntry(i18n.t('conflict_new'), incoming)}</dl>` : '';
         const notes = [replaceNote, existing?.type === 'dir' ? i18n.t('conflict_replace_folder') : ''];
         let all = false;
         const result = await Swal.fire({
             icon: 'warning',
             title: title || i18n.t('conflict_title'),
-            html: `<p class="mb-2">${escapeHtml(text)}</p>${facts}<p class="small mb-0">${escapeHtml(notes.filter(Boolean).join(' '))}</p>`,
+            html: `${position ? `<p class="small text-muted mb-1">${escapeHtml(position)}</p>` : ''}<p class="mb-2">${escapeHtml(text)}</p>${facts}<p class="small mb-0">${escapeHtml(notes.filter(Boolean).join(' '))}</p>`,
             showCloseButton: true,
             showDenyButton: hasPermission('delete'),
             showCancelButton: true,
@@ -170,7 +183,7 @@ const AppDialogs = (() => {
     const conflictHandler = (options = {}) => {
         let remembered = null;
         /** @param known Details of the existing entry if an earlier request already found it */
-        return async ({ name, path, permanent = false, incoming }, send, known = null) => {
+        return async ({ name, path, permanent = false, incoming, position = '' }, send, known = null) => {
             let existing = known;
             if (!known) try {
                 return await send(['replace', 'keep_both'].includes(remembered) ? remembered : 'fail');
@@ -185,6 +198,7 @@ const AppDialogs = (() => {
                     replaceNote: i18n.t(permanent ? 'conflict_replace_permanent' : 'conflict_replace_trash'),
                     existing,
                     incoming,
+                    position,
                     ...options
                 });
                 choice = answer.choice;
@@ -241,5 +255,5 @@ const AppDialogs = (() => {
         });
         return false;
     };
-    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
+    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, trackProgress, confirmDialog, showUndoToast, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
 })();

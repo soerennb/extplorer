@@ -24,6 +24,10 @@ const FileTree = {
         displayPath() {
             return StorageNames.path(this.path);
         },
+        /** Folders without folders inside have nothing to expand. */
+        canExpand() {
+            return this.root || this.children.length > 0 || this.item?.has_folders !== false;
+        },
         isSelected() {
             return !this.store.isTrashMode && this.store.cwd === this.path;
         }
@@ -39,8 +43,16 @@ const FileTree = {
             const value = i18n.t(key);
             return value === key ? (fallback || key) : value;
         },
+        /** Bring the open folder into view when the tree is taller than its area. */
+        showCurrent() {
+            if (!this.isSelected) return;
+            this.$nextTick(() => {
+                const row = this.$el.firstElementChild;
+                if (row?.getClientRects().length) row.scrollIntoView({ block: 'nearest' });
+            });
+        },
         async toggle() {
-            if (this.root) return;
+            if (this.root || !this.canExpand) return;
             this.isOpen = !this.isOpen;
             if (!this.isOpen && (this.store.treeFocus ?? this.store.cwd).startsWith(this.path + '/')) this.store.treeFocus = this.path;
             if (this.isOpen) {
@@ -113,12 +125,14 @@ const FileTree = {
         }
     },
     mounted() {
+        this.showCurrent();
         if (this.isOpen) {
              this.loadChildren();
         }
     },
     watch: {
         'store.cwd'() {
+            this.showCurrent();
             if (this.root) this.store.treeFocus = null;
             if (this.holdsCurrentFolder()) {
                 if (!this.isOpen) this.isOpen = true;
@@ -137,17 +151,22 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 
 const _hoisted_1 = ["tabindex", "aria-label", "aria-expanded", "aria-selected", "aria-current", "onFocus", "onKeydown"]
 const _hoisted_2 = ["onDragover", "onDragleave", "onDrop"]
-const _hoisted_3 = ["aria-label", "onClick"]
-const _hoisted_4 = ["title", "onClick"]
-const _hoisted_5 = { class: "text-truncate" }
-const _hoisted_6 = {
+const _hoisted_3 = {
+  key: 0,
+  class: "tree-toggle-btn me-1",
+  "aria-hidden": "true"
+}
+const _hoisted_4 = ["aria-label", "onClick"]
+const _hoisted_5 = ["title", "onClick"]
+const _hoisted_6 = { class: "text-truncate" }
+const _hoisted_7 = {
   key: 0,
   class: "ps-3 py-1 small text-muted"
 }
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { normalizeClass: _normalizeClass, createElementVNode: _createElementVNode, withModifiers: _withModifiers, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, toDisplayString: _toDisplayString, renderList: _renderList, Fragment: _Fragment, resolveComponent: _resolveComponent, createBlock: _createBlock } = _Vue
+    const { openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, normalizeClass: _normalizeClass, createElementVNode: _createElementVNode, withModifiers: _withModifiers, toDisplayString: _toDisplayString, renderList: _renderList, Fragment: _Fragment, resolveComponent: _resolveComponent, createBlock: _createBlock } = _Vue
 
     const _component_file_tree = _resolveComponent("file-tree", true)
 
@@ -156,7 +175,7 @@ return function render(_ctx, _cache) {
       role: "treeitem",
       tabindex: isTabStop ? 0 : -1,
       "aria-label": name,
-      "aria-expanded": isOpen ? 'true' : 'false',
+      "aria-expanded": canExpand ? (isOpen ? 'true' : 'false') : null,
       "aria-selected": isSelected ? 'true' : 'false',
       "aria-current": isSelected ? 'location' : null,
       onFocus: _withModifiers($event => (store.treeFocus = path), ["self"]),
@@ -168,21 +187,23 @@ return function render(_ctx, _cache) {
         onDragleave: onDragLeave,
         onDrop: _withModifiers(onDrop, ["stop"])
       }, [
-        (!root)
-          ? (_openBlock(), _createElementBlock("button", {
-              key: 0,
-              type: "button",
-              class: "tree-toggle-btn me-1",
-              "aria-label": isOpen ? t('collapse', 'Collapse') : t('expand', 'Expand'),
-              tabindex: "-1",
-              onClick: _withModifiers(toggle, ["stop"])
-            }, [
-              _createElementVNode("i", {
-                class: _normalizeClass(["ri-arrow-right-s-line tree-toggle", {'rotate-90': isOpen}]),
-                "aria-hidden": "true"
-              }, null, 2 /* CLASS */)
-            ], 8 /* PROPS */, _hoisted_3))
-          : _createCommentVNode("v-if", true),
+        (!canExpand)
+          ? (_openBlock(), _createElementBlock("span", _hoisted_3))
+          : (!root)
+            ? (_openBlock(), _createElementBlock("button", {
+                key: 1,
+                type: "button",
+                class: "tree-toggle-btn me-1",
+                "aria-label": (isOpen ? t('collapse', 'Collapse') : t('expand', 'Expand')) + ': ' + name,
+                tabindex: "-1",
+                onClick: _withModifiers(toggle, ["stop"])
+              }, [
+                _createElementVNode("i", {
+                  class: _normalizeClass(["ri-arrow-right-s-line tree-toggle", {'rotate-90': isOpen}]),
+                  "aria-hidden": "true"
+                }, null, 2 /* CLASS */)
+              ], 8 /* PROPS */, _hoisted_4))
+            : _createCommentVNode("v-if", true),
         _createElementVNode("button", {
           type: "button",
           class: "tree-select-btn flex-grow-1 d-flex align-items-center",
@@ -194,8 +215,8 @@ return function render(_ctx, _cache) {
             class: _normalizeClass(["me-2", getIcon(item || {type: 'dir'})]),
             "aria-hidden": "true"
           }, null, 2 /* CLASS */),
-          _createElementVNode("span", _hoisted_5, _toDisplayString(name), 1 /* TEXT */)
-        ], 8 /* PROPS */, _hoisted_4)
+          _createElementVNode("span", _hoisted_6, _toDisplayString(name), 1 /* TEXT */)
+        ], 8 /* PROPS */, _hoisted_5)
       ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_2),
       isOpen
         ? (_openBlock(), _createElementBlock("div", {
@@ -204,7 +225,7 @@ return function render(_ctx, _cache) {
             class: _normalizeClass({'tree-level': depth < 5})
           }, [
             (isLoading && children.length === 0)
-              ? (_openBlock(), _createElementBlock("div", _hoisted_6, _toDisplayString(t('loading', 'Loading')) + "…", 1 /* TEXT */))
+              ? (_openBlock(), _createElementBlock("div", _hoisted_7, _toDisplayString(t('loading', 'Loading')) + "…", 1 /* TEXT */))
               : _createCommentVNode("v-if", true),
             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(children, (child) => {
               return (_openBlock(), _createBlock(_component_file_tree, {

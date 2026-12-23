@@ -12,7 +12,7 @@ const UploadModal = {
                     <div v-if="hasRun && !uploading && failedCount > 0" class="alert alert-danger small" role="alert" data-testid="upload-summary">
                         {{ t('upload_summary', '{done} uploaded, {failed} failed', { done: completedCount, failed: failedCount }) }}
                     </div>
-                    <upload-dropzone input-id="upload" :disabled="!canUploadHere" @add="addDropped($event, store.cwd)"></upload-dropzone>
+                    <upload-dropzone input-id="upload" :disabled="!canUploadHere" @add="addAndStart"></upload-dropzone>
 
                     <div v-if="!canUploadHere" class="alert alert-info small d-flex align-items-center">
                         <i class="ri-folder-open-line fs-5 me-2" aria-hidden="true"></i>
@@ -34,12 +34,12 @@ const UploadModal = {
                                 <option value="keep_both">{{ t('upload_conflict_keep_both', 'Keep both files') }}</option>
                             </select>
                         </div>
-                        <div class="col-md-5">
+                        <div v-if="files.length" class="col-md-5">
                             <div class="small fw-bold mb-2">{{ t('upload_total_progress', 'Total progress') }}</div>
                             <div class="progress progress-compact" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="totalProgress" :aria-label="t('upload_total_progress', 'Total progress')">
                                 <div class="progress-bar" :class="progressClass(totalProgress)"></div>
                             </div>
-                            <div class="small text-muted mt-1">{{ completedCount }} / {{ files.length }} {{ t('upload_files_queued', 'files') }} · {{ totalProgress }}%</div>
+                            <div class="small text-muted mt-1">{{ completedCount }} / {{ files.length - failedCount }} {{ t('upload_files_queued', 'files') }} · {{ totalProgress }}%</div>
                         </div>
                     </div>
 
@@ -62,10 +62,7 @@ const UploadModal = {
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" @click="clearFinished" :disabled="uploading || completedCount === 0">{{ t('upload_clear_finished', 'Clear finished') }}</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-testid="upload-close">{{ t('close', 'Close') }}</button>
-                    <button type="button" class="btn btn-primary" @click="startUpload" :disabled="uploading || uploadableCount === 0" data-testid="upload-submit">
-                        <span v-if="uploading" class="spinner-border spinner-border-sm me-1"></span>
-                        {{ uploading ? t('uploading', 'Uploading...') : t('upload', 'Upload') }} ({{ uploadableCount }})
-                    </button>
+                    <button v-if="uploadableCount > 0 && !uploading" type="button" class="btn btn-primary" @click="startUpload" data-testid="upload-submit"><i class="ri-restart-line me-1" aria-hidden="true"></i>{{ t('upload_retry', 'Retry') }} ({{ uploadableCount }})</button>
                 </div>
             </div>
         </div>
@@ -89,7 +86,9 @@ const UploadModal = {
         let lastFocus = null;
         let canceledAll = false;
 
-        const loadConfig = async () => {
+        let configReady = Promise.resolve();
+        const loadConfig = () => (configReady = readConfig());
+        const readConfig = async () => {
             configLoading.value = true;
             try {
                 const res = await Api.get('profile/details');
@@ -145,6 +144,15 @@ const UploadModal = {
             if (dropped.emptyFolders.length && !dropped.files.length) await store.reload();
         };
 
+        /** Files chosen in the dialog start at once, like files dropped on the list. */
+        const addAndStart = async (dropped) => {
+            const target = store.cwd;
+            await configReady;
+            await addDropped(dropped, target);
+            await runQueue();
+            if (dropped.emptyFolders.length && !dropped.files.length) await store.reload();
+        };
+
         /** Stop everything that is not finished, or put away the result of the last run. */
         const cancelAll = () => {
             if (!uploading.value) { files.value = []; return; }
@@ -188,6 +196,7 @@ const UploadModal = {
                 const send = (conflict) => FileUploadClient.upload(item.file, { path, relativePath: item.relativePath, conflict, ...options });
                 const payload = conflictMode.value === 'ask'
                     ? await resolveConflict({ name: item.relativePath || item.file.name, path, permanent: store.capabilities?.trash === false,
+                        position: files.value.length > 1 ? t('progress_position', '', { index: files.value.indexOf(item) + 1, total: files.value.length }) : '',
                         incoming: { type: 'file', size: item.file.size, mtime: Math.floor(item.file.lastModified / 1000) } }, send)
                     : await send(conflictMode.value);
                 return { status: payload.status, path: payload.path || item.relativePath || item.file.name };
@@ -252,7 +261,7 @@ const UploadModal = {
         return {
             store,
             files, uploading, configLoading, hasBlockedFiles, canUploadHere, uploadableCount,
-            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, addDropped,
+            completedCount, failedCount, hasRun, body, totalProgress, conflictMode, addAndStart,
             displayPath, removeFile, cancelFile, retryFile, clearFinished, startUpload, open, enqueue, cancelAll,
             targetLabel, progressClass, t,
             maxSizeLabel

@@ -67,8 +67,11 @@ test('actions follow the selection, the storage and the current view', () => {
     assert.deepEqual(allowed(), ['download', 'edit', 'rename', 'new-folder']);
     store.selectedItems = [file('photos', { type: 'dir' })];
     assert.deepEqual(allowed(), ['download', 'rename', 'share', 'delete', 'new-folder']);
-    store.selectedItems = [file('a.txt'), file('b.zip')];
+    store.selectedItems = [file('a.txt'), file('b.txt')];
     assert.deepEqual(allowed(), ['download', 'delete', 'diff', 'new-folder']);
+    // Only texts can be compared.
+    store.selectedItems = [file('a.txt'), file('b.zip')];
+    assert.deepEqual(allowed(), ['download', 'delete', 'new-folder']);
     store.isTrashMode = true;
     assert.deepEqual(allowed(), ['restore']);
 });

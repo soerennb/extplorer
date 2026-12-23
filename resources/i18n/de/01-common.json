@@ -19,13 +19,9 @@
     "login_title": "Anmeldung - eXtplorer 3",
     "login_too_many_attempts": "Zu viele Anmeldeversuche. Bitte versuchen Sie es in einer Minute erneut.",
     "login_invalid_2fa": "Der Zwei-Faktor-Code ist nicht richtig.",
-    "login_invalid_credentials": "Ungültige Zugangsdaten.",
+    "login_invalid_credentials": "Benutzername oder Passwort ist nicht richtig. Die Administration kann das Passwort zurücksetzen oder ein gesperrtes Konto freigeben.",
     "login_welcome_back": "Willkommen zurück",
     "login_intro": "Sicherer, schneller Zugriff auf Dateien auf diesem und anderen Servern.",
-    "login_tag_versioned_edits": "Versionierte Änderungen",
-    "login_tag_smart_sharing": "Intelligente Freigaben",
-    "login_tag_mounts_webdav": "Speicherorte & WebDAV",
-    "login_security_note": "Gehärtete Sicherheit, 2FA und Zugriffskontrollen",
     "login_sign_in": "Anmelden",
     "login_subtitle": "Verbindungsmodus wählen und fortfahren.",
     "login_connection_mode": "Verbindungsmodus",
@@ -214,7 +210,6 @@
     "command_words_profile": "passwort sprache konto einstellungen",
     "command_words_theme": "dunkel hell darstellung",
     "command_words_help": "tastenkürzel tastatur",
-    "hide_hint": "Hinweis ausblenden",
     "advanced": "Erweitert",
     "login_second_step_title": "Anmeldung bestätigen",
     "login_second_step_subtitle": "Das Passwort für {name} ist richtig. Geben Sie jetzt Ihren Code ein.",
@@ -274,5 +269,8 @@
     "install_error_failed": "Die Einrichtung konnte nicht abgeschlossen werden. Den Grund nennen die Protokolle auf dem Server.",
     "help_quick_touch_title": "Mit dem Finger auswählen",
     "help_quick_touch_desc": "Tippen öffnet ein Element. Halten Sie es gedrückt, um alle Aktionen zu sehen. Mit „Mehrfachauswahl“ in diesem Menü wählen Sie weitere Elemente durch Tippen aus.",
-    "install_token_hint_path": "EXTPLORER_WRITE_PATH ist der Datenordner, der für diesen Server festgelegt wurde. Befehl zum Anzeigen des Inhalts:"
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH ist der Datenordner, der für diesen Server festgelegt wurde. Befehl zum Anzeigen des Inhalts:",
+    "command_words_cut": "verschieben",
+    "command_words_logout": "abmelden ausloggen beenden",
+    "key_alt": "Alt"
 }

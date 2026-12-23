@@ -80,6 +80,11 @@ const store = Vue.reactive({
     // Search whose results are shown, as opposed to the text being typed.
     activeQuery: '',
     searchScope: 'all',
+    /** Text about a running change to several entries */
+    progress: '',
+    /** Why the list on screen could not be updated */
+    staleReason: '',
+    listedPath: null,
 
     location() {
         return { path: this.cwd, page: this.pagination.page, query: this.activeQuery, scope: this.searchScope, trash: this.isTrashMode };
@@ -121,7 +126,7 @@ const store = Vue.reactive({
     toggleHidden() {
         this.showHidden = !this.showHidden;
         localStorage.setItem('extplorer_show_hidden', this.showHidden);
-        const loaded = this.loadPath(this.cwd);
+        const loaded = this.isTrashMode ? null : this.show(this.location());
         this.refreshTree();
         return loaded;
     },
@@ -139,6 +144,7 @@ const store = Vue.reactive({
         const generation = ++this.navigationGeneration;
         this.isLoading = true;
         this.error = null;
+        this.staleReason = '';
         this.isTrashMode = true;
         this.selectedItems = [];
         this.selectionMode = false;
@@ -317,6 +323,7 @@ const store = Vue.reactive({
         this.cwd = path;
         this.isTrashMode = false; // Always exit trash mode when navigating
         this.error = null;
+        this.staleReason = '';
         this.selectedItems = []; // Clear selection on navigate
         this.selectionMode = false;
         this.searchQuery = ''; // Clear search query when navigating
@@ -349,11 +356,16 @@ const store = Vue.reactive({
             const lastPage = Math.max(1, Math.ceil(res.total / this.pagination.pageSize));
             if (page > lastPage) return this.loadPath(path, lastPage);
             this.files = items;
+            this.listedPath = path;
             
             // Persist Last Path
             accountStorage.set('last_path', path);
         } catch (e) {
-            if (generation === this.navigationGeneration) this.error = e.message;
+            if (generation === this.navigationGeneration) {
+                // Without a connection the list of this folder is still the best answer.
+                if (e.offline && this.listedPath === path) this.staleReason = e.message;
+                else this.error = e.message;
+            }
             console.error(e);
         } finally {
             if (generation === this.navigationGeneration) this.isLoading = false;
@@ -371,6 +383,7 @@ const store = Vue.reactive({
         }
         this.isLoading = true;
         this.error = null;
+        this.staleReason = '';
         this.selectedItems = [];
         this.selectionMode = false;
         this.activeQuery = query;
@@ -381,6 +394,7 @@ const store = Vue.reactive({
             const res = await Api.get('search', { q: query, ...(this.searchScope === 'folder' && this.cwd ? { path: this.cwd } : {}) });
             if (generation !== this.navigationGeneration) return;
             this.files = res.items;
+            this.listedPath = null;
             this.searchSkipped = res.skipped || [];
             this.pagination.total = res.total;
         } catch (e) {

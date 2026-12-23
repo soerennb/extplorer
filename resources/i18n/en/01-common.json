@@ -19,13 +19,9 @@
     "login_title": "Sign in - eXtplorer 3",
     "login_too_many_attempts": "Too many login attempts. Please try again in a minute.",
     "login_invalid_2fa": "The two-factor code is not correct.",
-    "login_invalid_credentials": "Invalid credentials.",
+    "login_invalid_credentials": "The username or password is not correct. An administrator can reset the password or unlock the account.",
     "login_welcome_back": "Welcome back",
     "login_intro": "Secure, fast file access across local and remote mounts.",
-    "login_tag_versioned_edits": "Versioned edits",
-    "login_tag_smart_sharing": "Smart sharing",
-    "login_tag_mounts_webdav": "Mounts & WebDAV",
-    "login_security_note": "Hardened security, 2FA, and access controls",
     "login_sign_in": "Sign in",
     "login_subtitle": "Choose a connection mode and continue.",
     "login_connection_mode": "Connection Mode",
@@ -214,7 +210,6 @@
     "command_words_profile": "password language account settings",
     "command_words_theme": "dark light appearance",
     "command_words_help": "shortcuts keyboard",
-    "hide_hint": "Hide this note",
     "advanced": "Advanced",
     "login_second_step_title": "Confirm sign-in",
     "login_second_step_subtitle": "The password for {name} is correct. Now enter your code.",
@@ -274,5 +269,8 @@
     "install_error_failed": "The setup could not be completed. The logs on the server name the reason.",
     "help_quick_touch_title": "Select with a finger",
     "help_quick_touch_desc": "Tap an item to open it. Touch and hold it to see all its actions. “Select multiple” in that menu lets you tap further items.",
-    "install_token_hint_path": "EXTPLORER_WRITE_PATH is the data folder that was set for this server. Command to show the content:"
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH is the data folder that was set for this server. Command to show the content:",
+    "command_words_cut": "move",
+    "command_words_logout": "sign out log off exit",
+    "key_alt": "Alt"
 }

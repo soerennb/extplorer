@@ -2,7 +2,6 @@
 function useTransferAccess(isAdmin) {
     const { computed, ref } = Vue;
     const transferCapability = ref(null);
-    const transferCapabilityLoading = ref(true);
     const transferAvailable = computed(() => transferCapability.value?.available === true);
     const transferSettingsUrl = computed(() => {
         if (transferCapability.value?.settings_url) return transferCapability.value.settings_url;
@@ -11,7 +10,6 @@ function useTransferAccess(isAdmin) {
 
     const loadTransferCapability = async () => {
         if (!hasPermission('share')) return false;
-        transferCapabilityLoading.value = true;
         try {
             transferCapability.value = await Api.get('transfer/capability');
         } catch (error) {
@@ -20,8 +18,6 @@ function useTransferAccess(isAdmin) {
                 reason: 'unavailable',
                 settings_url: isAdmin.value ? `${window.routeBaseUrl || window.baseUrl}admin#settings/email` : null
             };
-        } finally {
-            transferCapabilityLoading.value = false;
         }
         return transferAvailable.value;
     };
@@ -46,12 +42,5 @@ function useTransferAccess(isAdmin) {
         const available = await loadTransferCapability();
         return available || redirectToTransferSettings();
     };
-    // Only administrators can change it, and one look is enough.
-    const hintDismissed = ref(localStorage.getItem('extplorer_transfer_hint_hidden') === 'true');
-    const showTransferHint = computed(() => hasPermission('share') && Boolean(transferSettingsUrl.value) && !transferCapabilityLoading.value && !transferAvailable.value && !hintDismissed.value);
-    const dismissTransferHint = () => {
-        hintDismissed.value = true;
-        localStorage.setItem('extplorer_transfer_hint_hidden', 'true');
-    };
-    return { transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint, loadTransferCapability, ensureTransferAvailable };
+    return { transferAvailable, loadTransferCapability, ensureTransferAvailable };
 }

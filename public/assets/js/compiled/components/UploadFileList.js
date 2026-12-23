@@ -134,7 +134,7 @@ return function render(_ctx, _cache) {
           ], 8 /* PROPS */, _hoisted_12),
           (item.errorMessage)
             ? (_openBlock(), _createElementBlock("div", _hoisted_13, _toDisplayString(item.errorMessage), 1 /* TEXT */))
-            : (item.resultPath && item.resultPath !== item.relativePath)
+            : (item.resultPath && item.resultPath.split('/').pop() !== item.file.name)
               ? (_openBlock(), _createElementBlock("div", _hoisted_14, _toDisplayString(t('upload_saved_as', { path: item.resultPath })), 1 /* TEXT */))
               : _createCommentVNode("v-if", true)
         ]))

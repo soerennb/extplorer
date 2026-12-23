@@ -53,6 +53,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Archives unpack into a folder of their own, and unpacking can be undone.
+- Files chosen in the upload dialog start at once, like files dropped on the list.
+- Changes to many entries show their progress and say what was left out. Without a connection the open list stays on screen.
+- The path starts at a fixed place, the folder tree follows the open folder and shows arrows only where there are folders inside. Alt+Up opens the parent folder.
 - Taking the right to share away from a role, group or account names the links that still work and offers to end them.
 - Texts use one term for one thing: storage locations, personal folder, two-factor sign-in, permissions and sent files.
 - Links can be limited to a number of downloads. The list and the dialog show how many are left.

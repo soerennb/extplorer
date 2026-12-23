@@ -1,7 +1,7 @@
 /** Changes to files and folders. Operations work on the current selection. */
 function useFileOperations(reload, openEditor) {
     const { onMounted, nextTick, reactive } = Vue;
-    const { i18nText, confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, withNewNames, showError, forEachEntry, conflictHandler } = AppDialogs;
+    const { confirmDialog, confirmRecursiveChange, promptName, showToast, showUndoToast, withNewNames, showError, forEachEntry, trackProgress, conflictHandler } = AppDialogs;
     let diffModal = null;
     onMounted(() => { diffModal = new bootstrap.Modal(document.getElementById('diffModal')); });
 
@@ -25,7 +25,10 @@ function useFileOperations(reload, openEditor) {
         const done = [];
         let skipped = 0;
         const pending = [...items];
+        const searching = Boolean(store.activeQuery);
         let failure = null;
+        let canceled = false;
+        const progress = trackProgress(items.length);
         while (pending.length) {
             const item = pending[0];
             const to = (target ? target + '/' : '') + item.name;
@@ -34,8 +37,9 @@ function useFileOperations(reload, openEditor) {
                 try {
                     const result = to === item.path
                         ? await send('keep_both')
-                        : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities), incoming: item }, send);
-                    if (result.status === 'canceled') break;
+                        : await resolve({ name: item.name, path: target, permanent: !keepsReplaced(capabilities), incoming: item,
+                            position: items.length > 1 ? i18n.t('progress_position', { index: items.length - pending.length + 1, total: items.length }) : '' }, send);
+                    if (result.status === 'canceled') { canceled = true; break; }
                     if (result.status === 'skipped') skipped++;
                     else {
                         const path = result.path || to;
@@ -45,13 +49,17 @@ function useFileOperations(reload, openEditor) {
                 } catch (error) { failure = error; break; }
             }
             pending.shift();
+            progress.step();
         }
+        progress.end();
         await reload();
         store.refreshTree();
         const message = (text) => withNewNames(text, done.map(({ path }) => path.split('/').pop()).filter((name, index) => name !== done[index].from.split('/').pop()))
-            + (skipped ? ' ' + i18n.t('skipped_count', { count: skipped }) : '');
+            + (skipped ? ' ' + i18n.t('skipped_count', { count: skipped }) : '') + (canceled ? ' ' + i18n.t('left_count', { count: pending.length }) : '')
+            // Search results hide the folder that is open.
+            + (searching ? ' ' + i18n.t('destination_folder', { path: StorageNames.path(target) }) : '');
         if (failure) showError(failure);
-        else if (!done.length && skipped) showToast(i18n.t('skipped_count', { count: skipped }), 'info');
+        else if (!done.length && (skipped || canceled)) showToast([skipped && i18n.t('skipped_count', { count: skipped }), canceled && i18n.t('left_count', { count: pending.length })].filter(Boolean).join(' '), 'info');
         else if (done.length && mode === 'copy') {
             // A copy on a storage without recycle bin could only be removed for good.
             if (!keepsReplaced(capabilities) || !hasPermission('delete')) showToast(message(i18n.t('copied')));
@@ -167,11 +175,12 @@ function useFileOperations(reload, openEditor) {
             );
             if (!confirmed) return;
         }
-        const { done, failed, report } = await forEachEntry([...store.selectedItems], (item) => Api.post('rm', { path: item.path }));
-        await reload();
-        store.refreshTree();
+        const items = [...store.selectedItems];
         store.selectedItems = [];
         store.selectionMode = false;
+        const { done, failed, report } = await forEachEntry(items, (item) => Api.post('rm', { path: item.path }));
+        await reload();
+        store.refreshTree();
         const undo = async () => {
             const { done: restored, failed: undoFailed, report: reportUndo } = await forEachEntry(
                 done.filter(({ result }) => result?.trash_id).map(({ item, result }) => ({ name: item.name, id: result.trash_id })),
@@ -184,7 +193,8 @@ function useFileOperations(reload, openEditor) {
                 .map(({ result }) => result.path.split('/').pop()));
         };
         if (failed) await report();
-        if (done.some(({ result }) => result?.trash_id)) showUndoToast(i18nText('moved_to_trash', 'Moved to Recycle Bin.'), undo);
+        const trashed = done.filter(({ result }) => result?.trash_id);
+        if (trashed.length) showUndoToast(trashed.length === 1 ? i18n.t('moved_to_trash_one', { name: trashed[0].item.name }) : i18n.t('moved_to_trash_count', { count: trashed.length }), undo);
     };
 
     const renameSelected = async () => {
@@ -312,22 +322,23 @@ function useFileOperations(reload, openEditor) {
         }
     };
 
+    /** Unpack into a folder of its own, so that the files do not mix with the open folder and can be removed again. */
     const extractArchive = async () => {
         if (store.selectedItems.length !== 1) return;
-        const path = store.selectedItems[0].path;
-        const cwd = store.cwd;
+        const { path } = store.selectedItems[0];
+        const { cwd, capabilities } = store;
         try {
-            const result = await conflictHandler({
-                single: true,
-                title: i18n.t('extract_conflict_title'),
-                text: i18n.t('extract_conflict_text', { path: StorageNames.path(cwd) }),
-                replaceNote: i18n.t('extract_conflict_replace'),
-                keepBothText: i18n.t('extract_conflict_new_folder')
-            })({}, (conflict) => Api.post('extract', { path, cwd, conflict }));
-            if (result.status === 'canceled') return;
-            reload();
+            const { path: folder } = await Api.post('extract', { path, cwd, conflict: 'keep_both' });
+            await reload();
             store.refreshTree();
-            showToast(i18n.t('extracted_to', { path: StorageNames.path(result.path || cwd) }));
+            await reveal(folder);
+            const message = i18n.t('extracted_to', { path: StorageNames.path(folder) });
+            if (!keepsReplaced(capabilities) || !hasPermission('delete')) return showToast(message);
+            showUndoToast(message, async () => {
+                await Api.post('rm', { path: folder });
+                await reload();
+                store.refreshTree();
+            });
         } catch (e) { showError(e); }
     };
 

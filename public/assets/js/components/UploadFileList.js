@@ -38,7 +38,7 @@ const UploadFileList = {
                 <div class="progress-bar" :class="progressClass(item.progress)"></div>
             </div>
             <div v-if="item.errorMessage" class="text-danger small mt-1">{{ item.errorMessage }}</div>
-            <div v-else-if="item.resultPath && item.resultPath !== item.relativePath" class="text-muted small mt-1">{{ t('upload_saved_as', { path: item.resultPath }) }}</div>
+            <div v-else-if="item.resultPath && item.resultPath.split('/').pop() !== item.file.name" class="text-muted small mt-1">{{ t('upload_saved_as', { path: item.resultPath }) }}</div>
         </div>
     </div>
     `,

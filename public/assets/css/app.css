@@ -61,7 +61,7 @@ body, html { height: 100%; overflow: hidden; }
 }
 
 /* Main Container Drag Over */
-.main-container.drag-over { background-color: var(--bs-primary-bg-subtle); border: 2px dashed var(--bs-primary); }
+.main-container.drag-over { background-color: var(--bs-primary-bg-subtle); outline: 2px dashed var(--bs-primary); outline-offset: -2px; }
 .drag-operation-indicator {
     position: absolute;
     top: 1rem;
@@ -319,8 +319,7 @@ body, html { height: 100%; overflow: hidden; }
         min-width: 0;
         flex: 1 1 auto;
     }
-    .app-statusbar-summary .connection-label,
-    .app-statusbar-summary .version-label {
+    .app-statusbar-summary .connection-label {
         display: none;
     }
     .app-statusbar-pagesize {
@@ -396,7 +395,7 @@ body, html { height: 100%; overflow: hidden; }
 .file-item:hover { background-color: var(--bs-tertiary-bg); }
 .file-item.selected { background-color: var(--bs-primary) !important; color: white !important; }
 .file-item.selected .file-meta { color: rgba(255,255,255,0.8) !important; }
-.file-item.drag-over { background-color: var(--bs-info-bg-subtle) !important; border: 1px dashed var(--bs-info) !important; }
+.file-item.drag-over { background-color: var(--bs-primary-bg-subtle) !important; outline: 2px dashed var(--bs-primary); outline-offset: -2px; }
 .file-items { display: contents; }
 .file-item:focus { outline: none; }
 .file-item:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
@@ -554,7 +553,6 @@ body, html { height: 100%; overflow: hidden; }
 .min-w-0 { min-width: 0; }
 .email-setup-action { --bs-btn-bg: #0a58ca; --bs-btn-border-color: #0a58ca; --bs-btn-hover-bg: #084298; --bs-btn-hover-border-color: #084298; --bs-btn-active-bg: #06357a; --bs-btn-active-border-color: #06357a; }
 .file-item-btn { border: 0; background: transparent; color: var(--bs-body-color); }
-.version-label { color: var(--bs-primary-text-emphasis) !important; }
 .icon-large { font-size: 4rem; }
 .thumb-grid { width: 100%; height: 100%; object-fit: cover; }
 
@@ -609,7 +607,8 @@ body, html { height: 100%; overflow: hidden; }
 .admin-meta-label { width: 200px; }
 .admin-config-box { max-height: 150px; overflow-y: auto; }
 .select-auto-width { width: auto; }
-.desktop-path { flex: 0 1 auto; min-width: 0; }
+/* The path starts at the same place however long it is; the free space lies between it and the search. */
+.desktop-path { flex: 1 1 auto; min-width: 0; }
 .path-breadcrumb { min-width: 0; }
 .path-breadcrumb .breadcrumb { flex-wrap: nowrap; }
 .path-breadcrumb .breadcrumb-item { display: flex; flex: 0 100 auto; min-width: 2.5rem; max-width: 12rem; }
@@ -926,7 +925,6 @@ body, html { height: 100%; overflow: hidden; }
     background-color: #1d4ed8 !important;
     color: #ffffff !important;
 }
-.version-label { color: var(--bs-secondary-color) !important; font-weight: 500 !important; }
 .app-statusbar { background: var(--bs-body-bg) !important; }
 .empty-state-icon {
     background: linear-gradient(135deg, var(--bs-primary-bg-subtle), var(--bs-secondary-bg)) !important;

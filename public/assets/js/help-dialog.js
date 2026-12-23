@@ -7,6 +7,7 @@ async function showHelpDialog(shortcutModifier) {
         [i18n.t('shortcut_delete'), i18n.t('key_delete')],
         [i18n.t('shortcut_clipboard'), `${shortcutModifier}+C, X, V`],
         [i18n.t('shortcut_undo'), `${shortcutModifier}+Z`],
+        [i18n.t('up'), `${i18n.t('key_alt')}+↑`],
         [i18n.t('shortcut_select_all'), `${shortcutModifier}+A`],
         [i18n.t('shortcut_select'), i18n.t('key_space')],
         [i18n.t('shortcut_select_range'), `${i18n.t('key_shift')}+↑ ↓ ← →`],
@@ -74,7 +75,7 @@ async function showHelpDialog(shortcutModifier) {
     docs.target = '_blank';
     docs.rel = 'noopener noreferrer';
     const docsLine = el('p', 'small mb-0');
-    docsLine.append(docs);
+    docsLine.append(docs, ` · eXtplorer ${window.appVersion || ''}`);
     content.append(table, singleKeys, docsLine);
     await Swal.fire({
         title: i18n.t('help_title') || i18n.t('keyboard_shortcuts'),

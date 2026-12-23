@@ -2,7 +2,7 @@
  * Shortcuts of the file manager. They only work while nothing covers the file list,
  * so a key pressed in a dialog or menu never acts on the files behind it.
  */
-function useKeyboardShortcuts({ can, run, files, editor, palette, menu, sheet, openHelp, focusSearch, undo }) {
+function useKeyboardShortcuts({ can, run, files, editor, palette, menu, sheet, openHelp, focusSearch, undo, goUp }) {
     const COVERS = '.modal.show, .swal2-popup:not(.swal2-toast), .dropdown-menu.show, .offcanvas.show, .offcanvas-lg.show';
     const isTextField = (element) => element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName);
 
@@ -55,6 +55,7 @@ function useKeyboardShortcuts({ can, run, files, editor, palette, menu, sheet, o
             const id = letter === 'c' ? 'copy' : 'cut';
             if (can(id)) start(id);
         }
+        else if (e.altKey && !modifier && e.key === 'ArrowUp') { e.preventDefault(); goUp(); }
         else if (letter === 'v') { if (can('paste')) start('paste'); }
         else if (letter === 'z') { if (undo.available()) { e.preventDefault(); undo.run(); } }
         // File entries handle Enter themselves; on any other control Enter belongs to that control.

@@ -100,6 +100,7 @@
 .ri-folder-line:before { content: "\ed6a"; }
 .ri-folder-open-fill:before { content: "\ed6f"; }
 .ri-folder-open-line:before { content: "\ed70"; }
+.ri-folder-transfer-line:before { content: "\ed7e"; }
 .ri-folder-upload-line:before { content: "\ed82"; }
 .ri-folder-zip-line:before { content: "\ed88"; }
 .ri-folders-line:before { content: "\ed8a"; }
@@ -126,7 +127,6 @@
 .ri-lock-2-line:before { content: "\eecc"; }
 .ri-lock-line:before { content: "\eece"; }
 .ri-logout-box-r-line:before { content: "\eeda"; }
-.ri-mail-line:before { content: "\eef6"; }
 .ri-menu-line:before { content: "\ef3e"; }
 .ri-moon-line:before { content: "\ef75"; }
 .ri-more-2-fill:before { content: "\ef76"; }

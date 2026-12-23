@@ -4,6 +4,8 @@ const ENTRY_DRAG_TYPE = 'application/x-extplorer-entries';
 function useFileDragDrop({ transferItems }, queueUpload) {
     const { ref } = Vue;
     const dragIndicatorMode = ref(null);
+    /** Name of the folder that takes the files */
+    const dropTarget = ref('');
 
     const getInternalDropOperation = (e) => (e.ctrlKey || e.metaKey ? 'copy' : 'move');
 
@@ -21,6 +23,7 @@ function useFileDragDrop({ transferItems }, queueUpload) {
     const onDragEnd = () => {
         dragIndicatorMode.value = null;
         store.isDraggingOver = false;
+        dropTarget.value = '';
     };
 
     /** Files from the computer need the upload right, moving also needs the rename right. */
@@ -42,11 +45,13 @@ function useFileDragDrop({ transferItems }, queueUpload) {
         }
         if (!mayDrop(e, file)) {
             e.dataTransfer.dropEffect = 'none';
+            dropTarget.value = '';
             return;
         }
         const operation = isExternalFileDrag(e) ? 'copy' : getInternalDropOperation(e);
         e.dataTransfer.dropEffect = operation === 'copy' ? 'copy' : 'move';
         dragIndicatorMode.value = isExternalFileDrag(e) ? null : operation;
+        dropTarget.value = StorageNames.path(file?.type === 'dir' ? file.path : store.cwd).split('/').pop();
         if (file && file.type === 'dir') {
             file.isDragOver = true;
         } else if (!file) {
@@ -60,6 +65,7 @@ function useFileDragDrop({ transferItems }, queueUpload) {
             store.isDraggingOver = false;
             dragIndicatorMode.value = null;
         }
+        dropTarget.value = '';
     };
 
     const onDrop = async (e, target) => {
@@ -68,6 +74,7 @@ function useFileDragDrop({ transferItems }, queueUpload) {
         if (target) e.stopPropagation();
         store.isDraggingOver = false;
         dragIndicatorMode.value = null;
+        dropTarget.value = '';
         if (target) target.isDragOver = false;
         if (!mayDrop(e, target)) return;
 
@@ -95,5 +102,5 @@ function useFileDragDrop({ transferItems }, queueUpload) {
             store.selectedItems = [];
         } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
     };
-    return { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop };
+    return { dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop };
 }

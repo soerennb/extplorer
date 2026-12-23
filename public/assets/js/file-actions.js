@@ -28,7 +28,7 @@ const FILE_ACTION_RULES = {
     properties: ({ items }) => items.length > 0,
     archive: ({ items, trash }) => items.length > 0 && !trash && !hasStorage(items),
     extract: ({ item, trash }) => Boolean(item) && !trash && FileTypes.isArchive(item),
-    diff: ({ items, trash }) => items.length === 2 && !trash && items.every((item) => item.type !== 'dir'),
+    diff: ({ items, trash }) => items.length === 2 && !trash && items.every((item) => item.type !== 'dir' && FileTypes.isEditable(item)),
     restore: ({ items, trash }) => items.length > 0 && trash,
     'delete-permanent': ({ items, trash }) => items.length > 0 && trash
 };

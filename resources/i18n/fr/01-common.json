@@ -19,13 +19,9 @@
     "login_title": "Connexion - eXtplorer 3",
     "login_too_many_attempts": "Trop de tentatives de connexion. Réessayez dans une minute.",
     "login_invalid_2fa": "Le code à deux facteurs est incorrect.",
-    "login_invalid_credentials": "Identifiants invalides.",
+    "login_invalid_credentials": "Le nom d’utilisateur ou le mot de passe est incorrect. Un administrateur peut réinitialiser le mot de passe ou débloquer le compte.",
     "login_welcome_back": "Bon retour",
     "login_intro": "Accès aux fichiers sûr et rapide sur les emplacements locaux et distants.",
-    "login_tag_versioned_edits": "Éditions versionnées",
-    "login_tag_smart_sharing": "Partage intelligent",
-    "login_tag_mounts_webdav": "Emplacements & WebDAV",
-    "login_security_note": "Sécurité renforcée, 2FA et contrôles d’accès",
     "login_sign_in": "Se connecter",
     "login_subtitle": "Choisissez un mode de connexion et continuez.",
     "login_connection_mode": "Mode de connexion",
@@ -214,7 +210,6 @@
     "command_words_profile": "mot de passe langue compte paramètres",
     "command_words_theme": "sombre clair apparence",
     "command_words_help": "raccourcis clavier",
-    "hide_hint": "Masquer cette remarque",
     "advanced": "Avancé",
     "login_second_step_title": "Confirmer la connexion",
     "login_second_step_subtitle": "Le mot de passe de {name} est correct. Saisissez maintenant votre code.",
@@ -274,5 +269,8 @@
     "install_error_failed": "L’installation n’a pas pu être terminée. Les journaux du serveur en indiquent la raison.",
     "help_quick_touch_title": "Sélectionner avec le doigt",
     "help_quick_touch_desc": "Touchez un élément pour l’ouvrir. Maintenez le doigt dessus pour voir toutes ses actions. « Sélection multiple » dans ce menu permet d’en toucher d’autres.",
-    "install_token_hint_path": "EXTPLORER_WRITE_PATH est le dossier de données défini pour ce serveur. Commande pour afficher le contenu :"
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH est le dossier de données défini pour ce serveur. Commande pour afficher le contenu :",
+    "command_words_cut": "déplacer",
+    "command_words_logout": "déconnexion quitter",
+    "key_alt": "Alt"
 }

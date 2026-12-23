@@ -112,7 +112,7 @@ const app = createApp({
 
         const totalPages = computed(() => Math.max(1, Math.ceil(store.pagination.total / store.pagination.pageSize)));
         // Commands that people look for under other names as well.
-        const COMMANDS_WITH_WORDS = ['trash', 'archive', 'extract', 'diff', 'history', 'perms', 'new-folder', 'new-file', 'share', 'profile', 'theme', 'help'];
+        const COMMANDS_WITH_WORDS = ['trash', 'archive', 'extract', 'diff', 'history', 'perms', 'new-folder', 'new-file', 'share', 'profile', 'theme', 'help', 'cut', 'logout'];
         const commandActions = computed(() => {
             const unavailable = i18n.t('command_unavailable');
             const oneItem = i18n.t('command_requires_one_selection');
@@ -141,7 +141,7 @@ const app = createApp({
                 fileAction('history', 'version_history', 'ri-history-line', oneItem),
                 fileAction('show-in-folder', 'show_in_folder', 'ri-folder-open-line', unavailable),
                 { id: 'undo', label: i18n.t('undo'), icon: 'ri-arrow-go-back-line', shortcut: shortcutModifier.value + '+Z', enabled: Boolean(store.undoOffer), reason: unavailable, action: () => undoLast() },
-                { id: 'go-up', label: i18n.t('up_one_level'), icon: 'ri-arrow-up-line', enabled: Boolean(store.cwd) || store.isTrashMode, reason: unavailable, action: goUp },
+                { id: 'go-up', label: i18n.t('up'), icon: 'ri-arrow-up-line', enabled: Boolean(store.cwd) || store.isTrashMode, reason: unavailable, action: goUp },
                 { id: 'refresh', label: i18n.t('refresh'), icon: 'ri-refresh-line', enabled: true, action: reload },
                 { id: 'details', label: i18n.t('command_toggle_details'), icon: 'ri-layout-right-line', enabled: true, action: toggleDetailsPane },
                 { id: 'trash', label: i18n.t('command_toggle_trash'), icon: 'ri-delete-bin-7-line', enabled: true, action: toggleTrash },
@@ -149,8 +149,13 @@ const app = createApp({
                 { id: 'list', label: i18n.t('command_list_view'), icon: 'ri-list-check', enabled: store.viewMode !== 'list', reason: unavailable, action: () => setViewMode('list') },
                 { id: 'theme', label: i18n.t('command_toggle_theme'), icon: 'ri-contrast-2-line', enabled: true, action: toggleTheme },
                 { id: 'profile', label: i18n.t('command_open_profile'), icon: 'ri-user-settings-line', enabled: true, action: openProfile },
+                { id: 'bookmark', label: i18n.t('bookmark_current_folder'), icon: 'ri-star-line', enabled: !store.isTrashMode, reason: unavailable, action: () => toggleBookmark(currentFolderBookmark.value) },
+                { id: 'shared-links', label: i18n.t('shared_links'), icon: 'ri-links-line', enabled: true, action: () => openSharedLinks() },
+                ...(window.webdavEnabled ? [{ id: 'webdav', label: i18n.t('webdav_connect'), icon: 'ri-link', enabled: true, action: () => showWebDav() }] : []),
+                { id: 'hidden', label: i18n.t('show_hidden'), icon: 'ri-eye-line', enabled: !store.isTrashMode, reason: unavailable, action: () => store.toggleHidden() },
                 { id: 'help', label: i18n.t('help'), icon: 'ri-question-line', shortcut: '?', enabled: true, action: openHelp },
-                { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } }
+                { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } },
+                { id: 'logout', label: i18n.t('logout'), icon: 'ri-logout-box-r-line', enabled: true, action: () => logout() }
             ].filter((command) => permitted(command.id)).map((command) => (
                 { ...command, words: COMMANDS_WITH_WORDS.includes(command.id) ? i18n.t('command_words_' + command.id.replaceAll('-', '_')) : '' }
             ));
@@ -233,7 +238,7 @@ const app = createApp({
         });
         const detailsShareLabel = computed(() => {
             if (!detailsItem.value || detailsItem.value.isBulk) return '';
-            return detailsItem.value.is_shared ? i18n.t('share_status_shared') : i18n.t('share_status_private');
+            return detailsItem.value.is_shared ? i18n.t('share_status_shared') : i18n.t('share_status_none');
         });
         const detailsTypeLabel = computed(() => {
             if (!detailsItem.value) return '';
@@ -347,7 +352,7 @@ const app = createApp({
             if (sharedLinksModal.value && typeof sharedLinksModal.value.close === 'function') sharedLinksModal.value.close();
             const parts = String(share.path).split('/');
             const file = { name: parts[parts.length - 1] || share.path, path: share.path, type: share.type || 'file' };
-            nextTick(() => withDialog('shareModal', (dialog) => dialog.open(file)));
+            nextTick(() => withDialog('shareModal', (dialog) => dialog.open(file, true)));
         };
         const toggleMobileBreadcrumb = () => {
             if (store.isTrashMode) return;
@@ -518,10 +523,10 @@ const app = createApp({
                 close: () => (mobileActionsOpen.value ? closeMobileActions() : closeDetailsPane())
             },
             undo: { available: () => Boolean(store.undoOffer), run: undoLast }
-        });
+        , goUp: () => goUp() });
 
         // --- Remote/Auth ---
-        const { transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
+        const { transferAvailable, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
         const openProfile = (tab = null) => withDialog('userProfile', (dialog) => dialog.open(tab));
         const openTransfer = async () => {
             if (!(await ensureTransferAvailable())) return;
@@ -539,7 +544,7 @@ const app = createApp({
             Swal.fire({ title: i18n.t('copied') || 'Copied!', icon: 'success', toast: true, position: 'top-end', timer: 3000, showConfirmButton: false });
         };
 
-        const { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop } =
+        const { dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop } =
             useFileDragDrop(operations, queueUpload);
 
         const sortOptions = [['name', 'name'], ['size', 'size'], ['mtime', 'date']].map(([key, label]) => ({ key, label }));
@@ -634,12 +639,12 @@ const app = createApp({
             detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
-            transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint,
+            transferAvailable,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, commandPaletteTooltip,
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
-            dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
+            dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
             searchPending, clearSelection, clickEmpty, showFolderMenu, selectPage, pageSelected, selectAllPages, setViewMode, trashReturnLabel,
             holdUndo, dismissUndo, undoLast, showInFolder: operations.showInFolder, targetSummary: operations.selectedTargetSummary, shortcutModifier,
             setSort, sortOptions, isImage, getThumbUrl,
@@ -649,7 +654,6 @@ const app = createApp({
             baseUrl: window.baseUrl,
             routeBaseUrl: window.routeBaseUrl || window.baseUrl,
             connectionMode: window.connectionMode,
-            appVersion: window.appVersion,
             webdavEnabled: window.webdavEnabled,
             paginationPages, totalPages
         };

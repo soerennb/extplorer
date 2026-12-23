@@ -24,6 +24,10 @@ const FileTree = {
         displayPath() {
             return StorageNames.path(this.path);
         },
+        /** Folders without folders inside have nothing to expand. */
+        canExpand() {
+            return this.root || this.children.length > 0 || this.item?.has_folders !== false;
+        },
         isSelected() {
             return !this.store.isTrashMode && this.store.cwd === this.path;
         }
@@ -39,8 +43,16 @@ const FileTree = {
             const value = i18n.t(key);
             return value === key ? (fallback || key) : value;
         },
+        /** Bring the open folder into view when the tree is taller than its area. */
+        showCurrent() {
+            if (!this.isSelected) return;
+            this.$nextTick(() => {
+                const row = this.$el.firstElementChild;
+                if (row?.getClientRects().length) row.scrollIntoView({ block: 'nearest' });
+            });
+        },
         async toggle() {
-            if (this.root) return;
+            if (this.root || !this.canExpand) return;
             this.isOpen = !this.isOpen;
             if (!this.isOpen && (this.store.treeFocus ?? this.store.cwd).startsWith(this.path + '/')) this.store.treeFocus = this.path;
             if (this.isOpen) {
@@ -113,12 +125,14 @@ const FileTree = {
         }
     },
     mounted() {
+        this.showCurrent();
         if (this.isOpen) {
              this.loadChildren();
         }
     },
     watch: {
         'store.cwd'() {
+            this.showCurrent();
             if (this.root) this.store.treeFocus = null;
             if (this.holdsCurrentFolder()) {
                 if (!this.isOpen) this.isOpen = true;
@@ -136,7 +150,7 @@ const FileTree = {
              role="treeitem"
              :tabindex="isTabStop ? 0 : -1"
              :aria-label="name"
-             :aria-expanded="isOpen ? 'true' : 'false'"
+             :aria-expanded="canExpand ? (isOpen ? 'true' : 'false') : null"
              :aria-selected="isSelected ? 'true' : 'false'"
              :aria-current="isSelected ? 'location' : null"
              @focus.self="store.treeFocus = path"
@@ -146,10 +160,11 @@ const FileTree = {
                  @dragover="onDragOver"
                  @dragleave="onDragLeave"
                  @drop.stop="onDrop">
-                <button v-if="!root"
+                <span v-if="!canExpand" class="tree-toggle-btn me-1" aria-hidden="true"></span>
+                <button v-else-if="!root"
                         type="button"
                         class="tree-toggle-btn me-1"
-                        :aria-label="isOpen ? t('collapse', 'Collapse') : t('expand', 'Expand')"
+                        :aria-label="(isOpen ? t('collapse', 'Collapse') : t('expand', 'Expand')) + ': ' + name"
                         tabindex="-1"
                         @click.stop="toggle">
                     <i class="ri-arrow-right-s-line tree-toggle" :class="{'rotate-90': isOpen}" aria-hidden="true"></i>

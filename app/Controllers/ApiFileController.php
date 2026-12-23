@@ -11,6 +11,24 @@ use Exception;
 
 final class ApiFileController extends ApiBaseController
 {
+    /** Whether a local folder contains folders. Null when that is unknown or would take too long to find out. */
+    private function hasFolders(string $path, bool $showHidden): ?bool
+    {
+        $local = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path);
+        $handle = $local === null ? false : @opendir($local);
+        if ($handle === false) return null;
+        try {
+            for ($seen = 0; ($name = readdir($handle)) !== false; $seen++) {
+                if ($seen > 500) return null;
+                if ($name === '.' || $name === '..' || (!$showHidden && str_starts_with($name, '.'))) continue;
+                if (is_dir($local . '/' . $name) && !is_link($local . '/' . $name)) return true;
+            }
+            return false;
+        } finally {
+            closedir($handle);
+        }
+    }
+
     public function ls()
     {
         if (!can('read')) return $this->failForbidden();
@@ -33,6 +51,13 @@ final class ApiFileController extends ApiBaseController
             $capabilities = \App\Services\VFS\FileCapabilities::forPath($this->fs, $path);
             foreach ($data as &$entry) $entry['capabilities'] = \App\Services\VFS\FileCapabilities::forPath($this->fs, (string)$entry['path']);
             unset($entry);
+            if ($foldersOnly) {
+                foreach ($data as &$entry) {
+                    $inside = $this->hasFolders((string)$entry['path'], $showHidden);
+                    if ($inside !== null) $entry['has_folders'] = $inside;
+                }
+                unset($entry);
+            }
             $maxEntries = (new ResourcePolicy())->maxDirectoryEntries();
             if (count($data) > $maxEntries) {
                 return $this->fail('Directory exceeds the configured entry limit.', 413);

@@ -67,7 +67,6 @@ async function verifyArchive(archive) {
                 await page.getByTestId('upload').click();
                 await page.locator('#uploadFileInput').setInputFiles({ name: 'large.txt', mimeType: 'text/plain', buffer: Buffer.alloc(1048577, 'x') });
                 const uploaded = page.waitForResponse((response) => response.url().includes('/api/upload') && (response.status() >= 400 || response.url().endsWith('/complete')));
-                await page.getByTestId('upload-submit').click();
                 const uploadResponse = await uploaded;
                 if (uploadResponse.status() >= 400) throw new Error(await uploadResponse.text());
                 await expect(page.locator('.swal2-toast')).toContainText('Uploaded.', { timeout: 20000 });

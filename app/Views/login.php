@@ -79,12 +79,6 @@ $login_username = (string)(old('username') ?? session()->getFlashdata('login_use
             pointer-events: none;
         }
         .login-side > * { position: relative; z-index: 1; }
-        .login-side .badge {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #f2f6fd;
-            font-weight: 500;
-        }
         .login-panel {
             background: var(--bs-body-bg);
             color: var(--bs-body-color);
@@ -92,7 +86,6 @@ $login_username = (string)(old('username') ?? session()->getFlashdata('login_use
         .login-logo { width: 240px; max-width: 82%; height: auto; }
         .login-subtitle { color: var(--bs-secondary-color); }
         .form-hint { color: var(--bs-secondary-color); }
-        .login-security-note { color: #dbe7fb; font-weight: 500; }
         .login-mobile-brand { display: none; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; }
         .login-mobile-logo { width: 176px; max-width: 70%; height: auto; }
         .login-shell .form-control,
@@ -100,7 +93,6 @@ $login_username = (string)(old('username') ?? session()->getFlashdata('login_use
         .login-shell .btn { min-height: 44px; border-radius: var(--app-radius-sm); }
         .login-shell .input-group-text { border-radius: var(--app-radius-sm) 0 0 var(--app-radius-sm); }
         .login-shell .form-control:focus { border-color: rgba(var(--bs-primary-rgb), 0.65); box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.16); }
-        .login-shell .btn-primary { box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24); }
         .login-shell .form-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 44px; }
         .login-shell .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0; flex: 0 0 auto; }
         .login-shell .form-check-label { flex: 1; display: inline-flex; align-items: center; min-height: 44px; }
@@ -133,14 +125,6 @@ $login_username = (string)(old('username') ?? session()->getFlashdata('login_use
                     ]) ?>
                     <h2 class="fw-semibold mb-2"><?= esc($lt('login_welcome_back', 'Welcome back')) ?></h2>
                     <p class="mb-4"><?= esc($lt('login_intro', 'Secure, fast file access across local and remote mounts.')) ?></p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="badge rounded-pill px-3 py-2"><?= esc($lt('login_tag_versioned_edits', 'Versioned edits')) ?></span>
-                        <span class="badge rounded-pill px-3 py-2"><?= esc($lt('login_tag_smart_sharing', 'Smart sharing')) ?></span>
-                        <span class="badge rounded-pill px-3 py-2"><?= esc($lt('login_tag_mounts_webdav', 'Mounts & WebDAV')) ?></span>
-                    </div>
-                </div>
-                <div class="small login-security-note">
-                    <i class="ri-shield-check-line me-1" aria-hidden="true"></i> <?= esc($lt('login_security_note', 'Enforced CSP, 2FA, and access controls')) ?>
                 </div>
             </div>
             <div class="col-lg-7 login-panel p-4 p-lg-5">
@@ -158,7 +142,6 @@ $login_username = (string)(old('username') ?? session()->getFlashdata('login_use
                             ? $lt('login_subtitle', 'Choose a connection mode and continue.')
                             : $lt('login_subtitle_local', 'Sign in to continue.'))) ?></div>
                     </div>
-                    <span class="badge text-bg-light border">eXtplorer 3</span>
                 </div>
 
                 <?php if (session()->getFlashdata('error')): ?>
