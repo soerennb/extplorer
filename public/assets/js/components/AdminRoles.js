@@ -319,7 +319,7 @@ const AdminRoles = {
             try {
                 const perms = [...this.editingRole.perms];
                 const response = await Api.post('roles', { name, permissions: perms, create: !this.editingRole.isEdit });
-                if (await this.signInAgain(response)) return;
+                if (await this.followOwnChange(response, this.t('admin_roles_saved', 'Role saved.'))) return;
                 await this.loadRoles();
                 this.editingRole = null;
                 this.error = null;

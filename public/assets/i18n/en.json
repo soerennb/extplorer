@@ -1344,6 +1344,8 @@
     "log_detail_files": "{count} {count|file|files}",
     "admin_users_allowed_ext_hint": "Leave empty to allow everything. As soon as something is listed, only that is allowed.",
     "admin_users_allowed_ext_ineffective": "No effect: {names}. This server blocks program files. Change that under Settings → Security.",
+    "admin_own_access_lost_title": "You no longer have access to the admin console",
+    "admin_own_access_lost_text": "The change is saved and took this right from your own account. You stay signed in.",
     "admin_settings_loading": "Loading settings…",
     "admin_settings_tab_email": "Email",
     "admin_settings_tab_transfers": "Transfers",

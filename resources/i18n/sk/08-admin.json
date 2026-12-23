@@ -367,5 +367,7 @@
     "log_action_transfer_extended": "Odoslanie predĺžené",
     "log_detail_files": "{count} {count|súbor|súbory|súborov}",
     "admin_users_allowed_ext_hint": "Nechajte prázdne, ak má byť povolené všetko. Keď je niečo uvedené, je povolené iba to.",
-    "admin_users_allowed_ext_ineffective": "Bez účinku: {names}. Tento server blokuje programové súbory. Zmeníte to v časti Nastavenia → Zabezpečenie."
+    "admin_users_allowed_ext_ineffective": "Bez účinku: {names}. Tento server blokuje programové súbory. Zmeníte to v časti Nastavenia → Zabezpečenie.",
+    "admin_own_access_lost_title": "Už nemáte prístup k správcovskej konzole",
+    "admin_own_access_lost_text": "Zmena je uložená a vášmu účtu toto právo odobrala. Zostávate prihlásení."
 }

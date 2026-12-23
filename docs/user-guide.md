@@ -4,7 +4,7 @@
 *   **Local:** Use the username/password provided by your administrator.
 *   **FTP/SFTP:** Select "FTP" or "SFTP" from the dropdown. Enter the remote Host, Port, Username, and Password. This mode connects directly to the remote server; the local eXtplorer user database is bypassed.
 *   **Language:** Choose it under **Profile → General**. It is stored on your account and applies on every device. The sign-in page follows the language of the browser.
-*   **Signed-in devices:** **Profile → Security** lists where you are signed in and signs out single devices or all others. "Stay signed in" works on up to ten browsers at a time. WebDAV app passwords are not affected; revoke them in the same place.
+*   **Signed-in devices:** **Profile → Security** lists where you are signed in and signs out single devices or all others. "Stay signed in" works on up to ten browsers at a time. WebDAV app passwords are not affected; revoke them in the same place. A change to the password, role, groups, home folder or extension lists of an account signs out its devices. If you change your own account in the admin console, the browser you use stays signed in.
 
 ## 2. File Operations
 *   **Navigation:** Click folders to enter. Use the breadcrumb bar to jump back. The storages Home and Shared have translated names in other languages; addresses, links and the API keep `Home` and `Shared`.

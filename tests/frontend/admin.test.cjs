@@ -156,3 +156,18 @@ test('a lock against guessing can be ended without saving the form', async () =>
     assert.equal(view.isLocked(view.editingUser), false);
     assert.equal(view.hasUnsavedChanges(), false);
 });
+
+test('a change to the own rights rebuilds the page, or leaves it without access', async () => {
+    const { view, dialogs, context } = section('AdminRoles');
+    let reloaded = 0;
+    context.window.location = { href: '', reload: () => { reloaded++; } };
+    context.Api.route = (path) => '/' + path;
+    const stored = {};
+    context.sessionStorage = { setItem: (key, value) => { stored[key] = value; } };
+    assert.equal(await view.followOwnChange({ own_rights_changed: false, sign_in_again: false }), false);
+    assert.equal(await view.followOwnChange({ own_rights_changed: true, admin_access: true }, 'Role saved.'), true);
+    assert.equal(stored.adminSaved, 'Role saved.');
+    assert.deepEqual([reloaded, dialogs.length], [1, 0]);
+    assert.equal(await view.followOwnChange({ own_rights_changed: true, admin_access: false }), true);
+    assert.deepEqual([reloaded, dialogs.length, context.window.location.href], [1, 1, '/']);
+});

@@ -8,6 +8,12 @@ const AdminShared = {
     },
     created() {
         this.formOpener = null;
+        // Said here because the page was reloaded after saving
+        const saved = sessionStorage.getItem('adminSaved');
+        if (saved) {
+            sessionStorage.removeItem('adminSaved');
+            this.toastSuccess(saved);
+        }
         if (this.$options.adminForm) this.$watch(this.$options.adminForm, (form) => { if (!form) this.restoreFocus(this.formOpener); });
     },
     methods: {
@@ -61,8 +67,27 @@ const AdminShared = {
             // Dialogs give the focus back only after their closing animation.
             setTimeout(restore, 300);
         },
-        /** A change to the own rights ends every session of the account, including this one. */
-        async signInAgain(response) {
+        /**
+         * What a change to the own account means for this page. The session goes on with the new rights if it can.
+         * @param {string} savedMessage Shown after the page was loaded again
+         * @returns {Promise<boolean>} Whether the page is left
+         */
+        async followOwnChange(response, savedMessage) {
+            if (response?.own_rights_changed && !response.sign_in_again) {
+                this[this.$options.adminForm] = null;
+                if (!response.admin_access) await Swal.fire({
+                    icon: 'info',
+                    title: this.t('admin_own_access_lost_title'),
+                    text: this.t('admin_own_access_lost_text'),
+                    confirmButtonText: this.t('admin_back_to_file_manager', 'Back to File Manager')
+                });
+                // The page was built for the rights before.
+                if (response.admin_access) {
+                    sessionStorage.setItem('adminSaved', savedMessage);
+                    window.location.reload();
+                } else window.location.href = Api.route('');
+                return true;
+            }
             if (!response?.sign_in_again) return false;
             await Swal.fire({
                 icon: 'success',

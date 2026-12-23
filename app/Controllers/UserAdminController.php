@@ -45,13 +45,20 @@ class UserAdminController extends BaseController
         return $this->fail(lang('Admin.delegation_denied'), 403, 'admin_delegation_denied');
     }
 
-    /** A change to the own rights ends the own session with the next request; the client says so. */
+    /**
+     * After a change to the own account this session goes on with the new rights. Where that is not possible
+     * it ends with the next request, and the client says so.
+     */
     private function saved(int $linksBefore = PHP_INT_MAX)
     {
         $user = $this->userModel->getUser((string)session('username'));
         $ended = $user !== null && (int)session('auth_version') > 0 && (int)($user['auth_version'] ?? 1) !== (int)session('auth_version');
+        $permissions = (array)session('permissions');
+        if ($ended && (new \App\Services\AuthenticationService($this->userModel))->continueAfterOwnChange($this->request)) $ended = false;
+        $changed = (array)session('permissions') !== $permissions;
         $links = count($this->linksWithoutRight());
-        return $this->respond(['status' => 'success', 'sign_in_again' => $ended, 'links_left' => $links > $linksBefore ? $links : 0]);
+        return $this->respond(['status' => 'success', 'sign_in_again' => $ended, 'own_rights_changed' => $changed,
+            'admin_access' => can('admin_users') || can('admin_settings'), 'links_left' => $links > $linksBefore ? $links : 0]);
     }
 
     /**
@@ -461,7 +468,9 @@ class UserAdminController extends BaseController
                 $changed = array_filter($credentialAffectingFields, static fn(string $field): bool => array_key_exists($field, $data)
                     && ($field === 'password' || ($existingUser[$field] ?? null) !== $data[$field]));
                 if ($changed !== []) {
-                    (new AuthenticationService($this->userModel))->revokeUserTokens($username);
+                    // The browser that makes a change to its own account stays signed in.
+                    if ($username === \App\Services\SessionAccount::localUsername()) (new \App\Services\DeviceSessionService())->endOthers($username);
+                    else (new AuthenticationService($this->userModel))->revokeUserTokens($username);
                 }
                 if (isset($data['password'])) {
                     (new WebDavCredentialService())->revokeUser($username);

@@ -1344,6 +1344,8 @@
     "log_detail_files": "{count} {count|Datei|Dateien}",
     "admin_users_allowed_ext_hint": "Leer lassen, um alles zu erlauben. Sobald hier etwas steht, ist nur noch das erlaubt.",
     "admin_users_allowed_ext_ineffective": "Ohne Wirkung: {names}. Dieser Server sperrt Programmdateien. Das ändern Sie unter Einstellungen → Sicherheit.",
+    "admin_own_access_lost_title": "Sie haben keinen Zugang mehr zur Admin-Konsole",
+    "admin_own_access_lost_text": "Die Änderung ist gespeichert und hat Ihrem eigenen Konto dieses Recht entzogen. Sie bleiben angemeldet.",
     "admin_settings_loading": "Einstellungen werden geladen…",
     "admin_settings_tab_email": "E-Mail",
     "admin_settings_tab_transfers": "Versand",

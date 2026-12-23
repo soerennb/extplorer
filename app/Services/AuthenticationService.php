@@ -84,6 +84,37 @@ final class AuthenticationService
         return true;
     }
 
+    /**
+     * Keep this session after its user has changed the own account, role or group, and give it the new rights.
+     * Every other session of the account has ended with the change.
+     *
+     * @return bool False when the session ends as well: the account is blocked, belongs to a provider, or somebody else
+     *              changed it at the same time
+     */
+    public function continueAfterOwnChange(RequestInterface $request): bool
+    {
+        $username = SessionAccount::localUsername();
+        $before = (int)session('auth_version');
+        if ($username === null || $before < 1 || SessionAccount::isExternal()) return false;
+        $snapshot = $this->userModel->authorizationSnapshot($username);
+        $user = $snapshot['user'] ?? null;
+        if ($user === null || !empty($user['disabled']) || ($user['auth_source'] ?? 'local') !== 'local'
+            || (int)($user['auth_version'] ?? 1) !== $before + 1) return false;
+        session()->set([
+            'role' => (string)($user['role'] ?? 'user'),
+            'home_dir' => (string)($user['home_dir'] ?? '/'),
+            'allowed_extensions' => (string)($user['allowed_extensions'] ?? ''),
+            'blocked_extensions' => (string)($user['blocked_extensions'] ?? ''),
+            'permissions' => $snapshot['permissions'],
+            'auth_version' => $before + 1,
+        ]);
+        // The confirmation belonged to the rights before.
+        StepUpAuthenticationService::clearGrant();
+        (new DeviceSessionService())->touch($username, $before + 1);
+        (new RememberMeService($this->userModel))->keepCurrent($request, $username, $before, $before + 1);
+        return true;
+    }
+
     public function startRemoteSession(string $username, array $connection): void
     {
         StepUpAuthenticationService::clearGrant();

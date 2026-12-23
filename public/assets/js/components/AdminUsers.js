@@ -529,7 +529,7 @@ const AdminUsers = {
                         delete payload.groups;
                     }
                     response = await Api.put('users/' + this.editingUser.username, payload);
-                    if (await this.signInAgain(response)) return;
+                    if (await this.followOwnChange(response, this.t('admin_users_saved', 'User saved.'))) return;
                 }
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_saved', 'User saved.'));

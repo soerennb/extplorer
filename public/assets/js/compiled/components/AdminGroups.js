@@ -362,7 +362,7 @@ return function render(_ctx, _cache) {
             this.isSavingGroup = true;
             try {
                 const response = await Api.post('groups', { name, roles: this.editingGroup.roles, create: !this.editingGroup.isEdit });
-                if (await this.signInAgain(response)) return;
+                if (await this.followOwnChange(response, this.t('admin_groups_saved', 'Group saved.'))) return;
                 await this.loadGroups();
                 this.editingGroup = null;
                 this.error = null;

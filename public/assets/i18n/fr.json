@@ -1344,6 +1344,8 @@
     "log_detail_files": "{count} {count|fichier|fichiers}",
     "admin_users_allowed_ext_hint": "Laissez vide pour tout autoriser. Dès qu’une extension est indiquée, seules celles de la liste sont autorisées.",
     "admin_users_allowed_ext_ineffective": "Sans effet : {names}. Ce serveur bloque les fichiers de programme. Modifiez cela sous Paramètres → Sécurité.",
+    "admin_own_access_lost_title": "Vous n’avez plus accès à la console d’administration",
+    "admin_own_access_lost_text": "La modification est enregistrée et a retiré ce droit à votre propre compte. Vous restez connecté.",
     "admin_settings_loading": "Chargement des paramètres…",
     "admin_settings_tab_email": "E-mail",
     "admin_settings_tab_transfers": "Envoi de fichiers",

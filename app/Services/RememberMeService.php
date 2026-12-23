@@ -60,6 +60,19 @@ class RememberMeService
         $this->setCookie($selector . ':' . $validator, $response);
     }
 
+    /** The browser that made a change to its own account stays remembered. */
+    public function keepCurrent(RequestInterface $request, string $username, int $from, int $to): void
+    {
+        $cookie = $this->readCookie($request);
+        if ($cookie === null) return;
+        [$selector, $validator] = $this->splitCookie($cookie);
+        AtomicFileStore::transaction($this->tokensFile, function (array &$tokens) use ($selector, $validator, $username, $from, $to): void {
+            $entry = $tokens[$selector] ?? null;
+            if (is_array($entry) && ($entry['username'] ?? null) === $username && (int)($entry['auth_version'] ?? 0) === $from
+                && hash_equals((string)($entry['validator_hash'] ?? ''), $this->hashValidator($validator))) $tokens[$selector]['auth_version'] = $to;
+        });
+    }
+
     public function forget(?RequestInterface $request = null, ?ResponseInterface $response = null): void
     {
         $cookie = $this->readCookie($request);

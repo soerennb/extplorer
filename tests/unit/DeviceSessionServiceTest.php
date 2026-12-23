@@ -47,6 +47,31 @@ final class DeviceSessionServiceTest extends CIUnitTestCase
         return (bool)(new \ReflectionMethod(AuthFilter::class, 'isCurrentSessionValid'))->invoke(new AuthFilter());
     }
 
+    public function testAChangeToTheOwnAccountKeepsOnlyThisSessionWithTheNewRights(): void
+    {
+        $other = $this->signIn();
+        $this->signIn();
+        (new UserModel())->updateUser('alice', ['allowed_extensions' => 'pdf']);
+        $auth = new AuthenticationService();
+        $this->assertTrue($auth->continueAfterOwnChange(Services::request()));
+        $own = $_SESSION;
+        $this->assertSame('pdf', $own['allowed_extensions']);
+        $this->assertTrue($this->valid($own));
+        $this->assertFalse($this->valid($other));
+
+        // Two changes: one of them came from somebody else.
+        $_SESSION = $own;
+        (new UserModel())->updateUser('alice', ['allowed_extensions' => '']);
+        (new UserModel())->updateUser('alice', ['password' => 'Another-Password!1']);
+        $this->assertFalse($auth->continueAfterOwnChange(Services::request()));
+        $this->assertFalse($this->valid($own));
+
+        $blocked = $this->signIn('bob');
+        (new UserModel())->updateUser('bob', ['disabled' => true]);
+        $this->assertFalse($auth->continueAfterOwnChange(Services::request()));
+        $this->assertFalse($this->valid($blocked));
+    }
+
     public function testTheListShowsOnlyTheOwnDevicesWithTheCurrentOneFirst(): void
     {
         $this->signIn('bob');
