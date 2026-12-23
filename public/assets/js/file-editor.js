@@ -155,6 +155,8 @@ function useFileEditor(reload) {
     const drawTab = (focus = true) => {
         const { session, file, readOnly } = editorTab.value;
         if (!aceEditor) return;
+        // Hidden text loses the focus. The dialog takes it meanwhile, so that its keys keep working.
+        if (!session && aceEditor.container.contains(document.activeElement)) document.getElementById('editorModal').focus();
         aceEditor.container.classList.toggle('invisible', !session);
         if (!session) return;
         translateEditorSearch(file);

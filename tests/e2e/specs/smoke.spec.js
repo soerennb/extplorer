@@ -568,14 +568,16 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
 test("editor tabs keep unsaved text, also when the session ends", async ({ page, context }) => {
   const assertCleanBrowser = await monitorPage(page);
-  const folder = "Home/e2e-editor-tabs";
+  const name = `e2e-editor-tabs-${Date.now()}`;
+  const folder = `Home/${name}`;
+  const target = `${name}-target`;
   await login(page);
   await page.evaluate(async (path) => {
     await Api.post("mkdir", { path });
     await Api.post("mkdir", { path: `${path}/deep` });
     await Api.post("save", { path: `${path}/one.txt`, content: "one" });
     await Api.post("save", { path: `${path}/two.txt`, content: "two" });
-    await Api.post("save", { path: `${path}/deep/e2e-tab-target.txt`, content: "three" });
+    await Api.post("save", { path: `${path}/deep/${path.split("/").pop()}-target.txt`, content: "three" });
   }, folder);
   await page.goto(`/?path=${folder}`);
 
@@ -595,8 +597,8 @@ test("editor tabs keep unsaved text, also when the session ends", async ({ page,
 
   // A file in another folder, found by its name
   await page.getByTestId("editor-tab-add").click();
-  await page.getByTestId("editor-files-search").fill("e2e-tab-target");
-  await page.getByTestId("editor-files-item").filter({ hasText: "e2e-tab-target.txt" }).click();
+  await page.getByTestId("editor-files-search").fill(target);
+  await page.getByTestId("editor-files-item").filter({ hasText: `${target}.txt` }).click();
   await expect(page.locator("#aceEditor")).toContainText("three");
   await page.getByTestId("editor-files-close").click();
   await expect(tabs).toHaveCount(3);
@@ -609,11 +611,17 @@ test("editor tabs keep unsaved text, also when the session ends", async ({ page,
   await page.keyboard.press("Control+z");
   expect(await value()).toBe("Aone");
 
-  // Escape closes only the active file.
+  // Escape closes only the active file, also while its text is still on the way.
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route(/\/api\/content\?.*two\.txt/, async (route) => { await held; await route.continue(); });
   await page.keyboard.press("Alt+PageDown");
   await expect(activeTab).toContainText("two.txt");
+  // The browser takes the focus from hidden text with the next frame.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.keyboard.press("Escape");
   await expect(tabs).toHaveCount(2);
+  answer();
   await expect(page.locator("#editorModal")).toBeVisible();
   await assertCleanBrowser();
 
@@ -642,9 +650,9 @@ test("editor tabs keep unsaved text, also when the session ends", async ({ page,
   await page.locator("#editorModal .modal-header .btn-close").click();
   await expect(page.locator("#editorModal")).toBeHidden();
   await page.getByTestId("go-up").click();
-  await fileItem(page, "e2e-editor-tabs").click();
+  await fileItem(page, name).click();
   await page.getByTestId("selection-delete").click();
-  await expect(fileItem(page, "e2e-editor-tabs")).toHaveCount(0);
+  await expect(fileItem(page, name)).toHaveCount(0);
 });
 
 /** Requests of an administrator that ask for the password first. */
