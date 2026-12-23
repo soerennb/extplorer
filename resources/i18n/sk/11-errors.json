@@ -88,5 +88,8 @@
     "error_archive_format": "Archívy možno vytvoriť vo formáte .zip, .tar alebo .tar.gz.",
     "error_password_unchanged": "Nové heslo sa musí líšiť od súčasného.",
     "error_mount_root_invalid": "Zadajte úplnú cestu k existujúcemu priečinku na serveri: {path}",
-    "error_storage_full": "Na serveri už nie je voľné miesto. Odstráňte súbory, vyprázdnite kôš alebo informujte správcu."
+    "error_storage_full": "Na serveri už nie je voľné miesto. Odstráňte súbory, vyprázdnite kôš alebo informujte správcu.",
+    "error_storage_root_locked": "Server musí môcť otvoriť samotné úložisko. Ponechajte vlastníkovi práva „Čítanie“ a „Spustenie“.",
+    "error_folder_unavailable": "Server nemôže otvoriť tento priečinok. Možno bol presunutý alebo to nepovoľujú jeho oprávnenia.",
+    "error_file_unreadable": "„{name}“ sa nedá otvoriť. Možno to nepovoľujú oprávnenia."
 }

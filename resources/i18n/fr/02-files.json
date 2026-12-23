@@ -258,5 +258,10 @@
     "compare_versions_title": "Comparer les versions : {name}",
     "diff_newline_only": "Les textes ne diffèrent que par le saut de ligne final.",
     "storage_home": "Mes fichiers",
-    "storage_shared": "Fichiers communs"
+    "storage_shared": "Fichiers communs",
+    "permissions_execute_help": "Pour un dossier, « Exécution » signifie que le dossier peut être ouvert.",
+    "confirm_lock_out_title": "Vous bloquer l’accès ?",
+    "confirm_lock_out_text": "{target} : sans ces droits du propriétaire, eXtplorer ne pourra plus l’ouvrir. Vous pourrez modifier à nouveau les droits ici.",
+    "confirm_lock_out_apply": "Modifier quand même",
+    "search_skipped": "Non parcouru : {places}"
 }

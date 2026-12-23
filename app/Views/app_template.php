@@ -457,6 +457,9 @@
                     </div>
                     <button type="button" class="btn btn-link btn-sm p-0" @click="clearSearch">{{ t('clear_search') || 'Clear search' }}</button>
                 </div>
+                <p v-if="store.activeQuery && !store.isLoading && store.searchSkipped.length" class="alert alert-warning small py-2 mx-3 mt-2 mb-0" role="status" data-testid="search-skipped">
+                    <i class="ri-error-warning-line me-1" aria-hidden="true"></i>{{ t('search_skipped', { places: store.searchSkipped.map(displayPath).join(', ') }) }}
+                </p>
                 <div v-if="store.isLoading || (searchPending && filteredFiles.length === 0)" class="position-absolute top-50 start-50 translate-middle">
                     <div class="spinner-border text-primary" role="status" :aria-label="t('loading')"></div>
                 </div>

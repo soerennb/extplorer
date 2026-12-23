@@ -30,8 +30,9 @@ async function askFilePermissions(modes, target) {
         `<p class="small text-break fw-semibold mb-2">${e(target)}</p>` +
         (mixed ? `<p class="small" id="swal-perms-mixed">${e(i18nText('permissions_mixed', 'The selected items have different permissions. Boxes with a dash stay as they are.'))}</p>` : '') +
         `<table class="table table-sm small mb-2"><thead><tr><th></th><th>${e(actionLabels.read)}</th><th>${e(actionLabels.write)}</th><th>${e(actionLabels.execute)}</th></tr></thead><tbody>${gridRows}</tbody></table>` +
+        `<p class="form-text mt-0 mb-2">${e(i18nText('permissions_execute_help', 'For folders, Execute means that the folder can be opened.'))}</p>` +
         `<div class="form-check mt-2 text-start"><input class="form-check-input" type="checkbox" id="swal-perms-recursive"><label class="form-check-label" for="swal-perms-recursive">${e(i18nText('apply_recursively', 'Apply recursively'))}</label></div>` +
-        `<details class="mt-3" id="swal-perms-advanced"><summary class="small">${e(i18nText('advanced', 'Advanced'))}</summary>` +
+        `<details class="mt-3" id="swal-perms-advanced"><summary class="small">${e(i18nText('advanced', 'Advanced'))}</summary><div id="swal-perms-advanced-fields" hidden>` +
         `<div class="row g-2 align-items-end mt-1 mb-2">` +
         `<div class="col-7">` +
         `<label for="swal-perms-mode" class="form-label small fw-semibold">${label}</label>` +
@@ -45,13 +46,17 @@ async function askFilePermissions(modes, target) {
         `<button type="button" class="btn btn-outline-secondary" data-perm-preset="700">700</button>` +
         `</div></div></div>` +
         `<div class="form-text text-start" id="swal-perms-preview" aria-live="polite"></div>` +
-        `<div class="form-text text-start">${e(i18nText('permissions_help', 'Three octal digits such as 755 (owner, group, others).'))}</div></details>` +
+        `<div class="form-text text-start">${e(i18nText('permissions_help', 'Three octal digits such as 755 (owner, group, others).'))}</div></div></details>` +
         `</div>`;
     const result = await Swal.fire({
         title: i18nText('perms', 'Permissions'),
         html,
         showCloseButton: true,
         didOpen: () => {
+            // The dialog counts fields in the closed section as reachable and would keep the Tab key before them.
+            const advanced = document.getElementById('swal-perms-advanced');
+            const showAdvanced = () => { document.getElementById('swal-perms-advanced-fields').hidden = !advanced.open; };
+            advanced.addEventListener('toggle', showAdvanced);
             const input = document.getElementById('swal-perms-mode');
             const preview = document.getElementById('swal-perms-preview');
             const checkboxes = [...document.querySelectorAll('[data-perm-role]')];

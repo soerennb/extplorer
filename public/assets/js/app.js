@@ -287,6 +287,7 @@ const app = createApp({
 
         // --- Core Actions ---
         const goUp = () => { if (store.isTrashMode) store.exitTrash(); else if (!store.isLoading && store.cwd) { const p = store.cwd.split('/'); p.pop(); store.loadPath(p.join('/')); } };
+        const openDropdown = () => document.querySelector('[data-bs-toggle="dropdown"].show');
         const detailsPane = ref(null);
         let detailsOpener = null;
         const toggleDetailsPane = () => {
@@ -563,7 +564,18 @@ const app = createApp({
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme.value === 'auto') applyTheme(); });
             // Read first: the history replaces the address.
             const openParam = new URLSearchParams(window.location.search).get('open');
-            useBrowserHistory().start();
+            const { start, guard } = useBrowserHistory([
+                { isOpen: () => commandPaletteOpen.value, close: () => closeCommandPalette() },
+                { isOpen: () => contextMenu.visible, close: () => hideContextMenu(true) },
+                { isOpen: () => Boolean(openDropdown()), close: () => bootstrap.Dropdown.getInstance(openDropdown())?.hide() },
+                { isOpen: () => mobileActionsOpen.value, close: closeMobileActions },
+                { isOpen: () => detailsPaneOpen.value && store.isMobile, close: closeDetailsPane },
+                { isOpen: () => mobileSearchOpen.value && store.isMobile, close: closeMobileSearch }
+            ]);
+            start();
+            watch(() => commandPaletteOpen.value || contextMenu.visible || mobileActionsOpen.value || mobileSearchOpen.value || (detailsPaneOpen.value && store.isMobile), (open) => { if (open) guard(); });
+            for (const event of ['show.bs.modal', 'show.bs.offcanvas', 'show.bs.dropdown']) document.addEventListener(event, guard);
+            new MutationObserver(() => { if (document.querySelector('body > .swal2-container .swal2-popup:not(.swal2-toast)')) guard(); }).observe(document.body, { childList: true });
             loadTransferCapability();
 
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));

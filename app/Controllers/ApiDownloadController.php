@@ -10,7 +10,9 @@ use App\Services\StreamDownloadResponse;
 use App\Services\TargetConflictService;
 use App\Services\TrashService;
 use App\Services\VFS\FileCapabilities;
+use App\Services\VFS\LocalAdapter;
 use App\Services\VFS\PrivateStaging;
+use App\Services\VFS\VirtualAdapter;
 use Exception;
 
 final class ApiDownloadController extends ApiBaseController
@@ -197,7 +199,8 @@ final class ApiDownloadController extends ApiBaseController
             $results = $this->fs->search($query, $path);
             return $this->respond([
                 'items' => $results,
-                'total' => count($results)
+                'total' => count($results),
+                'skipped' => $this->fs instanceof VirtualAdapter || $this->fs instanceof LocalAdapter ? $this->fs->unsearched() : []
             ]);
         } catch (\Throwable $e) {
             return $this->failWith($e);

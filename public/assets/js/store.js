@@ -6,6 +6,30 @@ const hasPermission = (...names) => {
 
 const FOLDER_COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'purple', 'pink', 'gray'];
 
+/**
+ * What this browser remembers for one account: names of files must not appear for the next person who signs in here.
+ */
+const accountStorage = {
+    key: (name) => 'extplorer_' + name + ':' + (window.username || ''),
+    get(name) {
+        // Earlier versions kept one entry for everybody. Its owner is unknown, so only bookmarks, which were
+        // set on purpose, go to the first account that signs in; the names of opened files are forgotten.
+        const shared = localStorage.getItem('extplorer_' + name);
+        if (shared !== null) {
+            localStorage.removeItem('extplorer_' + name);
+            if (name === 'bookmarks' && localStorage.getItem(this.key(name)) === null) localStorage.setItem(this.key(name), shared);
+        }
+        return localStorage.getItem(this.key(name));
+    },
+    set: (name, value) => localStorage.setItem(accountStorage.key(name), value),
+    list(name) {
+        try {
+            const value = JSON.parse(this.get(name) || '[]');
+            return Array.isArray(value) ? value : [];
+        } catch (e) { return []; }
+    }
+};
+
 const store = Vue.reactive({
     cwd: '',
     files: [],
@@ -14,6 +38,8 @@ const store = Vue.reactive({
     selectionMode: false,
     /** The last change that can be taken back: { message, visible, run }. */
     undoOffer: null,
+    /** Places the last search could not look into */
+    searchSkipped: [],
     /** Whether the keys E, / and ? work without a modifier. */
     singleKeys: localStorage.getItem('extplorer_single_keys') !== 'false',
     searchQuery: '',
@@ -21,8 +47,8 @@ const store = Vue.reactive({
     sortDesc: localStorage.getItem('extplorer_sort_desc') === 'true',
     clipboard: { items: [], mode: null },
     treeFocus: null,
-    bookmarks: JSON.parse(localStorage.getItem('extplorer_bookmarks') || '[]'),
-    recentFiles: JSON.parse(localStorage.getItem('extplorer_recent_files') || '[]'),
+    bookmarks: accountStorage.list('bookmarks'),
+    recentFiles: accountStorage.list('recent_files'),
     // Folder colour labels are stored per account; this browser keeps a copy for the first paint.
     folderColors: (() => {
         try {
@@ -144,12 +170,16 @@ const store = Vue.reactive({
         this.recentFiles.unshift(file);
         // Keep only last 10
         if (this.recentFiles.length > 10) this.recentFiles.pop();
-        localStorage.setItem('extplorer_recent_files', JSON.stringify(this.recentFiles));
+        this.saveRecent();
     },
 
     clearRecent() {
         this.recentFiles = [];
-        localStorage.removeItem('extplorer_recent_files');
+        this.saveRecent();
+    },
+
+    saveRecent() {
+        accountStorage.set('recent_files', JSON.stringify(this.recentFiles));
     },
 
     folderColor(path) {
@@ -195,7 +225,7 @@ const store = Vue.reactive({
 
     removeRecent(path) {
         this.recentFiles = this.recentFiles.filter((file) => file.path !== path);
-        localStorage.setItem('extplorer_recent_files', JSON.stringify(this.recentFiles));
+        this.saveRecent();
     },
 
     /** What this browser remembers about an entry follows it to its new place. */
@@ -210,7 +240,7 @@ const store = Vue.reactive({
         this.bookmarks = this.bookmarks.map(follow);
         this.saveBookmarks();
         this.recentFiles = this.recentFiles.map(follow);
-        localStorage.setItem('extplorer_recent_files', JSON.stringify(this.recentFiles));
+        this.saveRecent();
     },
 
     // Mirrors the server, which moves the stored labels itself when a folder (or one of its ancestors) moves.
@@ -240,7 +270,7 @@ const store = Vue.reactive({
     },
 
     saveBookmarks() {
-        localStorage.setItem('extplorer_bookmarks', JSON.stringify(this.bookmarks));
+        accountStorage.set('bookmarks', JSON.stringify(this.bookmarks));
     },
 
     addBookmark(file) {
@@ -321,7 +351,7 @@ const store = Vue.reactive({
             this.files = items;
             
             // Persist Last Path
-            localStorage.setItem('extplorer_last_path', path);
+            accountStorage.set('last_path', path);
         } catch (e) {
             if (generation === this.navigationGeneration) this.error = e.message;
             console.error(e);
@@ -344,12 +374,14 @@ const store = Vue.reactive({
         this.selectedItems = [];
         this.selectionMode = false;
         this.activeQuery = query;
+        this.searchSkipped = [];
         this.pagination.page = 1;
         this.onNavigate?.(this.location());
         try {
             const res = await Api.get('search', { q: query, ...(this.searchScope === 'folder' && this.cwd ? { path: this.cwd } : {}) });
             if (generation !== this.navigationGeneration) return;
             this.files = res.items;
+            this.searchSkipped = res.skipped || [];
             this.pagination.total = res.total;
         } catch (e) {
             if (generation === this.navigationGeneration) this.error = e.message;

@@ -68,7 +68,11 @@ const AppDialogs = (() => {
         store.undoOffer = null;
         try {
             showToast(await offer.run() || i18n.t('undone'));
-        } catch (e) { showError(e); }
+        } catch (e) {
+            // The change is still there, so it can still be taken back.
+            store.undoOffer ??= offer;
+            showError(e);
+        }
     };
     /** A message with the names that entries got because theirs were taken. */
     const withNewNames = (message, names) => {

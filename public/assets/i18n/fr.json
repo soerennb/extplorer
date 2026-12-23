@@ -533,6 +533,11 @@
     "diff_newline_only": "Les textes ne diffèrent que par le saut de ligne final.",
     "storage_home": "Mes fichiers",
     "storage_shared": "Fichiers communs",
+    "permissions_execute_help": "Pour un dossier, « Exécution » signifie que le dossier peut être ouvert.",
+    "confirm_lock_out_title": "Vous bloquer l’accès ?",
+    "confirm_lock_out_text": "{target} : sans ces droits du propriétaire, eXtplorer ne pourra plus l’ouvrir. Vous pourrez modifier à nouveau les droits ici.",
+    "confirm_lock_out_apply": "Modifier quand même",
+    "search_skipped": "Non parcouru : {places}",
     "upload": "Téléverser",
     "uploaded": "Téléversé !",
     "upload_files": "Téléverser des fichiers",
@@ -1530,5 +1535,8 @@
     "error_archive_format": "Les archives peuvent être créées en .zip, .tar ou .tar.gz.",
     "error_password_unchanged": "Le nouveau mot de passe doit être différent de l’actuel.",
     "error_mount_root_invalid": "Indiquez le chemin complet d’un dossier existant sur le serveur : {path}",
-    "error_storage_full": "Le serveur n'a plus d'espace de stockage libre. Supprimez des fichiers, videz la corbeille ou informez l'administrateur."
+    "error_storage_full": "Le serveur n'a plus d'espace de stockage libre. Supprimez des fichiers, videz la corbeille ou informez l'administrateur.",
+    "error_storage_root_locked": "Le serveur doit pouvoir ouvrir le stockage lui-même. Conservez « Lecture » et « Exécution » pour le propriétaire.",
+    "error_folder_unavailable": "Le serveur ne peut pas ouvrir ce dossier. Il a peut-être été déplacé ou ses droits ne le permettent pas.",
+    "error_file_unreadable": "« {name} » ne peut pas être ouvert. Ses droits ne le permettent peut-être pas."
 }

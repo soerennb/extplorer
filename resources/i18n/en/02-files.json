@@ -258,5 +258,10 @@
     "compare_versions_title": "Compare versions: {name}",
     "diff_newline_only": "The texts only differ in the line break at the end.",
     "storage_home": "Home",
-    "storage_shared": "Shared"
+    "storage_shared": "Shared",
+    "permissions_execute_help": "For folders, Execute means that the folder can be opened.",
+    "confirm_lock_out_title": "Lock yourself out?",
+    "confirm_lock_out_text": "{target}: without these permissions for the owner, eXtplorer can no longer open it. You can change the permissions again here.",
+    "confirm_lock_out_apply": "Change anyway",
+    "search_skipped": "Not searched: {places}"
 }

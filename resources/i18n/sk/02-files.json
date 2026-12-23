@@ -258,5 +258,10 @@
     "compare_versions_title": "Porovnať verzie: {name}",
     "diff_newline_only": "Texty sa líšia iba zalomením riadka na konci.",
     "storage_home": "Moje súbory",
-    "storage_shared": "Spoločné súbory"
+    "storage_shared": "Spoločné súbory",
+    "permissions_execute_help": "Pri priečinkoch „Spustenie“ znamená, že priečinok možno otvoriť.",
+    "confirm_lock_out_title": "Zablokovať si prístup?",
+    "confirm_lock_out_text": "{target}: bez týchto práv vlastníka ho eXtplorer už nebude môcť otvoriť. Oprávnenia tu môžete znova zmeniť.",
+    "confirm_lock_out_apply": "Napriek tomu zmeniť",
+    "search_skipped": "Neprehľadané: {places}"
 }

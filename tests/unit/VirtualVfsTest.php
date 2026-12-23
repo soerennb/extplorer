@@ -19,6 +19,52 @@ class VirtualVfsTest extends CIUnitTestCase
         }
     }
 
+    public function testAnUnreadableFolderDoesNotEndTheSearch(): void
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) $this->markTestSkipped('Permissions do not limit root.');
+        $root = sys_get_temp_dir() . '/extplorer-search-' . bin2hex(random_bytes(6));
+        mkdir($root . '/closed', 0700, true);
+        mkdir($root . '/open');
+        file_put_contents($root . '/open/report.txt', 'x');
+        chmod($root . '/closed', 0);
+        try {
+            $vfs = new VirtualAdapter();
+            $vfs->mount('Home', new LocalAdapter($root));
+            foreach (['', 'Home'] as $path) {
+                $this->assertSame(['Home/open/report.txt'], array_column($vfs->search('report', $path), 'path'));
+                $this->assertSame(['Home/closed'], $vfs->unsearched());
+            }
+        } finally {
+            chmod($root . '/closed', 0700);
+            $this->deleteTree($root);
+        }
+    }
+
+    public function testPermissionsOfALockedFolderCanBeGivenBack(): void
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) $this->markTestSkipped('Permissions do not limit root.');
+        $root = sys_get_temp_dir() . '/extplorer-chmod-' . bin2hex(random_bytes(6));
+        mkdir($root . '/folder', 0700, true);
+        try {
+            $vfs = new VirtualAdapter();
+            $vfs->mount('Home', new LocalAdapter($root));
+            $this->assertTrue($vfs->chmod('Home/folder', 0));
+            clearstatcache();
+            $this->assertTrue($vfs->chmod('Home/folder', 0755));
+            clearstatcache();
+            $this->assertSame(0755, fileperms($root . '/folder') & 0777);
+            try {
+                $vfs->chmod('Home', 0055);
+                $this->fail('The storage must stay accessible.');
+            } catch (\App\Services\PublicException $error) {
+                $this->assertSame('storage_root_locked', $error->errorKey);
+            }
+        } finally {
+            chmod($root . '/folder', 0700);
+            $this->deleteTree($root);
+        }
+    }
+
     private function deleteTree(string $path): void
     {
         if (!file_exists($path)) {

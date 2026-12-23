@@ -24,8 +24,10 @@ function useFileDragDrop({ transferItems }, queueUpload) {
     };
 
     /** Files from the computer need the upload right, moving also needs the rename right. */
-    const mayDrop = (e) => {
+    const mayDrop = (e, target = null) => {
         if (store.isTrashMode) return false;
+        // The top level only lists the storages, it cannot hold files itself.
+        if (!target && (!store.cwd || store.capabilities?.upload === false)) return false;
         if (isExternalFileDrag(e)) return hasPermission('upload');
         if (![...(e.dataTransfer?.types || [])].includes(ENTRY_DRAG_TYPE)) return false;
         return getInternalDropOperation(e) === 'copy' ? hasPermission('write') : hasPermission('write', 'rename');
@@ -33,7 +35,12 @@ function useFileDragDrop({ transferItems }, queueUpload) {
 
     const onDragOver = (e, file = null) => {
         e.preventDefault();
-        if (!mayDrop(e)) {
+        if (file) {
+            // The folder is the target, not the list around it.
+            e.stopPropagation();
+            store.isDraggingOver = false;
+        }
+        if (!mayDrop(e, file)) {
             e.dataTransfer.dropEffect = 'none';
             return;
         }
@@ -57,10 +64,12 @@ function useFileDragDrop({ transferItems }, queueUpload) {
 
     const onDrop = async (e, target) => {
         e.preventDefault();
+        // The list around a folder would take the same files once more.
+        if (target) e.stopPropagation();
         store.isDraggingOver = false;
         dragIndicatorMode.value = null;
         if (target) target.isDragOver = false;
-        if (!mayDrop(e)) return;
+        if (!mayDrop(e, target)) return;
 
         // 1. External Files/Folders (Upload)
         if (isExternalFileDrag(e)) {

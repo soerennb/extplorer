@@ -2,7 +2,8 @@
  * Keeps the folder, page, search and recycle bin in the address, so the browser's Back button
  * works and a folder can be linked: ?path=Home/Projects&page=2, ?q=report, ?view=trash.
  */
-function useBrowserHistory() {
+/** @param {{isOpen: () => boolean, close: () => void}[]} layers Menus and sheets of the page, the topmost first */
+function useBrowserHistory(layers = []) {
     const parse = (search) => {
         const params = new URLSearchParams(search);
         return {
@@ -33,21 +34,34 @@ function useBrowserHistory() {
         if (Swal.isVisible() && !Swal.isLoading() && !Swal.getPopup()?.classList.contains('swal2-toast')) Swal.close();
         else if (modals.length) bootstrap.Modal.getInstance(modals.at(-1))?.hide();
         else if (drawer) bootstrap.Offcanvas.getInstance(drawer)?.hide();
-        else return false;
+        else {
+            const layer = layers.find((entry) => entry.isOpen());
+            if (!layer) return false;
+            layer.close();
+        }
         return true;
+    };
+
+    // Back would leave the page while something is open above the first folder. A second entry
+    // for the same folder takes that step, so Back closes the layer instead.
+    let entries = 0;
+    const guard = () => {
+        if (entries > 0 || !window.history.state?.location) return;
+        entries++;
+        window.history.pushState(window.history.state, '', window.location.href);
     };
 
     const start = () => {
         const requested = parse(window.location.search);
         const linked = requested.path || requested.query || requested.trash;
-        const first = linked ? requested : { ...requested, path: localStorage.getItem('extplorer_last_path') || '' };
+        const first = linked ? requested : { ...requested, path: accountStorage.get('last_path') || '' };
         store.onNavigate = (location) => {
             const previous = window.history.state?.location;
             const address = addressOf(location);
             // Typing refines one search; it must not leave an entry for every letter.
             const refines = Boolean(previous?.query && location.query);
             if (!previous || refines || address === addressOf(previous)) window.history.replaceState({ location }, '', address);
-            else window.history.pushState({ location }, '', address);
+            else { entries++; window.history.pushState({ location }, '', address); }
         };
         window.addEventListener('popstate', () => {
             const shown = { ...store.location() };
@@ -59,5 +73,5 @@ function useBrowserHistory() {
         });
         return store.show(first);
     };
-    return { start };
+    return { start, guard };
 }

@@ -533,6 +533,11 @@
     "diff_newline_only": "Die Texte unterscheiden sich nur im Zeilenumbruch am Ende.",
     "storage_home": "Eigene Dateien",
     "storage_shared": "Gemeinsame Dateien",
+    "permissions_execute_help": "Bei Ordnern bedeutet „Ausführen“, dass sich der Ordner öffnen lässt.",
+    "confirm_lock_out_title": "Sich selbst aussperren?",
+    "confirm_lock_out_text": "{target}: Ohne diese Rechte des Besitzers kann eXtplorer das Element nicht mehr öffnen. Die Berechtigungen lassen sich hier wieder ändern.",
+    "confirm_lock_out_apply": "Trotzdem ändern",
+    "search_skipped": "Nicht durchsucht: {places}",
     "upload": "Hochladen",
     "uploaded": "Hochgeladen!",
     "upload_files": "Dateien hochladen",
@@ -1530,5 +1535,8 @@
     "error_archive_format": "Archive lassen sich als .zip, .tar oder .tar.gz erstellen.",
     "error_password_unchanged": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
     "error_mount_root_invalid": "Geben Sie den vollständigen Pfad zu einem vorhandenen Ordner auf dem Server an: {path}",
-    "error_storage_full": "Auf dem Server ist kein Speicherplatz mehr frei. Löschen Sie Dateien, leeren Sie den Papierkorb oder informieren Sie die Administration."
+    "error_storage_full": "Auf dem Server ist kein Speicherplatz mehr frei. Löschen Sie Dateien, leeren Sie den Papierkorb oder informieren Sie die Administration.",
+    "error_storage_root_locked": "Der Server muss den Speicher selbst öffnen können. Lassen Sie dem Besitzer die Rechte „Lesen“ und „Ausführen“.",
+    "error_folder_unavailable": "Der Server kann diesen Ordner nicht öffnen. Vielleicht wurde er verschoben, oder seine Berechtigungen lassen es nicht zu.",
+    "error_file_unreadable": "„{name}“ lässt sich nicht öffnen. Vielleicht lassen es die Berechtigungen nicht zu."
 }

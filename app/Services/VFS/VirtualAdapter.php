@@ -12,6 +12,8 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
     private array $mounts = [];
     /** @var array<string, array> */
     private array $mountMetadata = [];
+    /** @var list<string> */
+    private array $unsearched = [];
 
     public function mount(string $alias, IFileSystem $adapter, array $metadata = []): void
     {
@@ -329,15 +331,30 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
             $setAside === null ? null : static fn(string $path) => $setAside($alias . '/' . $path));
     }
 
+    /** @return list<string> Folders and storages the last search could not look into */
+    public function unsearched(): array
+    {
+        return array_slice($this->unsearched, 0, 20);
+    }
+
+    /** @return list<string> */
+    private static function skippedBy(string $alias, IFileSystem $adapter): array
+    {
+        return $adapter instanceof LocalAdapter
+            ? array_map(static fn(string $path): string => $alias . '/' . $path, $adapter->unsearched()) : [];
+    }
+
     public function search(string $query, string $path = ''): array
     {
+        $this->unsearched = [];
         $path = trim($path, '/\\');
         if ($path !== '') {
             [$adapter, $relative] = $this->resolveMount($path);
             if (!$adapter) throw new Exception("Path not found: $path");
             $alias = explode('/', $path, 2)[0];
-            return array_map(static fn(array $item): array => ['path' => $alias . '/' . ltrim($item['path'], '/')] + $item,
-                $adapter->search($query, $relative));
+            $found = $adapter->search($query, $relative);
+            $this->unsearched = self::skippedBy($alias, $adapter);
+            return array_map(static fn(array $item): array => ['path' => $alias . '/' . ltrim($item['path'], '/')] + $item, $found);
         }
 
         $budget = (new ResourcePolicy())->startOperation();
@@ -352,8 +369,10 @@ class VirtualAdapter implements IFileSystem, StreamWritableFileSystem, LocalPath
                     $allResults[] = $item;
                     (new ResourcePolicy())->assertSearchResults(count($allResults));
                 }
+                array_push($this->unsearched, ...self::skippedBy((string)$alias, $adapter));
             } catch (Exception $e) {
-                // Ignore errors from specific mounts (e.g. FTP)
+                // The other storages still have results. The client names the ones that are missing, such as FTP.
+                $this->unsearched[] = (string)$alias;
             }
         }
         return $allResults;

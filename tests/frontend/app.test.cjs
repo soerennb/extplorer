@@ -444,11 +444,25 @@ test('messages name new names and skipped items', async () => {
 test('text dragged from elsewhere is not taken for entries of the list', async () => {
     const app = loadApp();
     const { requests } = withServer(app, [], []);
-    const drop = (types, data) => app.bindings.onDrop({ preventDefault() {}, dataTransfer: { items: [{ kind: 'string' }], types, getData: (type) => data[type] || '' } }, file('Target', { type: 'dir', path: 'Target' }));
+    const drop = (types, data) => app.bindings.onDrop({ preventDefault() {}, stopPropagation() {}, dataTransfer: { items: [{ kind: 'string' }], types, getData: (type) => data[type] || '' } }, file('Target', { type: 'dir', path: 'Target' }));
     await drop(['text/plain'], { 'text/plain': 'hello' });
     assert.deepEqual(requests, []);
     await drop(['application/x-extplorer-entries'], { 'application/x-extplorer-entries': JSON.stringify([file('a')]) });
     assert.deepEqual(requests, ['mv Home/a Target/a fail']);
+});
+
+test('files dropped on a folder are not taken by the list around it', async () => {
+    const app = loadApp();
+    app.store.cwd = '';
+    let stopped = 0;
+    const event = (types) => ({ preventDefault() {}, stopPropagation() { stopped++; }, dataTransfer: { items: [], types, getData: () => '' } });
+    app.bindings.onDragOver(event(['Files']), file('Target', { type: 'dir', path: 'Target' }));
+    assert.equal(app.store.isDraggingOver, false);
+    await app.bindings.onDrop(event(['text/plain']), file('Target', { type: 'dir', path: 'Target' }));
+    assert.equal(stopped, 2);
+    const root = event(['Files']);
+    app.bindings.onDragOver(root);
+    assert.equal(root.dataTransfer.dropEffect, 'none', 'the top level takes no files');
 });
 
 test('deep paths keep their start and end in the header', () => {

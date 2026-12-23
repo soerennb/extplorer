@@ -648,7 +648,9 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     .main-container, .content-area { overflow: visible; }
     html { scroll-padding-block: 3rem 5rem; }
     .content-area.has-selection-dock { padding-bottom: 5rem; }
-    .undo-bar { position: fixed; bottom: 4rem; }
+    /* The rules for .undo-bar follow below, so this one needs more weight. */
+    .app-footer .undo-bar,
+    .app-footer .selection-dock ~ .undo-bar { position: fixed; bottom: 4rem; }
     .selection-dock { position: fixed; bottom: 0.5rem; flex-wrap: nowrap; padding: 0.3rem 0.4rem 0.3rem 0.75rem; }
     .selection-dock .selection-dock-actions { width: auto; flex: 0 1 auto; margin-left: auto; }
     .selection-dock .selection-dock-actions .selection-dock-label,
@@ -700,6 +702,7 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, 0.18);
 }
 .undo-bar-text { min-width: 0; overflow-wrap: anywhere; }
+.undo-bar .btn { flex: 0 0 auto; white-space: nowrap; }
 .selection-dock ~ .undo-bar { bottom: calc(100% + 4.5rem); }
 .main-container:has(+ .app-footer .undo-bar) .content-area { padding-bottom: 5rem; scroll-padding-bottom: 5rem; }
 .main-container:has(+ .app-footer .selection-dock ~ .undo-bar) .content-area { padding-bottom: 8.5rem; scroll-padding-bottom: 8.5rem; }

@@ -38,6 +38,7 @@ final class ApiErrorCatalog
         'role_exists' => 'error_role_exists',
         'group_exists' => 'error_group_exists',
         'reset_2fa_own_account' => 'error_reset_2fa_own_account',
+        'storage_root_locked' => 'error_storage_root_locked',
         'not_a_text_file' => 'error_not_a_text_file',
         StorageFullDetector::CODE => 'error_storage_full',
         'external_account_managed' => 'external_auth_managed',
@@ -52,6 +53,7 @@ final class ApiErrorCatalog
         'error_reauth_failed' => ['Re-authentication failed.', 'Re-authentication failed', 'Two-factor authentication failed.'],
         'error_code_invalid' => ['Invalid verification code'],
         'error_twofa_expired' => ['Two-factor setup expired. Start setup again.'],
+        'error_folder_unavailable' => ['Folder is unavailable or changed during the operation.'],
         'error_create_folder' => ['Unable to create directory.', 'Unable to create upload folder.'],
         'error_filename_invalid' => ['Invalid filename.', 'Filename contains invalid characters.', 'A target filename is required.'],
         'error_filename_too_long' => ['Filename is too long.'],
@@ -116,6 +118,7 @@ final class ApiErrorCatalog
     /** Messages with variable parts. Named groups become the parameters of the translation. */
     private const BY_PATTERN = [
         'error_file_missing' => '/\A(?:File|Path|Directory|Source path|Destination path) not found: (?<name>.+)\z/s',
+        'error_file_unreadable' => '/\AUnable to open file: (?<name>.+)\z/s',
         'error_archive_unreadable' => '/\A(?:Failed to open archive|Failed to open or unsupported archive|Failed to read archive entry): /',
         'error_mount_path_unreadable' => '/\ALocal path does not exist or is not readable: /',
         'error_upload_too_large_mb' => '/\AFile exceeds the maximum allowed upload size of (?<size>\d+) MB\.\z/',

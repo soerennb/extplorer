@@ -88,5 +88,8 @@
     "error_archive_format": "Archives can be created as .zip, .tar or .tar.gz.",
     "error_password_unchanged": "The new password must differ from the current one.",
     "error_mount_root_invalid": "Enter the full path to an existing folder on the server: {path}",
-    "error_storage_full": "The server has no free storage space left. Delete files, empty the recycle bin or inform the administrator."
+    "error_storage_full": "The server has no free storage space left. Delete files, empty the recycle bin or inform the administrator.",
+    "error_storage_root_locked": "The server must be able to open the storage itself. Keep Read and Execute for the owner.",
+    "error_folder_unavailable": "The server cannot open this folder. It may have been moved, or its permissions do not allow it.",
+    "error_file_unreadable": "“{name}” cannot be opened. Its permissions may not allow it."
 }

@@ -318,7 +318,7 @@ function useFileOperations(reload, openEditor) {
 
     const chmodSelected = async () => {
         if (!store.selectedItems.length) return;
-        const previousModes = store.selectedItems.map((item) => ({ path: item.path, mode: String(item.perms || '') }));
+        const previousModes = store.selectedItems.map((item) => ({ path: item.path, type: item.type, mode: String(item.perms || '') }));
         const modeOf = (item) => /^[0-7]{3,4}$/.test(item.mode) ? item.mode : '755';
         const form = await askFilePermissions(previousModes.map(modeOf), selectedTargetSummary());
         if (form) {
@@ -329,6 +329,14 @@ function useFileOperations(reload, openEditor) {
                 const mode = newMode(modeOf(item));
                 groups.set(mode, [...(groups.get(mode) || []), item.path]);
             }
+            // Without these rights eXtplorer itself can no longer open the entry.
+            const locksOut = (item) => {
+                const owner = Number(newMode(modeOf(item)).slice(-3)[0]);
+                return item.type === 'dir' ? (owner & 5) !== 5 : (owner & 4) !== 4;
+            };
+            if (previousModes.some(locksOut) && !(await confirmDialog(
+                i18n.t('confirm_lock_out_title'), i18n.t('confirm_lock_out_text', { target: selectedTargetSummary() }), i18n.t('confirm_lock_out_apply'), true
+            ))) return;
             if (recursive) {
                 const confirmed = await confirmRecursiveChange(
                     i18n.t('confirm_recursive_perms_title'),
@@ -377,7 +385,8 @@ function useFileOperations(reload, openEditor) {
             Object.assign(diffNames, { title, left, right, identical, newlineOnly });
             const patch = identical || newlineOnly ? '' : Diff.createTwoFilesPatch(left, right, first, second);
             const viewer = document.getElementById('diffViewer');
-            new Diff2HtmlUI(viewer, patch, { drawFileList: false, matching: 'lines', outputFormat: 'side-by-side' }).draw();
+            new Diff2HtmlUI(viewer, patch, { drawFileList: false, matching: 'lines', outputFormat: 'side-by-side',
+                colorScheme: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light' }).draw();
             hideHunkHeaders(viewer);
             diffModal.show();
             return true;

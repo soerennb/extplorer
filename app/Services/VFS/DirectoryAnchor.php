@@ -77,7 +77,8 @@ final class DirectoryAnchor
             }
             fclose($stream);
         }
-        throw new RuntimeException("Unable to open file: {$label}");
+        clearstatcache();
+        throw new RuntimeException((file_exists($fullPath) ? 'Unable to open file: ' : 'File not found: ') . $label);
     }
 
     /**

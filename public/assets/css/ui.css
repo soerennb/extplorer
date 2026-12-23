@@ -280,6 +280,8 @@ body {
 .btn-close:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible,
+.form-check-input:focus-visible,
+.page-link:focus-visible,
 .nav-link:focus-visible,
 .dropdown-item:focus-visible {
     outline: 2px solid var(--ext-blue-500);
@@ -908,7 +910,7 @@ kbd {
    Edges of controls reach 3:1 against the page, small text 4.5:1, targets 24 x 24 px. */
 .form-control:not(.border-0):not(.is-invalid):not(:focus),
 .form-select:not(.border-0):not(.is-invalid):not(:focus),
-.form-check-input:not(:checked):not(.is-invalid) { border-color: var(--ext-control-border); }
+.form-check-input:not(:checked):not(.is-invalid):not(:focus) { border-color: var(--ext-control-border); }
 .form-control-plaintext.form-control-plaintext { border-color: transparent; }
 .form-control::placeholder { color: var(--bs-secondary-color); opacity: 1; }
 .form-switch { padding-left: 3.25rem; }
