@@ -69,5 +69,7 @@
     "transfer_open_settings": "Ouvrir les paramètres d’e-mail",
     "transfer_extend": "Prolonger",
     "transfer_extend_from_today": "Valable à partir d’aujourd’hui pendant",
-    "transfer_extended": "Les fichiers restent disponibles plus longtemps."
+    "transfer_extended": "Les fichiers restent disponibles plus longtemps.",
+    "transfer_setup": "Configurer l’envoi de fichiers",
+    "transfer_setup_hint": "Envoyez de gros fichiers par e-mail sous forme de lien. Un serveur de messagerie testé est nécessaire."
 }

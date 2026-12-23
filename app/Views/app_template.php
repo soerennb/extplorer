@@ -361,6 +361,12 @@
                          </button>
                          <p id="transferOffHint" class="small text-muted mb-0">{{ t('transfer_off_hint') }}</p>
                      </div>
+                     <div v-if="transferSetupUrl" class="mb-4 px-2 d-grid gap-1">
+                         <a :href="transferSetupUrl" class="btn btn-outline-secondary btn-sm" data-testid="transfer-setup" aria-describedby="transferSetupHint">
+                             <i class="ri-send-plane-line me-1" aria-hidden="true"></i> {{ t('transfer_setup') }}
+                         </a>
+                         <p id="transferSetupHint" class="small text-muted mb-0">{{ t('transfer_setup_hint') }}</p>
+                     </div>
 
                      <!-- Bookmarks -->
                      <div class="mb-4">

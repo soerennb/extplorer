@@ -5,6 +5,9 @@ function useTransferAccess(isAdmin) {
     const transferAvailable = computed(() => transferCapability.value?.available === true);
     /** Without email nothing new can be sent, but what was sent can still be ended. */
     const transferHistoryOnly = computed(() => transferCapability.value?.available === false && transferCapability.value.has_history === true);
+    /** Who may set up email sees where the feature waits, instead of nothing at all. */
+    const transferSetupUrl = computed(() => (transferCapability.value?.available === false && transferCapability.value.reason !== 'unavailable'
+        && (window.userPermissions || []).some((name) => name === '*' || name === 'admin_settings') ? transferSettingsUrl.value : ''));
     const transferSettingsUrl = computed(() => {
         if (transferCapability.value?.settings_url) return transferCapability.value.settings_url;
         return isAdmin.value ? `${window.routeBaseUrl || window.baseUrl}admin#settings/email` : '';
@@ -44,5 +47,5 @@ function useTransferAccess(isAdmin) {
         const available = await loadTransferCapability();
         return available || redirectToTransferSettings();
     };
-    return { transferAvailable, transferHistoryOnly, loadTransferCapability, ensureTransferAvailable };
+    return { transferAvailable, transferSetupUrl, transferHistoryOnly, loadTransferCapability, ensureTransferAvailable };
 }

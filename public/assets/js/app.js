@@ -126,7 +126,7 @@ const app = createApp({
                 fileAction('upload', 'upload', 'ri-upload-cloud-2-line', i18n.t('upload_select_target_folder')),
                 fileAction('new-folder', 'new_folder', 'ri-folder-add-line', i18n.t('new_folder_select_target')),
                 fileAction('new-file', 'new_text_file', 'ri-file-add-line', i18n.t('new_folder_select_target')),
-                { id: 'send-files', label: i18n.t('send_files'), icon: 'ri-send-plane-line', enabled: transferAvailable.value === true, reason: i18n.t('transfer_email_test_required'), action: openTransfer },
+                { id: 'send-files', label: i18n.t(transferSetupUrl.value ? 'transfer_setup' : 'send_files'), icon: 'ri-send-plane-line', enabled: transferAvailable.value || Boolean(transferSetupUrl.value), reason: i18n.t('transfer_email_test_required'), action: openTransfer },
                 fileAction('share', 'share', 'ri-share-line', oneItem),
                 fileAction('edit', 'edit', 'ri-file-edit-line', i18n.t('command_requires_editable_file'), 'E'),
                 fileAction('rename', 'rename', 'ri-edit-line', oneItem, 'F2'),
@@ -569,7 +569,7 @@ const app = createApp({
         });
 
         // --- Remote/Auth ---
-        const { transferAvailable, transferHistoryOnly, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
+        const { transferAvailable, transferSetupUrl, transferHistoryOnly, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
         const openProfile = (tab = null) => withDialog('userProfile', (dialog) => dialog.open(tab));
         const openTransfer = async () => {
             if (!(await ensureTransferAvailable())) return;
@@ -689,7 +689,7 @@ const app = createApp({
             detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark, removeBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
-            transferAvailable, transferHistoryOnly, openTransferHistory,
+            transferAvailable, transferSetupUrl, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, commandPaletteTooltip,
             startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),

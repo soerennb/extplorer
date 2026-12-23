@@ -893,6 +893,8 @@
     "transfer_extend": "Extend",
     "transfer_extend_from_today": "Valid from today for",
     "transfer_extended": "The files stay available longer.",
+    "transfer_setup": "Set up sending files",
+    "transfer_setup_hint": "Send large files as a download link by email. This needs a tested mail server.",
     "profile_settings": "Profile & Settings",
     "home_dir": "Personal folder",
     "language": "Language",

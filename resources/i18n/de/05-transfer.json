@@ -69,5 +69,7 @@
     "transfer_open_settings": "E-Mail-Einstellungen öffnen",
     "transfer_extend": "Verlängern",
     "transfer_extend_from_today": "Gültig ab heute für",
-    "transfer_extended": "Die Dateien bleiben länger verfügbar."
+    "transfer_extended": "Die Dateien bleiben länger verfügbar.",
+    "transfer_setup": "Dateien senden einrichten",
+    "transfer_setup_hint": "Große Dateien per E-Mail als Download-Link verschicken. Dafür ist ein getesteter Mailserver nötig."
 }

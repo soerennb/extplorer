@@ -582,3 +582,18 @@ test('nothing can be added to a folder that could not be opened', () => {
     assert.equal(rules['new-folder'](state), false);
     assert.equal(rules['new-file'](state), false);
 });
+
+test('sending files without email leads those who may set it up to the settings', async () => {
+    for (const [permissions, shown] of [[['*', 'admin_settings'], true], [['read', 'share', 'admin_settings'], true], [['read', 'share'], false]]) {
+        const app = loadApp({ permissions });
+        app.Api.get = async () => ({ available: false, has_history: false, reason: 'not_tested', settings_url: null });
+        app.context.window.userPermissions = permissions;
+        const access = app.context.useTransferAccess({ value: permissions.some((name) => name.startsWith('admin') || name === '*') });
+        assert.equal(access.transferSetupUrl.value, '');
+        await access.loadTransferCapability();
+        assert.equal(access.transferSetupUrl.value.endsWith('admin#settings/email'), shown);
+        app.Api.get = async () => { throw new Error('offline'); };
+        await access.loadTransferCapability();
+        assert.equal(access.transferSetupUrl.value, '', 'an error is no missing setup');
+    }
+});
