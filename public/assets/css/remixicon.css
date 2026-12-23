@@ -46,6 +46,7 @@
 .ri-arrow-down-s-fill:before { content: "\ea4d"; }
 .ri-arrow-down-s-line:before { content: "\ea4e"; }
 .ri-arrow-go-back-line:before { content: "\ea58"; }
+.ri-arrow-go-forward-line:before { content: "\ea5a"; }
 .ri-arrow-left-line:before { content: "\ea60"; }
 .ri-arrow-left-s-line:before { content: "\ea64"; }
 .ri-arrow-right-line:before { content: "\ea6c"; }
@@ -153,6 +154,7 @@
 .ri-star-fill:before { content: "\f186"; }
 .ri-star-line:before { content: "\f18b"; }
 .ri-stop-circle-line:before { content: "\f19f"; }
+.ri-subtract-line:before { content: "\f1af"; }
 .ri-sun-line:before { content: "\f1bf"; }
 .ri-team-line:before { content: "\f1ee"; }
 .ri-terminal-box-line:before { content: "\f1f6"; }

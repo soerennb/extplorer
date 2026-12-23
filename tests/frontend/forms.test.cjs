@@ -57,3 +57,25 @@ test('mail settings mark the field that is wrong', () => {
     assert.deepEqual(errors({ email_from: 'a@example.test', smtp_host: '[::1]' }), []);
     assert.deepEqual(errors({ email_from: 'a@example.test', smtp_host: 'https://x', email_protocol: 'sendmail' }), []);
 });
+
+test('the editor indents like the opened file', () => {
+    const { readFileSync } = require('node:fs');
+    const context = require('node:vm').createContext({});
+    require('node:vm').runInContext(readFileSync('public/assets/js/file-editor.js', 'utf8'), context);
+    const indent = (text, mode) => context.detectIndent(text, mode);
+    assert.equal(indent('a\n\tb\n\t\tc'), 'tab');
+    assert.equal(indent('a:\n  b:\n    c: 1'), '2');
+    assert.equal(indent('/**\n   * x\n */\nif (a) {\n    b;\n        c;\n}'), '4');
+    assert.equal(indent('a\n        b'), '8');
+    assert.deepEqual([indent(''), indent('', 'makefile')], ['4', 'tab']);
+});
+
+test('every language of the editor has its file', () => {
+    const { existsSync, readFileSync } = require('node:fs');
+    const source = readFileSync('public/assets/js/file-types.js', 'utf8');
+    const names = new Function(`${source.match(/const EDITOR_LANGUAGES = \{[^}]+\};/)[0]} return Object.keys(EDITOR_LANGUAGES);`)();
+    const modes = new Function(`${source.match(/const EDITOR_MODES = \{[^}]+\};/)[0]} return Object.values(EDITOR_MODES);`)();
+    const shipped = readFileSync('scripts/ensure-ace-assets.sh', 'utf8');
+    for (const mode of [...names, ...modes]) assert.ok(shipped.includes(`"mode-${mode}.js"`), mode);
+    for (const mode of modes) assert.ok(names.includes(mode), mode);
+});

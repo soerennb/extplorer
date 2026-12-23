@@ -1,6 +1,21 @@
+/**
+ * How the lines of a text are indented, so that typing goes on in the same way.
+ * @returns {'2'|'4'|'8'|'tab'}
+ */
+function detectIndent(text, mode = 'text') {
+    const lines = text.split('\n', 2000);
+    const tabs = lines.filter((line) => /^\t+\S/.test(line)).length;
+    // " * " continues a comment and says nothing about the step.
+    const widths = lines.map((line) => /^( {2,})[^\s*]/.exec(line)?.[1].length).filter(Boolean);
+    if (tabs > widths.length || (tabs + widths.length === 0 && ['makefile', 'golang'].includes(mode))) return 'tab';
+    if (widths.length === 0) return '4';
+    if (widths.filter((width) => width % 4 === 2).length > widths.length / 10) return '2';
+    return widths.every((width) => width % 8 === 0) ? '8' : '4';
+}
+
 /** The text editor dialog, including the question about unsaved changes. */
 function useFileEditor(reload) {
-    const { onMounted, ref } = Vue;
+    const { onMounted, reactive, ref } = Vue;
     const { showError, showToast } = AppDialogs;
     const editorFile = ref(null);
     const editorLoading = ref(false);
@@ -33,6 +48,69 @@ function useFileEditor(reload) {
         applyEditorWrap();
         aceEditor.focus();
     };
+    const FONT_SIZES = { min: 10, max: 32, usual: 14 };
+    const savedView = () => { try { return JSON.parse(localStorage.getItem('extplorer_editor_view')) || {}; } catch { return {}; } };
+    /** Size and view stay for every file; language and indentation belong to the open one. */
+    const editorTools = reactive({
+        view: { size: FONT_SIZES.usual, numbers: true, invisibles: false, guide: false, ...savedView() },
+        sizes: FONT_SIZES, languages: FileTypes.EDITOR_LANGUAGES,
+        language: 'text', indent: '4', line: 1, column: 1, selected: 0, canUndo: false, canRedo: false,
+        applyView() {
+            const { size, numbers, invisibles, guide } = editorTools.view;
+            aceEditor.setOptions({ fontSize: size, showGutter: numbers, showInvisibles: invisibles, showPrintMargin: guide, printMarginColumn: 80 });
+        },
+        changeView(name, value) {
+            editorTools.view[name] = value;
+            localStorage.setItem('extplorer_editor_view', JSON.stringify(editorTools.view));
+            editorTools.applyView();
+        },
+        zoom(step) {
+            const size = step ? editorTools.view.size + step : FONT_SIZES.usual;
+            editorTools.changeView('size', Math.min(FONT_SIZES.max, Math.max(FONT_SIZES.min, size)));
+        },
+        setLanguage(mode) {
+            editorTools.language = mode;
+            aceEditor.session.setMode('ace/mode/' + mode);
+        },
+        setIndent(indent) {
+            editorTools.indent = indent;
+            aceEditor.session.setOptions({ useSoftTabs: indent !== 'tab', tabSize: Number(indent) || 4 });
+        },
+        undo() { aceEditor.undo(); aceEditor.focus(); },
+        redo() { aceEditor.redo(); aceEditor.focus(); },
+        async askLine() {
+            const last = aceEditor.session.getLength();
+            const { value, isConfirmed } = await Swal.fire({
+                title: i18n.t('editor_goto'), input: 'number', inputValue: editorTools.line, returnFocus: false,
+                inputLabel: i18n.t('editor_goto_label', { last }), inputAttributes: { min: 1, max: last, step: 1 },
+                inputValidator: (line) => (Number(line) >= 1 && Number(line) <= last ? null : i18n.t('editor_goto_label', { last })),
+                showCancelButton: true, confirmButtonText: i18n.t('editor_goto_go'), cancelButtonText: i18n.t('cancel')
+            });
+            if (isConfirmed) aceEditor.gotoLine(Number(value), 0, false);
+            aceEditor.focus();
+        }
+    });
+    const followCursor = () => {
+        const { row, column } = aceEditor.getCursorPosition();
+        Object.assign(editorTools, { line: row + 1, column: column + 1, selected: aceEditor.getSelectedText().length });
+    };
+    const followHistory = () => {
+        const history = aceEditor.session.getUndoManager();
+        Object.assign(editorTools, { canUndo: history.canUndo(), canRedo: history.canRedo() });
+    };
+    const createEditor = () => {
+        aceEditor = ace.edit('aceEditor');
+        applyEditorTheme();
+        aceEditor.renderer.setPadding(16);
+        aceEditor.renderer.setScrollMargin(12, 12, 0, 16);
+        editorTools.applyView();
+        // These need parts of Ace that are not shipped.
+        for (const name of ['showSettingsMenu', 'openCommandPalette', 'openCommandPallete']) aceEditor.commands.removeCommand(name);
+        aceEditor.commands.addCommand({ name: 'gotoline', bindKey: { win: 'Ctrl-L', mac: 'Command-L' }, exec: editorTools.askLine, readOnly: true });
+        aceEditor.session.on('change', () => { if (!editorSuppressChange) editorDirty.value = aceEditor.getValue() !== editorLoadedValue; });
+        aceEditor.on('changeSelection', followCursor);
+        aceEditor.on('input', followHistory);
+    };
     const findInEditor = () => aceEditor?.execCommand('find');
     /** The search bar of the editor in the language of the interface */
     const translateEditorSearch = (file) => ace.config.setMessages({
@@ -62,7 +140,12 @@ function useFileEditor(reload) {
                 editorSuppressChange = true;
                 editorLoadedValue = res.content;
                 aceEditor.setValue(res.content, -1);
-                aceEditor.session.setMode("ace/mode/" + FileTypes.editorMode(file));
+                // Otherwise undoing would empty the file.
+                aceEditor.session.getUndoManager().reset();
+                followHistory();
+                followCursor();
+                editorTools.setLanguage(FileTypes.editorMode(file));
+                editorTools.setIndent(detectIndent(res.content, editorTools.language));
                 applyEditorWrap();
                 aceEditor.setReadOnly(editorReadOnly.value);
                 editorSuppressChange = false;
@@ -159,11 +242,7 @@ function useFileEditor(reload) {
         const editorModalEl = document.getElementById('editorModal');
         editorModalEl.addEventListener('shown.bs.modal', () => {
             if (!aceEditor) {
-                
-                aceEditor = ace.edit("aceEditor");
-                applyEditorTheme();
-                if (store.isMobile) aceEditor.setFontSize(14);
-                aceEditor.session.on('change', () => { if (!editorSuppressChange) editorDirty.value = aceEditor.getValue() !== editorLoadedValue; });
+                createEditor();
                 applyEditorAccessibility(editorFile.value?.name);
             }
             aceEditor.resize();
@@ -199,5 +278,5 @@ function useFileEditor(reload) {
             editorSaveStatus.value = '';
         });
     });
-    return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme };
+    return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme };
 }

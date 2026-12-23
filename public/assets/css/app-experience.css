@@ -826,6 +826,14 @@
     #previewModal .max-h-80vh { max-height: calc(100dvh - 3.5rem); }
 }
 
+/* The editor: tools above the text, room around it */
+.editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--bs-border-color); }
+.editor-view-menu { width: 17rem; max-width: calc(100vw - 2rem); }
+#aceEditor { font-family: var(--bs-font-monospace); line-height: 1.5; }
+@media (max-width: 575.98px) {
+    .editor-toolbar { gap: 0.375rem; padding-inline: 0.5rem; }
+}
+
 /* The dark editor uses the surfaces of the application. */
 .ace_editor.editor-dark.editor-dark { background: var(--ext-canvas); color: var(--bs-body-color); }
 .editor-dark .ace_gutter { background: var(--ext-surface) !important; color: var(--bs-secondary-color) !important; }

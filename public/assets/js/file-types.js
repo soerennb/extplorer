@@ -105,19 +105,31 @@ const FileTypes = (() => {
 
     const EDITABLE_EXTENSIONS = ['php','js','css','html','json','xml','txt','md','sql','gitignore','env',
         'htm','mjs','ts','scss','less','vue','svg','csv','tsv','log','markdown','rst','yml','yaml','toml','ini','conf','cfg',
-        'htaccess','sh','py','rb','go','java','c','h','cpp','properties','editorconfig','tpl','twig','phtml'];
+        'htaccess','sh','py','rb','go','java','c','h','cpp','properties','editorconfig','tpl','twig','phtml',
+        'pl','pm','lua','rs','cs','bat','cmd','ps1','bash','zsh','jsx','tsx','hpp','cc','patch','diff','dockerfile','makefile'];
+    /** Some text files have a fixed name instead of an extension. */
+    const textType = (file) => String(file?.extension || file?.name || '').toLowerCase();
     const isEditable = (file) => Boolean(file)
         && file.type !== 'dir'
         && !store.isTrashMode
-        && EDITABLE_EXTENSIONS.includes(String(file.extension || '').toLowerCase())
+        && EDITABLE_EXTENSIONS.includes(textType(file))
         && supports(file, 'edit')
         && hasPermission('write');
-    const EDITOR_MODES = { php: 'php', phtml: 'php', js: 'javascript', mjs: 'javascript', ts: 'javascript', vue: 'html', html: 'html', htm: 'html', twig: 'html', tpl: 'html', css: 'css', scss: 'css', less: 'css', json: 'json', xml: 'xml', svg: 'xml', md: 'markdown', markdown: 'markdown', sql: 'sql' };
+    const EDITOR_MODES = { php: 'php', phtml: 'php', js: 'javascript', mjs: 'javascript', ts: 'typescript', tsx: 'typescript', jsx: 'javascript', vue: 'html', html: 'html', htm: 'html', twig: 'html', tpl: 'html', css: 'css', scss: 'scss', less: 'less', json: 'json', xml: 'xml', svg: 'xml', md: 'markdown', markdown: 'markdown', sql: 'sql',
+        py: 'python', pl: 'perl', pm: 'perl', rb: 'ruby', sh: 'sh', bash: 'sh', zsh: 'sh', env: 'sh', bat: 'batchfile', cmd: 'batchfile', ps1: 'powershell',
+        yml: 'yaml', yaml: 'yaml', toml: 'toml', ini: 'ini', cfg: 'ini', properties: 'ini', editorconfig: 'ini', conf: 'nginx', htaccess: 'apache_conf',
+        java: 'java', c: 'c_cpp', h: 'c_cpp', cpp: 'c_cpp', cc: 'c_cpp', hpp: 'c_cpp', cs: 'csharp', go: 'golang', rs: 'rust', lua: 'lua',
+        dockerfile: 'dockerfile', makefile: 'makefile', diff: 'diff', patch: 'diff' };
+    /** What the editor can highlight, by the names people know */
+    const EDITOR_LANGUAGES = { apache_conf: 'Apache', batchfile: 'Batch', c_cpp: 'C / C++', csharp: 'C#', css: 'CSS', diff: 'Diff', dockerfile: 'Dockerfile', golang: 'Go',
+        html: 'HTML', ini: 'INI', java: 'Java', javascript: 'JavaScript', json: 'JSON', less: 'Less', lua: 'Lua', makefile: 'Makefile', markdown: 'Markdown', nginx: 'nginx',
+        perl: 'Perl', php: 'PHP', powershell: 'PowerShell', python: 'Python', ruby: 'Ruby', rust: 'Rust', scss: 'SCSS', sh: 'Shell', sql: 'SQL', toml: 'TOML',
+        typescript: 'TypeScript', xml: 'XML', yaml: 'YAML' };
     // A drawing is shown as a picture; its text can be edited on request.
-    const opensAsText = (file) => { const extension = file.extension?.toLowerCase(); return extension !== 'svg' && EDITABLE_EXTENSIONS.includes(extension); };
-    const editorMode = (file) => EDITOR_MODES[file.extension?.toLowerCase()] || 'text';
+    const opensAsText = (file) => textType(file) !== 'svg' && EDITABLE_EXTENSIONS.includes(textType(file));
+    const editorMode = (file) => EDITOR_MODES[textType(file)] || 'text';
     return {
         extension, supports, friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, isImage, isArchive, getThumbUrl,
-        formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon, isEditable, opensAsText, editorMode
+        formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon, isEditable, opensAsText, editorMode, EDITOR_LANGUAGES
     };
 })();

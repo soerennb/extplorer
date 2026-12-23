@@ -62,6 +62,8 @@ All notable changes to eXtplorer 3 are documented here.
 - Folders of the same name can be merged when copying or moving. Files with the same name are asked about one by one, and the change can be undone.
 - Bookmarks are stored on the account and appear on every device. The list of a browser moves there once. `GET` and `PUT profile/bookmarks` read and change them.
 - The admin console lists the shared links of all accounts and can stop them. `GET share/all` returns them within the authority of the administrator.
+- The editor has a toolbar with undo, redo, search, font size, wrapping and view options, shows the cursor position and jumps to a line. The text has a margin, and the line at 80 characters is off by default. 23 more languages are highlighted, among them Python, Perl, shell and YAML; more program files, `Dockerfile` and `Makefile` can be edited. New lines are indented like the rest of the file.
+- Undo in the editor no longer empties a file that was just opened.
 - Changing the own account, role or group in the admin console no longer signs you out in this browser. The new rights apply at once, and other devices are signed out as before. The answers contain `own_rights_changed` and `admin_access`.
 - Administrators with all permissions can allow program files such as PHP and shell scripts under Settings → Security. They stay blocked by default and always for visitors with an upload link. Files such as `.htaccess` stay blocked. The user form says when an allowed extension has no effect.
 - Administrators see "Set up sending files" in the sidebar until a mail server is set up and tested. Until now the feature was missing without a word.
