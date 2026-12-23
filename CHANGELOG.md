@@ -17,6 +17,7 @@ All notable changes to eXtplorer 3 are documented here.
 ### Fixed
 
 - The editor no longer shows the text of the previous file for a moment.
+- `Esc` and the keys for changing tabs also work in the editor while a file is still loading.
 
 ## [3.3.0] - 2026-12-23
 
