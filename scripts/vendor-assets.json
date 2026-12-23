@@ -27,8 +27,8 @@
       "integrity": "sha512-36gLSoujkabnCFZFDyP17VNh9piuBA/rsXUb4auSJWLGsHVXtmxLj/EM5FjaEAGnk8oIAj1Azob/DZ2N+90lAQ==",
       "notes": "Reduced by scripts/build-icon-font.js (npm run build:icons) to the icons the application uses; @font-face names only the shipped WOFF2 font.",
       "files": {
-        "public/assets/css/remixicon.css": "bde0ae7329d50af0579af3a861f54f786705f8c457722fa0d568a088fd091903",
-        "public/assets/fonts/remixicon.woff2": "5eef4cb54cf99ac9294b1e701c34afc5dc717446bf4d03342ffa6b94c3020dc2"
+        "public/assets/css/remixicon.css": "21de738c1eae0ff2050dcb951e38b13557f42ae82bc40ff9003118b3414971c4",
+        "public/assets/fonts/remixicon.woff2": "412812cab8fafb9e6173590d5176303022674be6628261f5601dda48e99cf4e1"
       }
     },
     {

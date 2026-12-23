@@ -38,7 +38,7 @@
 eXtplorer features a powerful code editor (Ace).
 *   **Syntax Highlighting:** Automatically detects file type. **View** offers another language for the open file.
 *   **Tools:** Undo, redo, search, font size and line wrapping are above the text. **View** also contains the indentation, line numbers, visible spaces and a line at 80 characters. Size and view are kept in this browser. The indentation follows the opened file.
-*   **Go to line:** `Ctrl+L` (Cmd+L) or a click on the position below the text.
+*   **Go to line:** The button above the text, `Ctrl+L` (Cmd+L) or a click on the position below the text.
 *   **Save:** `Ctrl+S` (Cmd+S). The editor stays open and shows "Saved"; closing it with unsaved changes asks first.
 *   **Changed in the meantime:** If someone else changed the file after you opened it, you can save your text as a copy or overwrite the file.
 *   **Search:** `Ctrl+F` (Cmd+F).
