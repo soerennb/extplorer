@@ -47,8 +47,13 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
     {
         $controller = new ProfileController();
         $controller->initController(Services::request(), Services::response(), Services::logger());
-        $controller->setup2fa();
-        $pending = session('pending_2fa');
+        // Confirmed before the code of the new device is shown, so that it cannot run out meanwhile.
+        $this->assertSame(428, $controller->setup2fa()->getStatusCode());
+        $this->assertNull(session('pending_2fa'));
+        Services::resetSingle('response');
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $pending = ['secret' => (new \App\Services\TwoFactorService())->generateSecret(), 'expires_at' => time() + 300];
+        session()->set('pending_2fa', $pending);
         Services::request()->setBody(json_encode(['code' => TOTP::create($pending['secret'])->now()]));
 
         $response = $controller->enable2fa();
@@ -80,6 +85,26 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame($pending['secret'], (new UserModel())->get2faSecret('alice'));
         $this->assertNull(session('pending_2fa'));
+    }
+
+    public function testNewRecoveryCodesReplaceTheUnusedOnes(): void
+    {
+        $model = new UserModel();
+        $model->updateUser('alice', ['2fa_secret' => 'JBSWY3DPEHPK3PXP', '2fa_enabled' => true, 'recovery_codes' => ['old-code']]);
+        $controller = new ProfileController();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $this->assertSame(428, $controller->renewRecoveryCodes()->getStatusCode());
+        $this->assertSame(['old-code'], $model->getRecoveryCodes('alice'));
+
+        $this->grantStepUp();
+        $version = (int)$model->getUser('alice')['auth_version'];
+        session()->set(['auth_version' => $version, 'step_up_grant' => ['auth_version' => $version] + session('step_up_grant')]);
+        Services::resetSingle('response');
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $codes = json_decode($controller->renewRecoveryCodes()->getBody(), true)['recovery_codes'];
+        $this->assertSame($codes, $model->getRecoveryCodes('alice'));
+        $this->assertNotContains('old-code', $codes);
+        $this->assertSame((int)$model->getUser('alice')['auth_version'], session('auth_version'));
     }
 
     public function testTwoFactorEnableFailsWithoutUnexpiredPendingSecret(): void

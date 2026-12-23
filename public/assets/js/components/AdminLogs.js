@@ -9,7 +9,7 @@ const LOG_ACTIONS = [
     'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings',
     'Update Email', 'End Session', 'End Other Sessions', 'User Locked', 'Installation Claim', 'Installation Claim Failed', 'Remote Endpoint Denied', 'Share Auth Throttled',
     'Share Upload Throttled', 'Share Upload Forbidden', 'Share Upload Quarantined', 'WebDAV Access Forbidden', 'WebDAV Auth Required',
-    'WebDAV Request Denied', 'Mail Test', 'Mail Validation', 'Mail Probe', 'Administrative Delegation', 'Settings Access'
+    'WebDAV Request Denied', 'Mail Test', 'Mail Validation', 'Mail Probe', 'Administrative Delegation', 'Settings Access', 'Renew recovery codes'
 ];
 // Details that the server records in English. An empty key: the action already says it.
 const LOG_DETAILS = {

@@ -334,5 +334,6 @@
     "log_outcome_denied": "Abgelehnt",
     "log_outcome_throttled": "Zu viele Versuche",
     "log_outcome_unavailable": "Nicht erreichbar",
-    "log_outcome_returned": "Zurückgekehrt"
+    "log_outcome_returned": "Zurückgekehrt",
+    "log_action_renew_recovery_codes": "Wiederherstellungscodes erneuert"
 }

@@ -131,8 +131,9 @@ $routes->group('api', function($routes) {
     $routes->put('profile/password', 'ProfileController::updatePassword');
     $routes->put('profile/email', 'ProfileController::updateEmail');
     $routes->put('profile/locale', 'ProfileController::updateLocale');
-    $routes->get('profile/2fa/setup', 'ProfileController::setup2fa');
+    $routes->post('profile/2fa/setup', 'ProfileController::setup2fa');
     $routes->post('profile/2fa/enable', 'ProfileController::enable2fa');
+    $routes->post('profile/2fa/recovery-codes', 'ProfileController::renewRecoveryCodes');
     $routes->post('profile/2fa/disable', 'ProfileController::disable2fa');
     $routes->get('profile/folder-labels', 'ProfileController::folderLabels');
     $routes->put('profile/folder-labels', 'ProfileController::updateFolderLabels');

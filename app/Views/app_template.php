@@ -1062,7 +1062,7 @@
         </div>
 
         <!-- Components -->
-        <component :is="dialogComponents.userProfile" v-if="dialogComponents.userProfile" ref="userProfile"></component>
+        <component :is="dialogComponents.userProfile" v-if="dialogComponents.userProfile" ref="userProfile" @logout="logout()"></component>
         <component :is="dialogComponents.shareModal" v-if="dialogComponents.shareModal" ref="shareModal" :transfer-available="transferAvailable" @transfer="openTransferWithFile" @change="markShared"></component>
         <component :is="dialogComponents.sharedLinksModal" v-if="dialogComponents.sharedLinksModal" ref="sharedLinksModal" @edit-share="openShareFromRecord" @change="markShared"></component>
         <component :is="dialogComponents.uploadModal" v-if="dialogComponents.uploadModal" ref="uploadModal"></component>

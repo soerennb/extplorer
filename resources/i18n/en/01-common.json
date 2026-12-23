@@ -274,5 +274,6 @@
     "install_error_claimed": "eXtplorer 3 has already been set up.",
     "install_error_failed": "The setup could not be completed. The logs on the server name the reason.",
     "help_quick_touch_title": "Select with a finger",
-    "help_quick_touch_desc": "Tap an item to open it. Touch and hold it to see all its actions. “Select multiple” in that menu lets you tap further items."
+    "help_quick_touch_desc": "Tap an item to open it. Touch and hold it to see all its actions. “Select multiple” in that menu lets you tap further items.",
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH is the data folder that was set for this server. Command to show the content:"
 }

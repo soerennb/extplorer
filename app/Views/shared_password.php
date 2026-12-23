@@ -82,6 +82,7 @@
                 <input type="hidden" name="username" autocomplete="username" value="<?= esc($hash) ?>">
                 <div class="mb-3 text-start">
                     <label class="form-label" for="sharedPasswordInput"><?= esc($st('password', 'Password')) ?></label>
+                    <div class="input-group">
                     <input
                         id="sharedPasswordInput"
                         type="password"
@@ -92,11 +93,14 @@
                         required
                         autofocus
                     >
+                    <?= view('password_toggle', ['for' => 'sharedPasswordInput', 'show' => $st('show_password', 'Show password'), 'hide' => $st('hide_password', 'Hide password')]) ?>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary w-100"><?= esc($st('shared_unlock', 'Unlock')) ?></button>
             </form>
             <p class="small text-muted mt-3 mb-0"><?= esc($st('shared_password_help', 'Ask the sender for the password if you do not have it.')) ?></p>
         </div>
     </main>
+    <script src="<?= base_url('assets/js/password-toggle.js?v=' . config('App')->version) ?>"></script>
 </body>
 </html>

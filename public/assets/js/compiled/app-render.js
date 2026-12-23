@@ -3635,8 +3635,9 @@ return function render(_ctx, _cache) {
       (dialogComponents.userProfile)
         ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.userProfile), {
             key: 2,
-            ref: "userProfile"
-          }, null, 512 /* NEED_PATCH */))
+            ref: "userProfile",
+            onLogout: $event => (logout())
+          }, null, 40 /* PROPS, NEED_HYDRATION */, ["onLogout"]))
         : _createCommentVNode("v-if", true),
       (dialogComponents.shareModal)
         ? (_openBlock(), _createBlock(_resolveDynamicComponent(dialogComponents.shareModal), {

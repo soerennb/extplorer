@@ -165,4 +165,24 @@ class ShareServiceTest extends CIUnitTestCase
         $this->expectExceptionMessage('not active');
         $service->resolveSharePaths(['path' => 'Home/file.txt', 'created_by' => 'share-owner']);
     }
+
+    public function testALinkEndsWithItsLastDownload(): void
+    {
+        $service = new ShareService($this->testFile);
+        $hash = $service->createShare('Home/a.txt', 'alice', null, null, 'read', ['max_downloads' => 2])['hash'];
+        $this->assertFalse($service->publicView($service->getShare($hash))['preview']);
+        $this->assertTrue($service->claimDownload($hash));
+        $this->assertTrue($service->claimDownload($hash));
+        $this->assertFalse($service->claimDownload($hash));
+        $this->assertNull($service->getShare($hash));
+        $this->assertSame(2, $service->getShareRaw($hash)['downloads']);
+        // A download that could not start does not count, and the owner can raise the number.
+        $service->releaseDownload($hash);
+        $this->assertNotNull($service->getShare($hash));
+        $service->claimDownload($hash);
+        $service->updateShare($hash, ['max_downloads' => 3]);
+        $this->assertNotNull($service->getShare($hash));
+        $unlimited = $service->createShare('Home/b.txt', 'alice');
+        for ($i = 0; $i < 5; $i++) $this->assertTrue($service->claimDownload($unlimited['hash']));
+    }
 }

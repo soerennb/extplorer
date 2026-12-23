@@ -415,10 +415,11 @@ function createSharedApp(config) {
                 window.location.href = downloadUrl(file);
             };
 
-            const { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable } = useFilePreview(() => filteredFiles.value, {
+            const { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable: hasPreview } = useFilePreview(() => filteredFiles.value, {
                 source: (file) => downloadUrl(file) + '&inline=1',
                 download: downloadUrl
             });
+            const isPreviewable = (file) => share.preview !== false && hasPreview(file);
             const previewItem = (file) => openPreview(file);
 
             const open = (file) => {
@@ -524,6 +525,7 @@ function createSharedApp(config) {
             };
 
             const filePreviewKind = computed(() => {
+                if (share.preview === false) return '';
                 if (!isFile) return '';
                 const ext = getExt(filename || '');
                 if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return 'image';

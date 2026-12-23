@@ -179,5 +179,11 @@
     "mail_more_files": "und {count} weitere {count|Datei|Dateien}",
     "mail_test_subject": "Testnachricht von eXtplorer",
     "mail_test_text": "Wenn Sie diese Nachricht lesen können, funktioniert der E-Mail-Versand.",
-    "shared_from": "Von {name}"
+    "shared_from": "Von {name}",
+    "share_max_downloads": "Höchstens … Downloads (optional)",
+    "share_max_downloads_none": "Keine Begrenzung",
+    "share_max_downloads_hint": "Jede Datei und jedes ZIP zählt als ein Download. Mit Begrenzung gibt es keine Vorschau.",
+    "share_downloads_of": "{count} von {max}",
+    "share_used_up": "Alle Downloads sind aufgebraucht. Niemand kann den Link öffnen, bis Sie die Anzahl erhöhen.",
+    "shared_link_used_up_desc": "Dieser Link hat die erlaubte Anzahl an Downloads erreicht. Bitten Sie den Absender um einen neuen Link."
 }

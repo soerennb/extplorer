@@ -16,5 +16,11 @@
     "profile_email_saved": "Email address saved.",
     "profile_email_removed": "Email address removed.",
     "language_desc_browser": "Choose the language of the interface for this browser.",
-    "language_not_stored": "The language applies only in this browser, because it could not be stored on your account: {reason}"
+    "language_not_stored": "The language applies only in this browser, because it could not be stored on your account: {reason}",
+    "password_change_logout": "Not {name}? Sign out",
+    "recovery_codes_left": "{count} unused recovery {count|code|codes}",
+    "recovery_codes_renew": "Create new codes",
+    "recovery_codes_renew_title": "Create new recovery codes?",
+    "recovery_codes_renew_text": "The previous codes stop working. Your other sessions end.",
+    "twofa_enable_ends_sessions": "Turning it on ends your other sessions and revokes WebDAV app passwords."
 }

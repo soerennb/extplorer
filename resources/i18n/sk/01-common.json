@@ -274,5 +274,6 @@
     "install_error_claimed": "eXtplorer 3 je už nastavený.",
     "install_error_failed": "Nastavenie sa nepodarilo dokončiť. Dôvod je v protokoloch na serveri.",
     "help_quick_touch_title": "Výber prstom",
-    "help_quick_touch_desc": "Ťuknutím položku otvoríte. Podržaním zobrazíte všetky jej akcie. Voľba „Vybrať viacero“ v tejto ponuke umožní ťuknutím pridať ďalšie položky."
+    "help_quick_touch_desc": "Ťuknutím položku otvoríte. Podržaním zobrazíte všetky jej akcie. Voľba „Vybrať viacero“ v tejto ponuke umožní ťuknutím pridať ďalšie položky.",
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH je dátový priečinok nastavený pre tento server. Príkaz na zobrazenie obsahu:"
 }

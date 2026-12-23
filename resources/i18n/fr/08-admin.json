@@ -334,5 +334,6 @@
     "log_outcome_denied": "Refusé",
     "log_outcome_throttled": "Trop de tentatives",
     "log_outcome_unavailable": "Indisponible",
-    "log_outcome_returned": "Retour"
+    "log_outcome_returned": "Retour",
+    "log_action_renew_recovery_codes": "Codes de récupération renouvelés"
 }

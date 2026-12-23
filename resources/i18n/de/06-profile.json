@@ -16,5 +16,11 @@
     "profile_email_saved": "E-Mail-Adresse gespeichert.",
     "profile_email_removed": "E-Mail-Adresse entfernt.",
     "language_desc_browser": "Wählen Sie die Sprache der Oberfläche für diesen Browser.",
-    "language_not_stored": "Die Sprache gilt nur in diesem Browser, weil sie nicht am Konto gespeichert werden konnte: {reason}"
+    "language_not_stored": "Die Sprache gilt nur in diesem Browser, weil sie nicht am Konto gespeichert werden konnte: {reason}",
+    "password_change_logout": "Nicht {name}? Abmelden",
+    "recovery_codes_left": "{count} unbenutzte {count|Wiederherstellungscode|Wiederherstellungscodes}",
+    "recovery_codes_renew": "Neue Codes erzeugen",
+    "recovery_codes_renew_title": "Neue Wiederherstellungscodes erzeugen?",
+    "recovery_codes_renew_text": "Die bisherigen Codes gelten dann nicht mehr. Ihre anderen Sitzungen werden beendet.",
+    "twofa_enable_ends_sessions": "Beim Einschalten werden Ihre anderen Sitzungen beendet und WebDAV-App-Passwörter widerrufen."
 }

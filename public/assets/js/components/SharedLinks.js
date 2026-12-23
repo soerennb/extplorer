@@ -41,8 +41,9 @@ const SharedLinksModal = {
                             <div class="d-flex flex-wrap gap-3 mt-2 small text-muted">
                                 <span><i class="ri-calendar-line me-1" aria-hidden="true"></i>{{ expiryLabel(share) }}</span>
                                 <span><i class="ri-lock-line me-1" aria-hidden="true"></i>{{ share.password_protected ? t('password_protected', 'Password protected') : t('share_no_password', 'No password') }}</span>
-                                <span><i class="ri-download-line me-1" aria-hidden="true"></i>{{ t('downloads', 'Downloads') }}: {{ share.downloads || 0 }}</span>
+                                <span v-if="share.mode !== 'upload'"><i class="ri-download-line me-1" aria-hidden="true"></i>{{ t('downloads', 'Downloads') }}: {{ share.max_downloads ? t('share_downloads_of', '', { count: share.downloads || 0, max: share.max_downloads }) : share.downloads || 0 }}</span>
                             </div>
+                            <p v-if="usedUp(share)" class="small text-danger mt-2 mb-0">{{ t('share_used_up') }}</p>
                             <p v-if="share.missing" class="small text-danger mt-2 mb-0">{{ t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.') }}</p>
                             <p v-if="share.mode === 'upload' && !acceptsUploads" class="small text-danger mt-2 mb-0">{{ t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.') }}</p>
                             <div class="d-flex flex-wrap gap-2 mt-3">
@@ -52,7 +53,7 @@ const SharedLinksModal = {
                                 <button v-if="!isExpired(share) && !share.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('share_open_link', 'Open link') + ': ' + shareName(share)" @click="openLink(share)">
                                     <i class="ri-external-link-line" aria-hidden="true"></i><span>{{ t('share_open_link', 'Open link') }}</span>
                                 </button>
-                                <button v-if="canShare && !share.is_transfer" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('edit', 'Edit') + ': ' + shareName(share)" @click="editShare(share)">
+                                <button v-if="canShare && !share.is_transfer && !share.missing" type="button" class="btn btn-outline-secondary btn-sm btn-icon-label" :aria-label="t('edit', 'Edit') + ': ' + shareName(share)" @click="editShare(share)">
                                     <i class="ri-edit-line" aria-hidden="true"></i><span>{{ t('edit', 'Edit') }}</span>
                                 </button>
                                 <button type="button" class="btn btn-outline-danger btn-sm btn-icon-label ms-sm-auto" :aria-label="t('stop_sharing', 'Stop Sharing') + ': ' + shareName(share)" @click="stopShare(share)">
@@ -79,6 +80,7 @@ const SharedLinksModal = {
         const loading = ref(false);
         const acceptsUploads = ref(true);
         const isExpired = (share) => Boolean(share.expires_at) && Number(share.expires_at) * 1000 <= Date.now();
+        const usedUp = (share) => Number(share.max_downloads) > 0 && share.downloads >= share.max_downloads;
         const orderedShares = computed(() => [...shares.value.filter((share) => !isExpired(share)), ...shares.value.filter(isExpired)]);
         const error = ref('');
         let modalInstance = null;
@@ -203,7 +205,8 @@ const SharedLinksModal = {
                     path: share.path,
                     password: '',
                     expires: share.expires_at || null,
-                    mode: share.mode || 'read'
+                    mode: share.mode || 'read',
+                    max_downloads: share.max_downloads || null
                 });
                 context.emit('change', { path: share.path, shared: true });
                 await load();
@@ -227,7 +230,7 @@ const SharedLinksModal = {
         });
 
         return {
-            canShare, shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
+            canShare, usedUp, shares, orderedShares, isExpired, acceptsUploads, loading, error, open, close, load, displayPath, shareName, shareUrl, modeLabel, expiryLabel,
             copyLink, openLink, editShare, stopShare, t
         };
     }

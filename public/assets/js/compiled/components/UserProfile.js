@@ -1,4 +1,5 @@
 const UserProfile = {
+    emits: ['logout'],
     render: ((Vue) => {
 const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = _Vue
@@ -27,543 +28,550 @@ const _hoisted_8 = {
   role: "alert"
 }
 const _hoisted_9 = { class: "small" }
-const _hoisted_10 = {
+const _hoisted_10 = ["onClick"]
+const _hoisted_11 = {
+  key: 1,
   class: "nav nav-tabs profile-tabs mb-3",
   role: "tablist"
 }
-const _hoisted_11 = {
+const _hoisted_12 = {
   class: "nav-item",
   role: "presentation"
 }
-const _hoisted_12 = ["aria-selected", "onClick"]
-const _hoisted_13 = {
+const _hoisted_13 = ["aria-selected", "onClick"]
+const _hoisted_14 = {
   class: "nav-item",
   role: "presentation"
 }
-const _hoisted_14 = ["aria-selected", "onClick"]
-const _hoisted_15 = {
+const _hoisted_15 = ["aria-selected", "onClick"]
+const _hoisted_16 = {
   key: 0,
   class: "nav-item",
   role: "presentation"
 }
-const _hoisted_16 = ["aria-selected", "onClick"]
-const _hoisted_17 = {
+const _hoisted_17 = ["aria-selected", "onClick"]
+const _hoisted_18 = {
   role: "tabpanel",
   id: "profile-panel-general",
   "aria-labelledby": "profile-tab-general",
   tabindex: "0"
 }
-const _hoisted_18 = {
+const _hoisted_19 = {
   key: 0,
   class: "text-center py-4"
 }
-const _hoisted_19 = ["aria-label"]
-const _hoisted_20 = {
+const _hoisted_20 = ["aria-label"]
+const _hoisted_21 = {
   key: 1,
   class: "row"
 }
-const _hoisted_21 = {
+const _hoisted_22 = {
   class: "col-sm-3 col-form-label fw-bold",
   for: "profile-username"
 }
-const _hoisted_22 = { class: "col-sm-9" }
-const _hoisted_23 = ["value"]
-const _hoisted_24 = {
+const _hoisted_23 = { class: "col-sm-9" }
+const _hoisted_24 = ["value"]
+const _hoisted_25 = {
   class: "col-sm-3 col-form-label fw-bold",
   for: "profile-role"
 }
-const _hoisted_25 = { class: "col-sm-9" }
-const _hoisted_26 = ["value"]
-const _hoisted_27 = {
+const _hoisted_26 = { class: "col-sm-9" }
+const _hoisted_27 = ["value"]
+const _hoisted_28 = {
   class: "col-sm-3 col-form-label fw-bold",
   for: "profile-home-dir"
 }
-const _hoisted_28 = { class: "col-sm-9" }
-const _hoisted_29 = ["value"]
-const _hoisted_30 = ["onSubmit"]
-const _hoisted_31 = { class: "h6 mb-2" }
-const _hoisted_32 = {
+const _hoisted_29 = { class: "col-sm-9" }
+const _hoisted_30 = ["value"]
+const _hoisted_31 = ["onSubmit"]
+const _hoisted_32 = { class: "h6 mb-2" }
+const _hoisted_33 = {
   class: "small text-muted mb-2",
   id: "profile-email-hint"
 }
-const _hoisted_33 = { class: "row g-2 align-items-center" }
-const _hoisted_34 = {
+const _hoisted_34 = { class: "row g-2 align-items-center" }
+const _hoisted_35 = {
   class: "col-sm-3 col-form-label fw-bold",
   for: "profile-email"
 }
-const _hoisted_35 = { class: "col-sm-9" }
-const _hoisted_36 = { class: "input-group input-group-sm" }
-const _hoisted_37 = ["aria-invalid", "onUpdate:modelValue", "onInput"]
-const _hoisted_38 = ["disabled"]
-const _hoisted_39 = { class: "mt-4 pt-3 border-top" }
-const _hoisted_40 = { class: "h6 mb-2" }
-const _hoisted_41 = { class: "small text-muted mb-2" }
-const _hoisted_42 = { class: "row g-2 align-items-center" }
-const _hoisted_43 = {
+const _hoisted_36 = { class: "col-sm-9" }
+const _hoisted_37 = { class: "input-group input-group-sm" }
+const _hoisted_38 = ["aria-invalid", "onUpdate:modelValue", "onInput"]
+const _hoisted_39 = ["disabled"]
+const _hoisted_40 = { class: "mt-4 pt-3 border-top" }
+const _hoisted_41 = { class: "h6 mb-2" }
+const _hoisted_42 = { class: "small text-muted mb-2" }
+const _hoisted_43 = { class: "row g-2 align-items-center" }
+const _hoisted_44 = {
   class: "col-sm-3 col-form-label fw-bold",
   for: "profile-language-select"
 }
-const _hoisted_44 = { class: "col-sm-9" }
-const _hoisted_45 = ["onUpdate:modelValue", "onChange"]
-const _hoisted_46 = ["value"]
-const _hoisted_47 = { class: "mt-4 pt-3 border-top" }
-const _hoisted_48 = { class: "h6 mb-3" }
-const _hoisted_49 = {
+const _hoisted_45 = { class: "col-sm-9" }
+const _hoisted_46 = ["onUpdate:modelValue", "onChange"]
+const _hoisted_47 = ["value"]
+const _hoisted_48 = { class: "mt-4 pt-3 border-top" }
+const _hoisted_49 = { class: "h6 mb-3" }
+const _hoisted_50 = {
   key: 0,
   class: "mb-2"
 }
-const _hoisted_50 = { class: "small fw-bold d-block text-success" }
-const _hoisted_51 = {
+const _hoisted_51 = { class: "small fw-bold d-block text-success" }
+const _hoisted_52 = {
   key: 1,
   class: "mb-2"
 }
-const _hoisted_52 = { class: "small fw-bold d-block text-danger" }
-const _hoisted_53 = { key: 2 }
-const _hoisted_54 = { class: "small fw-bold d-block text-secondary" }
-const _hoisted_55 = {
+const _hoisted_53 = { class: "small fw-bold d-block text-danger" }
+const _hoisted_54 = { key: 2 }
+const _hoisted_55 = { class: "small fw-bold d-block text-secondary" }
+const _hoisted_56 = {
   role: "tabpanel",
   id: "profile-panel-security",
   "aria-labelledby": "profile-tab-security",
   tabindex: "0"
 }
-const _hoisted_56 = {
+const _hoisted_57 = {
   key: 0,
   class: "text-muted",
   role: "status"
 }
-const _hoisted_57 = { class: "h6 border-bottom pb-2 mb-3" }
-const _hoisted_58 = ["onSubmit"]
-const _hoisted_59 = ["value"]
-const _hoisted_60 = { class: "mb-3 row" }
-const _hoisted_61 = {
+const _hoisted_58 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_59 = ["onSubmit"]
+const _hoisted_60 = ["value"]
+const _hoisted_61 = { class: "mb-3 row" }
+const _hoisted_62 = {
   class: "col-sm-3 col-form-label",
   for: "profile-current-password"
 }
-const _hoisted_62 = { class: "col-sm-9" }
-const _hoisted_63 = { class: "input-group" }
-const _hoisted_64 = ["type", "onUpdate:modelValue", "placeholder"]
-const _hoisted_65 = ["onClick", "aria-label", "aria-pressed"]
-const _hoisted_66 = { class: "mb-3 row" }
-const _hoisted_67 = {
+const _hoisted_63 = { class: "col-sm-9" }
+const _hoisted_64 = { class: "input-group" }
+const _hoisted_65 = ["type", "onUpdate:modelValue", "placeholder"]
+const _hoisted_66 = ["onClick", "aria-label", "aria-pressed"]
+const _hoisted_67 = { class: "mb-3 row" }
+const _hoisted_68 = {
   class: "col-sm-3 col-form-label",
   for: "profile-new-password"
 }
-const _hoisted_68 = { class: "col-sm-9" }
-const _hoisted_69 = { class: "input-group" }
-const _hoisted_70 = ["type", "onUpdate:modelValue", "placeholder"]
-const _hoisted_71 = ["onClick", "aria-label", "aria-pressed"]
-const _hoisted_72 = {
+const _hoisted_69 = { class: "col-sm-9" }
+const _hoisted_70 = { class: "input-group" }
+const _hoisted_71 = ["type", "onUpdate:modelValue", "placeholder"]
+const _hoisted_72 = ["onClick", "aria-label", "aria-pressed"]
+const _hoisted_73 = {
   key: 0,
   class: "profile-strength mt-2",
   "aria-live": "polite"
 }
-const _hoisted_73 = { class: "d-flex align-items-center gap-2" }
-const _hoisted_74 = ["aria-valuenow"]
-const _hoisted_75 = {
+const _hoisted_74 = { class: "d-flex align-items-center gap-2" }
+const _hoisted_75 = ["aria-valuenow"]
+const _hoisted_76 = {
   key: 1,
   class: "invalid-feedback d-block"
 }
-const _hoisted_76 = {
+const _hoisted_77 = {
   key: 2,
   class: "profile-password-hints mt-2 mb-0"
 }
-const _hoisted_77 = { class: "mb-3 row" }
-const _hoisted_78 = {
+const _hoisted_78 = { class: "mb-3 row" }
+const _hoisted_79 = {
   class: "col-sm-3 col-form-label",
   for: "profile-confirm-password"
 }
-const _hoisted_79 = { class: "col-sm-9" }
-const _hoisted_80 = { class: "input-group" }
-const _hoisted_81 = ["type", "onUpdate:modelValue", "placeholder"]
-const _hoisted_82 = ["onClick", "aria-label", "aria-pressed"]
-const _hoisted_83 = {
+const _hoisted_80 = { class: "col-sm-9" }
+const _hoisted_81 = { class: "input-group" }
+const _hoisted_82 = ["type", "onUpdate:modelValue", "placeholder"]
+const _hoisted_83 = ["onClick", "aria-label", "aria-pressed"]
+const _hoisted_84 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_84 = { class: "mb-4 row" }
-const _hoisted_85 = { class: "col-sm-9 offset-sm-3" }
-const _hoisted_86 = ["disabled"]
-const _hoisted_87 = {
+const _hoisted_85 = { class: "mb-4 row" }
+const _hoisted_86 = { class: "col-sm-9 offset-sm-3" }
+const _hoisted_87 = ["disabled"]
+const _hoisted_88 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
 }
-const _hoisted_88 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
-const _hoisted_89 = {
-  key: 1,
+const _hoisted_89 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
+const _hoisted_90 = {
+  key: 0,
   class: "profile-stepper mb-3",
   role: "list"
 }
-const _hoisted_90 = { class: "profile-step-label" }
 const _hoisted_91 = { class: "profile-step-label" }
 const _hoisted_92 = { class: "profile-step-label" }
-const _hoisted_93 = {
-  key: 3,
+const _hoisted_93 = { class: "profile-step-label" }
+const _hoisted_94 = {
+  key: 2,
   class: "alert alert-success d-flex flex-column gap-2",
   role: "alert"
 }
-const _hoisted_94 = { class: "d-flex align-items-center" }
-const _hoisted_95 = { class: "small text-muted" }
-const _hoisted_96 = ["onClick", "disabled"]
-const _hoisted_97 = {
+const _hoisted_95 = { class: "d-flex align-items-center" }
+const _hoisted_96 = { class: "small text-muted" }
+const _hoisted_97 = ["onClick", "disabled"]
+const _hoisted_98 = ["onClick", "disabled"]
+const _hoisted_99 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
 }
-const _hoisted_98 = {
+const _hoisted_100 = {
   key: 0,
   class: "card bg-body-tertiary"
 }
-const _hoisted_99 = { class: "card-body" }
-const _hoisted_100 = { class: "h6 mb-2" }
-const _hoisted_101 = { class: "small text-muted mb-3" }
-const _hoisted_102 = ["onSubmit"]
-const _hoisted_103 = { class: "row g-2" }
-const _hoisted_104 = { class: "col-md-6" }
-const _hoisted_105 = {
+const _hoisted_101 = { class: "card-body" }
+const _hoisted_102 = { class: "h6 mb-2" }
+const _hoisted_103 = { class: "small text-muted mb-3" }
+const _hoisted_104 = ["onSubmit"]
+const _hoisted_105 = { class: "row g-2" }
+const _hoisted_106 = { class: "col-md-6" }
+const _hoisted_107 = {
   class: "form-label small",
   for: "disable-2fa-password"
 }
-const _hoisted_106 = ["onUpdate:modelValue"]
-const _hoisted_107 = { class: "col-md-6" }
-const _hoisted_108 = {
+const _hoisted_108 = ["onUpdate:modelValue"]
+const _hoisted_109 = { class: "col-md-6" }
+const _hoisted_110 = {
   class: "form-label small",
   for: "disable-2fa-code"
 }
-const _hoisted_109 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_110 = { class: "d-flex justify-content-end gap-2 mt-3" }
-const _hoisted_111 = ["onClick", "disabled"]
-const _hoisted_112 = ["disabled"]
-const _hoisted_113 = {
+const _hoisted_111 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_112 = { class: "d-flex justify-content-end gap-2 mt-3" }
+const _hoisted_113 = ["onClick", "disabled"]
+const _hoisted_114 = ["disabled"]
+const _hoisted_115 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
 }
-const _hoisted_114 = { key: 4 }
-const _hoisted_115 = { class: "small text-muted" }
-const _hoisted_116 = ["onClick", "disabled"]
-const _hoisted_117 = {
-  key: 0,
-  class: "spinner-border spinner-border-sm me-1",
-  "aria-hidden": "true"
-}
+const _hoisted_116 = { key: 3 }
+const _hoisted_117 = { class: "small text-muted" }
 const _hoisted_118 = {
-  key: 1,
+  key: 0,
+  class: "small text-muted"
+}
+const _hoisted_119 = ["onClick", "disabled"]
+const _hoisted_120 = {
+  key: 0,
+  class: "spinner-border spinner-border-sm me-1",
+  "aria-hidden": "true"
+}
+const _hoisted_121 = {
+  key: 2,
   class: "card bg-body-tertiary mt-3"
 }
-const _hoisted_119 = { class: "card-body text-center" }
-const _hoisted_120 = { class: "h6 card-title" }
-const _hoisted_121 = { class: "small text-muted mb-3" }
-const _hoisted_122 = { class: "profile-qr-wrap mb-3" }
-const _hoisted_123 = ["src", "alt"]
-const _hoisted_124 = { class: "profile-secret-block mb-2" }
-const _hoisted_125 = { class: "small text-muted" }
-const _hoisted_126 = { class: "font-monospace user-select-all" }
-const _hoisted_127 = ["onClick", "disabled"]
-const _hoisted_128 = ["onSubmit"]
-const _hoisted_129 = {
+const _hoisted_122 = { class: "card-body text-center" }
+const _hoisted_123 = { class: "h6 card-title" }
+const _hoisted_124 = { class: "small text-muted mb-3" }
+const _hoisted_125 = { class: "profile-qr-wrap mb-3" }
+const _hoisted_126 = ["src", "alt"]
+const _hoisted_127 = { class: "profile-secret-block mb-2" }
+const _hoisted_128 = { class: "small text-muted" }
+const _hoisted_129 = { class: "font-monospace user-select-all" }
+const _hoisted_130 = ["onClick", "disabled"]
+const _hoisted_131 = ["onSubmit"]
+const _hoisted_132 = {
   class: "form-label small",
   for: "enable-2fa-code"
 }
-const _hoisted_130 = { class: "input-group input-group-sm" }
-const _hoisted_131 = ["placeholder", "onUpdate:modelValue"]
-const _hoisted_132 = ["disabled"]
-const _hoisted_133 = {
+const _hoisted_133 = { class: "input-group input-group-sm" }
+const _hoisted_134 = ["placeholder", "onUpdate:modelValue"]
+const _hoisted_135 = ["disabled"]
+const _hoisted_136 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
 }
-const _hoisted_134 = ["onClick", "disabled"]
-const _hoisted_135 = {
-  key: 5,
+const _hoisted_137 = ["onClick", "disabled"]
+const _hoisted_138 = {
+  key: 4,
   class: "mt-3"
 }
-const _hoisted_136 = {
+const _hoisted_139 = {
   class: "alert alert-warning",
   role: "alert"
 }
-const _hoisted_137 = {
+const _hoisted_140 = {
   class: "h6",
   id: "recoveryCodesTitle",
   tabindex: "-1"
 }
-const _hoisted_138 = { class: "small mb-2" }
-const _hoisted_139 = { class: "small text-muted mb-2" }
-const _hoisted_140 = {
+const _hoisted_141 = { class: "small mb-2" }
+const _hoisted_142 = { class: "small text-muted mb-2" }
+const _hoisted_143 = {
   class: "profile-recovery-list font-monospace small user-select-all mb-3",
   "aria-live": "polite"
 }
-const _hoisted_141 = { class: "d-flex flex-wrap gap-2" }
-const _hoisted_142 = ["onClick"]
-const _hoisted_143 = ["onClick"]
-const _hoisted_144 = ["onClick"]
-const _hoisted_145 = {
+const _hoisted_144 = { class: "d-flex flex-wrap gap-2" }
+const _hoisted_145 = ["onClick"]
+const _hoisted_146 = ["onClick"]
+const _hoisted_147 = ["onClick"]
+const _hoisted_148 = {
   key: 2,
   "aria-labelledby": "profile-sessions-title",
   "data-testid": "profile-sessions"
 }
-const _hoisted_146 = {
+const _hoisted_149 = {
   class: "h6 border-bottom pb-2 mb-3 mt-4",
   id: "profile-sessions-title",
   tabindex: "-1"
 }
-const _hoisted_147 = { class: "small text-muted" }
-const _hoisted_148 = { class: "list-group mb-2" }
-const _hoisted_149 = {
+const _hoisted_150 = { class: "small text-muted" }
+const _hoisted_151 = { class: "list-group mb-2" }
+const _hoisted_152 = {
   key: 0,
   class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-2"
 }
-const _hoisted_150 = { class: "small text-muted" }
-const _hoisted_151 = { class: "small text-muted" }
-const _hoisted_152 = ["onClick", "disabled", "aria-label"]
-const _hoisted_153 = ["onClick", "disabled"]
-const _hoisted_154 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
-const _hoisted_155 = {
+const _hoisted_153 = { class: "small text-muted" }
+const _hoisted_154 = { class: "small text-muted" }
+const _hoisted_155 = ["onClick", "disabled", "aria-label"]
+const _hoisted_156 = ["onClick", "disabled"]
+const _hoisted_157 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
+const _hoisted_158 = {
   key: 0,
   class: "small text-muted"
 }
-const _hoisted_156 = { class: "small text-muted" }
-const _hoisted_157 = {
+const _hoisted_159 = { class: "small text-muted" }
+const _hoisted_160 = {
   key: 1,
   class: "small"
 }
-const _hoisted_158 = {
+const _hoisted_161 = {
   key: 3,
   class: "alert alert-warning",
   role: "alert"
 }
-const _hoisted_159 = { class: "d-block mb-2" }
-const _hoisted_160 = { class: "user-select-all text-break" }
-const _hoisted_161 = ["onClick"]
-const _hoisted_162 = { class: "input-group input-group-sm mb-3" }
-const _hoisted_163 = {
+const _hoisted_162 = { class: "d-block mb-2" }
+const _hoisted_163 = { class: "user-select-all text-break" }
+const _hoisted_164 = ["onClick"]
+const _hoisted_165 = { class: "input-group input-group-sm mb-3" }
+const _hoisted_166 = {
   class: "visually-hidden",
   for: "profile-webdav-label"
 }
-const _hoisted_164 = ["onUpdate:modelValue", "aria-label", "placeholder"]
-const _hoisted_165 = ["onClick", "disabled"]
-const _hoisted_166 = {
+const _hoisted_167 = ["onUpdate:modelValue", "aria-label", "placeholder"]
+const _hoisted_168 = ["onClick", "disabled"]
+const _hoisted_169 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
 }
-const _hoisted_167 = {
+const _hoisted_170 = {
   key: 4,
   class: "list-group list-group-flush border rounded"
 }
-const _hoisted_168 = { class: "small text-muted" }
-const _hoisted_169 = {
+const _hoisted_171 = { class: "small text-muted" }
+const _hoisted_172 = {
   key: 0,
   class: "small text-muted"
 }
-const _hoisted_170 = ["onClick", "disabled"]
-const _hoisted_171 = {
+const _hoisted_173 = ["onClick", "disabled"]
+const _hoisted_174 = {
   key: 5,
   class: "small text-muted"
 }
-const _hoisted_172 = {
+const _hoisted_175 = {
   role: "tabpanel",
   id: "profile-panel-mounts",
   "aria-labelledby": "profile-tab-mounts",
   tabindex: "0"
 }
-const _hoisted_173 = { class: "h6 border-bottom pb-2 mb-3" }
-const _hoisted_174 = { class: "small text-muted" }
-const _hoisted_175 = { class: "alert alert-light border small" }
-const _hoisted_176 = {
+const _hoisted_176 = { class: "h6 border-bottom pb-2 mb-3" }
+const _hoisted_177 = { class: "small text-muted" }
+const _hoisted_178 = { class: "alert alert-light border small" }
+const _hoisted_179 = {
   key: 1,
   class: "text-center py-3"
 }
-const _hoisted_177 = ["aria-label"]
-const _hoisted_178 = { key: 2 }
-const _hoisted_179 = {
+const _hoisted_180 = ["aria-label"]
+const _hoisted_181 = { key: 2 }
+const _hoisted_182 = {
   key: 0,
   class: "text-center py-4 text-muted small"
 }
-const _hoisted_180 = {
+const _hoisted_183 = {
   key: 1,
   class: "list-group list-group-flush mb-4 border rounded"
 }
-const _hoisted_181 = { class: "me-3" }
-const _hoisted_182 = { class: "fw-bold d-flex align-items-center gap-2" }
-const _hoisted_183 = { class: "badge text-bg-light border" }
-const _hoisted_184 = { class: "small text-muted font-monospace" }
-const _hoisted_185 = { class: "d-flex gap-2" }
-const _hoisted_186 = ["aria-label", "onClick", "disabled"]
-const _hoisted_187 = ["aria-label", "onClick", "disabled"]
-const _hoisted_188 = {
+const _hoisted_184 = { class: "me-3" }
+const _hoisted_185 = { class: "fw-bold d-flex align-items-center gap-2" }
+const _hoisted_186 = { class: "badge text-bg-light border" }
+const _hoisted_187 = { class: "small text-muted font-monospace" }
+const _hoisted_188 = { class: "d-flex gap-2" }
+const _hoisted_189 = ["aria-label", "onClick", "disabled"]
+const _hoisted_190 = ["aria-label", "onClick", "disabled"]
+const _hoisted_191 = {
   key: 0,
   class: "spinner-border spinner-border-sm",
   "aria-hidden": "true"
 }
-const _hoisted_189 = {
+const _hoisted_192 = {
   key: 1,
   class: "ri-delete-bin-line"
 }
-const _hoisted_190 = { class: "card bg-body-tertiary" }
-const _hoisted_191 = { class: "card-body" }
-const _hoisted_192 = { class: "d-flex justify-content-between align-items-center mb-2" }
-const _hoisted_193 = { class: "h6 mb-0" }
-const _hoisted_194 = ["onClick", "disabled"]
-const _hoisted_195 = { class: "row g-2" }
-const _hoisted_196 = { class: "col-md-4" }
-const _hoisted_197 = {
+const _hoisted_193 = { class: "card bg-body-tertiary" }
+const _hoisted_194 = { class: "card-body" }
+const _hoisted_195 = { class: "d-flex justify-content-between align-items-center mb-2" }
+const _hoisted_196 = { class: "h6 mb-0" }
+const _hoisted_197 = ["onClick", "disabled"]
+const _hoisted_198 = { class: "row g-2" }
+const _hoisted_199 = { class: "col-md-4" }
+const _hoisted_200 = {
   class: "form-label small",
   for: "mount-name"
 }
-const _hoisted_198 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_199 = {
+const _hoisted_201 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_202 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_200 = { class: "col-md-4" }
-const _hoisted_201 = {
+const _hoisted_203 = { class: "col-md-4" }
+const _hoisted_204 = {
   class: "form-label small",
   for: "mount-type"
 }
-const _hoisted_202 = ["onUpdate:modelValue", "disabled"]
-const _hoisted_203 = { value: "local" }
-const _hoisted_204 = ["disabled"]
-const _hoisted_205 = { value: "ftps" }
-const _hoisted_206 = { value: "sftp" }
-const _hoisted_207 = {
+const _hoisted_205 = ["onUpdate:modelValue", "disabled"]
+const _hoisted_206 = { value: "local" }
+const _hoisted_207 = ["disabled"]
+const _hoisted_208 = { value: "ftps" }
+const _hoisted_209 = { value: "sftp" }
+const _hoisted_210 = {
   key: 0,
   class: "col-md-4"
 }
-const _hoisted_208 = {
+const _hoisted_211 = {
   class: "form-label small",
   for: "mount-path"
 }
-const _hoisted_209 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_210 = {
+const _hoisted_212 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_213 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_211 = {
+const _hoisted_214 = {
   key: 1,
   class: "form-text text-break"
 }
-const _hoisted_212 = {
+const _hoisted_215 = {
   key: 2,
   class: "mt-2"
 }
-const _hoisted_213 = { class: "row g-2" }
-const _hoisted_214 = { class: "col-md-6" }
-const _hoisted_215 = {
+const _hoisted_216 = { class: "row g-2" }
+const _hoisted_217 = { class: "col-md-6" }
+const _hoisted_218 = {
   class: "form-label small",
   for: "mount-host"
 }
-const _hoisted_216 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_217 = {
+const _hoisted_219 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_220 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_218 = { class: "col-md-2" }
-const _hoisted_219 = {
+const _hoisted_221 = { class: "col-md-2" }
+const _hoisted_222 = {
   class: "form-label small",
   for: "mount-port"
 }
-const _hoisted_220 = ["onUpdate:modelValue"]
-const _hoisted_221 = { class: "col-md-4" }
-const _hoisted_222 = {
+const _hoisted_223 = ["onUpdate:modelValue"]
+const _hoisted_224 = { class: "col-md-4" }
+const _hoisted_225 = {
   class: "form-label small",
   for: "mount-root"
 }
-const _hoisted_223 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_224 = {
+const _hoisted_226 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_227 = {
   key: 0,
   class: "row g-2 mt-1"
 }
-const _hoisted_225 = { class: "col-12" }
-const _hoisted_226 = {
+const _hoisted_228 = { class: "col-12" }
+const _hoisted_229 = {
   class: "form-label small",
   for: "mount-host-key-fingerprint"
 }
-const _hoisted_227 = ["required", "onUpdate:modelValue"]
-const _hoisted_228 = {
+const _hoisted_230 = ["required", "onUpdate:modelValue"]
+const _hoisted_231 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_229 = { class: "form-text" }
-const _hoisted_230 = {
+const _hoisted_232 = { class: "form-text" }
+const _hoisted_233 = {
   key: 1,
   class: "row g-2 mt-1"
 }
-const _hoisted_231 = { class: "col-12" }
-const _hoisted_232 = {
+const _hoisted_234 = { class: "col-12" }
+const _hoisted_235 = {
   class: "form-label small",
   for: "mount-tls-spki-pin"
 }
-const _hoisted_233 = ["onUpdate:modelValue"]
-const _hoisted_234 = { class: "form-text" }
-const _hoisted_235 = {
+const _hoisted_236 = ["onUpdate:modelValue"]
+const _hoisted_237 = { class: "form-text" }
+const _hoisted_238 = {
   key: 2,
   class: "row g-2 mt-1"
 }
-const _hoisted_236 = { class: "col-md-4" }
-const _hoisted_237 = {
+const _hoisted_239 = { class: "col-md-4" }
+const _hoisted_240 = {
   class: "form-label small",
   for: "mount-auth-method"
 }
-const _hoisted_238 = ["onUpdate:modelValue"]
-const _hoisted_239 = { value: "password" }
-const _hoisted_240 = { value: "private_key" }
-const _hoisted_241 = {
+const _hoisted_241 = ["onUpdate:modelValue"]
+const _hoisted_242 = { value: "password" }
+const _hoisted_243 = { value: "private_key" }
+const _hoisted_244 = {
   key: 3,
   class: "row g-2 mt-1"
 }
-const _hoisted_242 = { class: "col-md-6" }
-const _hoisted_243 = {
-  class: "form-label small",
-  for: "mount-private-key"
-}
-const _hoisted_244 = ["onUpdate:modelValue", "placeholder"]
 const _hoisted_245 = { class: "col-md-6" }
 const _hoisted_246 = {
   class: "form-label small",
-  for: "mount-public-key"
+  for: "mount-private-key"
 }
 const _hoisted_247 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_248 = { class: "col-12" }
+const _hoisted_248 = { class: "col-md-6" }
 const _hoisted_249 = {
+  class: "form-label small",
+  for: "mount-public-key"
+}
+const _hoisted_250 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_251 = { class: "col-12" }
+const _hoisted_252 = {
   class: "form-label small",
   for: "mount-private-key-passphrase"
 }
-const _hoisted_250 = ["onUpdate:modelValue"]
-const _hoisted_251 = { class: "row g-2 mt-1" }
-const _hoisted_252 = { class: "col-md-6" }
-const _hoisted_253 = {
+const _hoisted_253 = ["onUpdate:modelValue"]
+const _hoisted_254 = { class: "row g-2 mt-1" }
+const _hoisted_255 = { class: "col-md-6" }
+const _hoisted_256 = {
   class: "form-label small",
   for: "mount-user"
 }
-const _hoisted_254 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_255 = {
+const _hoisted_257 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_258 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_256 = { class: "col-md-6" }
-const _hoisted_257 = {
+const _hoisted_259 = { class: "col-md-6" }
+const _hoisted_260 = {
   class: "form-label small",
   for: "mount-pass"
 }
-const _hoisted_258 = ["onUpdate:modelValue", "placeholder", "disabled"]
-const _hoisted_259 = {
+const _hoisted_261 = ["onUpdate:modelValue", "placeholder", "disabled"]
+const _hoisted_262 = {
   key: 0,
   class: "invalid-feedback d-block"
 }
-const _hoisted_260 = {
+const _hoisted_263 = {
   key: 1,
   class: "form-text small"
 }
-const _hoisted_261 = { class: "mt-3 d-flex flex-wrap justify-content-end gap-2" }
-const _hoisted_262 = ["onClick", "disabled"]
-const _hoisted_263 = {
+const _hoisted_264 = { class: "mt-3 d-flex flex-wrap justify-content-end gap-2" }
+const _hoisted_265 = ["onClick", "disabled"]
+const _hoisted_266 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
 }
-const _hoisted_264 = ["onClick", "disabled"]
-const _hoisted_265 = {
+const _hoisted_267 = ["onClick", "disabled"]
+const _hoisted_268 = {
   key: 0,
   class: "spinner-border spinner-border-sm me-1",
   "aria-hidden": "true"
@@ -597,86 +605,94 @@ return function render(_ctx, _cache) {
                   _cache[1] || (_cache[1] = _createElementVNode("i", { class: "ri-alert-line fs-5 me-2 mt-1" }, null, -1 /* CACHED */)),
                   _createElementVNode("div", null, [
                     _createElementVNode("strong", null, _toDisplayString(t('password_change_required') || 'Password change required'), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_9, _toDisplayString(t('password_change_required_desc') || 'A password change is required before continuing.'), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_9, _toDisplayString(t('password_change_required_desc') || 'A password change is required before continuing.'), 1 /* TEXT */),
+                    _createElementVNode("button", {
+                      type: "button",
+                      class: "btn btn-outline-secondary btn-sm mt-2",
+                      onClick: $event => ($emit('logout')),
+                      "data-testid": "forced-logout"
+                    }, _toDisplayString(t('password_change_logout', { name: details.username || '' })), 9 /* TEXT, PROPS */, _hoisted_10)
                   ])
                 ]))
               : _createCommentVNode("v-if", true),
-            _createElementVNode("ul", _hoisted_10, [
-              _createElementVNode("li", _hoisted_11, [
-                _createElementVNode("button", {
-                  class: _normalizeClass(["nav-link", { active: activeTab === 'general' }]),
-                  type: "button",
-                  role: "tab",
-                  id: "profile-tab-general",
-                  "aria-selected": activeTab === 'general' ? 'true' : 'false',
-                  "aria-controls": "profile-panel-general",
-                  onClick: $event => (setTab('general'))
-                }, _toDisplayString(t('general') || 'General'), 11 /* TEXT, CLASS, PROPS */, _hoisted_12)
-              ]),
-              _createElementVNode("li", _hoisted_13, [
-                _createElementVNode("button", {
-                  class: _normalizeClass(["nav-link", { active: activeTab === 'security' }]),
-                  type: "button",
-                  role: "tab",
-                  id: "profile-tab-security",
-                  "aria-selected": activeTab === 'security' ? 'true' : 'false',
-                  "aria-controls": "profile-panel-security",
-                  onClick: $event => (setTab('security'))
-                }, _toDisplayString(t('security') || 'Security'), 11 /* TEXT, CLASS, PROPS */, _hoisted_14)
-              ]),
-              canMount
-                ? (_openBlock(), _createElementBlock("li", _hoisted_15, [
+            (!forcePasswordChange)
+              ? (_openBlock(), _createElementBlock("ul", _hoisted_11, [
+                  _createElementVNode("li", _hoisted_12, [
                     _createElementVNode("button", {
-                      class: _normalizeClass(["nav-link", { active: activeTab === 'mounts' }]),
+                      class: _normalizeClass(["nav-link", { active: activeTab === 'general' }]),
                       type: "button",
                       role: "tab",
-                      id: "profile-tab-mounts",
-                      "aria-selected": activeTab === 'mounts' ? 'true' : 'false',
-                      "aria-controls": "profile-panel-mounts",
-                      onClick: $event => (setTab('mounts'))
-                    }, _toDisplayString(t('mounts') || 'Mounts'), 11 /* TEXT, CLASS, PROPS */, _hoisted_16)
-                  ]))
-                : _createCommentVNode("v-if", true)
-            ]),
-            _withDirectives(_createElementVNode("div", _hoisted_17, [
+                      id: "profile-tab-general",
+                      "aria-selected": activeTab === 'general' ? 'true' : 'false',
+                      "aria-controls": "profile-panel-general",
+                      onClick: $event => (setTab('general'))
+                    }, _toDisplayString(t('general') || 'General'), 11 /* TEXT, CLASS, PROPS */, _hoisted_13)
+                  ]),
+                  _createElementVNode("li", _hoisted_14, [
+                    _createElementVNode("button", {
+                      class: _normalizeClass(["nav-link", { active: activeTab === 'security' }]),
+                      type: "button",
+                      role: "tab",
+                      id: "profile-tab-security",
+                      "aria-selected": activeTab === 'security' ? 'true' : 'false',
+                      "aria-controls": "profile-panel-security",
+                      onClick: $event => (setTab('security'))
+                    }, _toDisplayString(t('security') || 'Security'), 11 /* TEXT, CLASS, PROPS */, _hoisted_15)
+                  ]),
+                  canMount
+                    ? (_openBlock(), _createElementBlock("li", _hoisted_16, [
+                        _createElementVNode("button", {
+                          class: _normalizeClass(["nav-link", { active: activeTab === 'mounts' }]),
+                          type: "button",
+                          role: "tab",
+                          id: "profile-tab-mounts",
+                          "aria-selected": activeTab === 'mounts' ? 'true' : 'false',
+                          "aria-controls": "profile-panel-mounts",
+                          onClick: $event => (setTab('mounts'))
+                        }, _toDisplayString(t('mounts') || 'Mounts'), 11 /* TEXT, CLASS, PROPS */, _hoisted_17)
+                      ]))
+                    : _createCommentVNode("v-if", true)
+                ]))
+              : _createCommentVNode("v-if", true),
+            _withDirectives(_createElementVNode("div", _hoisted_18, [
               loading
-                ? (_openBlock(), _createElementBlock("div", _hoisted_18, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_19, [
                     _createElementVNode("div", {
                       class: "spinner-border",
                       role: "status",
                       "aria-label": t('loading') || 'Loading'
-                    }, null, 8 /* PROPS */, _hoisted_19)
+                    }, null, 8 /* PROPS */, _hoisted_20)
                   ]))
-                : (_openBlock(), _createElementBlock("div", _hoisted_20, [
-                    _createElementVNode("label", _hoisted_21, _toDisplayString(t('username') || 'Username'), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_22, [
+                : (_openBlock(), _createElementBlock("div", _hoisted_21, [
+                    _createElementVNode("label", _hoisted_22, _toDisplayString(t('username') || 'Username'), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_23, [
                       _createElementVNode("input", {
                         id: "profile-username",
                         type: "text",
                         readonly: "",
                         class: "form-control-plaintext profile-readonly",
                         value: details.display_name || details.username
-                      }, null, 8 /* PROPS */, _hoisted_23)
+                      }, null, 8 /* PROPS */, _hoisted_24)
                     ]),
-                    _createElementVNode("label", _hoisted_24, _toDisplayString(t('role') || 'Role'), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_25, [
+                    _createElementVNode("label", _hoisted_25, _toDisplayString(t('role') || 'Role'), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_26, [
                       _createElementVNode("input", {
                         id: "profile-role",
                         type: "text",
                         readonly: "",
                         class: "form-control-plaintext profile-readonly",
                         value: details.role
-                      }, null, 8 /* PROPS */, _hoisted_26)
+                      }, null, 8 /* PROPS */, _hoisted_27)
                     ]),
-                    _createElementVNode("label", _hoisted_27, _toDisplayString(t('home_dir') || 'Home Directory'), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_28, [
+                    _createElementVNode("label", _hoisted_28, _toDisplayString(t('home_dir') || 'Home Directory'), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_29, [
                       _createElementVNode("input", {
                         id: "profile-home-dir",
                         type: "text",
                         readonly: "",
                         class: "form-control-plaintext profile-readonly",
                         value: details.home_dir
-                      }, null, 8 /* PROPS */, _hoisted_29)
+                      }, null, 8 /* PROPS */, _hoisted_30)
                     ])
                   ])),
               (details.role)
@@ -686,12 +702,12 @@ return function render(_ctx, _cache) {
                     novalidate: "",
                     onSubmit: _withModifiers(saveEmail, ["prevent"])
                   }, [
-                    _createElementVNode("h3", _hoisted_31, _toDisplayString(t('email_address')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_32, _toDisplayString(t('profile_email_desc')), 1 /* TEXT */),
-                    _createElementVNode("div", _hoisted_33, [
-                      _createElementVNode("label", _hoisted_34, _toDisplayString(t('email_address')), 1 /* TEXT */),
-                      _createElementVNode("div", _hoisted_35, [
-                        _createElementVNode("div", _hoisted_36, [
+                    _createElementVNode("h3", _hoisted_32, _toDisplayString(t('email_address')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_33, _toDisplayString(t('profile_email_desc')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_34, [
+                      _createElementVNode("label", _hoisted_35, _toDisplayString(t('email_address')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_36, [
+                        _createElementVNode("div", _hoisted_37, [
                           _withDirectives(_createElementVNode("input", {
                             id: "profile-email",
                             type: "email",
@@ -702,14 +718,14 @@ return function render(_ctx, _cache) {
                             "aria-describedby": "profile-email-hint profile-email-message",
                             "onUpdate:modelValue": $event => ((email) = $event),
                             onInput: $event => (emailMessage = {})
-                          }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_37), [
+                          }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_38), [
                             [_vModelText, email]
                           ]),
                           _createElementVNode("button", {
                             type: "submit",
                             class: "btn btn-outline-primary",
                             disabled: emailSaving || email.trim() === (details.email || '')
-                          }, _toDisplayString(t('save')), 9 /* TEXT, PROPS */, _hoisted_38)
+                          }, _toDisplayString(t('save')), 9 /* TEXT, PROPS */, _hoisted_39)
                         ]),
                         _createElementVNode("div", {
                           id: "profile-email-message",
@@ -718,14 +734,14 @@ return function render(_ctx, _cache) {
                         }, _toDisplayString(emailMessage.text), 3 /* TEXT, CLASS */)
                       ])
                     ])
-                  ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_30))
+                  ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_31))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_39, [
-                _createElementVNode("h3", _hoisted_40, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
-                _createElementVNode("div", _hoisted_41, _toDisplayString(t(remoteSession ? 'language_desc_browser' : 'language_desc')), 1 /* TEXT */),
-                _createElementVNode("div", _hoisted_42, [
-                  _createElementVNode("label", _hoisted_43, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
-                  _createElementVNode("div", _hoisted_44, [
+              _createElementVNode("div", _hoisted_40, [
+                _createElementVNode("h3", _hoisted_41, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_42, _toDisplayString(t(remoteSession ? 'language_desc_browser' : 'language_desc')), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_43, [
+                  _createElementVNode("label", _hoisted_44, _toDisplayString(t('language') || 'Language'), 1 /* TEXT */),
+                  _createElementVNode("div", _hoisted_45, [
                     _withDirectives(_createElementVNode("select", {
                       id: "profile-language-select",
                       class: "form-select form-select-sm",
@@ -736,19 +752,19 @@ return function render(_ctx, _cache) {
                         return (_openBlock(), _createElementBlock("option", {
                           key: loc.code,
                           value: loc.code
-                        }, _toDisplayString(t(loc.labelKey) || loc.labelFallback), 9 /* TEXT, PROPS */, _hoisted_46))
+                        }, _toDisplayString(t(loc.labelKey) || loc.labelFallback), 9 /* TEXT, PROPS */, _hoisted_47))
                       }), 128 /* KEYED_FRAGMENT */))
-                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_45), [
+                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_46), [
                       [_vModelSelect, selectedLocale]
                     ])
                   ])
                 ])
               ]),
-              _createElementVNode("div", _hoisted_47, [
-                _createElementVNode("h3", _hoisted_48, _toDisplayString(t('file_extensions') || 'File Extensions'), 1 /* TEXT */),
+              _createElementVNode("div", _hoisted_48, [
+                _createElementVNode("h3", _hoisted_49, _toDisplayString(t('file_extensions') || 'File Extensions'), 1 /* TEXT */),
                 (details.allowed_extensions)
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_49, [
-                      _createElementVNode("span", _hoisted_50, _toDisplayString(t('allowed') || 'Allowed') + ":", 1 /* TEXT */),
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_50, [
+                      _createElementVNode("span", _hoisted_51, _toDisplayString(t('allowed') || 'Allowed') + ":", 1 /* TEXT */),
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(details.allowed_extensions.split(','), (ext) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: ext,
@@ -758,8 +774,8 @@ return function render(_ctx, _cache) {
                     ]))
                   : _createCommentVNode("v-if", true),
                 (details.blocked_extensions)
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_51, [
-                      _createElementVNode("span", _hoisted_52, _toDisplayString(t('blocked_user') || 'Blocked (User)') + ":", 1 /* TEXT */),
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_52, [
+                      _createElementVNode("span", _hoisted_53, _toDisplayString(t('blocked_user') || 'Blocked (User)') + ":", 1 /* TEXT */),
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(details.blocked_extensions.split(','), (ext) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: ext,
@@ -769,8 +785,8 @@ return function render(_ctx, _cache) {
                     ]))
                   : _createCommentVNode("v-if", true),
                 (details.system_blocklist && details.system_blocklist.length)
-                  ? (_openBlock(), _createElementBlock("div", _hoisted_53, [
-                      _createElementVNode("span", _hoisted_54, _toDisplayString(t('blocked_system') || 'Blocked (System)') + ":", 1 /* TEXT */),
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_54, [
+                      _createElementVNode("span", _hoisted_55, _toDisplayString(t('blocked_system') || 'Blocked (System)') + ":", 1 /* TEXT */),
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(details.system_blocklist, (ext) => {
                         return (_openBlock(), _createElementBlock("span", {
                           key: ext,
@@ -783,11 +799,11 @@ return function render(_ctx, _cache) {
             ], 512 /* NEED_PATCH */), [
               [_vShow, activeTab === 'general']
             ]),
-            _withDirectives(_createElementVNode("div", _hoisted_55, [
+            _withDirectives(_createElementVNode("div", _hoisted_56, [
               (details.auth_source === 'external')
-                ? (_openBlock(), _createElementBlock("p", _hoisted_56, _toDisplayString(t('external_auth_managed')), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("p", _hoisted_57, _toDisplayString(t('external_auth_managed')), 1 /* TEXT */))
                 : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                    _createElementVNode("h3", _hoisted_57, _toDisplayString(t('change_password') || 'Change Password'), 1 /* TEXT */),
+                    _createElementVNode("h3", _hoisted_58, _toDisplayString(t('change_password') || 'Change Password'), 1 /* TEXT */),
                     (passwordMessage.text)
                       ? (_openBlock(), _createElementBlock("div", {
                           key: 0,
@@ -803,11 +819,11 @@ return function render(_ctx, _cache) {
                         name: "username",
                         autocomplete: "username",
                         value: details.username || ''
-                      }, null, 8 /* PROPS */, _hoisted_59),
-                      _createElementVNode("div", _hoisted_60, [
-                        _createElementVNode("label", _hoisted_61, _toDisplayString(t('current_password') || 'Current Password'), 1 /* TEXT */),
-                        _createElementVNode("div", _hoisted_62, [
-                          _createElementVNode("div", _hoisted_63, [
+                      }, null, 8 /* PROPS */, _hoisted_60),
+                      _createElementVNode("div", _hoisted_61, [
+                        _createElementVNode("label", _hoisted_62, _toDisplayString(t('current_password') || 'Current Password'), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_63, [
+                          _createElementVNode("div", _hoisted_64, [
                             _withDirectives(_createElementVNode("input", {
                               id: "profile-current-password",
                               type: showPassword.current ? 'text' : 'password',
@@ -815,7 +831,7 @@ return function render(_ctx, _cache) {
                               "onUpdate:modelValue": $event => ((passwordForm.current) = $event),
                               placeholder: t('current_password_placeholder') || 'Enter current password',
                               autocomplete: "current-password"
-                            }, null, 8 /* PROPS */, _hoisted_64), [
+                            }, null, 8 /* PROPS */, _hoisted_65), [
                               [_vModelDynamic, passwordForm.current]
                             ]),
                             _createElementVNode("button", {
@@ -829,14 +845,14 @@ return function render(_ctx, _cache) {
                                 class: _normalizeClass(showPassword.current ? 'ri-eye-off-line' : 'ri-eye-line'),
                                 "aria-hidden": "true"
                               }, null, 2 /* CLASS */)
-                            ], 8 /* PROPS */, _hoisted_65)
+                            ], 8 /* PROPS */, _hoisted_66)
                           ])
                         ])
                       ]),
-                      _createElementVNode("div", _hoisted_66, [
-                        _createElementVNode("label", _hoisted_67, _toDisplayString(t('new_password') || 'New Password'), 1 /* TEXT */),
-                        _createElementVNode("div", _hoisted_68, [
-                          _createElementVNode("div", _hoisted_69, [
+                      _createElementVNode("div", _hoisted_67, [
+                        _createElementVNode("label", _hoisted_68, _toDisplayString(t('new_password') || 'New Password'), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_69, [
+                          _createElementVNode("div", _hoisted_70, [
                             _withDirectives(_createElementVNode("input", {
                               id: "profile-new-password",
                               type: showPassword.new ? 'text' : 'password',
@@ -844,7 +860,7 @@ return function render(_ctx, _cache) {
                               "onUpdate:modelValue": $event => ((passwordForm.new) = $event),
                               placeholder: t('password_min_hint') || 'Min 12 chars',
                               autocomplete: "new-password"
-                            }, null, 10 /* CLASS, PROPS */, _hoisted_70), [
+                            }, null, 10 /* CLASS, PROPS */, _hoisted_71), [
                               [_vModelDynamic, passwordForm.new]
                             ]),
                             _createElementVNode("button", {
@@ -858,11 +874,11 @@ return function render(_ctx, _cache) {
                                 class: _normalizeClass(showPassword.new ? 'ri-eye-off-line' : 'ri-eye-line'),
                                 "aria-hidden": "true"
                               }, null, 2 /* CLASS */)
-                            ], 8 /* PROPS */, _hoisted_71)
+                            ], 8 /* PROPS */, _hoisted_72)
                           ]),
                           (passwordForm.new.length > 0)
-                            ? (_openBlock(), _createElementBlock("div", _hoisted_72, [
-                                _createElementVNode("div", _hoisted_73, [
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_73, [
+                                _createElementVNode("div", _hoisted_74, [
                                   _createElementVNode("div", {
                                     class: "progress profile-strength-bar flex-grow-1",
                                     role: "progressbar",
@@ -873,7 +889,7 @@ return function render(_ctx, _cache) {
                                     _createElementVNode("div", {
                                       class: _normalizeClass(["progress-bar", passwordStrength.widthClass + ' ' + passwordStrength.colorClass])
                                     }, null, 2 /* CLASS */)
-                                  ], 8 /* PROPS */, _hoisted_74),
+                                  ], 8 /* PROPS */, _hoisted_75),
                                   _createElementVNode("span", {
                                     class: _normalizeClass(["small fw-semibold", passwordStrength.textClass])
                                   }, _toDisplayString(passwordStrength.label), 3 /* TEXT, CLASS */)
@@ -881,10 +897,10 @@ return function render(_ctx, _cache) {
                               ]))
                             : _createCommentVNode("v-if", true),
                           (passwordTouched && passwordInvalid)
-                            ? (_openBlock(), _createElementBlock("div", _hoisted_75, _toDisplayString(passwordInvalidMessage), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_76, _toDisplayString(passwordInvalidMessage), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true),
                           (passwordForm.new.length > 0)
-                            ? (_openBlock(), _createElementBlock("ul", _hoisted_76, [
+                            ? (_openBlock(), _createElementBlock("ul", _hoisted_77, [
                                 _createElementVNode("li", {
                                   class: _normalizeClass(passwordChecks.length ? 'text-success' : 'text-muted')
                                 }, _toDisplayString(t('password_rule_length') || 'At least 12 characters'), 3 /* TEXT, CLASS */),
@@ -898,10 +914,10 @@ return function render(_ctx, _cache) {
                             : _createCommentVNode("v-if", true)
                         ])
                       ]),
-                      _createElementVNode("div", _hoisted_77, [
-                        _createElementVNode("label", _hoisted_78, _toDisplayString(t('confirm_new_password') || 'Confirm New Password'), 1 /* TEXT */),
-                        _createElementVNode("div", _hoisted_79, [
-                          _createElementVNode("div", _hoisted_80, [
+                      _createElementVNode("div", _hoisted_78, [
+                        _createElementVNode("label", _hoisted_79, _toDisplayString(t('confirm_new_password') || 'Confirm New Password'), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_80, [
+                          _createElementVNode("div", _hoisted_81, [
                             _withDirectives(_createElementVNode("input", {
                               id: "profile-confirm-password",
                               type: showPassword.confirm ? 'text' : 'password',
@@ -909,7 +925,7 @@ return function render(_ctx, _cache) {
                               "onUpdate:modelValue": $event => ((passwordForm.confirm) = $event),
                               placeholder: t('password_confirm_hint') || 'Re-enter new password',
                               autocomplete: "new-password"
-                            }, null, 10 /* CLASS, PROPS */, _hoisted_81), [
+                            }, null, 10 /* CLASS, PROPS */, _hoisted_82), [
                               [_vModelDynamic, passwordForm.confirm]
                             ]),
                             _createElementVNode("button", {
@@ -923,253 +939,271 @@ return function render(_ctx, _cache) {
                                 class: _normalizeClass(showPassword.confirm ? 'ri-eye-off-line' : 'ri-eye-line'),
                                 "aria-hidden": "true"
                               }, null, 2 /* CLASS */)
-                            ], 8 /* PROPS */, _hoisted_82)
+                            ], 8 /* PROPS */, _hoisted_83)
                           ]),
                           (passwordTouched && passwordMismatch)
-                            ? (_openBlock(), _createElementBlock("div", _hoisted_83, _toDisplayString(t('password_mismatch') || 'Passwords do not match'), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_84, _toDisplayString(t('password_mismatch') || 'Passwords do not match'), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true)
                         ])
                       ]),
-                      _createElementVNode("div", _hoisted_84, [
-                        _createElementVNode("div", _hoisted_85, [
+                      _createElementVNode("div", _hoisted_85, [
+                        _createElementVNode("div", _hoisted_86, [
                           _createElementVNode("button", {
                             type: "submit",
                             class: "btn btn-primary btn-sm",
                             disabled: passwordSaving || passwordInvalid
                           }, [
                             passwordSaving
-                              ? (_openBlock(), _createElementBlock("span", _hoisted_87))
+                              ? (_openBlock(), _createElementBlock("span", _hoisted_88))
                               : _createCommentVNode("v-if", true),
                             _createTextVNode(" " + _toDisplayString(passwordSaving ? (t('updating') || 'Updating...') : (t('update') || 'Update')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_86)
+                          ], 8 /* PROPS */, _hoisted_87)
                         ])
                       ])
-                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_58),
-                    _createElementVNode("h3", _hoisted_88, _toDisplayString(t('two_factor_auth') || 'Two-Factor Authentication'), 1 /* TEXT */),
-                    twoFaStepperVisible
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_89, [
-                          _createElementVNode("div", {
-                            class: _normalizeClass(["profile-step", twoFaStepClass(1)]),
-                            role: "listitem"
-                          }, [
-                            _cache[2] || (_cache[2] = _createElementVNode("span", { class: "profile-step-index" }, "1", -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_90, _toDisplayString(t('twofa_step_scan') || 'Scan'), 1 /* TEXT */)
-                          ], 2 /* CLASS */),
-                          _createElementVNode("div", {
-                            class: _normalizeClass(["profile-step", twoFaStepClass(2)]),
-                            role: "listitem"
-                          }, [
-                            _cache[3] || (_cache[3] = _createElementVNode("span", { class: "profile-step-index" }, "2", -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_91, _toDisplayString(t('twofa_step_verify') || 'Verify'), 1 /* TEXT */)
-                          ], 2 /* CLASS */),
-                          _createElementVNode("div", {
-                            class: _normalizeClass(["profile-step", twoFaStepClass(3)]),
-                            role: "listitem"
-                          }, [
-                            _cache[4] || (_cache[4] = _createElementVNode("span", { class: "profile-step-index" }, "3", -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_92, _toDisplayString(t('twofa_step_recovery') || 'Recovery Codes'), 1 /* TEXT */)
-                          ], 2 /* CLASS */)
-                        ]))
-                      : _createCommentVNode("v-if", true),
-                    (twoFaMessage.text)
-                      ? (_openBlock(), _createElementBlock("div", {
-                          key: 2,
-                          class: _normalizeClass(["alert", twoFaMessage.type === 'success' ? 'alert-success' : 'alert-danger']),
-                          role: "alert"
-                        }, _toDisplayString(twoFaMessage.text), 3 /* TEXT, CLASS */))
-                      : _createCommentVNode("v-if", true),
-                    (details['2fa_enabled'])
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_93, [
-                          _createElementVNode("div", _hoisted_94, [
-                            _cache[6] || (_cache[6] = _createElementVNode("i", { class: "ri-shield-check-line fs-4 me-3" }, null, -1 /* CACHED */)),
-                            _createElementVNode("div", null, [
-                              _createElementVNode("strong", null, _toDisplayString(t('2fa_active') || '2FA is currently enabled.'), 1 /* TEXT */),
-                              _cache[5] || (_cache[5] = _createElementVNode("br", null, null, -1 /* CACHED */)),
-                              _createElementVNode("span", _hoisted_95, _toDisplayString(t('2fa_enabled_note') || 'Your account is secured with Time-based One-Time Password.'), 1 /* TEXT */)
-                            ]),
-                            _createElementVNode("button", {
-                              class: "btn btn-outline-danger btn-sm ms-auto",
-                              onClick: openDisable2fa,
-                              disabled: disable2faState.loading
-                            }, [
-                              (disable2faState.loading)
-                                ? (_openBlock(), _createElementBlock("span", _hoisted_97))
-                                : _createCommentVNode("v-if", true),
-                              _createTextVNode(" " + _toDisplayString(t('disable') || 'Disable'), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_96)
-                          ]),
-                          (disable2faState.open)
-                            ? (_openBlock(), _createElementBlock("div", _hoisted_98, [
-                                _createElementVNode("div", _hoisted_99, [
-                                  _createElementVNode("h3", _hoisted_100, _toDisplayString(t('disable_2fa_title') || 'Disable two-factor authentication'), 1 /* TEXT */),
-                                  _createElementVNode("p", _hoisted_101, _toDisplayString(t('disable_2fa_desc') || 'Re-authenticate with your password or a current authenticator code to continue.'), 1 /* TEXT */),
-                                  _createElementVNode("form", {
-                                    onSubmit: _withModifiers(submitDisable2fa, ["prevent"])
-                                  }, [
-                                    _createElementVNode("div", _hoisted_103, [
-                                      _createElementVNode("div", _hoisted_104, [
-                                        _createElementVNode("label", _hoisted_105, _toDisplayString(t('current_password') || 'Current Password'), 1 /* TEXT */),
-                                        _withDirectives(_createElementVNode("input", {
-                                          id: "disable-2fa-password",
-                                          type: "password",
-                                          class: "form-control form-control-sm",
-                                          "onUpdate:modelValue": $event => ((disable2faState.password) = $event),
-                                          autocomplete: "current-password"
-                                        }, null, 8 /* PROPS */, _hoisted_106), [
-                                          [_vModelText, disable2faState.password]
-                                        ])
-                                      ]),
-                                      _createElementVNode("div", _hoisted_107, [
-                                        _createElementVNode("label", _hoisted_108, _toDisplayString(t('authenticator_code') || 'Authenticator Code'), 1 /* TEXT */),
-                                        _withDirectives(_createElementVNode("input", {
-                                          id: "disable-2fa-code",
-                                          type: "text",
-                                          inputmode: "numeric",
-                                          class: "form-control form-control-sm",
-                                          "onUpdate:modelValue": $event => ((disable2faState.code) = $event),
-                                          placeholder: t('authenticator_code_hint') || '123456',
-                                          autocomplete: "one-time-code"
-                                        }, null, 8 /* PROPS */, _hoisted_109), [
-                                          [_vModelText, disable2faState.code]
-                                        ])
-                                      ])
-                                    ]),
-                                    _createElementVNode("div", _hoisted_110, [
-                                      _createElementVNode("button", {
-                                        type: "button",
-                                        class: "btn btn-link btn-sm text-muted",
-                                        onClick: closeDisable2fa,
-                                        disabled: disable2faState.loading
-                                      }, _toDisplayString(t('cancel') || 'Cancel'), 9 /* TEXT, PROPS */, _hoisted_111),
-                                      _createElementVNode("button", {
-                                        type: "submit",
-                                        class: "btn btn-danger btn-sm",
-                                        disabled: disable2faState.loading || !canSubmitDisable2fa
-                                      }, [
-                                        (disable2faState.loading)
-                                          ? (_openBlock(), _createElementBlock("span", _hoisted_113))
-                                          : _createCommentVNode("v-if", true),
-                                        _createTextVNode(" " + _toDisplayString(t('disable_2fa_confirm') || 'Disable 2FA'), 1 /* TEXT */)
-                                      ], 8 /* PROPS */, _hoisted_112)
-                                    ])
-                                  ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_102)
-                                ])
+                    ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_59),
+                    (!forcePasswordChange)
+                      ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                          _createElementVNode("h3", _hoisted_89, _toDisplayString(t('two_factor_auth') || 'Two-Factor Authentication'), 1 /* TEXT */),
+                          twoFaStepperVisible
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_90, [
+                                _createElementVNode("div", {
+                                  class: _normalizeClass(["profile-step", twoFaStepClass(1)]),
+                                  role: "listitem"
+                                }, [
+                                  _cache[2] || (_cache[2] = _createElementVNode("span", { class: "profile-step-index" }, "1", -1 /* CACHED */)),
+                                  _createElementVNode("span", _hoisted_91, _toDisplayString(t('twofa_step_scan') || 'Scan'), 1 /* TEXT */)
+                                ], 2 /* CLASS */),
+                                _createElementVNode("div", {
+                                  class: _normalizeClass(["profile-step", twoFaStepClass(2)]),
+                                  role: "listitem"
+                                }, [
+                                  _cache[3] || (_cache[3] = _createElementVNode("span", { class: "profile-step-index" }, "2", -1 /* CACHED */)),
+                                  _createElementVNode("span", _hoisted_92, _toDisplayString(t('twofa_step_verify') || 'Verify'), 1 /* TEXT */)
+                                ], 2 /* CLASS */),
+                                _createElementVNode("div", {
+                                  class: _normalizeClass(["profile-step", twoFaStepClass(3)]),
+                                  role: "listitem"
+                                }, [
+                                  _cache[4] || (_cache[4] = _createElementVNode("span", { class: "profile-step-index" }, "3", -1 /* CACHED */)),
+                                  _createElementVNode("span", _hoisted_93, _toDisplayString(t('twofa_step_recovery') || 'Recovery Codes'), 1 /* TEXT */)
+                                ], 2 /* CLASS */)
                               ]))
-                            : _createCommentVNode("v-if", true)
-                        ]))
-                      : (_openBlock(), _createElementBlock("div", _hoisted_114, [
-                          _createElementVNode("p", _hoisted_115, _toDisplayString(t('2fa_desc') || 'Protect your account by requiring a code from your mobile device when logging in.'), 1 /* TEXT */),
-                          (!setup.step)
-                            ? (_openBlock(), _createElementBlock("button", {
-                                key: 0,
-                                id: "enable-2fa",
-                                type: "button",
-                                class: "btn btn-primary btn-sm",
-                                onClick: start2faSetup,
-                                disabled: twoFaLoading
-                              }, [
-                                twoFaLoading
-                                  ? (_openBlock(), _createElementBlock("span", _hoisted_117))
-                                  : _createCommentVNode("v-if", true),
-                                _createTextVNode(" " + _toDisplayString(t('enable_2fa') || 'Enable 2FA'), 1 /* TEXT */)
-                              ], 8 /* PROPS */, _hoisted_116))
                             : _createCommentVNode("v-if", true),
-                          (setup.step === 1)
-                            ? (_openBlock(), _createElementBlock("div", _hoisted_118, [
-                                _createElementVNode("div", _hoisted_119, [
-                                  _createElementVNode("h3", _hoisted_120, _toDisplayString(t('scan_qr') || 'Scan QR Code'), 1 /* TEXT */),
-                                  _createElementVNode("p", _hoisted_121, _toDisplayString(t('scan_qr_hint') || 'Use your authenticator app to scan the QR code, then enter the 6-digit code.'), 1 /* TEXT */),
-                                  _createElementVNode("div", _hoisted_122, [
-                                    _createElementVNode("img", {
-                                      src: setup.qr,
-                                      class: "qr-image",
-                                      alt: t('scan_qr_alt') || 'Two-factor authentication QR code'
-                                    }, null, 8 /* PROPS */, _hoisted_123)
-                                  ]),
-                                  _createElementVNode("div", _hoisted_124, [
-                                    _createElementVNode("div", _hoisted_125, _toDisplayString(t('manual_entry_code') || 'Manual entry code'), 1 /* TEXT */),
-                                    _createElementVNode("div", _hoisted_126, _toDisplayString(setup.secret), 1 /* TEXT */),
+                          (twoFaMessage.text)
+                            ? (_openBlock(), _createElementBlock("div", {
+                                key: 1,
+                                class: _normalizeClass(["alert", twoFaMessage.type === 'success' ? 'alert-success' : 'alert-danger']),
+                                role: "alert"
+                              }, _toDisplayString(twoFaMessage.text), 3 /* TEXT, CLASS */))
+                            : _createCommentVNode("v-if", true),
+                          (details['2fa_enabled'])
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_94, [
+                                _createElementVNode("div", _hoisted_95, [
+                                  _cache[6] || (_cache[6] = _createElementVNode("i", { class: "ri-shield-check-line fs-4 me-3" }, null, -1 /* CACHED */)),
+                                  _createElementVNode("div", null, [
+                                    _createElementVNode("strong", null, _toDisplayString(t('2fa_active') || '2FA is currently enabled.'), 1 /* TEXT */),
+                                    _cache[5] || (_cache[5] = _createElementVNode("br", null, null, -1 /* CACHED */)),
+                                    _createElementVNode("span", _hoisted_96, _toDisplayString(t('2fa_enabled_note') || 'Your account is secured with Time-based One-Time Password.'), 1 /* TEXT */),
+                                    _createElementVNode("span", {
+                                      class: _normalizeClass(["small d-block", details.recovery_codes_left < 3 ? 'fw-semibold' : 'text-muted']),
+                                      "data-testid": "recovery-codes-left"
+                                    }, _toDisplayString(t('recovery_codes_left', { count: details.recovery_codes_left || 0 })), 3 /* TEXT, CLASS */),
                                     _createElementVNode("button", {
                                       type: "button",
-                                      class: "btn btn-outline-secondary btn-sm mt-2",
-                                      onClick: copySecret,
-                                      disabled: twoFaLoading
-                                    }, _toDisplayString(t('copy_code') || 'Copy code'), 9 /* TEXT, PROPS */, _hoisted_127)
+                                      class: "btn btn-outline-secondary btn-sm mt-1",
+                                      onClick: renewRecoveryCodes,
+                                      disabled: twoFaLoading,
+                                      "data-testid": "recovery-codes-renew"
+                                    }, _toDisplayString(t('recovery_codes_renew')), 9 /* TEXT, PROPS */, _hoisted_97)
                                   ]),
-                                  _createElementVNode("form", {
-                                    class: "mb-3 qr-input-group text-start",
-                                    onSubmit: _withModifiers(finish2faSetup, ["prevent"])
-                                  }, [
-                                    _createElementVNode("label", _hoisted_129, _toDisplayString(t('authenticator_code') || 'Authenticator Code'), 1 /* TEXT */),
-                                    _createElementVNode("div", _hoisted_130, [
-                                      _withDirectives(_createElementVNode("input", {
-                                        id: "enable-2fa-code",
-                                        type: "text",
-                                        class: "form-control",
-                                        placeholder: t('authenticator_code_hint') || '123456',
-                                        "onUpdate:modelValue": $event => ((setup.code) = $event),
-                                        inputmode: "numeric",
-                                        autocomplete: "one-time-code"
-                                      }, null, 8 /* PROPS */, _hoisted_131), [
-                                        [_vModelText, setup.code]
-                                      ]),
-                                      _createElementVNode("button", {
-                                        type: "submit",
-                                        class: "btn btn-success",
-                                        disabled: twoFaLoading || !setup.code
-                                      }, [
-                                        twoFaLoading
-                                          ? (_openBlock(), _createElementBlock("span", _hoisted_133))
-                                          : _createCommentVNode("v-if", true),
-                                        _createTextVNode(" " + _toDisplayString(t('verify') || 'Verify'), 1 /* TEXT */)
-                                      ], 8 /* PROPS */, _hoisted_132)
-                                    ])
-                                  ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_128),
                                   _createElementVNode("button", {
-                                    class: "btn btn-link btn-sm text-muted",
-                                    onClick: cancel2faSetup,
-                                    disabled: twoFaLoading
-                                  }, _toDisplayString(t('cancel') || 'Cancel'), 9 /* TEXT, PROPS */, _hoisted_134)
+                                    class: "btn btn-outline-danger btn-sm ms-auto",
+                                    onClick: openDisable2fa,
+                                    disabled: disable2faState.loading
+                                  }, [
+                                    (disable2faState.loading)
+                                      ? (_openBlock(), _createElementBlock("span", _hoisted_99))
+                                      : _createCommentVNode("v-if", true),
+                                    _createTextVNode(" " + _toDisplayString(t('disable') || 'Disable'), 1 /* TEXT */)
+                                  ], 8 /* PROPS */, _hoisted_98)
+                                ]),
+                                (disable2faState.open)
+                                  ? (_openBlock(), _createElementBlock("div", _hoisted_100, [
+                                      _createElementVNode("div", _hoisted_101, [
+                                        _createElementVNode("h3", _hoisted_102, _toDisplayString(t('disable_2fa_title') || 'Disable two-factor authentication'), 1 /* TEXT */),
+                                        _createElementVNode("p", _hoisted_103, _toDisplayString(t('disable_2fa_desc') || 'Re-authenticate with your password or a current authenticator code to continue.'), 1 /* TEXT */),
+                                        _createElementVNode("form", {
+                                          onSubmit: _withModifiers(submitDisable2fa, ["prevent"])
+                                        }, [
+                                          _createElementVNode("div", _hoisted_105, [
+                                            _createElementVNode("div", _hoisted_106, [
+                                              _createElementVNode("label", _hoisted_107, _toDisplayString(t('current_password') || 'Current Password'), 1 /* TEXT */),
+                                              _withDirectives(_createElementVNode("input", {
+                                                id: "disable-2fa-password",
+                                                type: "password",
+                                                class: "form-control form-control-sm",
+                                                "onUpdate:modelValue": $event => ((disable2faState.password) = $event),
+                                                autocomplete: "current-password"
+                                              }, null, 8 /* PROPS */, _hoisted_108), [
+                                                [_vModelText, disable2faState.password]
+                                              ])
+                                            ]),
+                                            _createElementVNode("div", _hoisted_109, [
+                                              _createElementVNode("label", _hoisted_110, _toDisplayString(t('authenticator_code') || 'Authenticator Code'), 1 /* TEXT */),
+                                              _withDirectives(_createElementVNode("input", {
+                                                id: "disable-2fa-code",
+                                                type: "text",
+                                                inputmode: "numeric",
+                                                class: "form-control form-control-sm",
+                                                "onUpdate:modelValue": $event => ((disable2faState.code) = $event),
+                                                placeholder: t('authenticator_code_hint') || '123456',
+                                                autocomplete: "one-time-code"
+                                              }, null, 8 /* PROPS */, _hoisted_111), [
+                                                [_vModelText, disable2faState.code]
+                                              ])
+                                            ])
+                                          ]),
+                                          _createElementVNode("div", _hoisted_112, [
+                                            _createElementVNode("button", {
+                                              type: "button",
+                                              class: "btn btn-link btn-sm text-muted",
+                                              onClick: closeDisable2fa,
+                                              disabled: disable2faState.loading
+                                            }, _toDisplayString(t('cancel') || 'Cancel'), 9 /* TEXT, PROPS */, _hoisted_113),
+                                            _createElementVNode("button", {
+                                              type: "submit",
+                                              class: "btn btn-danger btn-sm",
+                                              disabled: disable2faState.loading || !canSubmitDisable2fa
+                                            }, [
+                                              (disable2faState.loading)
+                                                ? (_openBlock(), _createElementBlock("span", _hoisted_115))
+                                                : _createCommentVNode("v-if", true),
+                                              _createTextVNode(" " + _toDisplayString(t('disable_2fa_confirm') || 'Disable 2FA'), 1 /* TEXT */)
+                                            ], 8 /* PROPS */, _hoisted_114)
+                                          ])
+                                        ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_104)
+                                      ])
+                                    ]))
+                                  : _createCommentVNode("v-if", true)
+                              ]))
+                            : (_openBlock(), _createElementBlock("div", _hoisted_116, [
+                                _createElementVNode("p", _hoisted_117, _toDisplayString(t('2fa_desc') || 'Protect your account by requiring a code from your mobile device when logging in.'), 1 /* TEXT */),
+                                (!setup.step)
+                                  ? (_openBlock(), _createElementBlock("p", _hoisted_118, _toDisplayString(t('twofa_enable_ends_sessions')), 1 /* TEXT */))
+                                  : _createCommentVNode("v-if", true),
+                                (!setup.step)
+                                  ? (_openBlock(), _createElementBlock("button", {
+                                      key: 1,
+                                      id: "enable-2fa",
+                                      type: "button",
+                                      class: "btn btn-primary btn-sm",
+                                      onClick: start2faSetup,
+                                      disabled: twoFaLoading
+                                    }, [
+                                      twoFaLoading
+                                        ? (_openBlock(), _createElementBlock("span", _hoisted_120))
+                                        : _createCommentVNode("v-if", true),
+                                      _createTextVNode(" " + _toDisplayString(t('enable_2fa') || 'Enable 2FA'), 1 /* TEXT */)
+                                    ], 8 /* PROPS */, _hoisted_119))
+                                  : _createCommentVNode("v-if", true),
+                                (setup.step === 1)
+                                  ? (_openBlock(), _createElementBlock("div", _hoisted_121, [
+                                      _createElementVNode("div", _hoisted_122, [
+                                        _createElementVNode("h3", _hoisted_123, _toDisplayString(t('scan_qr') || 'Scan QR Code'), 1 /* TEXT */),
+                                        _createElementVNode("p", _hoisted_124, _toDisplayString(t('scan_qr_hint') || 'Use your authenticator app to scan the QR code, then enter the 6-digit code.'), 1 /* TEXT */),
+                                        _createElementVNode("div", _hoisted_125, [
+                                          _createElementVNode("img", {
+                                            src: setup.qr,
+                                            class: "qr-image",
+                                            alt: t('scan_qr_alt') || 'Two-factor authentication QR code'
+                                          }, null, 8 /* PROPS */, _hoisted_126)
+                                        ]),
+                                        _createElementVNode("div", _hoisted_127, [
+                                          _createElementVNode("div", _hoisted_128, _toDisplayString(t('manual_entry_code') || 'Manual entry code'), 1 /* TEXT */),
+                                          _createElementVNode("div", _hoisted_129, _toDisplayString(setup.secret), 1 /* TEXT */),
+                                          _createElementVNode("button", {
+                                            type: "button",
+                                            class: "btn btn-outline-secondary btn-sm mt-2",
+                                            onClick: copySecret,
+                                            disabled: twoFaLoading
+                                          }, _toDisplayString(t('copy_code') || 'Copy code'), 9 /* TEXT, PROPS */, _hoisted_130)
+                                        ]),
+                                        _createElementVNode("form", {
+                                          class: "mb-3 qr-input-group text-start",
+                                          onSubmit: _withModifiers(finish2faSetup, ["prevent"])
+                                        }, [
+                                          _createElementVNode("label", _hoisted_132, _toDisplayString(t('authenticator_code') || 'Authenticator Code'), 1 /* TEXT */),
+                                          _createElementVNode("div", _hoisted_133, [
+                                            _withDirectives(_createElementVNode("input", {
+                                              id: "enable-2fa-code",
+                                              type: "text",
+                                              class: "form-control",
+                                              placeholder: t('authenticator_code_hint') || '123456',
+                                              "onUpdate:modelValue": $event => ((setup.code) = $event),
+                                              inputmode: "numeric",
+                                              autocomplete: "one-time-code"
+                                            }, null, 8 /* PROPS */, _hoisted_134), [
+                                              [_vModelText, setup.code]
+                                            ]),
+                                            _createElementVNode("button", {
+                                              type: "submit",
+                                              class: "btn btn-success",
+                                              disabled: twoFaLoading || !setup.code
+                                            }, [
+                                              twoFaLoading
+                                                ? (_openBlock(), _createElementBlock("span", _hoisted_136))
+                                                : _createCommentVNode("v-if", true),
+                                              _createTextVNode(" " + _toDisplayString(t('verify') || 'Verify'), 1 /* TEXT */)
+                                            ], 8 /* PROPS */, _hoisted_135)
+                                          ])
+                                        ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_131),
+                                        _createElementVNode("button", {
+                                          class: "btn btn-link btn-sm text-muted",
+                                          onClick: cancel2faSetup,
+                                          disabled: twoFaLoading
+                                        }, _toDisplayString(t('cancel') || 'Cancel'), 9 /* TEXT, PROPS */, _hoisted_137)
+                                      ])
+                                    ]))
+                                  : _createCommentVNode("v-if", true)
+                              ])),
+                          (setup.recoveryCodes.length)
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_138, [
+                                _createElementVNode("div", _hoisted_139, [
+                                  _createElementVNode("h3", _hoisted_140, _toDisplayString(t('recovery_codes') || 'Recovery Codes'), 1 /* TEXT */),
+                                  _createElementVNode("p", _hoisted_141, _toDisplayString(t('recovery_codes_desc') || 'Save these codes in a safe place. You can use them if you lose access to your device.'), 1 /* TEXT */),
+                                  _createElementVNode("p", _hoisted_142, _toDisplayString(t('recovery_codes_once') || 'These codes will only be shown once.'), 1 /* TEXT */),
+                                  _createElementVNode("div", _hoisted_143, [
+                                    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(setup.recoveryCodes, (code) => {
+                                      return (_openBlock(), _createElementBlock("div", { key: code }, _toDisplayString(code), 1 /* TEXT */))
+                                    }), 128 /* KEYED_FRAGMENT */))
+                                  ]),
+                                  _createElementVNode("div", _hoisted_144, [
+                                    _createElementVNode("button", {
+                                      type: "button",
+                                      class: "btn btn-outline-secondary btn-sm",
+                                      onClick: copyRecoveryCodes
+                                    }, _toDisplayString(t('copy_recovery_codes') || 'Copy codes'), 9 /* TEXT, PROPS */, _hoisted_145),
+                                    _createElementVNode("button", {
+                                      type: "button",
+                                      class: "btn btn-outline-secondary btn-sm",
+                                      onClick: downloadRecoveryCodes
+                                    }, _toDisplayString(t('download_recovery_codes') || 'Download codes'), 9 /* TEXT, PROPS */, _hoisted_146),
+                                    _createElementVNode("button", {
+                                      type: "button",
+                                      class: "btn btn-primary btn-sm",
+                                      onClick: completeRecoveryCodes
+                                    }, _toDisplayString(t('done') || 'Done'), 9 /* TEXT, PROPS */, _hoisted_147)
+                                  ])
                                 ])
                               ]))
                             : _createCommentVNode("v-if", true)
-                        ])),
-                    (setup.recoveryCodes.length)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_135, [
-                          _createElementVNode("div", _hoisted_136, [
-                            _createElementVNode("h3", _hoisted_137, _toDisplayString(t('recovery_codes') || 'Recovery Codes'), 1 /* TEXT */),
-                            _createElementVNode("p", _hoisted_138, _toDisplayString(t('recovery_codes_desc') || 'Save these codes in a safe place. You can use them if you lose access to your device.'), 1 /* TEXT */),
-                            _createElementVNode("p", _hoisted_139, _toDisplayString(t('recovery_codes_once') || 'These codes will only be shown once.'), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_140, [
-                              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(setup.recoveryCodes, (code) => {
-                                return (_openBlock(), _createElementBlock("div", { key: code }, _toDisplayString(code), 1 /* TEXT */))
-                              }), 128 /* KEYED_FRAGMENT */))
-                            ]),
-                            _createElementVNode("div", _hoisted_141, [
-                              _createElementVNode("button", {
-                                type: "button",
-                                class: "btn btn-outline-secondary btn-sm",
-                                onClick: copyRecoveryCodes
-                              }, _toDisplayString(t('copy_recovery_codes') || 'Copy codes'), 9 /* TEXT, PROPS */, _hoisted_142),
-                              _createElementVNode("button", {
-                                type: "button",
-                                class: "btn btn-outline-secondary btn-sm",
-                                onClick: downloadRecoveryCodes
-                              }, _toDisplayString(t('download_recovery_codes') || 'Download codes'), 9 /* TEXT, PROPS */, _hoisted_143),
-                              _createElementVNode("button", {
-                                type: "button",
-                                class: "btn btn-primary btn-sm",
-                                onClick: completeRecoveryCodes
-                              }, _toDisplayString(t('done') || 'Done'), 9 /* TEXT, PROPS */, _hoisted_144)
-                            ])
-                          ])
-                        ]))
+                        ], 64 /* STABLE_FRAGMENT */))
                       : _createCommentVNode("v-if", true)
                   ], 64 /* STABLE_FRAGMENT */)),
               (!forcePasswordChange)
-                ? (_openBlock(), _createElementBlock("section", _hoisted_145, [
-                    _createElementVNode("h3", _hoisted_146, _toDisplayString(t('session_list_title')), 1 /* TEXT */),
-                    _createElementVNode("p", _hoisted_147, _toDisplayString(t('session_list_desc')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("section", _hoisted_148, [
+                    _createElementVNode("h3", _hoisted_149, _toDisplayString(t('session_list_title')), 1 /* TEXT */),
+                    _createElementVNode("p", _hoisted_150, _toDisplayString(t('session_list_desc')), 1 /* TEXT */),
                     (deviceSessionsMessage.text)
                       ? (_openBlock(), _createElementBlock("div", {
                           key: 0,
@@ -1177,7 +1211,7 @@ return function render(_ctx, _cache) {
                           role: "alert"
                         }, _toDisplayString(deviceSessionsMessage.text), 3 /* TEXT, CLASS */))
                       : _createCommentVNode("v-if", true),
-                    _createElementVNode("ul", _hoisted_148, [
+                    _createElementVNode("ul", _hoisted_151, [
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(deviceSessions, (item) => {
                         return (_openBlock(), _createElementBlock("li", {
                           key: item.id,
@@ -1186,10 +1220,10 @@ return function render(_ctx, _cache) {
                           _createElementVNode("div", null, [
                             _createElementVNode("strong", null, _toDisplayString(deviceSessionName(item)), 1 /* TEXT */),
                             (item.current)
-                              ? (_openBlock(), _createElementBlock("span", _hoisted_149, _toDisplayString(t('session_current')), 1 /* TEXT */))
+                              ? (_openBlock(), _createElementBlock("span", _hoisted_152, _toDisplayString(t('session_current')), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true),
-                            _createElementVNode("div", _hoisted_150, _toDisplayString(t('session_last_seen')) + ": " + _toDisplayString(formatCredentialDate(item.last_seen_at)) + " · " + _toDisplayString(item.ip), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_151, [
+                            _createElementVNode("div", _hoisted_153, _toDisplayString(t('session_last_seen')) + ": " + _toDisplayString(formatCredentialDate(item.last_seen_at)) + " · " + _toDisplayString(item.ip), 1 /* TEXT */),
+                            _createElementVNode("div", _hoisted_154, [
                               _createTextVNode(_toDisplayString(t('session_since')) + ": " + _toDisplayString(formatCredentialDate(item.created_at)), 1 /* TEXT */),
                               (item.remembered)
                                 ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
@@ -1206,7 +1240,7 @@ return function render(_ctx, _cache) {
                                 onClick: $event => (endDeviceSession(item)),
                                 disabled: deviceSessionsLoading,
                                 "aria-label": t('session_end') + ': ' + deviceSessionName(item)
-                              }, _toDisplayString(t('session_end')), 9 /* TEXT, PROPS */, _hoisted_152))
+                              }, _toDisplayString(t('session_end')), 9 /* TEXT, PROPS */, _hoisted_155))
                             : _createCommentVNode("v-if", true)
                         ]))
                       }), 128 /* KEYED_FRAGMENT */))
@@ -1219,19 +1253,19 @@ return function render(_ctx, _cache) {
                           onClick: endOtherSessions,
                           disabled: deviceSessionsLoading,
                           "data-testid": "profile-end-sessions"
-                        }, _toDisplayString(t('session_end_others')), 9 /* TEXT, PROPS */, _hoisted_153))
+                        }, _toDisplayString(t('session_end_others')), 9 /* TEXT, PROPS */, _hoisted_156))
                       : _createCommentVNode("v-if", true)
                   ]))
                 : _createCommentVNode("v-if", true),
-              (details.webdav_enabled !== false)
+              (details.webdav_enabled !== false && !forcePasswordChange)
                 ? (_openBlock(), _createElementBlock(_Fragment, { key: 3 }, [
-                    _createElementVNode("h3", _hoisted_154, _toDisplayString(t('webdav_credentials') || 'WebDAV App Passwords'), 1 /* TEXT */),
+                    _createElementVNode("h3", _hoisted_157, _toDisplayString(t('webdav_credentials') || 'WebDAV App Passwords'), 1 /* TEXT */),
                     (details.auth_source === 'external')
-                      ? (_openBlock(), _createElementBlock("p", _hoisted_155, _toDisplayString(t('external_webdav_lifetime')), 1 /* TEXT */))
+                      ? (_openBlock(), _createElementBlock("p", _hoisted_158, _toDisplayString(t('external_webdav_lifetime')), 1 /* TEXT */))
                       : _createCommentVNode("v-if", true),
-                    _createElementVNode("p", _hoisted_156, _toDisplayString(t('webdav_credentials_desc') || 'Use a separate, revocable password for WebDAV clients. The secret is shown only once.'), 1 /* TEXT */),
+                    _createElementVNode("p", _hoisted_159, _toDisplayString(t('webdav_credentials_desc') || 'Use a separate, revocable password for WebDAV clients. The secret is shown only once.'), 1 /* TEXT */),
                     (details.webdav_username)
-                      ? (_openBlock(), _createElementBlock("p", _hoisted_157, [
+                      ? (_openBlock(), _createElementBlock("p", _hoisted_160, [
                           _createTextVNode(_toDisplayString(t('username')) + ": ", 1 /* TEXT */),
                           _createElementVNode("code", null, _toDisplayString(details.webdav_username), 1 /* TEXT */)
                         ]))
@@ -1244,18 +1278,18 @@ return function render(_ctx, _cache) {
                         }, _toDisplayString(webDavMessage.text), 3 /* TEXT, CLASS */))
                       : _createCommentVNode("v-if", true),
                     webDavSecret
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_158, [
-                          _createElementVNode("strong", _hoisted_159, _toDisplayString(t('webdav_secret_once') || 'Copy this password now. It will not be shown again.'), 1 /* TEXT */),
-                          _createElementVNode("code", _hoisted_160, _toDisplayString(webDavSecret), 1 /* TEXT */),
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_161, [
+                          _createElementVNode("strong", _hoisted_162, _toDisplayString(t('webdav_secret_once') || 'Copy this password now. It will not be shown again.'), 1 /* TEXT */),
+                          _createElementVNode("code", _hoisted_163, _toDisplayString(webDavSecret), 1 /* TEXT */),
                           _createElementVNode("button", {
                             type: "button",
                             class: "btn btn-outline-secondary btn-sm d-block mt-2",
                             onClick: copyWebDavSecret
-                          }, _toDisplayString(t('copy_code') || 'Copy'), 9 /* TEXT, PROPS */, _hoisted_161)
+                          }, _toDisplayString(t('copy_code') || 'Copy'), 9 /* TEXT, PROPS */, _hoisted_164)
                         ]))
                       : _createCommentVNode("v-if", true),
-                    _createElementVNode("div", _hoisted_162, [
-                      _createElementVNode("label", _hoisted_163, _toDisplayString(t('webdav_device_label') || 'Device name'), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_165, [
+                      _createElementVNode("label", _hoisted_166, _toDisplayString(t('webdav_device_label') || 'Device name'), 1 /* TEXT */),
                       _withDirectives(_createElementVNode("input", {
                         id: "profile-webdav-label",
                         name: "webdav_device_label",
@@ -1265,7 +1299,7 @@ return function render(_ctx, _cache) {
                         "onUpdate:modelValue": $event => ((webDavLabel) = $event),
                         "aria-label": t('webdav_device_label') || 'Device name',
                         placeholder: t('webdav_label_placeholder') || 'Device name'
-                      }, null, 8 /* PROPS */, _hoisted_164), [
+                      }, null, 8 /* PROPS */, _hoisted_167), [
                         [_vModelText, webDavLabel]
                       ]),
                       _createElementVNode("button", {
@@ -1275,13 +1309,13 @@ return function render(_ctx, _cache) {
                         disabled: webDavLoading || !webDavLabel.trim()
                       }, [
                         webDavLoading
-                          ? (_openBlock(), _createElementBlock("span", _hoisted_166))
+                          ? (_openBlock(), _createElementBlock("span", _hoisted_169))
                           : _createCommentVNode("v-if", true),
                         _createTextVNode(" " + _toDisplayString(t('webdav_create') || 'Create app password'), 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_165)
+                      ], 8 /* PROPS */, _hoisted_168)
                     ]),
                     (webDavCredentials.length)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_167, [
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_170, [
                           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(webDavCredentials, (credential) => {
                             return (_openBlock(), _createElementBlock("div", {
                               key: credential.id,
@@ -1289,9 +1323,9 @@ return function render(_ctx, _cache) {
                             }, [
                               _createElementVNode("div", null, [
                                 _createElementVNode("strong", null, _toDisplayString(credential.label), 1 /* TEXT */),
-                                _createElementVNode("div", _hoisted_168, _toDisplayString(formatCredentialDate(credential.created_at)), 1 /* TEXT */),
+                                _createElementVNode("div", _hoisted_171, _toDisplayString(formatCredentialDate(credential.created_at)), 1 /* TEXT */),
                                 (credential.expires_at)
-                                  ? (_openBlock(), _createElementBlock("div", _hoisted_169, _toDisplayString(t('external_webdav_expires')) + ": " + _toDisplayString(formatCredentialDate(credential.expires_at)), 1 /* TEXT */))
+                                  ? (_openBlock(), _createElementBlock("div", _hoisted_172, _toDisplayString(t('external_webdav_expires')) + ": " + _toDisplayString(formatCredentialDate(credential.expires_at)), 1 /* TEXT */))
                                   : _createCommentVNode("v-if", true)
                               ]),
                               _createElementVNode("button", {
@@ -1299,22 +1333,22 @@ return function render(_ctx, _cache) {
                                 class: "btn btn-outline-danger btn-sm",
                                 onClick: $event => (deleteWebDavCredential(credential)),
                                 disabled: webDavLoading
-                              }, _toDisplayString(t('revoke') || 'Revoke'), 9 /* TEXT, PROPS */, _hoisted_170)
+                              }, _toDisplayString(t('revoke') || 'Revoke'), 9 /* TEXT, PROPS */, _hoisted_173)
                             ]))
                           }), 128 /* KEYED_FRAGMENT */))
                         ]))
                       : (!webDavLoading)
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_171, _toDisplayString(t('webdav_empty') || 'No WebDAV app passwords.'), 1 /* TEXT */))
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_174, _toDisplayString(t('webdav_empty') || 'No WebDAV app passwords.'), 1 /* TEXT */))
                         : _createCommentVNode("v-if", true)
                   ], 64 /* STABLE_FRAGMENT */))
                 : _createCommentVNode("v-if", true)
             ], 512 /* NEED_PATCH */), [
               [_vShow, activeTab === 'security']
             ]),
-            _withDirectives(_createElementVNode("div", _hoisted_172, [
-              _createElementVNode("h3", _hoisted_173, _toDisplayString(t('manage_mounts') || 'Manage Virtual Mounts'), 1 /* TEXT */),
-              _createElementVNode("p", _hoisted_174, _toDisplayString(t('mounts_desc') || 'Mount external directories as folders in your root view.'), 1 /* TEXT */),
-              _createElementVNode("div", _hoisted_175, [
+            _withDirectives(_createElementVNode("div", _hoisted_175, [
+              _createElementVNode("h3", _hoisted_176, _toDisplayString(t('manage_mounts') || 'Manage Virtual Mounts'), 1 /* TEXT */),
+              _createElementVNode("p", _hoisted_177, _toDisplayString(t('mounts_desc') || 'Mount external directories as folders in your root view.'), 1 /* TEXT */),
+              _createElementVNode("div", _hoisted_178, [
                 _cache[7] || (_cache[7] = _createElementVNode("i", {
                   class: "ri-shield-keyhole-line me-1",
                   "aria-hidden": "true"
@@ -1329,30 +1363,30 @@ return function render(_ctx, _cache) {
                   }, _toDisplayString(mountMessage.text), 3 /* TEXT, CLASS */))
                 : _createCommentVNode("v-if", true),
               mountsLoading
-                ? (_openBlock(), _createElementBlock("div", _hoisted_176, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_179, [
                     _createElementVNode("div", {
                       class: "spinner-border spinner-border-sm",
                       role: "status",
                       "aria-label": t('loading') || 'Loading'
-                    }, null, 8 /* PROPS */, _hoisted_177)
+                    }, null, 8 /* PROPS */, _hoisted_180)
                   ]))
-                : (_openBlock(), _createElementBlock("div", _hoisted_178, [
+                : (_openBlock(), _createElementBlock("div", _hoisted_181, [
                     (mounts.length === 0)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_179, _toDisplayString(t('no_mounts') || 'No mounts defined.'), 1 /* TEXT */))
-                      : (_openBlock(), _createElementBlock("div", _hoisted_180, [
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_182, _toDisplayString(t('no_mounts') || 'No mounts defined.'), 1 /* TEXT */))
+                      : (_openBlock(), _createElementBlock("div", _hoisted_183, [
                           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(mounts, (mount) => {
                             return (_openBlock(), _createElementBlock("div", {
                               key: mount.id,
                               class: "list-group-item d-flex justify-content-between align-items-center"
                             }, [
-                              _createElementVNode("div", _hoisted_181, [
-                                _createElementVNode("div", _hoisted_182, [
+                              _createElementVNode("div", _hoisted_184, [
+                                _createElementVNode("div", _hoisted_185, [
                                   _createTextVNode(_toDisplayString(mount.name) + " ", 1 /* TEXT */),
-                                  _createElementVNode("span", _hoisted_183, _toDisplayString(mountTypeLabel(mount.type)), 1 /* TEXT */)
+                                  _createElementVNode("span", _hoisted_186, _toDisplayString(mountTypeLabel(mount.type)), 1 /* TEXT */)
                                 ]),
-                                _createElementVNode("div", _hoisted_184, _toDisplayString(mountSummary(mount)), 1 /* TEXT */)
+                                _createElementVNode("div", _hoisted_187, _toDisplayString(mountSummary(mount)), 1 /* TEXT */)
                               ]),
-                              _createElementVNode("div", _hoisted_185, [
+                              _createElementVNode("div", _hoisted_188, [
                                 _createElementVNode("button", {
                                   class: "btn btn-outline-secondary btn-sm",
                                   "aria-label": t('edit_mount') + ': ' + mount.name,
@@ -1360,7 +1394,7 @@ return function render(_ctx, _cache) {
                                   disabled: mountSaving || mountsLoading
                                 }, [...(_cache[8] || (_cache[8] = [
                                   _createElementVNode("i", { class: "ri-edit-line" }, null, -1 /* CACHED */)
-                                ]))], 8 /* PROPS */, _hoisted_186),
+                                ]))], 8 /* PROPS */, _hoisted_189),
                                 _createElementVNode("button", {
                                   class: "btn btn-outline-danger btn-sm",
                                   "aria-label": t('remove') + ': ' + mount.name,
@@ -1368,17 +1402,17 @@ return function render(_ctx, _cache) {
                                   disabled: mountRemovingId === mount.id
                                 }, [
                                   (mountRemovingId === mount.id)
-                                    ? (_openBlock(), _createElementBlock("span", _hoisted_188))
-                                    : (_openBlock(), _createElementBlock("i", _hoisted_189))
-                                ], 8 /* PROPS */, _hoisted_187)
+                                    ? (_openBlock(), _createElementBlock("span", _hoisted_191))
+                                    : (_openBlock(), _createElementBlock("i", _hoisted_192))
+                                ], 8 /* PROPS */, _hoisted_190)
                               ])
                             ]))
                           }), 128 /* KEYED_FRAGMENT */))
                         ])),
-                    _createElementVNode("div", _hoisted_190, [
-                      _createElementVNode("div", _hoisted_191, [
-                        _createElementVNode("div", _hoisted_192, [
-                          _createElementVNode("h3", _hoisted_193, _toDisplayString(mountMode === 'edit' ? (t('edit_mount') || 'Edit Mount') : (t('add_mount') || 'Add New Mount')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_193, [
+                      _createElementVNode("div", _hoisted_194, [
+                        _createElementVNode("div", _hoisted_195, [
+                          _createElementVNode("h3", _hoisted_196, _toDisplayString(mountMode === 'edit' ? (t('edit_mount') || 'Edit Mount') : (t('add_mount') || 'Add New Mount')), 1 /* TEXT */),
                           (mountMode === 'edit')
                             ? (_openBlock(), _createElementBlock("button", {
                                 key: 0,
@@ -1386,7 +1420,7 @@ return function render(_ctx, _cache) {
                                 class: "btn btn-link btn-sm text-muted",
                                 onClick: cancelEditMount,
                                 disabled: mountSaving
-                              }, _toDisplayString(t('cancel_edit') || 'Cancel edit'), 9 /* TEXT, PROPS */, _hoisted_194))
+                              }, _toDisplayString(t('cancel_edit') || 'Cancel edit'), 9 /* TEXT, PROPS */, _hoisted_197))
                             : _createCommentVNode("v-if", true)
                         ]),
                         (mountTestResult.text)
@@ -1397,61 +1431,61 @@ return function render(_ctx, _cache) {
                               "aria-live": "polite"
                             }, _toDisplayString(mountTestResult.text), 3 /* TEXT, CLASS */))
                           : _createCommentVNode("v-if", true),
-                        _createElementVNode("div", _hoisted_195, [
-                          _createElementVNode("div", _hoisted_196, [
-                            _createElementVNode("label", _hoisted_197, _toDisplayString(t('mount_name') || 'Name (Folder Name)'), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_198, [
+                          _createElementVNode("div", _hoisted_199, [
+                            _createElementVNode("label", _hoisted_200, _toDisplayString(t('mount_name') || 'Name (Folder Name)'), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
                               id: "mount-name",
                               type: "text",
                               class: _normalizeClass(["form-control form-control-sm", mountErrors.name ? 'is-invalid' : '']),
                               "onUpdate:modelValue": $event => ((mountForm.name) = $event),
                               placeholder: t('mount_name_placeholder') || 'e.g. Projects'
-                            }, null, 10 /* CLASS, PROPS */, _hoisted_198), [
+                            }, null, 10 /* CLASS, PROPS */, _hoisted_201), [
                               [_vModelText, mountForm.name]
                             ]),
                             (mountErrors.name)
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_199, _toDisplayString(mountErrors.name), 1 /* TEXT */))
+                              ? (_openBlock(), _createElementBlock("div", _hoisted_202, _toDisplayString(mountErrors.name), 1 /* TEXT */))
                               : _createCommentVNode("v-if", true)
                           ]),
-                          _createElementVNode("div", _hoisted_200, [
-                            _createElementVNode("label", _hoisted_201, _toDisplayString(t('mount_type') || 'Type'), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_203, [
+                            _createElementVNode("label", _hoisted_204, _toDisplayString(t('mount_type') || 'Type'), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("select", {
                               id: "mount-type",
                               class: "form-select form-select-sm",
                               "onUpdate:modelValue": $event => ((mountForm.type) = $event),
                               disabled: mountSaving
                             }, [
-                              _createElementVNode("option", _hoisted_203, _toDisplayString(t('mount_type_local') || 'Local'), 1 /* TEXT */),
+                              _createElementVNode("option", _hoisted_206, _toDisplayString(t('mount_type_local') || 'Local'), 1 /* TEXT */),
                               _createElementVNode("option", {
                                 value: "ftp",
                                 disabled: mountOptions.strict
-                              }, _toDisplayString(t('mount_type_ftp') || 'FTP') + _toDisplayString(mountOptions.strict ? ' – ' + t('mount_ftp_disabled') : ''), 9 /* TEXT, PROPS */, _hoisted_204),
-                              _createElementVNode("option", _hoisted_205, _toDisplayString(t('mount_type_ftps') || 'FTPS'), 1 /* TEXT */),
-                              _createElementVNode("option", _hoisted_206, _toDisplayString(t('mount_type_sftp') || 'SFTP'), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_202), [
+                              }, _toDisplayString(t('mount_type_ftp') || 'FTP') + _toDisplayString(mountOptions.strict ? ' – ' + t('mount_ftp_disabled') : ''), 9 /* TEXT, PROPS */, _hoisted_207),
+                              _createElementVNode("option", _hoisted_208, _toDisplayString(t('mount_type_ftps') || 'FTPS'), 1 /* TEXT */),
+                              _createElementVNode("option", _hoisted_209, _toDisplayString(t('mount_type_sftp') || 'SFTP'), 1 /* TEXT */)
+                            ], 8 /* PROPS */, _hoisted_205), [
                               [_vModelSelect, mountForm.type]
                             ])
                           ]),
                           (mountForm.type === 'local')
-                            ? (_openBlock(), _createElementBlock("div", _hoisted_207, [
-                                _createElementVNode("label", _hoisted_208, _toDisplayString(t('mount_path') || 'Path (Local Server Path)'), 1 /* TEXT */),
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_210, [
+                                _createElementVNode("label", _hoisted_211, _toDisplayString(t('mount_path') || 'Path (Local Server Path)'), 1 /* TEXT */),
                                 _withDirectives(_createElementVNode("input", {
                                   id: "mount-path",
                                   type: "text",
                                   class: _normalizeClass(["form-control form-control-sm", mountErrors.path ? 'is-invalid' : '']),
                                   "onUpdate:modelValue": $event => ((mountForm.config.path) = $event),
                                   placeholder: t('mount_path_placeholder') || '/absolute/path/on/server'
-                                }, null, 10 /* CLASS, PROPS */, _hoisted_209), [
+                                }, null, 10 /* CLASS, PROPS */, _hoisted_212), [
                                   [_vModelText, mountForm.config.path]
                                 ]),
                                 (mountErrors.path)
-                                  ? (_openBlock(), _createElementBlock("div", _hoisted_210, _toDisplayString(mountErrors.path), 1 /* TEXT */))
+                                  ? (_openBlock(), _createElementBlock("div", _hoisted_213, _toDisplayString(mountErrors.path), 1 /* TEXT */))
                                   : _createCommentVNode("v-if", true)
                               ]))
                             : _createCommentVNode("v-if", true)
                         ]),
                         allowedTargets
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_211, [
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_214, [
                               (allowedTargets.length)
                                 ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
                                     _createTextVNode(_toDisplayString(t('mount_allowed_targets')) + " ", 1 /* TEXT */),
@@ -1468,25 +1502,25 @@ return function render(_ctx, _cache) {
                             ]))
                           : _createCommentVNode("v-if", true),
                         (mountForm.type !== 'local')
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_212, [
-                              _createElementVNode("div", _hoisted_213, [
-                                _createElementVNode("div", _hoisted_214, [
-                                  _createElementVNode("label", _hoisted_215, _toDisplayString(t('mount_host') || 'Host'), 1 /* TEXT */),
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_215, [
+                              _createElementVNode("div", _hoisted_216, [
+                                _createElementVNode("div", _hoisted_217, [
+                                  _createElementVNode("label", _hoisted_218, _toDisplayString(t('mount_host') || 'Host'), 1 /* TEXT */),
                                   _withDirectives(_createElementVNode("input", {
                                     id: "mount-host",
                                     type: "text",
                                     class: _normalizeClass(["form-control form-control-sm", mountErrors.host ? 'is-invalid' : '']),
                                     "onUpdate:modelValue": $event => ((mountForm.config.host) = $event),
                                     placeholder: t('mount_host_placeholder') || 'example.com'
-                                  }, null, 10 /* CLASS, PROPS */, _hoisted_216), [
+                                  }, null, 10 /* CLASS, PROPS */, _hoisted_219), [
                                     [_vModelText, mountForm.config.host]
                                   ]),
                                   (mountErrors.host)
-                                    ? (_openBlock(), _createElementBlock("div", _hoisted_217, _toDisplayString(mountErrors.host), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("div", _hoisted_220, _toDisplayString(mountErrors.host), 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true)
                                 ]),
-                                _createElementVNode("div", _hoisted_218, [
-                                  _createElementVNode("label", _hoisted_219, _toDisplayString(t('mount_port') || 'Port'), 1 /* TEXT */),
+                                _createElementVNode("div", _hoisted_221, [
+                                  _createElementVNode("label", _hoisted_222, _toDisplayString(t('mount_port') || 'Port'), 1 /* TEXT */),
                                   _withDirectives(_createElementVNode("input", {
                                     id: "mount-port",
                                     type: "number",
@@ -1494,7 +1528,7 @@ return function render(_ctx, _cache) {
                                     "onUpdate:modelValue": $event => ((mountForm.config.port) = $event),
                                     min: "1",
                                     max: "65535"
-                                  }, null, 8 /* PROPS */, _hoisted_220), [
+                                  }, null, 8 /* PROPS */, _hoisted_223), [
                                     [
                                       _vModelText,
                                       mountForm.config.port,
@@ -1503,23 +1537,23 @@ return function render(_ctx, _cache) {
                                     ]
                                   ])
                                 ]),
-                                _createElementVNode("div", _hoisted_221, [
-                                  _createElementVNode("label", _hoisted_222, _toDisplayString(t('mount_root') || 'Root Path'), 1 /* TEXT */),
+                                _createElementVNode("div", _hoisted_224, [
+                                  _createElementVNode("label", _hoisted_225, _toDisplayString(t('mount_root') || 'Root Path'), 1 /* TEXT */),
                                   _withDirectives(_createElementVNode("input", {
                                     id: "mount-root",
                                     type: "text",
                                     class: "form-control form-control-sm",
                                     "onUpdate:modelValue": $event => ((mountForm.config.root) = $event),
                                     placeholder: t('mount_root_placeholder') || '/'
-                                  }, null, 8 /* PROPS */, _hoisted_223), [
+                                  }, null, 8 /* PROPS */, _hoisted_226), [
                                     [_vModelText, mountForm.config.root]
                                   ])
                                 ])
                               ]),
                               (mountForm.type === 'sftp')
-                                ? (_openBlock(), _createElementBlock("div", _hoisted_224, [
-                                    _createElementVNode("div", _hoisted_225, [
-                                      _createElementVNode("label", _hoisted_226, _toDisplayString(t('mount_host_key_fingerprint') || 'SFTP host-key fingerprint'), 1 /* TEXT */),
+                                ? (_openBlock(), _createElementBlock("div", _hoisted_227, [
+                                    _createElementVNode("div", _hoisted_228, [
+                                      _createElementVNode("label", _hoisted_229, _toDisplayString(t('mount_host_key_fingerprint') || 'SFTP host-key fingerprint'), 1 /* TEXT */),
                                       _withDirectives(_createElementVNode("input", {
                                         id: "mount-host-key-fingerprint",
                                         type: "text",
@@ -1529,20 +1563,20 @@ return function render(_ctx, _cache) {
                                         placeholder: "SHA256:...",
                                         autocomplete: "off",
                                         spellcheck: "false"
-                                      }, null, 8 /* PROPS */, _hoisted_227), [
+                                      }, null, 8 /* PROPS */, _hoisted_230), [
                                         [_vModelText, mountForm.config.host_key_fingerprint]
                                       ]),
                                       (mountErrors.fingerprint)
-                                        ? (_openBlock(), _createElementBlock("div", _hoisted_228, _toDisplayString(mountErrors.fingerprint), 1 /* TEXT */))
+                                        ? (_openBlock(), _createElementBlock("div", _hoisted_231, _toDisplayString(mountErrors.fingerprint), 1 /* TEXT */))
                                         : _createCommentVNode("v-if", true),
-                                      _createElementVNode("div", _hoisted_229, _toDisplayString(t(mountOptions.strict ? 'mount_fingerprint_required' : 'mount_fingerprint_recommended')), 1 /* TEXT */)
+                                      _createElementVNode("div", _hoisted_232, _toDisplayString(t(mountOptions.strict ? 'mount_fingerprint_required' : 'mount_fingerprint_recommended')), 1 /* TEXT */)
                                     ])
                                   ]))
                                 : _createCommentVNode("v-if", true),
                               (mountForm.type === 'ftps')
-                                ? (_openBlock(), _createElementBlock("div", _hoisted_230, [
-                                    _createElementVNode("div", _hoisted_231, [
-                                      _createElementVNode("label", _hoisted_232, _toDisplayString(t('mount_tls_spki_pin') || 'FTPS certificate SHA-256 pin (optional)'), 1 /* TEXT */),
+                                ? (_openBlock(), _createElementBlock("div", _hoisted_233, [
+                                    _createElementVNode("div", _hoisted_234, [
+                                      _createElementVNode("label", _hoisted_235, _toDisplayString(t('mount_tls_spki_pin') || 'FTPS certificate SHA-256 pin (optional)'), 1 /* TEXT */),
                                       _withDirectives(_createElementVNode("input", {
                                         id: "mount-tls-spki-pin",
                                         type: "text",
@@ -1551,88 +1585,88 @@ return function render(_ctx, _cache) {
                                         placeholder: "AA:BB:...",
                                         autocomplete: "off",
                                         spellcheck: "false"
-                                      }, null, 8 /* PROPS */, _hoisted_233), [
+                                      }, null, 8 /* PROPS */, _hoisted_236), [
                                         [_vModelText, mountForm.config.tls_spki_pin]
                                       ]),
-                                      _createElementVNode("div", _hoisted_234, _toDisplayString(t('mount_tls_spki_pin_hint') || 'The system CA store is always checked in strict mode.'), 1 /* TEXT */)
+                                      _createElementVNode("div", _hoisted_237, _toDisplayString(t('mount_tls_spki_pin_hint') || 'The system CA store is always checked in strict mode.'), 1 /* TEXT */)
                                     ])
                                   ]))
                                 : _createCommentVNode("v-if", true),
                               (mountForm.type === 'sftp')
-                                ? (_openBlock(), _createElementBlock("div", _hoisted_235, [
-                                    _createElementVNode("div", _hoisted_236, [
-                                      _createElementVNode("label", _hoisted_237, _toDisplayString(t('mount_auth_method') || 'Authentication'), 1 /* TEXT */),
+                                ? (_openBlock(), _createElementBlock("div", _hoisted_238, [
+                                    _createElementVNode("div", _hoisted_239, [
+                                      _createElementVNode("label", _hoisted_240, _toDisplayString(t('mount_auth_method') || 'Authentication'), 1 /* TEXT */),
                                       _withDirectives(_createElementVNode("select", {
                                         id: "mount-auth-method",
                                         class: "form-select form-select-sm",
                                         "onUpdate:modelValue": $event => ((mountForm.config.auth_method) = $event)
                                       }, [
-                                        _createElementVNode("option", _hoisted_239, _toDisplayString(t('mount_auth_password') || 'Password'), 1 /* TEXT */),
-                                        _createElementVNode("option", _hoisted_240, _toDisplayString(t('mount_auth_private_key') || 'Public key'), 1 /* TEXT */)
-                                      ], 8 /* PROPS */, _hoisted_238), [
+                                        _createElementVNode("option", _hoisted_242, _toDisplayString(t('mount_auth_password') || 'Password'), 1 /* TEXT */),
+                                        _createElementVNode("option", _hoisted_243, _toDisplayString(t('mount_auth_private_key') || 'Public key'), 1 /* TEXT */)
+                                      ], 8 /* PROPS */, _hoisted_241), [
                                         [_vModelSelect, mountForm.config.auth_method]
                                       ])
                                     ])
                                   ]))
                                 : _createCommentVNode("v-if", true),
                               (mountForm.type === 'sftp' && mountForm.config.auth_method === 'private_key')
-                                ? (_openBlock(), _createElementBlock("div", _hoisted_241, [
-                                    _createElementVNode("div", _hoisted_242, [
-                                      _createElementVNode("label", _hoisted_243, _toDisplayString(t('mount_private_key') || 'Private key'), 1 /* TEXT */),
+                                ? (_openBlock(), _createElementBlock("div", _hoisted_244, [
+                                    _createElementVNode("div", _hoisted_245, [
+                                      _createElementVNode("label", _hoisted_246, _toDisplayString(t('mount_private_key') || 'Private key'), 1 /* TEXT */),
                                       _withDirectives(_createElementVNode("textarea", {
                                         id: "mount-private-key",
                                         class: "form-control form-control-sm font-monospace",
                                         rows: "4",
                                         "onUpdate:modelValue": $event => ((mountForm.config.private_key) = $event),
                                         placeholder: mountForm.hasPrivateKey ? (t('mount_private_key_keep') || 'Leave blank to keep current key') : '-----BEGIN OPENSSH PRIVATE KEY-----'
-                                      }, null, 8 /* PROPS */, _hoisted_244), [
+                                      }, null, 8 /* PROPS */, _hoisted_247), [
                                         [_vModelText, mountForm.config.private_key]
                                       ])
                                     ]),
-                                    _createElementVNode("div", _hoisted_245, [
-                                      _createElementVNode("label", _hoisted_246, _toDisplayString(t('mount_public_key') || 'Public key'), 1 /* TEXT */),
+                                    _createElementVNode("div", _hoisted_248, [
+                                      _createElementVNode("label", _hoisted_249, _toDisplayString(t('mount_public_key') || 'Public key'), 1 /* TEXT */),
                                       _withDirectives(_createElementVNode("textarea", {
                                         id: "mount-public-key",
                                         class: "form-control form-control-sm font-monospace",
                                         rows: "4",
                                         "onUpdate:modelValue": $event => ((mountForm.config.public_key) = $event),
                                         placeholder: mountForm.hasPublicKey ? (t('mount_public_key_keep') || 'Leave blank to keep current key') : 'ssh-ed25519 AAAA...'
-                                      }, null, 8 /* PROPS */, _hoisted_247), [
+                                      }, null, 8 /* PROPS */, _hoisted_250), [
                                         [_vModelText, mountForm.config.public_key]
                                       ])
                                     ]),
-                                    _createElementVNode("div", _hoisted_248, [
-                                      _createElementVNode("label", _hoisted_249, _toDisplayString(t('mount_private_key_passphrase') || 'Private-key passphrase'), 1 /* TEXT */),
+                                    _createElementVNode("div", _hoisted_251, [
+                                      _createElementVNode("label", _hoisted_252, _toDisplayString(t('mount_private_key_passphrase') || 'Private-key passphrase'), 1 /* TEXT */),
                                       _withDirectives(_createElementVNode("input", {
                                         id: "mount-private-key-passphrase",
                                         type: "password",
                                         class: "form-control form-control-sm",
                                         "onUpdate:modelValue": $event => ((mountForm.config.private_key_passphrase) = $event),
                                         autocomplete: "new-password"
-                                      }, null, 8 /* PROPS */, _hoisted_250), [
+                                      }, null, 8 /* PROPS */, _hoisted_253), [
                                         [_vModelText, mountForm.config.private_key_passphrase]
                                       ])
                                     ])
                                   ]))
                                 : _createCommentVNode("v-if", true),
-                              _createElementVNode("div", _hoisted_251, [
-                                _createElementVNode("div", _hoisted_252, [
-                                  _createElementVNode("label", _hoisted_253, _toDisplayString(t('mount_user') || 'Username'), 1 /* TEXT */),
+                              _createElementVNode("div", _hoisted_254, [
+                                _createElementVNode("div", _hoisted_255, [
+                                  _createElementVNode("label", _hoisted_256, _toDisplayString(t('mount_user') || 'Username'), 1 /* TEXT */),
                                   _withDirectives(_createElementVNode("input", {
                                     id: "mount-user",
                                     type: "text",
                                     class: _normalizeClass(["form-control form-control-sm", mountErrors.user ? 'is-invalid' : '']),
                                     "onUpdate:modelValue": $event => ((mountForm.config.user) = $event),
                                     placeholder: t('mount_user_placeholder') || 'user'
-                                  }, null, 10 /* CLASS, PROPS */, _hoisted_254), [
+                                  }, null, 10 /* CLASS, PROPS */, _hoisted_257), [
                                     [_vModelText, mountForm.config.user]
                                   ]),
                                   (mountErrors.user)
-                                    ? (_openBlock(), _createElementBlock("div", _hoisted_255, _toDisplayString(mountErrors.user), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("div", _hoisted_258, _toDisplayString(mountErrors.user), 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true)
                                 ]),
-                                _createElementVNode("div", _hoisted_256, [
-                                  _createElementVNode("label", _hoisted_257, _toDisplayString(t('mount_pass') || 'Password'), 1 /* TEXT */),
+                                _createElementVNode("div", _hoisted_259, [
+                                  _createElementVNode("label", _hoisted_260, _toDisplayString(t('mount_pass') || 'Password'), 1 /* TEXT */),
                                   _withDirectives(_createElementVNode("input", {
                                     id: "mount-pass",
                                     type: "password",
@@ -1641,19 +1675,19 @@ return function render(_ctx, _cache) {
                                     placeholder: mountForm.hasStoredPass ? (t('mount_pass_keep') || 'Leave blank to keep current password') : (t('password_placeholder') || '••••••••'),
                                     autocomplete: "new-password",
                                     disabled: mountForm.type === 'sftp' && mountForm.config.auth_method === 'private_key'
-                                  }, null, 10 /* CLASS, PROPS */, _hoisted_258), [
+                                  }, null, 10 /* CLASS, PROPS */, _hoisted_261), [
                                     [_vModelText, mountForm.config.pass]
                                   ]),
                                   (mountErrors.pass)
-                                    ? (_openBlock(), _createElementBlock("div", _hoisted_259, _toDisplayString(mountErrors.pass), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("div", _hoisted_262, _toDisplayString(mountErrors.pass), 1 /* TEXT */))
                                     : (mountForm.hasStoredPass)
-                                      ? (_openBlock(), _createElementBlock("div", _hoisted_260, _toDisplayString(t('mount_pass_keep_hint') || 'Leave the password empty to keep the existing one.'), 1 /* TEXT */))
+                                      ? (_openBlock(), _createElementBlock("div", _hoisted_263, _toDisplayString(t('mount_pass_keep_hint') || 'Leave the password empty to keep the existing one.'), 1 /* TEXT */))
                                       : _createCommentVNode("v-if", true)
                                 ])
                               ])
                             ]))
                           : _createCommentVNode("v-if", true),
-                        _createElementVNode("div", _hoisted_261, [
+                        _createElementVNode("div", _hoisted_264, [
                           _createElementVNode("button", {
                             type: "button",
                             class: "btn btn-outline-secondary btn-sm",
@@ -1661,10 +1695,10 @@ return function render(_ctx, _cache) {
                             disabled: mountTesting || mountSaving || !canTestMount
                           }, [
                             mountTesting
-                              ? (_openBlock(), _createElementBlock("span", _hoisted_263))
+                              ? (_openBlock(), _createElementBlock("span", _hoisted_266))
                               : _createCommentVNode("v-if", true),
                             _createTextVNode(" " + _toDisplayString(t('test_connection') || 'Test connection'), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_262),
+                          ], 8 /* PROPS */, _hoisted_265),
                           _createElementVNode("button", {
                             type: "button",
                             class: "btn btn-primary btn-sm",
@@ -1672,10 +1706,10 @@ return function render(_ctx, _cache) {
                             disabled: mountSaving || !canSubmitMount
                           }, [
                             mountSaving
-                              ? (_openBlock(), _createElementBlock("span", _hoisted_265))
+                              ? (_openBlock(), _createElementBlock("span", _hoisted_268))
                               : _createCommentVNode("v-if", true),
                             _createTextVNode(" " + _toDisplayString(mountMode === 'edit' ? (t('mount_save') || 'Save Mount') : (t('mount_add') || 'Add Mount')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_264)
+                          ], 8 /* PROPS */, _hoisted_267)
                         ])
                       ])
                     ])
@@ -1798,14 +1832,7 @@ return function render(_ctx, _cache) {
             }
         };
 
-        const copyText = async (text, successMessage) => {
-            try {
-                await navigator.clipboard.writeText(text);
-                Swal.fire({ icon: 'success', title: successMessage, timer: 1400, showConfirmButton: false });
-            } catch (e) {
-                Swal.fire(i18n.t('error') || 'Error', e.message || (t('copy_failed') || 'Copy failed'), 'error');
-            }
-        };
+        const copyText = (text) => AppDialogs.copyText(text);
 
         const updateLocale = async () => {
             const nextLocale = selectedLocale.value || 'en';
@@ -1844,7 +1871,10 @@ return function render(_ctx, _cache) {
         const { deviceSessions, deviceSessionsLoading, deviceSessionsMessage, loadDeviceSessions, deviceSessionName, endDeviceSession, endOtherSessions } = useProfileSessions(t, notices);
         /** Changing the password or the second step also ends other sessions and app passwords. */
         const loadCredentials = () => Promise.all([loadDeviceSessions(), details.value.webdav_enabled !== false ? loadWebDavCredentials() : null]);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices);
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices, () => {
+            modalInstance?.hide();
+            AppDialogs.showToast(t('password_updated'));
+        });
 
         const open = async (tab = null) => {
             lastActiveElement = document.activeElement;
@@ -1960,7 +1990,7 @@ return function render(_ctx, _cache) {
             startEditMount,
             cancelEditMount,
             updatePassword,
-            start2faSetup,
+            start2faSetup, renewRecoveryCodes,
             cancel2faSetup,
             finish2faSetup,
             openDisable2fa,
@@ -1983,6 +2013,6 @@ return function render(_ctx, _cache) {
     },
 };
 
-function t(key) {
-    return i18n.t(key);
+function t(key, params = {}) {
+    return i18n.t(key, params);
 }

@@ -77,17 +77,33 @@ class ShareService
         });
     }
 
-    public function incrementDownloads(string $hash): void
+    /** Counts a download. False when the link has none left. */
+    public function claimDownload(string $hash): bool
     {
-        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): void {
-            if (isset($shares[$hash])) {
-                $shares[$hash]['downloads'] = ($shares[$hash]['downloads'] ?? 0) + 1;
-            }
+        return AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): bool {
+            if (!isset($shares[$hash]) || self::isUsedUp($shares[$hash])) return false;
+            $shares[$hash]['downloads'] = ($shares[$hash]['downloads'] ?? 0) + 1;
+            return true;
         });
     }
 
+    /** Gives back a download that could not start. */
+    public function releaseDownload(string $hash): void
+    {
+        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): void {
+            if (isset($shares[$hash])) $shares[$hash]['downloads'] = max(0, ($shares[$hash]['downloads'] ?? 0) - 1);
+        });
+    }
+
+    /** @param array<string, mixed> $share */
+    public static function isUsedUp(array $share): bool
+    {
+        return !empty($share['max_downloads']) && ($share['mode'] ?? 'read') === 'read'
+            && (int)($share['downloads'] ?? 0) >= (int)$share['max_downloads'];
+    }
+
     /**
-     * Retrieves a share by hash, validating expiration.
+     * Retrieves a share by hash that visitors can still use.
      */
     public function getShare(string $hash): ?array
     {
@@ -97,7 +113,7 @@ class ShareService
         }
 
         // Check Expiration
-        if (self::isExpired($share)) {
+        if (self::isExpired($share) || self::isUsedUp($share)) {
             return null;
         }
 
@@ -318,7 +334,7 @@ class ShareService
     {
         $fields = [
             'hash', 'path', 'type', 'created_at', 'expires_at', 'mode',
-            'downloads', 'source', 'is_transfer', 'subject', 'file_count', 'total_size',
+            'downloads', 'max_downloads', 'source', 'is_transfer', 'subject', 'file_count', 'total_size',
         ];
         $view = [];
         foreach ($fields as $field) {
@@ -346,6 +362,8 @@ class ShareService
             'mode' => (string)($share['mode'] ?? 'read'),
             'expires_at' => $share['expires_at'] ?? null,
             'source' => (string)($share['source'] ?? ''),
+            // Previews would hand out the content without counting.
+            'preview' => empty($share['max_downloads']),
             'display_name' => basename((string)($share['path'] ?? '')),
         ] + (($share['source'] ?? '') === 'transfer' ? [
             // The recipients already know both from the email.

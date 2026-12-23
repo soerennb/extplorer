@@ -1,4 +1,5 @@
 const UserProfile = {
+    emits: ['logout'],
     template: `
     <div
         class="modal fade"
@@ -24,10 +25,11 @@ const UserProfile = {
                         <div>
                             <strong>{{ t('password_change_required') || 'Password change required' }}</strong>
                             <div class="small">{{ t('password_change_required_desc') || 'A password change is required before continuing.' }}</div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm mt-2" @click="$emit('logout')" data-testid="forced-logout">{{ t('password_change_logout', { name: details.username || '' }) }}</button>
                         </div>
                     </div>
 
-                    <ul class="nav nav-tabs profile-tabs mb-3" role="tablist">
+                    <ul v-if="!forcePasswordChange" class="nav nav-tabs profile-tabs mb-3" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button
                                 class="nav-link"
@@ -254,6 +256,7 @@ const UserProfile = {
                         </div>
                         </form>
 
+                        <template v-if="!forcePasswordChange">
                         <h3 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('two_factor_auth') || 'Two-Factor Authentication' }}</h3>
 
                         <div v-if="twoFaStepperVisible" class="profile-stepper mb-3" role="list">
@@ -281,6 +284,8 @@ const UserProfile = {
                                 <div>
                                     <strong>{{ t('2fa_active') || '2FA is currently enabled.' }}</strong><br>
                                     <span class="small text-muted">{{ t('2fa_enabled_note') || 'Your account is secured with Time-based One-Time Password.' }}</span>
+                                    <span class="small d-block" :class="details.recovery_codes_left < 3 ? 'fw-semibold' : 'text-muted'" data-testid="recovery-codes-left">{{ t('recovery_codes_left', { count: details.recovery_codes_left || 0 }) }}</span>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm mt-1" @click="renewRecoveryCodes" :disabled="twoFaLoading" data-testid="recovery-codes-renew">{{ t('recovery_codes_renew') }}</button>
                                 </div>
                                 <button class="btn btn-outline-danger btn-sm ms-auto" @click="openDisable2fa" :disabled="disable2faState.loading">
                                     <span v-if="disable2faState.loading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
@@ -333,6 +338,7 @@ const UserProfile = {
 
                         <div v-else>
                             <p class="small text-muted">{{ t('2fa_desc') || 'Protect your account by requiring a code from your mobile device when logging in.' }}</p>
+                            <p v-if="!setup.step" class="small text-muted">{{ t('twofa_enable_ends_sessions') }}</p>
                             <button v-if="!setup.step" id="enable-2fa" type="button" class="btn btn-primary btn-sm" @click="start2faSetup" :disabled="twoFaLoading">
                                 <span v-if="twoFaLoading" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
                                 {{ t('enable_2fa') || 'Enable 2FA' }}
@@ -392,6 +398,7 @@ const UserProfile = {
                         </div>
 
                         </template>
+                        </template>
                         <section v-if="!forcePasswordChange" aria-labelledby="profile-sessions-title" data-testid="profile-sessions">
                         <h3 class="h6 border-bottom pb-2 mb-3 mt-4" id="profile-sessions-title" tabindex="-1">{{ t('session_list_title') }}</h3>
                         <p class="small text-muted">{{ t('session_list_desc') }}</p>
@@ -409,7 +416,7 @@ const UserProfile = {
                         </ul>
                         <button v-if="deviceSessions.length > 1" type="button" class="btn btn-outline-danger btn-sm" @click="endOtherSessions" :disabled="deviceSessionsLoading" data-testid="profile-end-sessions">{{ t('session_end_others') }}</button>
                         </section>
-                        <template v-if="details.webdav_enabled !== false">
+                        <template v-if="details.webdav_enabled !== false && !forcePasswordChange">
                         <h3 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('webdav_credentials') || 'WebDAV App Passwords' }}</h3>
                         <p v-if="details.auth_source === 'external'" class="small text-muted">{{ t('external_webdav_lifetime') }}</p>
                         <p class="small text-muted">{{ t('webdav_credentials_desc') || 'Use a separate, revocable password for WebDAV clients. The secret is shown only once.' }}</p>
@@ -766,14 +773,7 @@ const UserProfile = {
             }
         };
 
-        const copyText = async (text, successMessage) => {
-            try {
-                await navigator.clipboard.writeText(text);
-                Swal.fire({ icon: 'success', title: successMessage, timer: 1400, showConfirmButton: false });
-            } catch (e) {
-                Swal.fire(i18n.t('error') || 'Error', e.message || (t('copy_failed') || 'Copy failed'), 'error');
-            }
-        };
+        const copyText = (text) => AppDialogs.copyText(text);
 
         const updateLocale = async () => {
             const nextLocale = selectedLocale.value || 'en';
@@ -812,7 +812,10 @@ const UserProfile = {
         const { deviceSessions, deviceSessionsLoading, deviceSessionsMessage, loadDeviceSessions, deviceSessionName, endDeviceSession, endOtherSessions } = useProfileSessions(t, notices);
         /** Changing the password or the second step also ends other sessions and app passwords. */
         const loadCredentials = () => Promise.all([loadDeviceSessions(), details.value.webdav_enabled !== false ? loadWebDavCredentials() : null]);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices);
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices, () => {
+            modalInstance?.hide();
+            AppDialogs.showToast(t('password_updated'));
+        });
 
         const open = async (tab = null) => {
             lastActiveElement = document.activeElement;
@@ -928,7 +931,7 @@ const UserProfile = {
             startEditMount,
             cancelEditMount,
             updatePassword,
-            start2faSetup,
+            start2faSetup, renewRecoveryCodes,
             cancel2faSetup,
             finish2faSetup,
             openDisable2fa,
@@ -951,6 +954,6 @@ const UserProfile = {
     },
 };
 
-function t(key) {
-    return i18n.t(key);
+function t(key, params = {}) {
+    return i18n.t(key, params);
 }

@@ -1,4 +1,4 @@
-function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices) {
+function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices, finishForcedChange) {
     const { ref, reactive, computed, nextTick } = Vue;
     const focus = (id) => nextTick(() => document.getElementById(id)?.focus());
     const passwordForm = reactive({ current: '', new: '', confirm: '' });
@@ -94,9 +94,11 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
             passwordForm.current = '';
             passwordForm.new = '';
             passwordForm.confirm = '';
+            const forced = forcePasswordChange.value;
             forcePasswordChange.value = false;
             window.forcePasswordChange = false;
             await reloadAccount();
+            if (forced) finishForcedChange();
         } catch (e) {
             setPasswordMessage('error', e.message || (t('password_update_failed') || 'Failed to update password'));
         } finally {
@@ -108,14 +110,14 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
         notices.clear();
         twoFaLoading.value = true;
         try {
-            const res = await Api.get('profile/2fa/setup');
+            const res = await Api.post('profile/2fa/setup', {});
             setup.qr = res.qr;
             setup.secret = res.secret;
             setup.step = 1;
             setup.code = '';
             focus('enable-2fa-code');
         } catch (e) {
-            setTwoFaMessage('error', e.message || (t('twofa_setup_failed') || 'Failed to start 2FA setup'));
+            if (!e.cancelled) setTwoFaMessage('error', e.message || (t('twofa_setup_failed') || 'Failed to start 2FA setup'));
         } finally {
             twoFaLoading.value = false;
         }
@@ -140,6 +142,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
                 code: setup.code,
             });
             details.value['2fa_enabled'] = true;
+            details.value.recovery_codes_left = (res.recovery_codes || []).length;
             setup.step = 2;
             setup.recoveryCodes = res.recovery_codes || [];
             focus('recoveryCodesTitle');
@@ -147,6 +150,28 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
             await loadCredentials();
         } catch (e) {
             if (!e.cancelled) setTwoFaMessage('error', e.message || (t('twofa_verify_failed') || 'Invalid verification code'));
+        } finally {
+            twoFaLoading.value = false;
+        }
+    };
+
+    /** New codes replace the unused ones. */
+    const renewRecoveryCodes = async () => {
+        const { isConfirmed } = await Swal.fire({
+            icon: 'warning', title: t('recovery_codes_renew_title'), text: t('recovery_codes_renew_text'),
+            showCancelButton: true, confirmButtonText: t('recovery_codes_renew'), cancelButtonText: t('cancel')
+        });
+        if (!isConfirmed) return;
+        notices.clear();
+        twoFaLoading.value = true;
+        try {
+            const res = await Api.post('profile/2fa/recovery-codes', {});
+            setup.recoveryCodes = res.recovery_codes;
+            details.value.recovery_codes_left = res.recovery_codes.length;
+            focus('recoveryCodesTitle');
+            await loadCredentials();
+        } catch (e) {
+            if (!e.cancelled) setTwoFaMessage('error', e.message);
         } finally {
             twoFaLoading.value = false;
         }
@@ -209,5 +234,5 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
         setup.step = 0;
         focus('profile-panel-security');
     };
-    return { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes };
+    return { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes };
 }

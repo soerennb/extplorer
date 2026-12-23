@@ -96,5 +96,6 @@
     "error_recipient_invalid": "„{address}“ ist keine gültige E-Mail-Adresse. Es wurde nichts gesendet.",
     "error_recipient_count": "Sie können Dateien an höchstens {count} Empfänger auf einmal senden.",
     "error_archive_entry_name": "Das Archiv wurde nicht entpackt, weil es „{name}“ enthält. Solche Namen, zum Beispiel von Programmen und Serverskripten, sind hier nicht erlaubt.",
-    "error_extension_invalid": "„{name}“ ist keine Dateiendung. Schreiben Sie zum Beispiel: jpg, png, pdf"
+    "error_extension_invalid": "„{name}“ ist keine Dateiendung. Schreiben Sie zum Beispiel: jpg, png, pdf",
+    "error_share_download_limit": "Geben Sie eine Anzahl von 1 bis 9999 Downloads ein."
 }

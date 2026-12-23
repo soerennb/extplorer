@@ -53,6 +53,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Links can be limited to a number of downloads. The list and the dialog show how many are left.
+- A required password change shows only the password form, offers to sign out, and closes when it is done.
+- Two-factor sign-in confirms the identity before the QR code appears and says that it ends other sessions. The profile shows how many recovery codes are left and creates new ones.
+- The installer explains where the token is when a data folder is configured. Password fields of the installer and of protected links can show what was typed.
 - Admin console: the form replaces the list while editing, and errors appear at the field they concern. The permissions of a user follow the chosen role and groups before saving.
 - Lists of file extensions accept separators such as `;`, spaces and `*.pdf`; anything unclear is reported instead of being saved without effect.
 - Accounts beyond the own rights are marked in the user list. Role and group names that differ only in case are refused, and a role without permissions needs a confirmation.

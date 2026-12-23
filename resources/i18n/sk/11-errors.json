@@ -96,5 +96,6 @@
     "error_recipient_invalid": "„{address}“ nie je platná e-mailová adresa. Nič sa neodoslalo.",
     "error_recipient_count": "Súbory môžete naraz odoslať najviac {count} príjemcom.",
     "error_archive_entry_name": "Archív sa nerozbalil, pretože obsahuje „{name}“. Takéto názvy, napríklad programov a serverových skriptov, tu nie sú povolené.",
-    "error_extension_invalid": "„{name}“ nie je prípona súboru. Napíšte napríklad: jpg, png, pdf"
+    "error_extension_invalid": "„{name}“ nie je prípona súboru. Napíšte napríklad: jpg, png, pdf",
+    "error_share_download_limit": "Zadajte počet stiahnutí od 1 do 9999."
 }

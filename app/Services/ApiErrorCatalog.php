@@ -35,6 +35,7 @@ final class ApiErrorCatalog
         'email_failed_address' => 'email_failed_address',
         'email_invalid' => 'transfer_invalid_email',
         'content_changed' => 'error_content_changed',
+        'share_download_limit' => 'error_share_download_limit',
         'role_exists' => 'error_role_exists',
         'group_exists' => 'error_group_exists',
         'reset_2fa_own_account' => 'error_reset_2fa_own_account',

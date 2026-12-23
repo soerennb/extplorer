@@ -168,6 +168,7 @@ class ProfileController extends BaseController
             'email' => $user['email'],
             'home_dir' => $user['home_dir'],
             '2fa_enabled' => $user['2fa_enabled'] ?? false,
+            'recovery_codes_left' => empty($user['2fa_enabled']) ? 0 : count($userModel->getRecoveryCodes($username)),
             'allowed_extensions' => $user['allowed_extensions'] ?? '',
             'blocked_extensions' => $user['blocked_extensions'] ?? '',
             'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd']
@@ -179,6 +180,8 @@ class ProfileController extends BaseController
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
         $username = SessionAccount::localUsername();
         if (!$username) return $this->failForbidden('Not logged in');
+        // Asked first, so that the code of the new device does not run out meanwhile.
+        if (($stepUp = $this->requireStepUp('two-factor.enable')) !== true) return $stepUp;
 
         $service = new \App\Services\TwoFactorService();
         $secret = $service->generateSecret();
@@ -243,6 +246,26 @@ class ProfileController extends BaseController
         }
 
         return $this->fail('Invalid verification code');
+    }
+
+    /** Replaces the unused recovery codes. */
+    public function renewRecoveryCodes()
+    {
+        if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
+        $username = SessionAccount::localUsername();
+        if (!$username) return $this->failForbidden('Not logged in');
+        if (($stepUp = $this->requireStepUp('two-factor.recovery-codes')) !== true) return $stepUp;
+
+        $userModel = new UserModel();
+        if (empty($userModel->getUser($username)['2fa_enabled'])) return $this->fail('Two-factor authentication is not enabled');
+        $codes = (new \App\Services\TwoFactorService())->generateRecoveryCodes();
+        if (!$userModel->updateUser($username, ['recovery_codes' => $codes])) return $this->fail('Failed to save the recovery codes');
+        session()->set('auth_version', (int)$userModel->getUser($username)['auth_version']);
+        StepUpAuthenticationService::clearGrant();
+        (new AuthenticationService($userModel))->revokeUserTokens($username);
+        LogService::log('Renew recovery codes');
+
+        return $this->respond(['status' => 'success', 'recovery_codes' => $codes]);
     }
 
     public function disable2fa()

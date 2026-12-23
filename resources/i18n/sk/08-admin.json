@@ -334,5 +334,6 @@
     "log_outcome_denied": "Zamietnuté",
     "log_outcome_throttled": "Príliš veľa pokusov",
     "log_outcome_unavailable": "Nedostupné",
-    "log_outcome_returned": "Návrat"
+    "log_outcome_returned": "Návrat",
+    "log_action_renew_recovery_codes": "Obnovovacie kódy vymenené"
 }

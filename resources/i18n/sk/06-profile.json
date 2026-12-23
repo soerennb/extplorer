@@ -16,5 +16,11 @@
     "profile_email_saved": "E-mailová adresa bola uložená.",
     "profile_email_removed": "E-mailová adresa bola odstránená.",
     "language_desc_browser": "Vyberte jazyk rozhrania pre tento prehliadač.",
-    "language_not_stored": "Jazyk platí iba v tomto prehliadači, pretože sa ho nepodarilo uložiť k účtu: {reason}"
+    "language_not_stored": "Jazyk platí iba v tomto prehliadači, pretože sa ho nepodarilo uložiť k účtu: {reason}",
+    "password_change_logout": "Nie ste {name}? Odhlásiť sa",
+    "recovery_codes_left": "Nepoužité obnovovacie kódy: {count}",
+    "recovery_codes_renew": "Vytvoriť nové kódy",
+    "recovery_codes_renew_title": "Vytvoriť nové obnovovacie kódy?",
+    "recovery_codes_renew_text": "Doterajšie kódy prestanú platiť. Vaše ostatné relácie sa ukončia.",
+    "twofa_enable_ends_sessions": "Zapnutím sa ukončia vaše ostatné relácie a zrušia sa heslá aplikácií WebDAV."
 }

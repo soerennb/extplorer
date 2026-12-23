@@ -36,7 +36,7 @@ class ShareController extends BaseController
         $share = $service->getShare($hash);
         if (!$share) {
             $rawShare = $service->getShareRaw($hash);
-            $reason = $rawShare ? 'expired' : 'removed';
+            $reason = !$rawShare ? 'removed' : (ShareService::isExpired($rawShare) ? 'expired' : 'used_up');
             return $this->renderShareUnavailable($reason, $locale, $translations);
         }
 
@@ -194,6 +194,7 @@ class ShareController extends BaseController
 
         [$rootPath, $basePath] = $this->resolveSharePaths($share);
         $inline = $this->request->getGet('inline');
+        if ($inline && !empty($share['max_downloads'])) return $this->failForbidden();
 
         $subPath = $this->request->getGet('path');
         // Resolve from the owner's root, so that every folder up to the share is checked again.
@@ -227,7 +228,7 @@ class ShareController extends BaseController
         // If it is inline (preview), maybe we skip counting? 
         // WeTransfer counts downloads. Let's count unless inline image/video.
         if (!$inline) {
-             $service->incrementDownloads($hash);
+             if (!$service->claimDownload($hash)) return $this->failNotFound();
              
              // Send notification if requested, at most once per share and hour.
              if (!empty($share['notify_download']) && (new \App\Services\MailRatePolicy())->allowDownloadNotification($hash)) {
@@ -251,6 +252,7 @@ class ShareController extends BaseController
                 (new \App\Services\VfsArchiveService())->createVisibleContentsZip($fs, $relPath, $tempZip, basename($fullPath));
             } catch (\Throwable $exception) {
                 @unlink($tempZip);
+                if (!$inline) $service->releaseDownload($hash);
                 return $this->failWith($exception, 422);
             }
 
@@ -270,6 +272,7 @@ class ShareController extends BaseController
         try {
             $stream = $fs->openReadStream($relPath);
         } catch (\Exception) {
+            if (!$inline) $service->releaseDownload($hash);
             return $this->failNotFound();
         }
         $mime = mime_content_type($stream) ?: 'application/octet-stream';

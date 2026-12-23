@@ -35,6 +35,7 @@ final class StepUpAuthenticationService
         'webdav-credential.create',
         'webdav-credential.delete',
         'two-factor.enable',
+        'two-factor.recovery-codes',
     ];
 
     public function __construct(private ?UserModel $userModel = null, private ?TwoFactorService $twoFactorService = null)

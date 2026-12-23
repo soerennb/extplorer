@@ -96,5 +96,6 @@
     "error_recipient_invalid": "« {address} » n’est pas une adresse e-mail valide. Rien n’a été envoyé.",
     "error_recipient_count": "Vous pouvez envoyer des fichiers à {count} destinataires au maximum à la fois.",
     "error_archive_entry_name": "L’archive n’a pas été extraite, car elle contient « {name} ». De tels noms, par exemple de programmes ou de scripts serveur, ne sont pas autorisés ici.",
-    "error_extension_invalid": "« {name} » n’est pas une extension de fichier. Écrivez par exemple : jpg, png, pdf"
+    "error_extension_invalid": "« {name} » n’est pas une extension de fichier. Écrivez par exemple : jpg, png, pdf",
+    "error_share_download_limit": "Indiquez un nombre de téléchargements entre 1 et 9999."
 }

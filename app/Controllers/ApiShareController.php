@@ -72,7 +72,8 @@ final class ApiShareController extends ApiBaseController
 
             $expiresAt = $policy->expiresAt($expires);
             $service = new \App\Services\ShareService();
-            $share = $service->createShare($normalizedPath, session('username'), $password, $expiresAt, $mode);
+            $maxDownloads = $this->downloadLimit($json->max_downloads ?? null, $mode);
+            $share = $service->createShare($normalizedPath, session('username'), $password, $expiresAt, $mode, $maxDownloads === null ? [] : ['max_downloads' => $maxDownloads]);
             LogService::log('Create Share', $path);
             return $this->respond(['status' => 'success', 'share' => $service->ownerView($share)]);
         } catch (\Throwable $e) {
@@ -130,6 +131,8 @@ final class ApiShareController extends ApiBaseController
                 'expires_at' => $normalizedExpiresAt,
             ];
 
+            if ($mode === 'upload' || property_exists($json, 'max_downloads')) $data['max_downloads'] = $this->downloadLimit($json->max_downloads ?? null, $mode);
+
             $removePassword = !empty($json->remove_password);
             $newPassword = $json->password ?? null;
             if ($removePassword) {
@@ -153,6 +156,14 @@ final class ApiShareController extends ApiBaseController
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
+    }
+
+    /** Null means no limit. Links that only receive files have none. */
+    private function downloadLimit(mixed $value, string $mode): ?int
+    {
+        if ($mode === 'upload' || $value === null || $value === '' || $value === 0) return null;
+        if (!is_int($value) || $value < 1 || $value > 9999) throw new \App\Services\PublicException('The number of downloads must be between 1 and 9999.', 'share_download_limit', null, 422);
+        return $value;
     }
 
     /** Links can be stopped without the permission to create them. */

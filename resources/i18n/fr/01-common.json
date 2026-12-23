@@ -274,5 +274,6 @@
     "install_error_claimed": "eXtplorer 3 est déjà installé.",
     "install_error_failed": "L'installation n'a pas pu être terminée. Les journaux du serveur en indiquent la raison.",
     "help_quick_touch_title": "Sélectionner avec le doigt",
-    "help_quick_touch_desc": "Touchez un élément pour l’ouvrir. Maintenez le doigt dessus pour voir toutes ses actions. « Sélection multiple » dans ce menu permet d’en toucher d’autres."
+    "help_quick_touch_desc": "Touchez un élément pour l’ouvrir. Maintenez le doigt dessus pour voir toutes ses actions. « Sélection multiple » dans ce menu permet d’en toucher d’autres.",
+    "install_token_hint_path": "EXTPLORER_WRITE_PATH est le dossier de données défini pour ce serveur. Commande pour afficher le contenu :"
 }

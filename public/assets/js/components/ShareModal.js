@@ -23,6 +23,7 @@ const ShareModal = {
                             <strong>{{ t('share_link_expired', 'This link has expired') }}</strong>
                             <div>{{ t('share_link_expired_desc', 'Nobody can open it. Choose a new expiry below to use the same link again.') }}</div>
                         </div>
+                        <div v-else-if="usedUp" class="alert alert-warning border small mb-3" role="status">{{ t('share_used_up') }}</div>
                         <div v-else class="alert alert-success border small mb-3" role="status">
                             <strong>{{ t('share_link_active', 'Public link active') }}</strong>
                             <div>{{ t('share_link_active_desc', 'Anyone with access to this link can use it according to the settings below.') }}</div>
@@ -31,7 +32,7 @@ const ShareModal = {
                         <label class="form-label small fw-bold" for="shareUrlInput">{{ t('share_public_link', 'Public link') }}</label>
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" :value="shareUrl" readonly id="shareUrlInput" :aria-label="t('share_public_link', 'Public link')">
-                            <button type="button" class="btn btn-outline-primary" @click="copyLink" :title="t('copy') || 'Copy link'" :aria-label="t('copy') || 'Copy link'"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-primary" @click="copyLink"><i class="ri-file-copy-line me-1" aria-hidden="true"></i>{{ t('copy') || 'Copy' }}</button>
                             <button type="button" class="btn btn-outline-secondary" @click="openLink" :title="t('share_open_link', 'Open link')" :aria-label="t('share_open_link', 'Open link')"><i class="ri-external-link-line" aria-hidden="true"></i></button>
                         </div>
 
@@ -47,7 +48,7 @@ const ShareModal = {
                                 <strong>{{ t('password') || 'Password' }}:</strong>&nbsp;
                                 <span>{{ currentShare.password_protected ? t('password_protected') : t('share_no_password', 'No password') }}</span>
                             </div>
-                            <div><strong>{{ t('downloads') || 'Downloads' }}:</strong> {{ currentShare.downloads }}</div>
+                            <div><strong>{{ t('downloads') || 'Downloads' }}:</strong> {{ currentShare.max_downloads ? t('share_downloads_of', '', { count: currentShare.downloads, max: currentShare.max_downloads }) : currentShare.downloads }}</div>
                         </div>
 
                         <div v-if="knownPassword" class="alert alert-warning small" role="status">
@@ -63,12 +64,12 @@ const ShareModal = {
                             <h3 class="h6 mb-2">{{ t('share_edit_settings', 'Change link settings') }}</h3>
                             <input type="hidden" name="share_edit_username" autocomplete="username" :value="targetPath || ''">
 
-                            <div class="mb-3">
+                            <div v-if="editModeOptions.length > 1" class="mb-3">
                                 <label class="form-label" for="shareEditModeSelect">{{ t('share_mode_label') || 'Share Mode' }}</label>
                                 <select id="shareEditModeSelect" class="form-select" v-model="editForm.mode" :disabled="modeOptions.length <= 1">
                                     <option v-for="opt in editModeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                                 </select>
-                                <div class="form-text">{{ editModeOptions.length > 1 ? t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') : t('share_mode_read_only_help', 'Recipients can list and download files.') }}</div>
+                                <div class="form-text">{{ t('share_mode_read_help') }}</div>
                             </div>
 
                             <div class="mb-3">
@@ -79,6 +80,12 @@ const ShareModal = {
                                     </option>
                                 </select>
                                 <div class="form-text">{{ t('share_edit_expiry_hint', 'The link stays the same when you change its expiry.') }}</div>
+                            </div>
+
+                            <div v-if="editForm.mode === 'read'" class="mb-3">
+                                <label class="form-label" for="shareEditMaxDownloads">{{ t('share_max_downloads') }}</label>
+                                <input id="shareEditMaxDownloads" type="number" class="form-control" min="1" max="9999" step="1" inputmode="numeric" v-model="editForm.maxDownloads" :placeholder="t('share_max_downloads_none')" aria-describedby="shareEditMaxDownloadsHint">
+                                <div class="form-text" id="shareEditMaxDownloadsHint">{{ t('share_max_downloads_hint') }}</div>
                             </div>
 
                             <div class="mb-3">
@@ -143,14 +150,14 @@ const ShareModal = {
                             </div>
                         </div>
 
-                        <div class="mb-3">
+                        <div v-if="modeOptions.length > 1" class="mb-3">
                             <label class="form-label" for="shareModeSelect">{{ t('share_mode_label') || 'Share Mode' }}</label>
                             <select id="shareModeSelect" class="form-select" v-model="form.mode">
                                 <option v-for="opt in modeOptions" :key="opt.value" :value="opt.value">
                                     {{ opt.label }}
                                 </option>
                             </select>
-                            <div class="form-text">{{ modeOptions.length > 1 ? t('share_mode_read_help', 'Read-only links let recipients list and download files. Upload-only links let recipients send files without seeing existing content.') : t('share_mode_read_only_help', 'Recipients can list and download files.') }}</div>
+                            <div class="form-text">{{ t('share_mode_read_help') }}</div>
                         </div>
 
                         <div v-if="form.mode === 'upload'" class="alert alert-warning small">
@@ -222,6 +229,12 @@ const ShareModal = {
                             <div v-else class="form-text">{{ t('share_no_expiry_hint', 'This link will not expire unless it is revoked.') }}</div>
                         </div>
 
+                        <div v-if="form.mode === 'read'" class="mb-3">
+                            <label class="form-label" for="shareMaxDownloads">{{ t('share_max_downloads') }}</label>
+                            <input id="shareMaxDownloads" type="number" class="form-control" min="1" max="9999" step="1" inputmode="numeric" v-model="form.maxDownloads" :placeholder="t('share_max_downloads_none')" aria-describedby="shareMaxDownloadsHint">
+                            <div class="form-text" id="shareMaxDownloadsHint">{{ t('share_max_downloads_hint') }}</div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary w-100" :disabled="loading">{{ t('create_link') || 'Create Link' }}</button>
                         </form>
                     </div>
@@ -252,8 +265,8 @@ const ShareModal = {
         const currentShare = ref(null);
         const targetPath = ref('');
         const isDirectory = ref(false);
-        const form = reactive({ password: '', passwordConfirm: '', expiryDays: 0, mode: 'read' });
-        const editForm = reactive({ mode: 'read', expiryDays: 0, initialExpiryDays: 0, newPassword: '', newPasswordConfirm: '', removePassword: false, passwordVisible: false, error: {} });
+        const form = reactive({ password: '', passwordConfirm: '', expiryDays: 0, mode: 'read', maxDownloads: '' });
+        const editForm = reactive({ maxDownloads: '', mode: 'read', expiryDays: 0, initialExpiryDays: 0, newPassword: '', newPasswordConfirm: '', removePassword: false, passwordVisible: false, error: {} });
         const createPasswordVisible = ref(false);
         const createError = reactive({ password: '', confirm: '' });
         const knownPassword = ref('');
@@ -282,6 +295,7 @@ const ShareModal = {
             return Api.route('s/' + currentShare.value.hash);
         });
         const shareExpired = computed(() => Boolean(currentShare.value?.expires_at) && Number(currentShare.value.expires_at) * 1000 <= Date.now());
+        const usedUp = computed(() => Number(currentShare.value?.max_downloads) > 0 && currentShare.value.downloads >= currentShare.value.max_downloads);
         /** The form is replaced while it is sent, so the element that had the focus is gone. */
         const focus = (selector) => nextTick(() => document.querySelector('#shareModal ' + selector)?.focus());
         const uploadPolicy = computed(() => policy.upload_policy || {});
@@ -346,10 +360,7 @@ const ShareModal = {
             if (diff <= 0) return t('expired', 'Expired');
             const days = Math.ceil(diff / 86400);
             if (days === 1) return t('share_expiry_in_day', 'in 1 day');
-            if (days < 7) return t('share_expiry_in_days', 'in {days} days', { days });
-            const weeks = Math.ceil(days / 7);
-            if (weeks === 1) return t('share_expiry_in_week', 'in 1 week');
-            return t('share_expiry_in_weeks', 'in {weeks} weeks', { weeks });
+            return t('share_expiry_in_days', 'in {days} days', { days });
         };
         const modeLabel = (mode) => {
             if (mode === 'upload') return t('share_mode_upload', 'Upload-only (receive files)');
@@ -368,6 +379,7 @@ const ShareModal = {
                 days = Math.min(maxDays, Math.max(1, remaining));
             }
             editForm.mode = share?.mode || 'read';
+            editForm.maxDownloads = share?.max_downloads || '';
             editForm.expiryDays = days;
             // The past date of an expired link cannot be sent again.
             editForm.initialExpiryDays = expired ? -1 : days;
@@ -387,6 +399,7 @@ const ShareModal = {
             form.passwordConfirm = '';
             form.expiryDays = 0;
             form.mode = 'read';
+            form.maxDownloads = '';
             createPasswordVisible.value = false;
             createError.password = '';
             createError.confirm = '';
@@ -473,7 +486,8 @@ const ShareModal = {
                     path: targetPath.value,
                     password: form.password,
                     expires,
-                    mode: form.mode
+                    mode: form.mode,
+                    max_downloads: Number(form.maxDownloads) || null
                 });
                 knownPassword.value = form.password || '';
                 currentShare.value = res.share;
@@ -519,7 +533,8 @@ const ShareModal = {
             try {
                 const payload = {
                     hash: currentShare.value.hash,
-                    mode: editForm.mode
+                    mode: editForm.mode,
+                    max_downloads: Number(editForm.maxDownloads) || null
                 };
                 if (Number(editForm.expiryDays) !== Number(editForm.initialExpiryDays)) {
                     const days = Number(editForm.expiryDays || 0);
@@ -564,7 +579,8 @@ const ShareModal = {
                     path: share.path || targetPath.value,
                     password: password || '',
                     expires: share.expires_at || null,
-                    mode: share.mode || 'read'
+                    mode: share.mode || 'read',
+                    max_downloads: share.max_downloads || null
                 });
                 currentShare.value = res.share;
                 knownPassword.value = password || '';
@@ -697,7 +713,7 @@ const ShareModal = {
         return {
             formatSize, displayName, displayPath,
             open, loading, shareExpired, currentShare, currentFile, targetPath, form, editForm, createPasswordVisible, createError, knownPassword,
-            createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
+            usedUp, createShare, updateShare, deleteShare, onRemovePasswordChange, shareUrl, copyLink, copyPassword, openLink, formatDate, expiryHuman, expiryPreview,
             expiryOptions, editExpiryOptions, policy, policyLoaded, uploadPolicy, modeOptions, editModeOptions, isDirectory,
             modeLabel, sendCopy, t
         };

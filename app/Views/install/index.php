@@ -56,6 +56,10 @@ $class = static fn(string $field): string => 'form-control' . ($errorField === $
                     <div class="form-text" id="install-token-hint">
                         <?= esc($texts->get('install_token_hint')) ?>
                         <code class="d-block text-break user-select-all"><?= esc($claimTokenPath) ?></code>
+                        <?php if (str_starts_with($claimTokenPath, 'EXTPLORER_WRITE_PATH')): ?>
+                        <?= esc($texts->get('install_token_hint_path')) ?>
+                        <code class="d-block text-break user-select-all">cat "$EXTPLORER_WRITE_PATH/<?= esc(basename($claimTokenPath)) ?>"</code>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <?php endif; ?>
@@ -66,7 +70,10 @@ $class = static fn(string $field): string => 'form-control' . ($errorField === $
                 </div>
                 <div class="mb-4">
                     <label class="form-label" for="install-password"><?= esc($texts->get('password')) ?></label>
-                    <input type="password" id="install-password" name="password" class="<?= $class('password') ?>" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="install-password-hint"<?= $invalid('password') . $focused('password') ?>>
+                    <div class="input-group">
+                        <input type="password" id="install-password" name="password" class="<?= $class('password') ?>" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="install-password-hint"<?= $invalid('password') . $focused('password') ?>>
+                        <?= view('password_toggle', ['for' => 'install-password', 'show' => $texts->get('show_password'), 'hide' => $texts->get('hide_password')]) ?>
+                    </div>
                     <div class="form-text" id="install-password-hint"><?= esc($texts->get('install_password_hint')) ?></div>
                 </div>
                 <button type="submit" class="btn btn-primary w-100"><?= esc($texts->get('install_submit')) ?></button>
@@ -76,5 +83,6 @@ $class = static fn(string $field): string => 'form-control' . ($errorField === $
             <a href="<?= site_url('install') ?>" class="btn btn-primary"><?= esc($texts->get('install_check_again')) ?></a>
         <?php endif; ?>
     </main>
+    <script src="<?= base_url('assets/js/password-toggle.js?v=' . config('App')->version) ?>"></script>
 </body>
 </html>
