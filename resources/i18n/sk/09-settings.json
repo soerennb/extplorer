@@ -120,5 +120,6 @@
     "admin_settings_transfers_notify_download_hint": "Odosielatelia to môžu pri každom odoslaní zmeniť. Ich účet musí mať e-mailovú adresu.",
     "admin_settings_email_host_invalid": "Zadajte iba názov servera alebo IP adresu, bez „https://“ a bez cesty.",
     "admin_settings_share_show_creator": "Zobrazovať názov účtu na stránkach zdieľania",
-    "admin_settings_share_show_creator_help": "Návštevníci vidia, ktorý účet súbory zdieľal."
+    "admin_settings_share_show_creator_help": "Návštevníci vidia, ktorý účet súbory zdieľal.",
+    "admin_settings_email_incomplete": "Najprv zadajte server a adresu odosielateľa."
 }

@@ -15,13 +15,13 @@ const _hoisted_2 = {
 const _hoisted_3 = { key: 2 }
 const _hoisted_4 = { class: "table table-sm table-bordered align-middle" }
 const _hoisted_5 = { class: "admin-meta-label" }
-const _hoisted_6 = { class: "badge bg-success" }
-const _hoisted_7 = { class: "h6" }
-const _hoisted_8 = { class: "small text-muted p-2 bg-body-tertiary border rounded admin-config-box" }
+const _hoisted_6 = { class: "h6" }
+const _hoisted_7 = { class: "small text-muted p-2 bg-body-tertiary border rounded" }
+const _hoisted_8 = { class: "admin-ext-list" }
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createElementVNode: _createElementVNode } = _Vue
+    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createElementVNode: _createElementVNode, renderList: _renderList, Fragment: _Fragment } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
       error
@@ -34,9 +34,7 @@ return function render(_ctx, _cache) {
               _createElementVNode("tbody", null, [
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", _hoisted_5, _toDisplayString(t('admin_system_version', 'eXtplorer Version')), 1 /* TEXT */),
-                  _createElementVNode("td", null, [
-                    _createElementVNode("span", _hoisted_6, _toDisplayString(system.app_version), 1 /* TEXT */)
-                  ])
+                  _createElementVNode("td", null, _toDisplayString(system.app_version), 1 /* TEXT */)
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_php', 'PHP Version')), 1 /* TEXT */),
@@ -52,15 +50,15 @@ return function render(_ctx, _cache) {
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_memory', 'Memory Limit')), 1 /* TEXT */),
-                  _createElementVNode("td", null, _toDisplayString(String(system.memory_limit) === '-1' ? t('admin_system_unlimited') : system.memory_limit), 1 /* TEXT */)
+                  _createElementVNode("td", null, _toDisplayString(String(system.memory_limit) === '-1' ? t('admin_system_unlimited') : formatSize(parseIniSize(system.memory_limit))), 1 /* TEXT */)
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_upload', 'Upload Limit')), 1 /* TEXT */),
-                  _createElementVNode("td", null, _toDisplayString(system.upload_max_filesize), 1 /* TEXT */)
+                  _createElementVNode("td", null, _toDisplayString(formatSize(parseIniSize(system.upload_max_filesize))), 1 /* TEXT */)
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_post', 'POST Limit')), 1 /* TEXT */),
-                  _createElementVNode("td", null, _toDisplayString(system.post_max_size), 1 /* TEXT */)
+                  _createElementVNode("td", null, _toDisplayString(formatSize(parseIniSize(system.post_max_size))), 1 /* TEXT */)
                 ]),
                 _createElementVNode("tr", null, [
                   _createElementVNode("th", null, _toDisplayString(t('admin_system_disk_free', 'Disk Free')), 1 /* TEXT */),
@@ -72,8 +70,14 @@ return function render(_ctx, _cache) {
                 ])
               ])
             ]),
-            _createElementVNode("h2", _hoisted_7, _toDisplayString(t('admin_system_extensions_heading', 'Loaded Extensions')), 1 /* TEXT */),
-            _createElementVNode("div", _hoisted_8, _toDisplayString(system.extensions), 1 /* TEXT */)
+            _createElementVNode("h2", _hoisted_6, _toDisplayString(t('admin_system_extensions_heading', 'Loaded Extensions')), 1 /* TEXT */),
+            _createElementVNode("div", _hoisted_7, [
+              _createElementVNode("ul", _hoisted_8, [
+                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(String(system.extensions || '').split(/,\s*/), (name) => {
+                  return (_openBlock(), _createElementBlock("li", { key: name }, _toDisplayString(name), 1 /* TEXT */))
+                }), 128 /* KEYED_FRAGMENT */))
+              ])
+            ])
           ]))
     ]))
   }

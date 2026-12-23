@@ -91,5 +91,7 @@
     "webdav_secret_close_title": "Skopírovali ste si heslo aplikácie?",
     "secret_close_text": "Po zatvorení sa už nezobrazí.",
     "secret_close_confirm": "Uložené, zatvoriť",
-    "recovery_codes_close_text": "Po zatvorení sa kódy už nezobrazia."
+    "recovery_codes_close_text": "Po zatvorení sa kódy už nezobrazia.",
+    "open_authenticator": "Otvoriť v overovacej aplikácii",
+    "step_up_description_password": "Táto zmena sa týka bezpečnosti. Zadajte aktuálne heslo. Potvrdenie platí 10 minút."
 }

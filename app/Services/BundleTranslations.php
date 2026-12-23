@@ -53,7 +53,7 @@ final class BundleTranslations
     /** Size as in formatBytes() of the browser */
     public function bytes(int $bytes): string
     {
-        $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+        $units = str_starts_with($this->locale, 'fr') ? ['o', 'Ko', 'Mo', 'Go', 'To', 'Po'] : ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
         $step = $bytes > 0 ? min(count($units) - 1, (int)floor(log($bytes, 1024))) : 0;
         $number = new \NumberFormatter($this->locale, \NumberFormatter::DECIMAL);
         $number->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $step < 2 ? 0 : 1);

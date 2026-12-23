@@ -53,6 +53,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
+            flex-wrap: wrap;
         }
         .shared-password-logo { width: 140px; height: auto; }
         .shared-password-icon { font-size: 2.1rem; color: var(--bs-primary); line-height: 1; }

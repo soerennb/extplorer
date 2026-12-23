@@ -120,5 +120,6 @@
     "admin_settings_transfers_notify_download_hint": "Les expéditeurs peuvent changer ce choix à chaque envoi. Leur compte doit avoir une adresse e-mail.",
     "admin_settings_email_host_invalid": "Saisissez uniquement le nom du serveur ou l’adresse IP, sans « https:// » ni chemin.",
     "admin_settings_share_show_creator": "Afficher le nom du compte sur les pages de partage",
-    "admin_settings_share_show_creator_help": "Les visiteurs voient quel compte a partagé les fichiers."
+    "admin_settings_share_show_creator_help": "Les visiteurs voient quel compte a partagé les fichiers.",
+    "admin_settings_email_incomplete": "Indiquez d’abord le serveur et l’adresse d’expédition."
 }

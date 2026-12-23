@@ -26,7 +26,10 @@ const _hoisted_8 = {
   key: 2,
   class: "table-responsive admin-table-scroll"
 }
-const _hoisted_9 = { class: "table table-striped table-hover small align-middle admin-stack-table" }
+const _hoisted_9 = {
+  class: "table table-striped table-hover small align-middle admin-stack-table",
+  "aria-labelledby": "adminSectionTitle"
+}
 const _hoisted_10 = { class: "sticky-top bg-body" }
 const _hoisted_11 = { class: "text-end" }
 const _hoisted_12 = ["data-label"]
@@ -134,17 +137,17 @@ return function render(_ctx, _cache) {
                       _createElementVNode("td", {
                         class: "fw-semibold",
                         "data-label": t('admin_groups_col_name', 'Group Name')
-                      }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_12),
+                      }, _toDisplayString(groupName(name)), 9 /* TEXT, PROPS */, _hoisted_12),
                       _createElementVNode("td", { "data-label": t('admin_groups_col_usage', 'Usage') }, [
                         _createElementVNode("div", _hoisted_14, [
                           _createElementVNode("span", {
                             class: "badge text-bg-secondary",
                             title: t('admin_groups_assigned_users_title', 'Assigned users: ') + groupUsage(name).assigned_users_count
-                          }, _toDisplayString(t('admin_groups_users_badge', 'Users')) + " " + _toDisplayString(groupUsage(name).assigned_users_count), 9 /* TEXT, PROPS */, _hoisted_15),
+                          }, _toDisplayString(t('admin_groups_users_count', '', { count: groupUsage(name).assigned_users_count || 0 })), 9 /* TEXT, PROPS */, _hoisted_15),
                           _createElementVNode("span", {
                             class: "badge text-bg-primary",
                             title: t('admin_groups_roles_granted_title', 'Roles granted: ') + groupUsage(name).roles_count
-                          }, _toDisplayString(t('admin_groups_roles_badge', 'Roles')) + " " + _toDisplayString(groupUsage(name).roles_count), 9 /* TEXT, PROPS */, _hoisted_16)
+                          }, _toDisplayString(t('admin_groups_roles_count', '', { count: groupUsage(name).roles_count || 0 })), 9 /* TEXT, PROPS */, _hoisted_16)
                         ]),
                         (groupUsage(name).assigned_users_count)
                           ? (_openBlock(), _createElementBlock("div", _hoisted_17, _toDisplayString(t('admin_groups_unassign_hint', 'Unassign users before deleting.')), 1 /* TEXT */))
@@ -155,7 +158,7 @@ return function render(_ctx, _cache) {
                           return (_openBlock(), _createElementBlock("span", {
                             key: r,
                             class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1"
-                          }, _toDisplayString(r), 1 /* TEXT */))
+                          }, _toDisplayString(roleName(r)), 1 /* TEXT */))
                         }), 128 /* KEYED_FRAGMENT */))
                       ], 8 /* PROPS */, _hoisted_18),
                       _createElementVNode("td", {
@@ -237,7 +240,7 @@ return function render(_ctx, _cache) {
                     _createElementVNode("label", {
                       class: "form-check-label",
                       for: 'admin_group_chk_r_'+rname
-                    }, _toDisplayString(rname), 9 /* TEXT, PROPS */, _hoisted_33)
+                    }, _toDisplayString(roleName(rname)), 9 /* TEXT, PROPS */, _hoisted_33)
                   ]))
                 }), 128 /* KEYED_FRAGMENT */))
               ]),

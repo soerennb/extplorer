@@ -91,5 +91,7 @@
     "webdav_secret_close_title": "Have you copied the app password?",
     "secret_close_text": "It is not shown again after closing.",
     "secret_close_confirm": "Saved, close",
-    "recovery_codes_close_text": "The codes are not shown again after closing."
+    "recovery_codes_close_text": "The codes are not shown again after closing.",
+    "open_authenticator": "Open in authenticator app",
+    "step_up_description_password": "This change affects security. Enter your current password. The confirmation remains valid for 10 minutes."
 }

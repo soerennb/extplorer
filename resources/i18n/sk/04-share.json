@@ -182,5 +182,7 @@
     "share_max_downloads_hint": "Každý súbor a každý ZIP sa počíta ako jedno stiahnutie. S obmedzením nie je dostupný náhľad.",
     "share_downloads_of": "{count} z {max}",
     "share_used_up": "Všetky stiahnutia sú vyčerpané. Odkaz nikto neotvorí, kým nezvýšite ich počet.",
-    "shared_link_used_up_desc": "Tento odkaz dosiahol povolený počet stiahnutí. Požiadajte odosielateľa o nový odkaz."
+    "shared_link_used_up_desc": "Tento odkaz dosiahol povolený počet stiahnutí. Požiadajte odosielateľa o nový odkaz.",
+    "share_uploads": "Prijaté súbory",
+    "share_password_confirm": "Potvrdiť heslo"
 }

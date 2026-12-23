@@ -41,7 +41,9 @@ function useKeyboardShortcuts({ can, run, files, editor, palette, menu, sheet, o
         };
         // Single letters can be switched off, because speech input and slips of the finger trigger them.
         const single = plain && store.singleKeys;
-        if (e.key === 'Delete') { useFocused(); start(store.isTrashMode ? 'delete-permanent' : 'delete'); }
+        const missing = { Delete: 'delete', F2: 'rename' }[e.key];
+        if (missing && !hasPermission(missing)) { e.preventDefault(); AppDialogs.showToast(i18n.t('read_only_here'), 'info'); }
+        else if (e.key === 'Delete') { useFocused(); start(store.isTrashMode ? 'delete-permanent' : 'delete'); }
         else if (e.key === 'F2') { useFocused(); start('rename'); }
         else if (single && e.key.toLowerCase() === 'e') {
             if (!entry && e.target !== document.body) return;

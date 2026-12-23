@@ -105,7 +105,7 @@ const Api = {
             && typeof payload.action === 'string'
             && payload.action !== '';
     },
-    async requestStepUp(action) {
+    async requestStepUp(action, twoFactor = true) {
         if (this.stepUpDialogOpen) {
             return null;
         }
@@ -125,11 +125,11 @@ const Api = {
                 title: (window.i18n && i18n.t('step_up_title')) || 'Confirm your identity',
                 html: `
                     <div class="text-start">
-                        <p>${(window.i18n && i18n.t('step_up_description')) || 'Enter your current password and, when enabled, your authenticator code.'}</p>
+                        <p>${(window.i18n && i18n.t(twoFactor ? 'step_up_description' : 'step_up_description_password')) || 'Enter your current password and, when enabled, your authenticator code.'}</p>
                         <label class="form-label" for="step-up-password">${(window.i18n && i18n.t('current_password')) || 'Current password'}</label>
                         <input id="step-up-password" type="password" class="form-control mb-3" autocomplete="current-password">
-                        <label class="form-label" for="step-up-code">${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}</label>
-                        <input id="step-up-code" type="text" inputmode="numeric" class="form-control" autocomplete="one-time-code" maxlength="8">
+                        ${twoFactor ? `<label class="form-label" for="step-up-code">${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code (if enabled)'}</label>
+                        <input id="step-up-code" type="text" inputmode="numeric" class="form-control" autocomplete="one-time-code" maxlength="8">` : ''}
                     </div>
                 `,
                 didOpen: () => {
@@ -371,7 +371,7 @@ const Api = {
             // The network queue is released before prompting: step-up itself is a mutation.
             if (!stepUpRetried && this.isStepUpRequiredPayload(payload, res.status)) {
                 this.stepUpGrant = null;
-                const token = await this.requestStepUp(payload.action);
+                const token = await this.requestStepUp(payload.action, payload.two_factor !== false);
                 if (token) {
                     this.stepUpGrant = token;
                     return this.request(endpoint, method, data, token, true, options);

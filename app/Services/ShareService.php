@@ -87,6 +87,13 @@ class ShareService
         });
     }
 
+    public function countUpload(string $hash): void
+    {
+        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): void {
+            if (isset($shares[$hash])) $shares[$hash]['uploads'] = ($shares[$hash]['uploads'] ?? 0) + 1;
+        });
+    }
+
     /** Gives back a download that could not start. */
     public function releaseDownload(string $hash): void
     {
@@ -334,7 +341,7 @@ class ShareService
     {
         $fields = [
             'hash', 'path', 'type', 'created_at', 'expires_at', 'mode',
-            'downloads', 'max_downloads', 'source', 'is_transfer', 'subject', 'file_count', 'total_size',
+            'downloads', 'uploads', 'max_downloads', 'source', 'is_transfer', 'subject', 'file_count', 'total_size',
         ];
         $view = [];
         foreach ($fields as $field) {

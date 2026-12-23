@@ -91,5 +91,7 @@
     "webdav_secret_close_title": "Avez-vous copié le mot de passe d’application ?",
     "secret_close_text": "Il ne sera plus affiché après la fermeture.",
     "secret_close_confirm": "Enregistré, fermer",
-    "recovery_codes_close_text": "Les codes ne seront plus affichés après la fermeture."
+    "recovery_codes_close_text": "Les codes ne seront plus affichés après la fermeture.",
+    "open_authenticator": "Ouvrir dans l’application d’authentification",
+    "step_up_description_password": "Cette modification concerne la sécurité. Saisissez votre mot de passe actuel. La confirmation reste valable 10 minutes."
 }

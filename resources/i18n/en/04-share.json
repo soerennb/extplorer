@@ -182,5 +182,7 @@
     "share_max_downloads_hint": "Every file and every ZIP counts as one download. With a limit there is no preview.",
     "share_downloads_of": "{count} of {max}",
     "share_used_up": "All downloads are used up. Nobody can open this link until you raise the number.",
-    "shared_link_used_up_desc": "This link has reached its number of downloads. Ask the sender for a new link."
+    "shared_link_used_up_desc": "This link has reached its number of downloads. Ask the sender for a new link.",
+    "share_uploads": "Received files",
+    "share_password_confirm": "Confirm password"
 }

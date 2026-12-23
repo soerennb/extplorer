@@ -32,7 +32,8 @@ function useFileEditor(reload) {
     };
     const findInEditor = () => aceEditor?.execCommand('find');
     /** The search bar of the editor in the language of the interface */
-    const translateEditorSearch = () => ace.config.setMessages({
+    const translateEditorSearch = (file) => ace.config.setMessages({
+        'text-input.aria-label': i18n.t('editor_row', { name: file.name, row: '$0' }),
         'search-box.find.placeholder': i18n.t('editor_find'), 'search-box.find-all.text': i18n.t('editor_find_all'),
         'search-box.replace.placeholder': i18n.t('editor_replace'), 'search-box.replace-next.text': i18n.t('editor_replace_one'),
         'search-box.replace-all.text': i18n.t('editor_replace_all'), 'search-box.toggle-replace.title': i18n.t('editor_replace'),
@@ -54,6 +55,7 @@ function useFileEditor(reload) {
             editorModal.show();
             const setContent = () => {
                 if (!aceEditor) return;
+                translateEditorSearch(file);
                 editorSuppressChange = true;
                 editorLoadedValue = res.content;
                 aceEditor.setValue(res.content, -1);
@@ -152,7 +154,7 @@ function useFileEditor(reload) {
         const editorModalEl = document.getElementById('editorModal');
         editorModalEl.addEventListener('shown.bs.modal', () => {
             if (!aceEditor) {
-                translateEditorSearch();
+                
                 aceEditor = ace.edit("aceEditor");
                 applyEditorTheme();
                 if (store.isMobile) aceEditor.setFontSize(14);

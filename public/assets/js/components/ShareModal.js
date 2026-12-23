@@ -92,19 +92,19 @@ const ShareModal = {
                             <div class="mb-3">
                                 <label class="form-label" for="shareEditPassword">{{ t('share_new_password', 'New password (optional)') }}</label>
                                 <div class="input-group">
-                                    <input id="shareEditPassword" :type="editForm.passwordVisible ? 'text' : 'password'" class="form-control" v-model="editForm.newPassword" autocomplete="new-password" :placeholder="t('share_password_keep_placeholder', 'Leave blank to keep the current password')" :class="{ 'is-invalid': editForm.error && editForm.error.password }" @input="editForm.removePassword = false">
+                                    <input :aria-invalid="editForm.error && editForm.error.password ? 'true' : null" :aria-describedby="editForm.error && editForm.error.password ? 'shareEditPasswordError' : null" id="shareEditPassword" :type="editForm.passwordVisible ? 'text' : 'password'" class="form-control" v-model="editForm.newPassword" autocomplete="new-password" :placeholder="t('share_password_keep_placeholder', 'Leave blank to keep the current password')" :class="{ 'is-invalid': editForm.error && editForm.error.password }" @input="editForm.removePassword = false">
                                     <button type="button" class="btn btn-outline-secondary" @click="editForm.passwordVisible = !editForm.passwordVisible" :aria-label="editForm.passwordVisible ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="editForm.passwordVisible ? 'true' : 'false'">
                                         <i :class="editForm.passwordVisible ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <div v-if="editForm.error && editForm.error.password" class="invalid-feedback d-block" role="alert">{{ editForm.error.password }}</div>
+                                <div id="shareEditPasswordError" v-if="editForm.error && editForm.error.password" class="invalid-feedback d-block" role="alert">{{ editForm.error.password }}</div>
                                 <div class="form-text">{{ t('share_password_length_hint') }}</div>
                             </div>
 
                             <div v-if="editForm.newPassword" class="mb-3">
                                 <label class="form-label" for="shareEditPasswordConfirm">{{ t('confirm_new_password', 'Confirm new password') }}</label>
-                                <input id="shareEditPasswordConfirm" type="password" class="form-control" :class="{ 'is-invalid': editForm.error && editForm.error.confirm }" v-model="editForm.newPasswordConfirm" autocomplete="new-password">
-                                <div v-if="editForm.error && editForm.error.confirm" class="invalid-feedback d-block" role="alert">{{ editForm.error.confirm }}</div>
+                                <input :aria-invalid="editForm.error && editForm.error.confirm ? 'true' : null" :aria-describedby="editForm.error && editForm.error.confirm ? 'shareEditPasswordConfirmError' : null" id="shareEditPasswordConfirm" type="password" class="form-control" :class="{ 'is-invalid': editForm.error && editForm.error.confirm }" v-model="editForm.newPasswordConfirm" autocomplete="new-password">
+                                <div id="shareEditPasswordConfirmError" v-if="editForm.error && editForm.error.confirm" class="invalid-feedback d-block" role="alert">{{ editForm.error.confirm }}</div>
                             </div>
 
                             <div v-if="currentShare.password_protected" class="form-check mb-2">
@@ -199,12 +199,12 @@ const ShareModal = {
                                 {{ policy.require_password ? (t('password') || 'Password') : (t('password_optional') || 'Password (Optional)') }}
                             </label>
                             <div class="input-group">
-                                <input id="sharePasswordInput" :type="createPasswordVisible ? 'text' : 'password'" class="form-control" :class="{ 'is-invalid': createError.password }" v-model="form.password" :placeholder="policy.require_password ? t('share_password_required_placeholder', 'Enter a password') : t('share_password_optional_placeholder', 'Leave blank for no password')" autocomplete="new-password" @input="createError.password = ''">
+                                <input id="sharePasswordInput" :aria-invalid="createError.password ? 'true' : null" aria-describedby="sharePasswordInputError" :type="createPasswordVisible ? 'text' : 'password'" class="form-control" :class="{ 'is-invalid': createError.password }" v-model="form.password" :placeholder="policy.require_password ? t('share_password_required_placeholder', 'Enter a password') : t('share_password_optional_placeholder', 'Leave blank for no password')" autocomplete="new-password" @input="createError.password = ''">
                                 <button type="button" class="btn btn-outline-secondary" @click="createPasswordVisible = !createPasswordVisible" :aria-label="createPasswordVisible ? (t('hide_password') || 'Hide password') : (t('show_password') || 'Show password')" :aria-pressed="createPasswordVisible ? 'true' : 'false'">
                                     <i :class="createPasswordVisible ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            <div v-if="createError.password" class="invalid-feedback d-block" role="alert">{{ createError.password }}</div>
+                            <div v-if="createError.password" id="sharePasswordInputError" class="invalid-feedback d-block" role="alert">{{ createError.password }}</div>
                             <div class="form-text">
                                 {{ t('share_password_length_hint') }}
                                 {{ policy.require_password ? t('share_password_required_hint', 'A password must be set before the link can be created.') : t('share_password_optional_hint', 'Leave this empty to create a link without password protection.') }}
@@ -212,9 +212,9 @@ const ShareModal = {
                         </div>
 
                         <div v-if="form.password" class="mb-3">
-                            <label class="form-label" for="sharePasswordConfirmInput">{{ t('confirm_new_password', 'Confirm password') }}</label>
-                            <input id="sharePasswordConfirmInput" type="password" class="form-control" :class="{ 'is-invalid': createError.confirm }" v-model="form.passwordConfirm" autocomplete="new-password" @input="createError.confirm = ''">
-                            <div v-if="createError.confirm" class="invalid-feedback d-block" role="alert">{{ createError.confirm }}</div>
+                            <label class="form-label" for="sharePasswordConfirmInput">{{ t('share_password_confirm', 'Confirm password') }}</label>
+                            <input id="sharePasswordConfirmInput" :aria-invalid="createError.confirm ? 'true' : null" aria-describedby="sharePasswordConfirmInputError" type="password" class="form-control" :class="{ 'is-invalid': createError.confirm }" v-model="form.passwordConfirm" autocomplete="new-password" @input="createError.confirm = ''">
+                            <div v-if="createError.confirm" id="sharePasswordConfirmInputError" class="invalid-feedback d-block" role="alert">{{ createError.confirm }}</div>
                         </div>
 
                         <div class="mb-3">

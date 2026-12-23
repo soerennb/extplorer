@@ -64,12 +64,14 @@ test('password rules match the server and repeated characters are weak', () => {
 
 test('the audit log shows actions, details and visitors in the language of the interface', () => {
     const component = vm.createContext({ window: {}, i18n: { t: (key, params) => key + (params && Object.keys(params).length ? JSON.stringify(params) : '') }, Api: {}, Swal: {} });
-    for (const file of ['admin-shared.js', 'components/AdminLogs.js']) vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), component);
+    for (const file of ['storage-names.js', 'admin-shared.js', 'components/AdminLogs.js']) vm.runInContext(fs.readFileSync('public/assets/js/' + file, 'utf8'), component);
     const { methods } = vm.runInContext('AdminLogs', component);
     const context = { ...methods, t: (key, fallback, params) => key + (params ? JSON.stringify(params) : '') };
+    const home = (path) => vm.runInContext('StorageNames', component).path(path);
+    assert.notEqual(home('Home/a'), 'Home/a');
     assert.equal(context.logDetails({ path: 'System Settings Updated', details: '' }), '');
-    assert.equal(context.logDetails({ path: 'Home/a', details: 'To: Home/b' }), 'Home/a · log_detail_to{"value":"Home/b"}');
-    assert.equal(context.logDetails({ path: 'Home/a', details: 'Something else' }), 'Home/a · Something else');
+    assert.equal(context.logDetails({ path: 'Home/a', details: 'To: Home/b' }), `${home('Home/a')} · log_detail_to{"value":"${home('Home/b')}"}`);
+    assert.equal(context.logDetails({ path: 'Home/a', details: 'Something else' }), `${home('Home/a')} · Something else`);
     assert.deepEqual([context.logUser('Public'), context.logUser('anna')], ['log_user_public', 'anna']);
     const messages = JSON.parse(fs.readFileSync('public/assets/i18n/en.json', 'utf8'));
     for (const action of vm.runInContext('LOG_ACTIONS', component)) assert.ok(messages[context.actionLabel(action)], action);

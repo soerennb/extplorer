@@ -458,6 +458,7 @@ class ShareController extends BaseController
                 return null;
             });
             if ($rejected !== null) return $rejected;
+            $service->countUpload($hash);
             $postPolicy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             if (($pending['status'] ?? '') === 'pending') {

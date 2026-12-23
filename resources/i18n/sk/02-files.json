@@ -282,5 +282,7 @@
     "list_may_be_outdated": "Tento zoznam nemusí byť aktuálny.",
     "drop_copy_to": "Kopírovať do „{name}“",
     "drop_move_to": "Presunúť do „{name}“",
-    "drop_upload_to": "Nahrať do „{name}“"
+    "drop_upload_to": "Nahrať do „{name}“",
+    "editor_row": "{name}, riadok {row}",
+    "read_only_here": "Tu môžete iba čítať."
 }

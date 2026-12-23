@@ -20,7 +20,7 @@ const AdminGroups = {
             </button>
         </div>
         <div v-else class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle admin-stack-table">
+            <table class="table table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminSectionTitle">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_groups_col_name', 'Group Name') }}</th>
@@ -31,14 +31,14 @@ const AdminGroups = {
                 </thead>
                 <tbody>
                     <tr v-for="(roles, name) in groupsList" :key="name">
-                        <td class="fw-semibold" :data-label="t('admin_groups_col_name', 'Group Name')">{{ name }}</td>
+                        <td class="fw-semibold" :data-label="t('admin_groups_col_name', 'Group Name')">{{ groupName(name) }}</td>
                         <td :data-label="t('admin_groups_col_usage', 'Usage')">
                             <div class="d-flex flex-wrap gap-1 align-items-center">
                                 <span class="badge text-bg-secondary" :title="t('admin_groups_assigned_users_title', 'Assigned users: ') + groupUsage(name).assigned_users_count">
-                                    {{ t('admin_groups_users_badge', 'Users') }} {{ groupUsage(name).assigned_users_count }}
+                                    {{ t('admin_groups_users_count', '', { count: groupUsage(name).assigned_users_count || 0 }) }}
                                 </span>
                                 <span class="badge text-bg-primary" :title="t('admin_groups_roles_granted_title', 'Roles granted: ') + groupUsage(name).roles_count">
-                                    {{ t('admin_groups_roles_badge', 'Roles') }} {{ groupUsage(name).roles_count }}
+                                    {{ t('admin_groups_roles_count', '', { count: groupUsage(name).roles_count || 0 }) }}
                                 </span>
                             </div>
                             <div v-if="groupUsage(name).assigned_users_count" class="small text-muted mt-1">
@@ -46,7 +46,7 @@ const AdminGroups = {
                             </div>
                         </td>
                         <td :data-label="t('admin_groups_col_roles', 'Assigned Roles')">
-                            <span v-for="r in roles" :key="r" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">{{ r }}</span>
+                            <span v-for="r in roles" :key="r" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">{{ roleName(r) }}</span>
                         </td>
                         <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editGroup(name, roles)" :title="t('admin_groups_group_label', 'Group: ') + name" :aria-label="t('admin_groups_group_label', 'Group: ') + name">
@@ -91,7 +91,7 @@ const AdminGroups = {
                 <div class="d-flex flex-wrap gap-2">
                     <div v-for="(perms, rname) in rolesList" :key="rname" class="form-check small">
                         <input class="form-check-input" type="checkbox" :id="'admin_group_chk_r_'+rname" :value="rname" v-model="editingGroup.roles">
-                        <label class="form-check-label" :for="'admin_group_chk_r_'+rname">{{ rname }}</label>
+                        <label class="form-check-label" :for="'admin_group_chk_r_'+rname">{{ roleName(rname) }}</label>
                     </div>
                 </div>
                 <div class="mt-3 text-end">

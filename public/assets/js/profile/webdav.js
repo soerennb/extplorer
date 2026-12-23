@@ -32,6 +32,11 @@ function useProfileWebDav(t, copyText, notices) {
             const response = await Api.post('profile/webdav-credentials', { label: webDavLabel.value.trim() });
             webDavSecret.value = response.secret || '';
             webDavLabel.value = '';
+            Vue.nextTick(() => {
+                const secret = document.getElementById('profile-webdav-secret');
+                secret?.scrollIntoView({ block: 'center' });
+                secret?.focus();
+            });
             await loadWebDavCredentials();
         } catch (e) {
             if (e.cancelled) return;

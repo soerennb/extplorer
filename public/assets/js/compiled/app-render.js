@@ -2221,7 +2221,7 @@ return function render(_ctx, _cache) {
                 (store.cwd)
                   ? (_openBlock(), _createElementBlock("div", {
                       key: 0,
-                      class: "btn-group btn-group-sm",
+                      class: "btn-group btn-group-sm search-scope",
                       role: "group",
                       "aria-label": t('search_scope')
                     }, [

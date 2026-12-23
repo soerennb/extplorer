@@ -29,8 +29,7 @@
                 <p v-if="shareMessage" class="shared-message" data-testid="share-message">{{ shareMessage }}</p>
             </div>
             <div class="shared-actions" v-if="!isFile">
-                <span v-if="uploadMode" class="badge bg-warning text-dark">{{ t('shared_upload_only', 'Upload Only') }}</span>
-                <a v-else :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary btn-sm">
+                <a v-if="!uploadMode && (loading || files.length > 0 || breadcrumbs.length > 1)" :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary btn-sm">
                         <i class="ri-download-2-line me-1"></i>{{ t('shared_download_all', 'Download All') }}
                     </a>
             </div>
@@ -84,7 +83,6 @@
                                 <i class="ri-upload-cloud-2-line"></i>
                             </div>
                             <div>
-                            <div class="shared-upload-panel-title">{{ t('shared_upload_panel_title', 'Upload-Only Share') }}</div>
                             <div class="small">{{ t('shared_upload_panel_desc', 'You can upload files to this share. Files already stored here are not shown; only your uploads from this page are listed.') }}</div>
                             <div v-if="acceptsUploads && !uploadFull" class="shared-upload-panel-note">{{ t('shared_upload_panel_note', 'You can drag and drop files here.') }}</div>
                                 <p v-if="!acceptsUploads" class="fw-semibold mt-2 mb-0">{{ t('shared_not_accepting', 'This share is not accepting files at the moment.') }} {{ t('shared_not_accepting_help', 'Contact the person who sent you the link.') }}</p>
@@ -277,6 +275,7 @@
                             <i class="ri-music-2-line fs-1 text-white-50 d-block mb-3"></i>
                             <audio :src="previewState.src" controls autoplay class="w-100" @error="previewError"></audio>
                         </div>
+                        <pre v-if="previewState.type === 'text' && !previewState.failed" class="preview-text" tabindex="0">{{ previewState.text }}</pre>
                         <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" :title="previewState.filename" class="w-100 preview-pdf-frame"></iframe>
                         <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click="prevPreview" :aria-disabled="previewState.index <= 0" :aria-label="t('prev', 'Previous')">
                             <i class="ri-arrow-left-s-line fs-4" aria-hidden="true"></i>

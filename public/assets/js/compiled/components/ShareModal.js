@@ -112,10 +112,11 @@ const _hoisted_53 = {
   for: "shareEditPassword"
 }
 const _hoisted_54 = { class: "input-group" }
-const _hoisted_55 = ["type", "onUpdate:modelValue", "placeholder", "onInput"]
+const _hoisted_55 = ["aria-invalid", "aria-describedby", "type", "onUpdate:modelValue", "placeholder", "onInput"]
 const _hoisted_56 = ["onClick", "aria-label", "aria-pressed"]
 const _hoisted_57 = {
   key: 0,
+  id: "shareEditPasswordError",
   class: "invalid-feedback d-block",
   role: "alert"
 }
@@ -128,9 +129,10 @@ const _hoisted_60 = {
   class: "form-label",
   for: "shareEditPasswordConfirm"
 }
-const _hoisted_61 = ["onUpdate:modelValue"]
+const _hoisted_61 = ["aria-invalid", "aria-describedby", "onUpdate:modelValue"]
 const _hoisted_62 = {
   key: 0,
+  id: "shareEditPasswordConfirmError",
   class: "invalid-feedback d-block",
   role: "alert"
 }
@@ -204,10 +206,11 @@ const _hoisted_101 = {
   for: "sharePasswordInput"
 }
 const _hoisted_102 = { class: "input-group" }
-const _hoisted_103 = ["type", "onUpdate:modelValue", "placeholder", "onInput"]
+const _hoisted_103 = ["aria-invalid", "type", "onUpdate:modelValue", "placeholder", "onInput"]
 const _hoisted_104 = ["onClick", "aria-label", "aria-pressed"]
 const _hoisted_105 = {
   key: 0,
+  id: "sharePasswordInputError",
   class: "invalid-feedback d-block",
   role: "alert"
 }
@@ -220,9 +223,10 @@ const _hoisted_108 = {
   class: "form-label",
   for: "sharePasswordConfirmInput"
 }
-const _hoisted_109 = ["onUpdate:modelValue", "onInput"]
+const _hoisted_109 = ["aria-invalid", "onUpdate:modelValue", "onInput"]
 const _hoisted_110 = {
   key: 0,
+  id: "sharePasswordConfirmInputError",
   class: "invalid-feedback d-block",
   role: "alert"
 }
@@ -469,6 +473,8 @@ return function render(_ctx, _cache) {
                           _createElementVNode("label", _hoisted_53, _toDisplayString(t('share_new_password', 'New password (optional)')), 1 /* TEXT */),
                           _createElementVNode("div", _hoisted_54, [
                             _withDirectives(_createElementVNode("input", {
+                              "aria-invalid": editForm.error && editForm.error.password ? 'true' : null,
+                              "aria-describedby": editForm.error && editForm.error.password ? 'shareEditPasswordError' : null,
                               id: "shareEditPassword",
                               type: editForm.passwordVisible ? 'text' : 'password',
                               class: _normalizeClass(["form-control", { 'is-invalid': editForm.error && editForm.error.password }]),
@@ -501,6 +507,8 @@ return function render(_ctx, _cache) {
                           ? (_openBlock(), _createElementBlock("div", _hoisted_59, [
                               _createElementVNode("label", _hoisted_60, _toDisplayString(t('confirm_new_password', 'Confirm new password')), 1 /* TEXT */),
                               _withDirectives(_createElementVNode("input", {
+                                "aria-invalid": editForm.error && editForm.error.confirm ? 'true' : null,
+                                "aria-describedby": editForm.error && editForm.error.confirm ? 'shareEditPasswordConfirmError' : null,
                                 id: "shareEditPasswordConfirm",
                                 type: "password",
                                 class: _normalizeClass(["form-control", { 'is-invalid': editForm.error && editForm.error.confirm }]),
@@ -643,6 +651,8 @@ return function render(_ctx, _cache) {
                         _createElementVNode("div", _hoisted_102, [
                           _withDirectives(_createElementVNode("input", {
                             id: "sharePasswordInput",
+                            "aria-invalid": createError.password ? 'true' : null,
+                            "aria-describedby": "sharePasswordInputError",
                             type: createPasswordVisible ? 'text' : 'password',
                             class: _normalizeClass(["form-control", { 'is-invalid': createError.password }]),
                             "onUpdate:modelValue": $event => ((form.password) = $event),
@@ -672,9 +682,11 @@ return function render(_ctx, _cache) {
                       ]),
                       (form.password)
                         ? (_openBlock(), _createElementBlock("div", _hoisted_107, [
-                            _createElementVNode("label", _hoisted_108, _toDisplayString(t('confirm_new_password', 'Confirm password')), 1 /* TEXT */),
+                            _createElementVNode("label", _hoisted_108, _toDisplayString(t('share_password_confirm', 'Confirm password')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
                               id: "sharePasswordConfirmInput",
+                              "aria-invalid": createError.confirm ? 'true' : null,
+                              "aria-describedby": "sharePasswordConfirmInputError",
                               type: "password",
                               class: _normalizeClass(["form-control", { 'is-invalid': createError.confirm }]),
                               "onUpdate:modelValue": $event => ((form.passwordConfirm) = $event),

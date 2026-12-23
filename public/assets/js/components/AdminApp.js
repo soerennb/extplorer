@@ -44,7 +44,7 @@ const AdminApp = {
             </div>
             <div class="admin-main-header border-bottom">
                 <div class="min-w-0">
-                    <h1 class="h5 mb-1">{{ activeLabel }}</h1>
+                    <h1 class="h5 mb-1" id="adminSectionTitle">{{ activeLabel }}</h1>
                     <div class="small text-muted">{{ activeDescription }}</div>
                 </div>
                 <div class="d-flex gap-2 align-items-center">
@@ -88,12 +88,15 @@ const AdminApp = {
         const permissions = window.userPermissions || [];
         const usersAllowed = permissions.includes('*') || permissions.includes('admin_users');
         const settingsAllowed = permissions.includes('*') || permissions.includes('admin_settings');
+        const [hashSection, hashTab] = window.location.hash.replace(/^#\/?/, '').split('/');
+        const allowedSection = (section) => (section === 'settings' ? settingsAllowed : usersAllowed && ['users', 'groups', 'roles', 'logs', 'system'].includes(section));
         return {
             baseUrl: Api.route(''),
             currentUsername: window.username || '',
             theme: (() => { try { return localStorage.getItem('extplorer_theme') || 'auto'; } catch (e) { return 'auto'; } })(),
-            activeSection: usersAllowed ? 'users' : 'settings',
-            activeSettingsTab: 'email',
+            // The address may name the section; loading another one first would be wasted.
+            activeSection: allowedSection(hashSection) ? hashSection : (usersAllowed ? 'users' : 'settings'),
+            activeSettingsTab: hashSection === 'settings' && hashTab ? hashTab : 'email',
             navItems: [
                 { section: 'users', labelKey: 'admin_nav_users', labelFallback: 'Users', icon: 'ri-user-line' },
                 { section: 'groups', labelKey: 'admin_nav_groups', labelFallback: 'Groups', icon: 'ri-team-line' },

@@ -272,5 +272,6 @@
     "install_token_hint_path": "EXTPLORER_WRITE_PATH is the data folder that was set for this server. Command to show the content:",
     "command_words_cut": "move",
     "command_words_logout": "sign out log off exit",
-    "key_alt": "Alt"
+    "key_alt": "Alt",
+    "admin_denied": "Your account has no access to the administration."
 }

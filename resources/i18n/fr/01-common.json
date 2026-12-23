@@ -272,5 +272,6 @@
     "install_token_hint_path": "EXTPLORER_WRITE_PATH est le dossier de données défini pour ce serveur. Commande pour afficher le contenu :",
     "command_words_cut": "déplacer",
     "command_words_logout": "déconnexion quitter",
-    "key_alt": "Alt"
+    "key_alt": "Alt",
+    "admin_denied": "Votre compte n’a pas accès à l’administration."
 }

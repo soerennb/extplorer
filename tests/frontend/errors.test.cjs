@@ -62,6 +62,7 @@ test('the dialog about an expired session stays until the session is back', asyn
 
 test('sizes use the number format of the language', () => {
     const { formatBytes } = page();
+    assert.equal(formatBytes(2048, 'fr'), '2 Ko');
     assert.equal(formatBytes(1.5 * 1024 ** 2, 'de'), '1,5 MB');
     assert.equal(formatBytes(1.5 * 1024 ** 2, 'en'), '1.5 MB');
     assert.equal(formatBytes(0, 'de'), '0 B');

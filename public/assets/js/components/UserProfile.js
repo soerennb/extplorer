@@ -193,6 +193,8 @@ const UserProfile = {
                                         :type="showPassword.new ? 'text' : 'password'"
                                         class="form-control"
                                         :class="{ 'is-invalid': passwordTouched && passwordInvalid }"
+                                        :aria-invalid="passwordTouched && passwordInvalid ? 'true' : null"
+                                        aria-describedby="profile-password-error"
                                         v-model="passwordForm.new"
                                         :placeholder="t('password_min_hint') || 'Min 12 chars'"
                                         autocomplete="new-password"
@@ -202,7 +204,7 @@ const UserProfile = {
                                     </button>
                                 </div>
 
-                                <div v-if="passwordForm.new.length > 0" class="profile-strength mt-2" aria-live="polite">
+                                <div v-if="passwordForm.new.length > 0 && !passwordUnchanged && passwordChecks.length && passwordChecks.nonWhitespace && passwordChecks.maxBytes" class="profile-strength mt-2" aria-live="polite">
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="progress profile-strength-bar flex-grow-1" role="progressbar" :aria-valuenow="passwordStrength.score" aria-valuemin="0" aria-valuemax="4">
                                             <div class="progress-bar" :class="passwordStrength.widthClass + ' ' + passwordStrength.colorClass"></div>
@@ -211,7 +213,7 @@ const UserProfile = {
                                     </div>
                                 </div>
 
-                                <div v-if="passwordTouched && passwordInvalid" class="invalid-feedback d-block">
+                                <div v-if="passwordTouched && passwordInvalid" id="profile-password-error" class="invalid-feedback d-block">
                                     {{ passwordInvalidMessage }}
                                 </div>
 
@@ -232,6 +234,8 @@ const UserProfile = {
                                         :type="showPassword.confirm ? 'text' : 'password'"
                                         class="form-control"
                                         :class="{ 'is-invalid': passwordTouched && passwordMismatch }"
+                                        :aria-invalid="passwordTouched && passwordMismatch ? 'true' : null"
+                                        aria-describedby="profile-confirm-error"
                                         v-model="passwordForm.confirm"
                                         :placeholder="t('password_confirm_hint') || 'Re-enter new password'"
                                         autocomplete="new-password"
@@ -240,7 +244,7 @@ const UserProfile = {
                                         <i :class="showPassword.confirm ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <div v-if="passwordTouched && passwordMismatch" class="invalid-feedback d-block">
+                                <div v-if="passwordTouched && passwordMismatch" id="profile-confirm-error" class="invalid-feedback d-block">
                                     {{ t('password_mismatch') || 'Passwords do not match' }}
                                 </div>
                             </div>
@@ -351,6 +355,7 @@ const UserProfile = {
                                     <div class="profile-qr-wrap mb-3">
                                         <img :src="setup.qr" class="qr-image" :alt="t('scan_qr_alt') || 'Two-factor authentication QR code'">
                                     </div>
+                                    <a v-if="setup.uri && touchOnly" :href="setup.uri" class="btn btn-primary mb-3" data-testid="open-authenticator">{{ t('open_authenticator') }}</a>
                                     <div class="profile-secret-block mb-2">
                                         <div class="small text-muted">{{ t('manual_entry_code') || 'Manual entry code' }}</div>
                                         <div class="font-monospace user-select-all">{{ setup.secret }}</div>
@@ -363,6 +368,7 @@ const UserProfile = {
                                         <div class="input-group input-group-sm">
                                         <input
                                             id="enable-2fa-code"
+                                            :aria-invalid="twoFaMessage.type === 'error' ? 'true' : null"
                                             type="text"
                                             class="form-control"
                                             :placeholder="t('authenticator_code_hint') || '123456'"
@@ -422,7 +428,7 @@ const UserProfile = {
                         <p class="small text-muted">{{ t('webdav_credentials_desc') || 'Use a separate, revocable password for WebDAV clients. The secret is shown only once.' }}</p>
                         <p v-if="details.webdav_username" class="small">{{ t('username') }}: <code>{{ details.webdav_username }}</code></p>
                         <div v-if="webDavMessage.text" class="alert" :class="webDavMessage.type === 'success' ? 'alert-success' : 'alert-danger'" role="alert">{{ webDavMessage.text }}</div>
-                        <div v-if="webDavSecret" class="alert alert-warning" role="alert">
+                        <div v-if="webDavSecret" id="profile-webdav-secret" class="alert alert-warning" role="alert" tabindex="-1">
                             <strong class="d-block mb-2">{{ t('webdav_secret_once') || 'Copy this password now. It will not be shown again.' }}</strong>
                             <code class="user-select-all text-break">{{ webDavSecret }}</code>
                             <button type="button" class="btn btn-outline-secondary btn-sm d-block mt-2" @click="copyWebDavSecret">{{ t('copy_code') || 'Copy' }}</button>
@@ -812,7 +818,7 @@ const UserProfile = {
         const { deviceSessions, deviceSessionsLoading, deviceSessionsMessage, loadDeviceSessions, deviceSessionName, endDeviceSession, endOtherSessions } = useProfileSessions(t, notices);
         /** Changing the password or the second step also ends other sessions and app passwords. */
         const loadCredentials = () => Promise.all([loadDeviceSessions(), details.value.webdav_enabled !== false ? loadWebDavCredentials() : null]);
-        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices, () => {
+        const { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordUnchanged, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes } = useProfileSecurity(t, details, forcePasswordChange, loadCredentials, copyText, reloadAccount, notices, () => {
             modalInstance?.hide();
             AppDialogs.showToast(t('password_updated'));
         });
@@ -931,7 +937,7 @@ const UserProfile = {
             startEditMount,
             cancelEditMount,
             updatePassword,
-            start2faSetup, renewRecoveryCodes,
+            touchOnly: window.matchMedia('(hover: none) and (pointer: coarse)').matches, start2faSetup, renewRecoveryCodes,
             cancel2faSetup,
             finish2faSetup,
             openDisable2fa,

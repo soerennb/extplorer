@@ -29,7 +29,10 @@ const _hoisted_6 = {
   class: "alert alert-danger small"
 }
 const _hoisted_7 = { class: "table-responsive admin-table-scroll" }
-const _hoisted_8 = { class: "table table-striped table-hover small align-middle admin-stack-table" }
+const _hoisted_8 = {
+  class: "table table-striped table-hover small align-middle admin-stack-table",
+  "aria-labelledby": "adminSectionTitle"
+}
 const _hoisted_9 = { class: "sticky-top bg-body" }
 const _hoisted_10 = { class: "text-end" }
 const _hoisted_11 = ["data-label"]
@@ -324,13 +327,13 @@ return function render(_ctx, _cache) {
                         }, _toDisplayString(t('admin_users_not_manageable')), 9 /* TEXT, PROPS */, _hoisted_14))
                       : _createCommentVNode("v-if", true)
                   ], 8 /* PROPS */, _hoisted_11),
-                  _createElementVNode("td", { "data-label": t('admin_users_col_role', 'Role') }, _toDisplayString(user.role || '—'), 9 /* TEXT, PROPS */, _hoisted_15),
+                  _createElementVNode("td", { "data-label": t('admin_users_col_role', 'Role') }, _toDisplayString(roleName(user.role) || '—'), 9 /* TEXT, PROPS */, _hoisted_15),
                   _createElementVNode("td", { "data-label": t('admin_users_col_groups', 'Groups') }, [
                     (_openBlock(true), _createElementBlock(_Fragment, null, _renderList((user.groups || []), (g) => {
                       return (_openBlock(), _createElementBlock("span", {
                         key: g,
                         class: "badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1"
-                      }, _toDisplayString(g), 1 /* TEXT */))
+                      }, _toDisplayString(groupName(g)), 1 /* TEXT */))
                     }), 128 /* KEYED_FRAGMENT */))
                   ], 8 /* PROPS */, _hoisted_16),
                   _createElementVNode("td", {
@@ -358,7 +361,7 @@ return function render(_ctx, _cache) {
                       class: "btn btn-sm btn-outline-danger",
                       onClick: $event => (deleteUser(user)),
                       disabled: user.username === currentUsername || user.manageable === false,
-                      title: t('delete', 'Delete') + ': ' + user.username,
+                      title: user.username === currentUsername ? t('admin_users_delete_own') : t('delete', 'Delete') + ': ' + user.username,
                       "aria-label": t('delete', 'Delete') + ': ' + user.username
                     }, [...(_cache[2] || (_cache[2] = [
                       _createElementVNode("i", {
@@ -563,7 +566,7 @@ return function render(_ctx, _cache) {
                       return (_openBlock(), _createElementBlock("option", {
                         key: name,
                         value: name
-                      }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_60))
+                      }, _toDisplayString(roleName(name)), 9 /* TEXT, PROPS */, _hoisted_60))
                     }), 128 /* KEYED_FRAGMENT */))
                   ], 8 /* PROPS */, _hoisted_59), [
                     [_vModelSelect, editingUser.role]
@@ -647,7 +650,7 @@ return function render(_ctx, _cache) {
                             _createElementVNode("label", {
                               class: "form-check-label",
                               for: 'admin_chk_g_'+gname
-                            }, _toDisplayString(gname), 9 /* TEXT, PROPS */, _hoisted_78)
+                            }, _toDisplayString(groupName(gname)), 9 /* TEXT, PROPS */, _hoisted_78)
                           ]))
                         }), 128 /* KEYED_FRAGMENT */))
                       ]))

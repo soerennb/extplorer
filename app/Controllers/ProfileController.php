@@ -193,6 +193,7 @@ class ProfileController extends BaseController
 
         return $this->respond([
             'secret' => $secret,
+            'uri' => $service->provisioningUri($username, $secret),
             'qr' => $qr
         ]);
     }

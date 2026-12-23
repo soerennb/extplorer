@@ -50,6 +50,13 @@ All notable changes to eXtplorer 3 are documented here.
 - The language chosen in the profile is stored on the account and applies on every device. `PUT profile/locale` sets it.
 - The storages Home and Shared have translated names in German, French and Slovak. Paths in addresses, links and the API are unchanged.
 - The installer is available in all interface languages, checks for PHP 8.2 and names the token file of a custom `EXTPLORER_WRITE_PATH`.
+- The confirmation dialog asks for an authenticator code only from accounts that use one. The `428` answer carries `two_factor`.
+- Two-factor setup uses a shorter secret, returns its `uri`, and offers to open the authenticator app on phones.
+- Upload links count received files (`uploads`), and text files in shared folders have a preview.
+- Settings are a selection list on phones. The mail settings show one status, a rejected path is reported at its field, and the form shows the stored values after saving.
+- Built-in roles and groups, storages in the log, and French size units are shown in the language of the interface.
+- Accounts without access are told so when they open `/admin`, and the keys F2 and Del explain a missing permission.
+- Touch targets, field borders, file symbols, line numbers of the dark editor and the preview on phones held sideways are easier to see and use.
 
 ### Fixed
 

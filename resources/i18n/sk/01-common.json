@@ -272,5 +272,6 @@
     "install_token_hint_path": "EXTPLORER_WRITE_PATH je dátový priečinok nastavený pre tento server. Príkaz na zobrazenie obsahu:",
     "command_words_cut": "presunúť",
     "command_words_logout": "odhlásiť ukončiť",
-    "key_alt": "Alt"
+    "key_alt": "Alt",
+    "admin_denied": "Váš účet nemá prístup k správe."
 }

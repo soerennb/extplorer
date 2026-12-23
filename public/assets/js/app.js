@@ -522,8 +522,9 @@ const app = createApp({
                 isOpen: () => mobileActionsOpen.value || (detailsPaneOpen.value && store.isMobile),
                 close: () => (mobileActionsOpen.value ? closeMobileActions() : closeDetailsPane())
             },
-            undo: { available: () => Boolean(store.undoOffer), run: undoLast }
-        , goUp: () => goUp() });
+            undo: { available: () => Boolean(store.undoOffer), run: undoLast },
+            goUp
+        });
 
         // --- Remote/Auth ---
         const { transferAvailable, loadTransferCapability, ensureTransferAvailable } = useTransferAccess(isAdmin);
@@ -584,6 +585,7 @@ const app = createApp({
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme.value === 'auto') applyTheme(); });
             // Read first: the history replaces the address.
             const openParam = new URLSearchParams(window.location.search).get('open');
+            const adminDenied = new URLSearchParams(window.location.search).get('notice') === 'admin-denied';
             const { start, guard } = useBrowserHistory([
                 { isOpen: () => commandPaletteOpen.value, close: () => closeCommandPalette() },
                 { isOpen: () => contextMenu.visible, close: () => hideContextMenu(true) },
@@ -597,6 +599,7 @@ const app = createApp({
             for (const event of ['show.bs.modal', 'show.bs.offcanvas', 'show.bs.dropdown']) document.addEventListener(event, guard);
             new MutationObserver(() => { if (document.querySelector('body > .swal2-container .swal2-popup:not(.swal2-toast)')) guard(); }).observe(document.body, { childList: true });
             loadTransferCapability();
+            if (adminDenied) AppDialogs.showToast(i18n.t('admin_denied'), 'info');
 
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));
 

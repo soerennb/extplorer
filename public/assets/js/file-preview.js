@@ -3,23 +3,34 @@
  * @param files Function that returns the entries to page through
  * @param source Function that returns the address of a file
  * @param download Function that returns the address for saving a file
+ * @param texts Extensions of files to show as text
  * @param onOpen Called with the file a visitor opened
  * @param onError Called with a file that cannot be shown
  */
-function useFilePreview(files, { source, download = () => '', onOpen = () => {}, onError = () => {} }) {
+function useFilePreview(files, { source, download = () => '', onOpen = () => {}, onError = () => {}, texts = [] }) {
     const { reactive, onMounted } = Vue;
     const types = { image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], video: ['mp4', 'webm', 'ogv'],
-        audio: ['mp3', 'wav', 'ogg'], pdf: ['pdf'] };
+        audio: ['mp3', 'wav', 'ogg'], pdf: ['pdf'], text: texts };
     const mediaType = (file) => {
         const extension = file.type === 'dir' ? '' : String(file.name || '').split('.').pop().toLowerCase();
         return Object.keys(types).find((type) => types[type].includes(extension));
     };
-    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '', download: '', failed: false });
+    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '', download: '', failed: false, text: '' });
     let modal;
     let element;
     let opener;
     /** A player that leaves the page keeps playing unless it is stopped first. */
     const stopMedia = () => element?.querySelectorAll('audio, video').forEach((media) => media.pause());
+    const loadText = async (address) => {
+        try {
+            const response = await fetch(address, { credentials: 'same-origin' });
+            if (!response.ok) throw new Error('Preview unavailable');
+            const text = await response.text();
+            if (previewState.src === address) previewState.text = text.length > 200000 ? text.slice(0, 200000) + '\n…' : text;
+        } catch (error) {
+            if (previewState.src === address) previewError();
+        }
+    };
     const update = () => {
         const file = previewState.list[previewState.index];
         if (!file) return;
@@ -31,6 +42,8 @@ function useFilePreview(files, { source, download = () => '', onOpen = () => {},
         previewState.src = source(file);
         previewState.download = download(file);
         previewState.type = mediaType(file);
+        previewState.text = '';
+        if (previewState.type === 'text') loadText(previewState.src);
     };
     const openPreview = (file) => {
         previewState.list = files().filter(mediaType);

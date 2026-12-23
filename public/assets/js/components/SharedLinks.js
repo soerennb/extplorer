@@ -41,7 +41,8 @@ const SharedLinksModal = {
                             <div class="d-flex flex-wrap gap-3 mt-2 small text-muted">
                                 <span><i class="ri-calendar-line me-1" aria-hidden="true"></i>{{ expiryLabel(share) }}</span>
                                 <span><i class="ri-lock-line me-1" aria-hidden="true"></i>{{ share.password_protected ? t('password_protected', 'Password protected') : t('share_no_password', 'No password') }}</span>
-                                <span v-if="share.mode !== 'upload'"><i class="ri-download-line me-1" aria-hidden="true"></i>{{ t('downloads', 'Downloads') }}: {{ share.max_downloads ? t('share_downloads_of', '', { count: share.downloads || 0, max: share.max_downloads }) : share.downloads || 0 }}</span>
+                                <span v-if="share.mode === 'upload'"><i class="ri-upload-2-line me-1" aria-hidden="true"></i>{{ t('share_uploads') }}: {{ share.uploads || 0 }}</span>
+                                <span v-else><i class="ri-download-line me-1" aria-hidden="true"></i>{{ t('downloads', 'Downloads') }}: {{ share.max_downloads ? t('share_downloads_of', '', { count: share.downloads || 0, max: share.max_downloads }) : share.downloads || 0 }}</span>
                             </div>
                             <p v-if="usedUp(share)" class="small text-danger mt-2 mb-0">{{ t('share_used_up') }}</p>
                             <p v-if="share.missing" class="small text-danger mt-2 mb-0">{{ t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.') }}</p>

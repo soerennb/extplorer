@@ -36,7 +36,7 @@ const AdminUsers = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle admin-stack-table">
+            <table class="table table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminSectionTitle">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_users_col_username', 'Username') }}</th>
@@ -52,16 +52,16 @@ const AdminUsers = {
                             <span v-if="userStatus(user)" class="badge text-bg-danger ms-1">{{ userStatus(user) }}</span>
                             <div v-if="user.manageable === false" class="small fw-normal text-muted" :id="'adminUserLocked_' + user.username">{{ t('admin_users_not_manageable') }}</div>
                         </td>
-                        <td :data-label="t('admin_users_col_role', 'Role')">{{ user.role || '—' }}</td>
+                        <td :data-label="t('admin_users_col_role', 'Role')">{{ roleName(user.role) || '—' }}</td>
                         <td :data-label="t('admin_users_col_groups', 'Groups')">
-                            <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1">{{ g }}</span>
+                            <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1">{{ groupName(g) }}</span>
                         </td>
                         <td class="text-muted small" :data-label="t('admin_users_col_home', 'Home Dir')">{{ user.home_dir }}</td>
                         <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editUser(user)" :disabled="user.manageable === false" :aria-describedby="user.manageable === false ? 'adminUserLocked_' + user.username : null" :title="t('admin_users_edit_prefix', 'Edit User: ') + user.username" :aria-label="t('admin_users_edit_prefix', 'Edit User: ') + user.username">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" @click="deleteUser(user)" :disabled="user.username === currentUsername || user.manageable === false" :title="t('delete', 'Delete') + ': ' + user.username" :aria-label="t('delete', 'Delete') + ': ' + user.username">
+                            <button class="btn btn-sm btn-outline-danger" @click="deleteUser(user)" :disabled="user.username === currentUsername || user.manageable === false" :title="user.username === currentUsername ? t('admin_users_delete_own') : t('delete', 'Delete') + ': ' + user.username" :aria-label="t('delete', 'Delete') + ': ' + user.username">
                                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
                             </button>
                         </td>
@@ -193,7 +193,7 @@ const AdminUsers = {
                             {{ t('admin_users_col_role', 'Role') }} <span class="text-danger" aria-hidden="true">*</span>
                         </label>
                         <select id="adminUserRole" class="form-select form-select-sm" v-model="editingUser.role" :disabled="editingUser.auth_source === 'external'" required aria-describedby="adminUserRoleHint" data-testid="admin-user-role">
-                            <option v-for="name in roleNames" :key="name" :value="name">{{ name }}</option>
+                            <option v-for="name in roleNames" :key="name" :value="name">{{ roleName(name) }}</option>
                         </select>
                         <div id="adminUserRoleHint" class="form-text">{{ t('admin_users_role_hint', 'The role sets the basic permissions. Groups can add more but never remove any.') }}</div>
                     </div>
@@ -240,7 +240,7 @@ const AdminUsers = {
                         <div v-else class="d-flex flex-wrap gap-2">
                             <div v-for="(roles, gname) in groupsList" :key="gname" class="form-check small">
                                 <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external'">
-                                <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ gname }}</label>
+                                <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ groupName(gname) }}</label>
                             </div>
                         </div>
                     </div>

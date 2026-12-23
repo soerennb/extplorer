@@ -210,12 +210,18 @@ for (const [permissions, expected] of [
     [['*'], ['users', 'groups', 'roles', 'logs', 'settings', 'system']]
 ]) {
     test(`administration navigation respects ${permissions}`, () => {
+        const location = { hash: '' };
         const component = load('components/AdminApp.js', 'AdminApp', {
-            window: { userPermissions: permissions }, Api: { route: (value) => value }
+            window: { userPermissions: permissions, location }, Api: { route: (value) => value }
         });
         const data = component.data();
         assert.equal(JSON.stringify(data.navItems.map((item) => item.section)), JSON.stringify(expected));
         assert.equal(data.activeSection, expected[0]);
+        // The address chooses the first section, but only one the account may open.
+        location.hash = '#settings/mounts';
+        assert.equal(component.data().activeSection, expected.includes('settings') ? 'settings' : expected[0]);
+        location.hash = '#logs';
+        assert.equal(component.data().activeSection, expected.includes('logs') ? 'logs' : expected[0]);
     });
 }
 

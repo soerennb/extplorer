@@ -323,9 +323,9 @@ body {
     --swal2-border-radius: var(--bs-border-radius-lg);
     --swal2-backdrop: rgba(15, 23, 42, 0.45);
     --swal2-input-background: var(--bs-body-bg);
-    --swal2-input-border: var(--bs-border-width) solid var(--bs-border-color);
+    --swal2-input-border: var(--bs-border-width) solid var(--ext-control-border);
     --swal2-input-border-radius: var(--bs-border-radius);
-    --swal2-input-focus-border: var(--bs-border-width) solid rgba(var(--bs-primary-rgb), 0.6);
+    --swal2-input-focus-border: var(--bs-border-width) solid var(--bs-primary);
     --swal2-input-focus-box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
     --swal2-outline: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.35);
     --swal2-confirm-button-background-color: var(--bs-primary);

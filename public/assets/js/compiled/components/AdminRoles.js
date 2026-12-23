@@ -13,7 +13,10 @@ const _hoisted_1 = {
 const _hoisted_2 = { class: "d-flex align-items-end justify-content-end gap-2 mb-3" }
 const _hoisted_3 = ["onClick"]
 const _hoisted_4 = { class: "table-responsive admin-table-scroll" }
-const _hoisted_5 = { class: "table table-striped table-hover small align-middle admin-stack-table" }
+const _hoisted_5 = {
+  class: "table table-striped table-hover small align-middle admin-stack-table",
+  "aria-labelledby": "adminSectionTitle"
+}
 const _hoisted_6 = { class: "sticky-top bg-body" }
 const _hoisted_7 = { class: "text-end" }
 const _hoisted_8 = ["data-label"]
@@ -76,7 +79,10 @@ const _hoisted_32 = {
 }
 const _hoisted_33 = { class: "d-flex flex-wrap align-items-center gap-2 mb-2" }
 const _hoisted_34 = { class: "small fw-bold" }
-const _hoisted_35 = { class: "small text-muted" }
+const _hoisted_35 = {
+  key: 0,
+  class: "small text-muted"
+}
 const _hoisted_36 = ["onClick"]
 const _hoisted_37 = {
   key: 1,
@@ -98,7 +104,7 @@ const _hoisted_44 = { class: "d-block text-muted" }
 const _hoisted_45 = { class: "h6 text-uppercase text-muted small fw-bold border-bottom pb-1 mb-2" }
 const _hoisted_46 = { class: "row g-2" }
 const _hoisted_47 = ["title"]
-const _hoisted_48 = ["id", "value", "onUpdate:modelValue"]
+const _hoisted_48 = ["id", "value", "checked", "disabled", "onChange"]
 const _hoisted_49 = ["for"]
 const _hoisted_50 = { class: "fw-semibold" }
 const _hoisted_51 = { class: "d-block text-muted" }
@@ -143,7 +149,7 @@ return function render(_ctx, _cache) {
                   _createElementVNode("td", {
                     class: "fw-semibold",
                     "data-label": t('admin_roles_col_name', 'Role Name')
-                  }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_8),
+                  }, _toDisplayString(roleName(name)), 9 /* TEXT, PROPS */, _hoisted_8),
                   _createElementVNode("td", { "data-label": t('admin_roles_col_usage', 'Usage') }, [
                     _createElementVNode("div", _hoisted_10, [
                       (roleUsage(name).protected)
@@ -236,7 +242,7 @@ return function render(_ctx, _cache) {
       editingRole
         ? (_openBlock(), _createElementBlock("div", _hoisted_25, [
             _createElementVNode("div", _hoisted_26, [
-              _createElementVNode("h2", _hoisted_27, _toDisplayString(editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + editingRole.name : t('admin_roles_new_role', 'New role')), 1 /* TEXT */),
+              _createElementVNode("h2", _hoisted_27, _toDisplayString(editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + roleName(editingRole.name) : t('admin_roles_new_role', 'New role')), 1 /* TEXT */),
               (!editingRole.isEdit)
                 ? (_openBlock(), _createElementBlock("div", _hoisted_28, [
                     _createElementVNode("label", _hoisted_29, _toDisplayString(t('admin_roles_col_name', 'Role Name')), 1 /* TEXT */),
@@ -259,8 +265,10 @@ return function render(_ctx, _cache) {
                 : _createCommentVNode("v-if", true),
               _createElementVNode("div", _hoisted_33, [
                 _createElementVNode("span", _hoisted_34, _toDisplayString(t('admin_roles_permissions_label', 'Permissions')), 1 /* TEXT */),
-                _createElementVNode("span", _hoisted_35, _toDisplayString(t('admin_roles_presets_label', 'Presets')) + ":", 1 /* TEXT */),
-                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rolePresets, (preset) => {
+                (editingRole.name !== 'admin')
+                  ? (_openBlock(), _createElementBlock("span", _hoisted_35, _toDisplayString(t('admin_roles_presets_label', 'Presets')) + ":", 1 /* TEXT */))
+                  : _createCommentVNode("v-if", true),
+                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList((editingRole.name === 'admin' ? [] : rolePresets), (preset) => {
                   return (_openBlock(), _createElementBlock("button", {
                     key: preset.key,
                     type: "button",
@@ -309,15 +317,15 @@ return function render(_ctx, _cache) {
                           class: "form-check",
                           title: perm
                         }, [
-                          _withDirectives(_createElementVNode("input", {
+                          _createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: 'adminRolePerm_' + perm,
                             value: perm,
-                            "onUpdate:modelValue": $event => ((editingRole.perms) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_48), [
-                            [_vModelCheckbox, editingRole.perms]
-                          ]),
+                            checked: editingRole.perms.includes('*') || editingRole.perms.includes(perm),
+                            disabled: editingRole.perms.includes('*'),
+                            onChange: $event => (togglePermission(perm, $event.target.checked))
+                          }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_48),
                           _createElementVNode("label", {
                             class: "form-check-label small",
                             for: 'adminRolePerm_' + perm
@@ -496,6 +504,10 @@ return function render(_ctx, _cache) {
             const known = (perm) => perm === '*' || !this.permissionCatalog.length || this.permissionCatalog.includes(perm);
             this.openForm({ name, perms: perms.filter(known), unknown: perms.filter((perm) => !known(perm)), isEdit: true });
             this.formError = null;
+        },
+        togglePermission(perm, granted) {
+            const others = this.editingRole.perms.filter((name) => name !== perm);
+            this.editingRole.perms = granted ? [...others, perm] : others;
         },
         async saveRole() {
             if (!this.editingRole) return;

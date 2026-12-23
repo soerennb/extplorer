@@ -272,5 +272,6 @@
     "install_token_hint_path": "EXTPLORER_WRITE_PATH ist der Datenordner, der für diesen Server festgelegt wurde. Befehl zum Anzeigen des Inhalts:",
     "command_words_cut": "verschieben",
     "command_words_logout": "abmelden ausloggen beenden",
-    "key_alt": "Alt"
+    "key_alt": "Alt",
+    "admin_denied": "Ihr Konto hat keinen Zugriff auf die Verwaltung."
 }

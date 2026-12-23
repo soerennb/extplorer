@@ -26,7 +26,7 @@ async function askFilePermissions(modes, target) {
         }).join('');
         return `<tr><th class="text-start small fw-semibold">${e(roleLabels[role])}</th>${cells}</tr>`;
     }).join('');
-    const html = `<div class="text-start">` +
+    const html = `<div class="text-start perm-options">` +
         `<p class="small text-break fw-semibold mb-2">${e(target)}</p>` +
         (mixed ? `<p class="small" id="swal-perms-mixed">${e(i18nText('permissions_mixed', 'The selected items have different permissions. Boxes with a dash stay as they are.'))}</p>` : '') +
         `<table class="table table-sm small mb-2"><thead><tr><th></th><th>${e(actionLabels.read)}</th><th>${e(actionLabels.write)}</th><th>${e(actionLabels.execute)}</th></tr></thead><tbody>${gridRows}</tbody></table>` +

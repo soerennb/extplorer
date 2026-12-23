@@ -182,5 +182,7 @@
     "share_max_downloads_hint": "Chaque fichier et chaque ZIP compte pour un téléchargement. Avec une limite, il n’y a pas d’aperçu.",
     "share_downloads_of": "{count} sur {max}",
     "share_used_up": "Tous les téléchargements sont épuisés. Personne ne peut ouvrir ce lien tant que vous n’augmentez pas le nombre.",
-    "shared_link_used_up_desc": "Ce lien a atteint son nombre de téléchargements. Demandez un nouveau lien à l’expéditeur."
+    "shared_link_used_up_desc": "Ce lien a atteint son nombre de téléchargements. Demandez un nouveau lien à l’expéditeur.",
+    "share_uploads": "Fichiers reçus",
+    "share_password_confirm": "Confirmer le mot de passe"
 }

@@ -49,6 +49,15 @@ const AdminSettings = {
                 </div>
             </div>
 
+            <div class="admin-settings-select">
+                <label class="form-label small fw-bold" for="adminSettingsSection">{{ t('admin_settings_tabs_label', 'Settings sections') }}</label>
+                <select id="adminSettingsSection" class="form-select" :value="settingsTab" @change="selectTab($event.target.value)">
+                    <optgroup v-for="group in settingsGroups" :key="group.key" :label="t(group.labelKey, group.labelFallback)">
+                        <option v-for="tab in group.tabs" :key="tab.id" :value="tab.id">{{ t(tab.labelKey, tab.labelFallback) }}</option>
+                    </optgroup>
+                </select>
+            </div>
+
             <form novalidate @submit.prevent="saveSettings">
                 <div v-if="settingsTab === 'email'" role="tabpanel" :id="'adminSettingsPanel-email'" :aria-labelledby="'adminSettingsTab-email'" tabindex="0">
                     <h2 class="h6 border-bottom pb-2 mb-3">{{ t('admin_settings_email_heading', 'Email Configuration') }}</h2>
@@ -63,15 +72,7 @@ const AdminSettings = {
                             <button type="button" class="btn btn-sm btn-outline-primary" @click="useSmtpInstead">{{ t('admin_settings_use_smtp', 'Switch to SMTP') }}</button>
                         </div>
                     </div>
-                    <div v-else-if="settings.email_delivery_ready" class="alert alert-success small">
-                        {{ t('admin_settings_email_ready', 'Email delivery is ready for file transfers.') }}
-                    </div>
-                    <div v-else class="alert alert-warning small">
-                        {{ settingsDirty ? t('admin_settings_email_save_first', 'Save the email settings, then send a test email before sending files.') : t('admin_settings_email_test_required', 'Send a successful test email before sending files.') }}
-                    </div>
-                    <div v-if="emailValidation.message" class="alert small" :role="emailValidation.ok ? 'status' : 'alert'" :class="emailValidation.ok ? 'alert-success' : 'alert-danger'">
-                        {{ emailValidation.message }}
-                    </div>
+                    <div v-else class="alert small" :role="emailState.type === 'danger' ? 'alert' : 'status'" :class="'alert-' + emailState.type" data-testid="email-state">{{ emailState.text }}</div>
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label small fw-bold" for="adminEmailProtocol">{{ t('admin_settings_email_protocol', 'Protocol') }}</label>
@@ -258,8 +259,8 @@ const AdminSettings = {
                             <div v-if="fieldErrors.quota_per_user_mb" class="invalid-feedback" id="settingsError-quota_per_user_mb">{{ fieldErrors.quota_per_user_mb }}</div>
                             <div class="form-text">{{ t('admin_settings_governance_quota_hint', '0 disables the quota. Applies to the user home directory.') }}</div>
                         </div>
-                        <div v-if="phpUploadLimitWarning" class="alert alert-warning small mt-2 mb-0">
-                            <i class="ri-alert-line me-1" aria-hidden="true"></i>{{ phpUploadLimitWarning }}
+                        <div v-if="phpUploadLimitWarning" class="col-12">
+                            <div class="alert alert-warning small mb-0"><i class="ri-alert-line me-1" aria-hidden="true"></i>{{ phpUploadLimitWarning }}</div>
                         </div>
                     </div>
                 </div>
@@ -269,7 +270,8 @@ const AdminSettings = {
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold" for="adminMountAllowlist">{{ t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)') }}</label>
-                            <textarea id="adminMountAllowlist" name="mount_root_allowlist_text" class="form-control form-control-sm" rows="4" v-model="settings.mount_root_allowlist_text" :aria-label="t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')" :placeholder="t('admin_settings_mounts_allowlist_placeholder', '/srv/data\\n/mnt/storage')"></textarea>
+                            <textarea id="adminMountAllowlist" name="mount_root_allowlist_text" class="form-control form-control-sm" :class="{ 'is-invalid': mountRootError }" :aria-invalid="mountRootError ? 'true' : null" aria-describedby="adminMountAllowlistError" @input="mountRootError = ''" rows="4" v-model="settings.mount_root_allowlist_text" :aria-label="t('admin_settings_mounts_allowlist', 'Allowlist (one path per line)')" :placeholder="t('admin_settings_mounts_allowlist_placeholder', '/srv/data\\n/mnt/storage')"></textarea>
+                            <div v-if="mountRootError" id="adminMountAllowlistError" class="invalid-feedback d-block" role="alert">{{ mountRootError }}</div>
                             <div class="form-text">{{ t('admin_settings_mounts_allowlist_hint', 'Only paths under these roots can be mounted. Leave empty to disable external mounts.') }}</div>
                         </div>
                         <div class="col-md-6">
@@ -327,7 +329,7 @@ const AdminSettings = {
                         <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm" @click="validateEmailSettings" :disabled="!settings || settingsDirty || emailProtocolUnavailable || isValidatingEmail">
                             {{ isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate') }}
                         </button>
-                        <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm" @click="testEmail" :disabled="!settings || settingsDirty || emailProtocolUnavailable || isTestingEmail">
+                        <button v-if="settingsTab === 'email'" type="button" class="btn btn-outline-secondary btn-sm" @click="testEmail" :disabled="!settings || settingsDirty || emailIncomplete || emailProtocolUnavailable || isTestingEmail" :title="emailIncomplete ? t('admin_settings_email_incomplete') : null">
                             {{ isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email') }}
                         </button>
                         <button type="submit" class="btn btn-primary btn-sm" :disabled="!settingsDirty || isSavingSettings">
@@ -348,6 +350,7 @@ const AdminSettings = {
             emailValidation: { ok: null, message: '', timeoutId: null },
             error: null,
             isSavingSettings: false,
+            mountRootError: '',
             isValidatingEmail: false,
             isTestingEmail: false
         };
@@ -384,6 +387,15 @@ const AdminSettings = {
                     ]
                 }
             ];
+        },
+        /** The answer to the last check, or else whether mails can be sent. */
+        emailState() {
+            if (this.emailValidation.message) return { type: this.emailValidation.ok ? 'success' : 'danger', text: this.emailValidation.message };
+            if (this.settings.email_delivery_ready && !this.settingsDirty) return { type: 'success', text: this.t('admin_settings_email_ready') };
+            return { type: 'warning', text: this.t(this.settingsDirty ? 'admin_settings_email_save_first' : this.emailIncomplete ? 'admin_settings_email_incomplete' : 'admin_settings_email_test_required') };
+        },
+        emailIncomplete() {
+            return !this.settings.email_from || (this.settings.email_protocol === 'smtp' && !this.settings.smtp_host);
         },
         emailProtocolUnavailable() {
             return Boolean(this.settings && this.settings.email_protocol === 'sendmail' &&
@@ -431,7 +443,7 @@ const AdminSettings = {
             const phpBytes = this.parseIniSize(this.systemInfo.upload_max_filesize);
             if (configured > 0 && phpBytes > 0 && phpBytes < configured * 1024 * 1024) {
                 return this.t('upload_php_limit_warning', 'The server accepts at most {php} per request.', {
-                    php: this.systemInfo.upload_max_filesize,
+                    php: formatBytes(phpBytes, i18n.locale),
                     configured: configured + ' MB'
                 });
             }
@@ -496,12 +508,6 @@ const AdminSettings = {
                 if (host && typeof host.focus === 'function') host.focus();
             });
         },
-        parseIniSize(value) {
-            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
-            if (!match) return 0;
-            const multipliers = { '': 1, k: 1024, m: 1024 * 1024, g: 1024 * 1024 * 1024, t: 1024 * 1024 * 1024 * 1024 };
-            return Math.round(Number(match[1]) * (multipliers[match[2].toLowerCase()] || 1));
-        },
         async loadSettings() {
             this.error = null;
             try {
@@ -548,16 +554,19 @@ const AdminSettings = {
             if (invalid) return this.showInvalidField(invalid);
             this.isSavingSettings = true;
             try {
-                const response = await Api.post('settings', this.editableSettings());
-                if (typeof response.email_delivery_ready === 'boolean') {
-                    this.settings.email_delivery_ready = response.email_delivery_ready;
-                }
-                if (Object.prototype.hasOwnProperty.call(response, 'email_delivery_verified_at')) {
-                    this.settings.email_delivery_verified_at = response.email_delivery_verified_at;
-                }
-                this.settingsOriginal = JSON.parse(JSON.stringify(this.settings));
+                await Api.post('settings', this.editableSettings());
+                this.mountRootError = '';
+                // The server tidies lists; the form shows what is stored.
+                await this.loadSettings();
                 this.toastSuccess(this.t('admin_settings_saved', 'Settings saved.'));
             } catch (e) {
+                if (e.key === 'error_mount_root_invalid') {
+                    this.mountRootError = e.message;
+                    this.selectTab('mounts');
+                    await this.$nextTick();
+                    document.getElementById('adminMountAllowlist')?.focus();
+                    return;
+                }
                 this.reportFailure(e, this.t('admin_settings_save_failed', 'Failed to save settings.'));
             } finally {
                 this.isSavingSettings = false;
@@ -629,7 +638,7 @@ const AdminSettings = {
                 confirmButtonText: this.t('admin_settings_send', 'Send'),
                 inputValidator: (value) => {
                     if (!value) return this.t('admin_settings_email_required', 'Email is required');
-                    return null;
+                    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? null : this.t('email_recipient_required');
                 }
             });
             if (!result.isConfirmed) return null;

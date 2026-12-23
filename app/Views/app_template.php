@@ -447,7 +447,7 @@
                 <div v-if="store.activeQuery && !store.isTrashMode" class="d-flex flex-wrap align-items-center gap-2 px-3 pt-2 small text-muted">
                     <i class="ri-search-line" aria-hidden="true"></i>
                     <span role="status">{{ t('search_results_count', { query: store.activeQuery, count: store.isLoading ? '…' : store.pagination.total }) }}</span>
-                    <div v-if="store.cwd" class="btn-group btn-group-sm" role="group" :aria-label="t('search_scope')">
+                    <div v-if="store.cwd" class="btn-group btn-group-sm search-scope" role="group" :aria-label="t('search_scope')">
                         <button type="button" class="btn btn-outline-secondary" :class="{ active: store.searchScope === 'all' }" :aria-pressed="store.searchScope === 'all' ? 'true' : 'false'" @click="store.setSearchScope('all')">{{ t('search_scope_all') }}</button>
                         <button type="button" class="btn btn-outline-secondary" :class="{ active: store.searchScope === 'folder' }" :aria-pressed="store.searchScope === 'folder' ? 'true' : 'false'" @click="store.setSearchScope('folder')">{{ t('search_scope_folder', { name: breadcrumbs[breadcrumbs.length - 1]?.name }) }}</button>
                     </div>

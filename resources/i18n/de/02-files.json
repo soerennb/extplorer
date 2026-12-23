@@ -282,5 +282,7 @@
     "list_may_be_outdated": "Diese Liste ist möglicherweise nicht mehr aktuell.",
     "drop_copy_to": "Nach „{name}“ kopieren",
     "drop_move_to": "Nach „{name}“ verschieben",
-    "drop_upload_to": "Nach „{name}“ hochladen"
+    "drop_upload_to": "Nach „{name}“ hochladen",
+    "editor_row": "{name}, Zeile {row}",
+    "read_only_here": "Sie dürfen hier nur lesen."
 }

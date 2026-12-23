@@ -17,7 +17,8 @@ class TwoFactorService
      */
     public function generateSecret(): string
     {
-        return trim(TOTP::create()->getSecret());
+        // 32 Base32 characters are the 160 bits recommended for SHA-1, short enough to type.
+        return substr(trim(TOTP::create()->getSecret()), 0, 32);
     }
 
     /**
@@ -25,18 +26,24 @@ class TwoFactorService
      */
     public function getQrCodeUrl(string $user, string $secret): string
     {
-        $totp = TOTP::create($secret);
-        $totp->setLabel($user);
-        $totp->setIssuer('eXtplorer');
-
         $renderer = new ImageRenderer(
             new RendererStyle(200),
             new SvgImageBackEnd()
         );
         $writer = new Writer($renderer);
-        $qrCode = $writer->writeString($totp->getProvisioningUri());
+        $qrCode = $writer->writeString($this->provisioningUri($user, $secret));
 
         return 'data:image/svg+xml;base64,' . base64_encode($qrCode);
+    }
+
+    /** Address that opens an authenticator app on the same device */
+    public function provisioningUri(string $user, string $secret): string
+    {
+        $totp = TOTP::create($secret);
+        $totp->setLabel($user);
+        $totp->setIssuer('eXtplorer');
+
+        return $totp->getProvisioningUri();
     }
 
     /**

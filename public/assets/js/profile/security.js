@@ -11,7 +11,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
 
     const twoFaLoading = ref(false);
 
-    const setup = reactive({ step: 0, qr: '', secret: '', code: '', recoveryCodes: [] });
+    const setup = reactive({ step: 0, uri: '', qr: '', secret: '', code: '', recoveryCodes: [] });
 
     const disable2faState = reactive({ open: false, password: '', code: '', loading: false });
 
@@ -113,6 +113,7 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
             const res = await Api.post('profile/2fa/setup', {});
             setup.qr = res.qr;
             setup.secret = res.secret;
+            setup.uri = res.uri || '';
             setup.step = 1;
             setup.code = '';
             focus('enable-2fa-code');
@@ -234,5 +235,5 @@ function useProfileSecurity(t, details, forcePasswordChange, loadCredentials, co
         setup.step = 0;
         focus('profile-panel-security');
     };
-    return { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes };
+    return { passwordForm, passwordSaving, passwordMessage, twoFaMessage, twoFaLoading, setup, disable2faState, passwordChecks, passwordStrength, passwordTouched, passwordMismatch, passwordUnchanged, passwordInvalidMessage, passwordInvalid, twoFaStepperVisible, twoFaStepClass, canSubmitDisable2fa, setTwoFaMessage, setPasswordMessage, updatePassword, start2faSetup, renewRecoveryCodes, cancel2faSetup, finish2faSetup, openDisable2fa, closeDisable2fa, submitDisable2fa, copySecret, copyRecoveryCodes, downloadRecoveryCodes, completeRecoveryCodes };
 }

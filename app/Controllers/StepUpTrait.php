@@ -15,6 +15,7 @@ trait StepUpTrait
         return $this->fail([
             'error' => 'Additional authentication is required.',
             'action' => $action,
+            'two_factor' => !empty((new \App\Models\UserModel())->getUser((string)session('username'))['2fa_enabled']),
         ], 428, 'step_up_required');
     }
 }

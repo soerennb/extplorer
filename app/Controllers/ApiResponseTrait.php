@@ -75,6 +75,7 @@ trait ApiResponseTrait
         }
         if (is_array($messages) && isset($messages['action']) && is_string($messages['action'])) {
             $payload['action'] = $messages['action'];
+            if (isset($messages['two_factor'])) $payload['two_factor'] = (bool)$messages['two_factor'];
         }
 
         return $this->respond($payload, $status, $customMessage)->setHeader('X-Request-ID', $requestId);

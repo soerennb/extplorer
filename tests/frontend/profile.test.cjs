@@ -7,7 +7,7 @@ test('profile modules initialize together and share mount validation state', () 
     const context = vm.createContext({ TextEncoder,
         Vue: { ref: (value) => ({ value }), reactive: (value) => value,
             computed: (getter) => ({ get value() { return getter(); } }), watch() {}, onMounted() {}, nextTick: async () => {} },
-        window: { userPermissions: ['*'] }, i18n: { t: (key) => key, locale: 'en' },
+        window: { userPermissions: ['*'], matchMedia: () => ({ matches: false }) }, i18n: { t: (key) => key, locale: 'en' },
         console, Api: {}, localStorage: { getItem() { return null; } }
     });
     for (const file of ['password-rules.js', 'profile/mounts.js', 'profile/webdav.js', 'profile/sessions.js', 'profile/security.js', 'components/UserProfile.js']) {

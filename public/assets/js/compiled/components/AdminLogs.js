@@ -71,13 +71,14 @@ const _hoisted_18 = {
   for: "adminLogsTo"
 }
 const _hoisted_19 = ["aria-invalid", "onUpdate:modelValue"]
-const _hoisted_20 = { class: "col-sm-auto d-grid" }
-const _hoisted_21 = ["disabled"]
-const _hoisted_22 = {
+const _hoisted_20 = {
+  key: 0,
   id: "adminLogsRangeError",
   class: "small text-danger mt-1",
   role: "alert"
 }
+const _hoisted_21 = { class: "col-sm-auto d-grid" }
+const _hoisted_22 = ["disabled"]
 const _hoisted_23 = { class: "mt-2 d-flex flex-wrap gap-2" }
 const _hoisted_24 = ["onClick", "disabled"]
 const _hoisted_25 = ["onClick", "disabled", "title"]
@@ -94,8 +95,11 @@ const _hoisted_29 = {
   key: 1,
   class: "text-muted small mb-2"
 }
-const _hoisted_30 = { class: "table-responsive admin-table-scroll" }
-const _hoisted_31 = { class: "table table-sm table-striped table-hover small align-middle admin-stack-table" }
+const _hoisted_30 = { class: "table-responsive admin-table-scroll admin-log-list" }
+const _hoisted_31 = {
+  class: "table table-sm table-striped table-hover small align-middle admin-stack-table",
+  "aria-labelledby": "adminSectionTitle"
+}
 const _hoisted_32 = { class: "sticky-top bg-body" }
 const _hoisted_33 = ["data-label"]
 const _hoisted_34 = ["data-label"]
@@ -208,17 +212,19 @@ return function render(_ctx, _cache) {
               "onUpdate:modelValue": $event => ((logFilters.date_to) = $event)
             }, null, 10 /* CLASS, PROPS */, _hoisted_19), [
               [_vModelText, logFilters.date_to]
-            ])
+            ]),
+            dateRangeError
+              ? (_openBlock(), _createElementBlock("div", _hoisted_20, _toDisplayString(dateRangeError), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true)
           ]),
-          _createElementVNode("div", _hoisted_20, [
+          _createElementVNode("div", _hoisted_21, [
             _createElementVNode("button", {
               type: "submit",
               class: "btn btn-primary btn-sm",
               disabled: isLoadingLogs
-            }, _toDisplayString(isLoadingLogs ? '…' : t('admin_logs_apply', 'Apply')), 9 /* TEXT, PROPS */, _hoisted_21)
+            }, _toDisplayString(isLoadingLogs ? '…' : t('admin_logs_apply', 'Apply')), 9 /* TEXT, PROPS */, _hoisted_22)
           ])
         ]),
-        _createElementVNode("div", _hoisted_22, _toDisplayString(dateRangeError), 1 /* TEXT */),
         _createElementVNode("div", _hoisted_23, [
           _createElementVNode("button", {
             type: "button",
@@ -369,8 +375,12 @@ return function render(_ctx, _cache) {
             const name = String(action || '');
             return LOG_ACTIONS.includes(name) ? this.t('log_action_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, ''), name) : name;
         },
+        /** Paths in the built-in storages carry the names people see elsewhere. */
+        storagePath(text) {
+            return /^(Home|Shared)(\/|$)/.test(text || '') ? StorageNames.path(text) : text;
+        },
         logDetails(log) {
-            return [log.path, log.details].map((text) => this.logText(text)).filter(Boolean).join(' · ');
+            return [this.storagePath(log.path), log.details].map((text) => this.logText(text)).filter(Boolean).join(' · ');
         },
         /** Structured events carry their outcome, a reason and technical details as JSON. */
         eventText(text) {
@@ -388,7 +398,7 @@ return function render(_ctx, _cache) {
             if (Object.hasOwn(LOG_DETAILS, text)) return LOG_DETAILS[text] && this.t(LOG_DETAILS[text]);
             for (const [pattern, key] of LOG_DETAIL_VALUES) {
                 const match = pattern.exec(text || '');
-                if (match) return this.t(key, '', { ...match.groups });
+                if (match) return this.t(key, '', key === 'log_detail_to' ? { value: this.storagePath(match.groups.value) } : { ...match.groups });
             }
             return text;
         },

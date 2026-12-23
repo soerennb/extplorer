@@ -136,7 +136,7 @@
     "admin_system_disk_free": "Free disk space",
     "admin_system_disk_total": "Total disk space",
     "admin_system_extensions_heading": "Loaded Extensions",
-    "admin_settings_email_ready": "Email delivery is ready for file transfers.",
+    "admin_settings_email_ready": "Email delivery is set up and tested.",
     "admin_settings_email_save_first": "Save the email settings, then send a test email before sending files.",
     "admin_settings_email_test_required": "Send a successful test email before sending files.",
     "admin_delegation_denied": "You can only manage accounts, roles and groups within your own permissions and your personal folder.",
@@ -340,5 +340,11 @@
     "admin_links_left_text": "Their owners may no longer share files, but existing links stay open until they are ended.",
     "admin_links_left_stop": "End links",
     "admin_links_left_keep": "Keep links",
-    "admin_links_stopped": "{count} {count|link|links} ended."
+    "admin_links_stopped": "{count} {count|link|links} ended.",
+    "role_name_admin": "Administrator",
+    "role_name_user": "User",
+    "group_name_administrators": "Administrators",
+    "admin_users_delete_own": "You cannot delete your own account.",
+    "admin_groups_users_count": "{count} {count|user|users}",
+    "admin_groups_roles_count": "{count} {count|role|roles}"
 }

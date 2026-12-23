@@ -761,7 +761,7 @@ body, html { height: 100%; overflow: hidden; }
 }
 .app-toolbar-primary { box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
 .selection-mode-toggle.active {
-    background: var(--bs-primary-subtle);
+    background: var(--bs-primary-bg-subtle);
     border-color: var(--bs-primary-border-subtle);
     color: var(--bs-primary-text-emphasis);
 }

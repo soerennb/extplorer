@@ -136,7 +136,7 @@
     "admin_system_disk_free": "Espace disque libre",
     "admin_system_disk_total": "Espace disque total",
     "admin_system_extensions_heading": "Extensions chargées",
-    "admin_settings_email_ready": "L’envoi d’e-mails est prêt pour le transfert de fichiers.",
+    "admin_settings_email_ready": "L’envoi d’e-mails est configuré et testé.",
     "admin_settings_email_save_first": "Enregistrez les paramètres e-mail, puis envoyez un e-mail de test avant de transférer des fichiers.",
     "admin_settings_email_test_required": "Envoyez un e-mail de test réussi avant de transférer des fichiers.",
     "admin_delegation_denied": "Vous pouvez uniquement gérer les comptes, rôles et groupes dans les limites de vos propres droits et de votre dossier personnel.",
@@ -340,5 +340,11 @@
     "admin_links_left_text": "Leurs propriétaires ne peuvent plus partager de fichiers, mais les liens existants restent ouverts jusqu’à ce qu’on y mette fin.",
     "admin_links_left_stop": "Mettre fin aux liens",
     "admin_links_left_keep": "Conserver les liens",
-    "admin_links_stopped": "{count} {count|lien terminé|liens terminés}."
+    "admin_links_stopped": "{count} {count|lien terminé|liens terminés}.",
+    "role_name_admin": "Administrateur",
+    "role_name_user": "Utilisateur",
+    "group_name_administrators": "Administrateurs",
+    "admin_users_delete_own": "Vous ne pouvez pas supprimer votre propre compte.",
+    "admin_groups_users_count": "{count} {count|utilisateur|utilisateurs}",
+    "admin_groups_roles_count": "{count} {count|rôle|rôles}"
 }

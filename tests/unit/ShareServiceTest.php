@@ -166,6 +166,17 @@ class ShareServiceTest extends CIUnitTestCase
         $service->resolveSharePaths(['path' => 'Home/file.txt', 'created_by' => 'share-owner']);
     }
 
+    public function testReceivedFilesAreCounted(): void
+    {
+        $service = new ShareService($this->testFile);
+        $hash = $service->createShare('Home/inbox', 'alice', null, null, 'upload')['hash'];
+        $service->countUpload($hash);
+        $service->countUpload($hash);
+        $this->assertSame(2, $service->getShareRaw($hash)['uploads']);
+        $service->countUpload('unknown');
+        $this->assertNull($service->getShareRaw('unknown'));
+    }
+
     public function testALinkEndsWithItsLastDownload(): void
     {
         $service = new ShareService($this->testFile);

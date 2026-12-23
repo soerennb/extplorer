@@ -9,6 +9,8 @@ function useFocusKeeper(summary) {
     let note = '';
     let last = null;
     let used = false;
+    /** Button of the menu that was used last; its entries are gone once the menu is closed. */
+    let menuButton = null;
     const items = () => [...document.querySelectorAll('#contentArea [data-testid="file-item"]')];
     const keyOf = (element) => element.dataset.filePath || element.dataset.fileName || '';
     const isLost = () => !document.activeElement || document.activeElement === document.body;
@@ -26,7 +28,11 @@ function useFocusKeeper(summary) {
             || document.querySelector('#contentArea h1');
         known?.focus();
     };
-    const keep = () => { if (used && isLost()) focusList(); };
+    const keep = () => {
+        if (!used || !isLost()) return;
+        if (isUsable(menuButton)) menuButton.focus();
+        else focusList();
+    };
     const settle = () => {
         nextTick(keep);
         // Confirmation dialogs give the focus back only after their closing animation.
@@ -48,6 +54,11 @@ function useFocusKeeper(summary) {
     onMounted(() => {
         document.addEventListener('focusin', (event) => {
             used = true;
+            const menu = event.target.closest?.('.dropdown-menu');
+            // Dialogs that open from a menu do not change where to return to.
+            if (menu || event.target.closest?.('#contentArea, .app-navbar, .app-toolbar, .sidebar')) {
+                menuButton = menu?.parentElement.querySelector('[data-bs-toggle="dropdown"]') || null;
+            }
             const element = event.target.closest?.('#contentArea [data-testid="file-item"]');
             if (element) last = { key: keyOf(element), index: items().indexOf(element), cwd: store.cwd };
         });
@@ -57,7 +68,7 @@ function useFocusKeeper(summary) {
             if (!isLost() || document.querySelector('.modal.show')) return;
             const opener = openers.get(event.target);
             if (opener !== document.body && isUsable(opener)) opener.focus();
-            else focusList();
+            else keep();
         }));
     });
     return { announcement, announce, focusList, settle };

@@ -50,7 +50,6 @@
             border-radius: var(--app-radius-sm);
             color: rgba(232, 239, 250, 0.82);
             padding: 0.55rem 0.75rem;
-            border-left: 3px solid transparent;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
         .admin-sidebar-nav .nav-link i { font-size: 1.05rem; color: #9dbbff; }
@@ -61,8 +60,8 @@
         .admin-sidebar-nav .nav-link.active {
             background: rgba(96, 165, 250, 0.17);
             color: #ffffff;
-            border-left-color: var(--ext-orange-500);
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+            font-weight: 600;
         }
         .admin-sidebar-nav .nav-link.active i { color: #ffffff; }
         .admin-sidebar-nav .nav-link:focus-visible { outline-color: #ffffff; }
@@ -127,6 +126,9 @@
         .admin-main-body .admin-log-filters { border-radius: var(--app-radius); }
         .admin-main-body .form-control, .admin-main-body .form-select { border-radius: var(--app-radius-sm); }
         .admin-main-body .btn { border-radius: var(--app-radius-sm); }
+        .admin-settings-select { display: none; margin-bottom: 1rem; }
+        .admin-ext-list { columns: 9rem; margin: 0; padding: 0; list-style: none; }
+        .admin-log-list { max-height: none; min-height: 24rem; height: max(24rem, calc(100dvh - 25rem)); }
         .admin-settings-tabs {
             display: flex;
             flex-wrap: wrap;
@@ -174,14 +176,18 @@
             margin: 1rem -1.25rem -1.25rem;
             padding: 0.8rem 1.25rem;
             border-top: 1px solid var(--bs-border-color);
-            background: rgba(var(--bs-body-bg-rgb, 255, 255, 255), 0.96);
-            backdrop-filter: blur(10px);
+            background: var(--admin-page-bg, var(--ext-canvas));
         }
         /* Bars that stay in place must not cover the field that has the focus. */
         html { scroll-padding-top: 6rem; }
         html:has(.admin-settings-savebar) { scroll-padding-block: 6rem 9rem; }
         .admin-settings-savebar .form-text { color: var(--bs-secondary-color); }
 
+        @media (max-width: 575.98px) {
+            /* Ten tabs would fill half of the screen. */
+            .admin-settings-tabs { display: none !important; }
+            .admin-settings-select { display: block; }
+        }
         @media (max-width: 991.98px) {
             .admin-page { flex-direction: column; }
             .admin-sidebar { width: 280px !important; border-right: 1px solid var(--bs-border-color) !important; border-bottom: none !important; }
@@ -196,6 +202,7 @@
             .admin-main .form-select,
             .admin-main .form-select-sm,
             .admin-main .nav-pills .nav-link,
+            .admin-log-list { height: auto; min-height: 0; }
             .admin-settings-tablist .nav-link { min-height: 44px; display: inline-flex; align-items: center; }
             .admin-main .btn,
             .admin-mobile-bar .btn,
@@ -336,6 +343,7 @@
         })();
     </script>
     <script src="<?= base_url('assets/js/format.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/storage-names.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/password-rules.js?v=' . config('App')->version) ?>"></script>

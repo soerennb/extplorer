@@ -12,7 +12,7 @@ const AdminRoles = {
         </div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle admin-stack-table">
+            <table class="table table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminSectionTitle">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_roles_col_name', 'Role Name') }}</th>
@@ -23,7 +23,7 @@ const AdminRoles = {
                 </thead>
                 <tbody>
                     <tr v-for="(perms, name) in rolesList" :key="name">
-                        <td class="fw-semibold" :data-label="t('admin_roles_col_name', 'Role Name')">{{ name }}</td>
+                        <td class="fw-semibold" :data-label="t('admin_roles_col_name', 'Role Name')">{{ roleName(name) }}</td>
                         <td :data-label="t('admin_roles_col_usage', 'Usage')">
                             <div class="d-flex flex-wrap gap-2 align-items-center small">
                                 <span
@@ -82,7 +82,7 @@ const AdminRoles = {
 
         <div v-if="editingRole" class="card admin-form bg-body-tertiary border">
             <div class="card-body">
-                <h2 class="h6">{{ editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + editingRole.name : t('admin_roles_new_role', 'New role') }}</h2>
+                <h2 class="h6">{{ editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + roleName(editingRole.name) : t('admin_roles_new_role', 'New role') }}</h2>
                 <div v-if="!editingRole.isEdit" class="mb-2">
                     <label class="form-label small fw-bold" for="adminRoleName">{{ t('admin_roles_col_name', 'Role Name') }}</label>
                     <input
@@ -101,9 +101,9 @@ const AdminRoles = {
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="small fw-bold">{{ t('admin_roles_permissions_label', 'Permissions') }}</span>
-                    <span class="small text-muted">{{ t('admin_roles_presets_label', 'Presets') }}:</span>
+                    <span v-if="editingRole.name !== 'admin'" class="small text-muted">{{ t('admin_roles_presets_label', 'Presets') }}:</span>
                     <button
-                        v-for="preset in rolePresets"
+                        v-for="preset in (editingRole.name === 'admin' ? [] : rolePresets)"
                         :key="preset.key"
                         type="button"
                         class="btn btn-outline-secondary btn-sm py-0 px-2"
@@ -129,7 +129,7 @@ const AdminRoles = {
                     <div class="row g-2">
                         <div v-for="perm in group.perms" :key="perm" class="col-md-6">
                             <div class="form-check" :title="perm">
-                                <input class="form-check-input" type="checkbox" :id="'adminRolePerm_' + perm" :value="perm" v-model="editingRole.perms">
+                                <input class="form-check-input" type="checkbox" :id="'adminRolePerm_' + perm" :value="perm" :checked="editingRole.perms.includes('*') || editingRole.perms.includes(perm)" :disabled="editingRole.perms.includes('*')" @change="togglePermission(perm, $event.target.checked)">
                                 <label class="form-check-label small" :for="'adminRolePerm_' + perm">
                                     <span class="fw-semibold">{{ permissionLabel(perm) }}</span>
                                     <span class="d-block text-muted">{{ permissionDescription(perm) }}</span>
@@ -294,6 +294,10 @@ const AdminRoles = {
             const known = (perm) => perm === '*' || !this.permissionCatalog.length || this.permissionCatalog.includes(perm);
             this.openForm({ name, perms: perms.filter(known), unknown: perms.filter((perm) => !known(perm)), isEdit: true });
             this.formError = null;
+        },
+        togglePermission(perm, granted) {
+            const others = this.editingRole.perms.filter((name) => name !== perm);
+            this.editingRole.perms = granted ? [...others, perm] : others;
         },
         async saveRole() {
             if (!this.editingRole) return;

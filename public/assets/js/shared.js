@@ -1,3 +1,5 @@
+/** Extensions of files shown as text */
+const TEXT_FILES = ['txt', 'md', 'markdown', 'csv', 'json', 'xml', 'log', 'html', 'css', 'js', 'php', 'sql', 'yml', 'yaml', 'ini', 'conf'];
 function createSharedApp(config) {
     const { createApp, ref, computed, nextTick, onMounted } = Vue;
     const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareMessage, filename, size } = config;
@@ -417,7 +419,8 @@ function createSharedApp(config) {
 
             const { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable: hasPreview } = useFilePreview(() => filteredFiles.value, {
                 source: (file) => downloadUrl(file) + '&inline=1',
-                download: downloadUrl
+                download: downloadUrl,
+                texts: TEXT_FILES
             });
             const isPreviewable = (file) => share.preview !== false && hasPreview(file);
             const previewItem = (file) => openPreview(file);
@@ -532,7 +535,7 @@ function createSharedApp(config) {
                 if (['mp4', 'webm', 'mov', 'ogv'].includes(ext)) return 'video';
                 if (['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(ext)) return 'audio';
                 if (ext === 'pdf') return 'pdf';
-                if (['txt', 'md', 'markdown', 'csv', 'json', 'xml', 'log', 'html', 'css', 'js', 'php', 'sql', 'yml', 'yaml', 'ini', 'conf'].includes(ext)) return 'text';
+                if (TEXT_FILES.includes(ext)) return 'text';
                 return '';
             });
             const filePreviewUrl = computed(() => {
@@ -581,9 +584,9 @@ function createSharedApp(config) {
             const getIcon = (f) => {
                 if (f.type === 'dir') return 'ri-folder-fill shared-folder-icon';
                 const ext = f.name.split('.').pop().toLowerCase();
-                if (['jpg','jpeg','png','gif','svg','webp'].includes(ext)) return 'ri-image-fill text-success';
-                if (['mp4','webm','ogv'].includes(ext)) return 'ri-movie-fill text-info';
-                if (['pdf'].includes(ext)) return 'ri-file-pdf-line text-danger';
+                if (['jpg','jpeg','png','gif','svg','webp'].includes(ext)) return 'ri-image-fill shared-kind-image';
+                if (['mp4','webm','ogv'].includes(ext)) return 'ri-movie-fill shared-kind-video';
+                if (['pdf'].includes(ext)) return 'ri-file-pdf-line shared-kind-pdf';
                 return 'ri-file-line text-secondary';
             };
 

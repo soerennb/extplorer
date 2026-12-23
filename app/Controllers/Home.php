@@ -17,7 +17,7 @@ class Home extends BaseController
     public function admin()
     {
         if (!can('admin_users') && !can('admin_settings')) {
-            return redirect()->to(base_url());
+            return redirect()->to(site_url('/?notice=admin-denied'));
         }
 
         return view('admin');

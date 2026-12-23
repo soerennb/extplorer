@@ -59,6 +59,7 @@ const AdminLogs = {
                 <div class="col-sm-6 col-lg-4 col-xl-2">
                     <label class="form-label small mb-1" for="adminLogsTo">{{ t('admin_logs_filter_to', 'To') }}</label>
                     <input id="adminLogsTo" type="date" class="form-control form-control-sm" :class="{ 'is-invalid': dateRangeError }" :aria-invalid="dateRangeError ? 'true' : null" aria-describedby="adminLogsRangeError" v-model="logFilters.date_to">
+                    <div v-if="dateRangeError" id="adminLogsRangeError" class="small text-danger mt-1" role="alert">{{ dateRangeError }}</div>
                 </div>
                 <div class="col-sm-auto d-grid">
                     <button type="submit" class="btn btn-primary btn-sm" :disabled="isLoadingLogs">
@@ -66,7 +67,6 @@ const AdminLogs = {
                     </button>
                 </div>
             </div>
-            <div id="adminLogsRangeError" class="small text-danger mt-1" role="alert">{{ dateRangeError }}</div>
             <div class="mt-2 d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-secondary btn-sm" @click="resetLogFilters" :disabled="isLoadingLogs">{{ t('admin_logs_reset', 'Reset') }}</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportLogs('json')" :disabled="isLoadingLogs || exportingLogs || logsMeta.total === 0 || Boolean(dateRangeError)" :title="t('admin_logs_export_all_hint', 'Exports all matching entries, not just the current page.')">{{ exportingLogs ? t('admin_logs_exporting', 'Exporting…') : t('admin_logs_export_json', 'Export JSON') }}</button>
@@ -78,8 +78,8 @@ const AdminLogs = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
         <div v-if="isLoadingLogs" class="text-muted small mb-2">{{ t('admin_logs_loading', 'Loading logs…') }}</div>
 
-        <div class="table-responsive admin-table-scroll">
-            <table class="table table-sm table-striped table-hover small align-middle admin-stack-table">
+        <div class="table-responsive admin-table-scroll admin-log-list">
+            <table class="table table-sm table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminSectionTitle">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_logs_col_date', 'Date') }}</th>
@@ -156,8 +156,12 @@ const AdminLogs = {
             const name = String(action || '');
             return LOG_ACTIONS.includes(name) ? this.t('log_action_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, ''), name) : name;
         },
+        /** Paths in the built-in storages carry the names people see elsewhere. */
+        storagePath(text) {
+            return /^(Home|Shared)(\/|$)/.test(text || '') ? StorageNames.path(text) : text;
+        },
         logDetails(log) {
-            return [log.path, log.details].map((text) => this.logText(text)).filter(Boolean).join(' · ');
+            return [this.storagePath(log.path), log.details].map((text) => this.logText(text)).filter(Boolean).join(' · ');
         },
         /** Structured events carry their outcome, a reason and technical details as JSON. */
         eventText(text) {
@@ -175,7 +179,7 @@ const AdminLogs = {
             if (Object.hasOwn(LOG_DETAILS, text)) return LOG_DETAILS[text] && this.t(LOG_DETAILS[text]);
             for (const [pattern, key] of LOG_DETAIL_VALUES) {
                 const match = pattern.exec(text || '');
-                if (match) return this.t(key, '', { ...match.groups });
+                if (match) return this.t(key, '', key === 'log_detail_to' ? { value: this.storagePath(match.groups.value) } : { ...match.groups });
             }
             return text;
         },

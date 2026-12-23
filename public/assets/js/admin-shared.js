@@ -21,6 +21,19 @@ const AdminShared = {
             const unknown = this.permissionCatalog?.length > 0 && !this.permissionCatalog.includes(permission);
             return unknown ? this.t('admin_perm_unknown', 'Unknown: {name}', { name: permission }) : this.t('admin_perm_' + permission, permission);
         },
+        /** Built-in roles and groups have fixed names; people read a translated one. */
+        roleName(name) {
+            return { admin: this.t('role_name_admin'), user: this.t('role_name_user') }[name] || name;
+        },
+        groupName(name) {
+            return name === 'Administrators' ? this.t('group_name_administrators') : name;
+        },
+        /** Bytes of a PHP size such as 64M */
+        parseIniSize(value) {
+            const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i);
+            if (!match) return 0;
+            return Math.round(Number(match[1]) * 1024 ** ' kmgt'.indexOf(match[2].toLowerCase() || ' '));
+        },
         toast(icon, title) {
             Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer: 2500, timerProgressBar: true });
         },

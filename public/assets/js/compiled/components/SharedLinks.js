@@ -62,23 +62,24 @@ const _hoisted_26 = {
 const _hoisted_27 = { class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle" }
 const _hoisted_28 = { class: "d-flex flex-wrap gap-3 mt-2 small text-muted" }
 const _hoisted_29 = { key: 0 }
-const _hoisted_30 = {
+const _hoisted_30 = { key: 1 }
+const _hoisted_31 = {
   key: 0,
   class: "small text-danger mt-2 mb-0"
 }
-const _hoisted_31 = {
+const _hoisted_32 = {
   key: 1,
   class: "small text-danger mt-2 mb-0"
 }
-const _hoisted_32 = {
+const _hoisted_33 = {
   key: 2,
   class: "small text-danger mt-2 mb-0"
 }
-const _hoisted_33 = { class: "d-flex flex-wrap gap-2 mt-3" }
-const _hoisted_34 = ["aria-label", "onClick"]
+const _hoisted_34 = { class: "d-flex flex-wrap gap-2 mt-3" }
 const _hoisted_35 = ["aria-label", "onClick"]
 const _hoisted_36 = ["aria-label", "onClick"]
 const _hoisted_37 = ["aria-label", "onClick"]
+const _hoisted_38 = ["aria-label", "onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -178,26 +179,32 @@ return function render(_ctx, _cache) {
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(share.password_protected ? t('password_protected', 'Password protected') : t('share_no_password', 'No password')), 1 /* TEXT */)
                             ]),
-                            (share.mode !== 'upload')
+                            (share.mode === 'upload')
                               ? (_openBlock(), _createElementBlock("span", _hoisted_29, [
                                   _cache[5] || (_cache[5] = _createElementVNode("i", {
+                                    class: "ri-upload-2-line me-1",
+                                    "aria-hidden": "true"
+                                  }, null, -1 /* CACHED */)),
+                                  _createTextVNode(_toDisplayString(t('share_uploads')) + ": " + _toDisplayString(share.uploads || 0), 1 /* TEXT */)
+                                ]))
+                              : (_openBlock(), _createElementBlock("span", _hoisted_30, [
+                                  _cache[6] || (_cache[6] = _createElementVNode("i", {
                                     class: "ri-download-line me-1",
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createTextVNode(_toDisplayString(t('downloads', 'Downloads')) + ": " + _toDisplayString(share.max_downloads ? t('share_downloads_of', '', { count: share.downloads || 0, max: share.max_downloads }) : share.downloads || 0), 1 /* TEXT */)
                                 ]))
-                              : _createCommentVNode("v-if", true)
                           ]),
                           (usedUp(share))
-                            ? (_openBlock(), _createElementBlock("p", _hoisted_30, _toDisplayString(t('share_used_up')), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("p", _hoisted_31, _toDisplayString(t('share_used_up')), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true),
                           (share.missing)
-                            ? (_openBlock(), _createElementBlock("p", _hoisted_31, _toDisplayString(t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.')), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("p", _hoisted_32, _toDisplayString(t('shared_links_missing', 'Nobody can open this link because the file or folder no longer exists here.')), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true),
                           (share.mode === 'upload' && !acceptsUploads)
-                            ? (_openBlock(), _createElementBlock("p", _hoisted_32, _toDisplayString(t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.')), 1 /* TEXT */))
+                            ? (_openBlock(), _createElementBlock("p", _hoisted_33, _toDisplayString(t('shared_links_uploads_off', 'Uploads through links are turned off on this server. This link does not accept files.')), 1 /* TEXT */))
                             : _createCommentVNode("v-if", true),
-                          _createElementVNode("div", _hoisted_33, [
+                          _createElementVNode("div", _hoisted_34, [
                             (!isExpired(share) && !share.missing)
                               ? (_openBlock(), _createElementBlock("button", {
                                   key: 0,
@@ -206,12 +213,12 @@ return function render(_ctx, _cache) {
                                   "aria-label": t('copy', 'Copy') + ': ' + shareName(share),
                                   onClick: $event => (copyLink(share))
                                 }, [
-                                  _cache[6] || (_cache[6] = _createElementVNode("i", {
+                                  _cache[7] || (_cache[7] = _createElementVNode("i", {
                                     class: "ri-file-copy-line",
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createElementVNode("span", null, _toDisplayString(t('copy', 'Copy')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_34))
+                                ], 8 /* PROPS */, _hoisted_35))
                               : _createCommentVNode("v-if", true),
                             (!isExpired(share) && !share.missing)
                               ? (_openBlock(), _createElementBlock("button", {
@@ -221,12 +228,12 @@ return function render(_ctx, _cache) {
                                   "aria-label": t('share_open_link', 'Open link') + ': ' + shareName(share),
                                   onClick: $event => (openLink(share))
                                 }, [
-                                  _cache[7] || (_cache[7] = _createElementVNode("i", {
+                                  _cache[8] || (_cache[8] = _createElementVNode("i", {
                                     class: "ri-external-link-line",
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createElementVNode("span", null, _toDisplayString(t('share_open_link', 'Open link')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_35))
+                                ], 8 /* PROPS */, _hoisted_36))
                               : _createCommentVNode("v-if", true),
                             (canShare && !share.is_transfer && !share.missing)
                               ? (_openBlock(), _createElementBlock("button", {
@@ -236,12 +243,12 @@ return function render(_ctx, _cache) {
                                   "aria-label": t('edit', 'Edit') + ': ' + shareName(share),
                                   onClick: $event => (editShare(share))
                                 }, [
-                                  _cache[8] || (_cache[8] = _createElementVNode("i", {
+                                  _cache[9] || (_cache[9] = _createElementVNode("i", {
                                     class: "ri-edit-line",
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createElementVNode("span", null, _toDisplayString(t('edit', 'Edit')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_36))
+                                ], 8 /* PROPS */, _hoisted_37))
                               : _createCommentVNode("v-if", true),
                             _createElementVNode("button", {
                               type: "button",
@@ -249,12 +256,12 @@ return function render(_ctx, _cache) {
                               "aria-label": t('stop_sharing', 'Stop Sharing') + ': ' + shareName(share),
                               onClick: $event => (stopShare(share))
                             }, [
-                              _cache[9] || (_cache[9] = _createElementVNode("i", {
+                              _cache[10] || (_cache[10] = _createElementVNode("i", {
                                 class: "ri-link-unlink",
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createElementVNode("span", null, _toDisplayString(t('stop_sharing', 'Stop Sharing')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_37)
+                            ], 8 /* PROPS */, _hoisted_38)
                           ])
                         ], 8 /* PROPS */, _hoisted_21)
                       ], 64 /* STABLE_FRAGMENT */))
