@@ -8,6 +8,8 @@ use App\Services\WebDavRouteCollection;
 $routes->get('/', 'Home::index');
 $routes->get('admin', 'Home::admin');
 $routes->get('health', 'Health::index');
+$routes->get('manifest.webmanifest', 'WebApp::manifest');
+$routes->post('share-target', 'WebApp::shareTarget');
 $routes->get('login', 'Login::index');
 $routes->get('login/external/(:segment)', 'ExternalLogin::begin/$1');
 $routes->get('login/external/(:segment)/callback', 'ExternalLogin::callback/$1');

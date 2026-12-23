@@ -7,6 +7,7 @@
   "scripts": {
     "build:js": "node scripts/build-js.js",
     "build:icons": "node scripts/build-icon-font.js",
+    "build:app-icons": "node scripts/build-app-icons.js",
     "build:brand": "node scripts/build-brand-assets.js",
     "audit:vendor-assets": "node scripts/audit-vendor-assets.js",
     "check:vendor-assets": "node scripts/check-vendor-assets.js",

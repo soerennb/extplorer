@@ -41,6 +41,13 @@ first; it also names the account whose recycle bin and versions are used.
 Recipients can read earlier versions of files in the folder, including versions
 from before it was shared.
 
+The worker of the installed app (`public/sw.js`) stores no pages, API answers or
+program files, only the offline page. Files that other apps share are kept in the
+Cache Storage of the browser until the user picks a folder; they then take the
+normal upload with its CSRF, permission and quota checks. `POST share-target` is
+exempt from CSRF because the server ignores its content and only redirects.
+Signing out clears the waiting files, on that browser.
+
 Treat operating-system users with write access to application code, operator
 environment, private state or runtime configuration as trusted operators.
 Filesystem path validation alone cannot provide an OS sandbox against hostile

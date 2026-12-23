@@ -61,6 +61,22 @@ async function verifyArchive(archive) {
                 await page.locator('#login_password').fill('Native-Password!2026');
                 await page.getByTestId('login-submit').click();
                 await expect(page.getByTestId('app-shell')).toBeVisible();
+                // The installed app: its addresses, its worker and what other apps share with it
+                const manifest = await (await fetch(await page.locator('link[rel="manifest"]').getAttribute('href'))).json();
+                expect([manifest.start_url, manifest.scope, manifest.share_target.action]).toEqual([route, base, route + 'share-target']);
+                await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+                await page.evaluate((action) => {
+                    const form = Object.assign(document.createElement('form'), { method: 'post', enctype: 'multipart/form-data', action });
+                    form.append(Object.assign(document.createElement('input'), { name: 'text', value: 'shared' }));
+                    document.body.append(form);
+                    form.submit();
+                }, manifest.share_target.action);
+                await expect(page.locator('#receiveModal')).toBeVisible();
+                expect(page.url()).toContain(route);
+                await page.locator('#receiveModal .modal-footer .btn-outline-secondary').click();
+                await expect(page.locator('#receiveModal')).toBeHidden();
+                await expect.poll(() => page.evaluate(async () => (await ReceivedFiles.load()).files.length)).toBe(0);
+                await page.goto(route);
                 // Large browser upload exercises the real binary PUT transport.
                 await page.locator('[data-testid="file-item"][data-file-name="Home"]').dblclick();
                 await expect(page.getByTestId('current-path')).toContainText('Home');

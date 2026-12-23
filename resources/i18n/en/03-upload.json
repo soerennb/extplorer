@@ -50,5 +50,14 @@
     "uploaded_to": "{count} {count|file|files} uploaded to \"{folder}\".",
     "upload_summary_done": "{count} uploaded",
     "upload_summary_failed": "{count} failed",
-    "upload_summary_canceled": "{count} canceled"
+    "upload_summary_canceled": "{count} canceled",
+    "received_title": "Files from another app",
+    "received_choose_folder": "Where should they go?",
+    "received_no_folders": "No folders here.",
+    "received_discard": "Discard",
+    "received_upload": "Upload here",
+    "received_no_permission": "Your account cannot upload files.",
+    "received_failed": "The shared files could not be received. Please share them again.",
+    "received_file_name": "Shared file",
+    "received_text_name": "Shared text"
 }

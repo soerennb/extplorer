@@ -7,6 +7,7 @@ All notable changes to eXtplorer 3 are documented here.
 ### Added
 
 - Folders can be shared with other accounts and groups, for reading only or for editing. They appear under **Shared with me**; recycle bin, versions and storage limit are those of the owner. Administrators see and end these shares, and can turn off finding accounts by part of their name.
+- eXtplorer can be installed as an app on phones and computers (over HTTPS). On Android it appears in the share menu of other apps: choose a folder, and the shared files, links or text are uploaded there.
 - The editor holds several files in tabs, each with its own undo history, position and encoding. A file list inside the editor reaches and searches all folders, and several selected files open together.
 
 ### Changed
