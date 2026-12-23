@@ -272,5 +272,7 @@
     "install_error_token": "This installation token is not correct. Copy the whole line from the file.",
     "install_error_token_expired": "The installation token has expired. Open this page again to create a new one.",
     "install_error_claimed": "eXtplorer 3 has already been set up.",
-    "install_error_failed": "The setup could not be completed. The logs on the server name the reason."
+    "install_error_failed": "The setup could not be completed. The logs on the server name the reason.",
+    "help_quick_touch_title": "Select with a finger",
+    "help_quick_touch_desc": "Tap an item to open it. Touch and hold it to see all its actions. “Select multiple” in that menu lets you tap further items."
 }

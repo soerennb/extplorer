@@ -39,13 +39,13 @@ const { createElementVNode: _createElementVNode, createCommentVNode: _createComm
 
 const _hoisted_1 = ["onSubmit"]
 const _hoisted_2 = { class: "row g-2 align-items-end" }
-const _hoisted_3 = { class: "col-md-2" }
+const _hoisted_3 = { class: "col-sm-6 col-lg-4 col-xl-2" }
 const _hoisted_4 = {
   class: "form-label small mb-1",
   for: "adminLogsUser"
 }
 const _hoisted_5 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_6 = { class: "col-md-2" }
+const _hoisted_6 = { class: "col-sm-6 col-lg-4 col-xl-2" }
 const _hoisted_7 = {
   class: "form-label small mb-1",
   for: "adminLogsAction"
@@ -53,25 +53,25 @@ const _hoisted_7 = {
 const _hoisted_8 = ["onUpdate:modelValue"]
 const _hoisted_9 = { value: "" }
 const _hoisted_10 = ["value"]
-const _hoisted_11 = { class: "col-md-3" }
+const _hoisted_11 = { class: "col-sm-6 col-lg-4 col-xl-2" }
 const _hoisted_12 = {
   class: "form-label small mb-1",
   for: "adminLogsPath"
 }
 const _hoisted_13 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_14 = { class: "col-md-2" }
+const _hoisted_14 = { class: "col-sm-6 col-lg-4 col-xl-2" }
 const _hoisted_15 = {
   class: "form-label small mb-1",
   for: "adminLogsFrom"
 }
 const _hoisted_16 = ["onUpdate:modelValue"]
-const _hoisted_17 = { class: "col-md-2" }
+const _hoisted_17 = { class: "col-sm-6 col-lg-4 col-xl-2" }
 const _hoisted_18 = {
   class: "form-label small mb-1",
   for: "adminLogsTo"
 }
 const _hoisted_19 = ["aria-invalid", "onUpdate:modelValue"]
-const _hoisted_20 = { class: "col-md-1 d-grid" }
+const _hoisted_20 = { class: "col-sm-auto d-grid" }
 const _hoisted_21 = ["disabled"]
 const _hoisted_22 = {
   id: "adminLogsRangeError",

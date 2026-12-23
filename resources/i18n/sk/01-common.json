@@ -272,5 +272,7 @@
     "install_error_token": "Tento inštalačný token nie je správny. Skopírujte celý riadok zo súboru.",
     "install_error_token_expired": "Platnosť inštalačného tokenu vypršala. Otvorte túto stránku znova a vytvorí sa nový.",
     "install_error_claimed": "eXtplorer 3 je už nastavený.",
-    "install_error_failed": "Nastavenie sa nepodarilo dokončiť. Dôvod je v protokoloch na serveri."
+    "install_error_failed": "Nastavenie sa nepodarilo dokončiť. Dôvod je v protokoloch na serveri.",
+    "help_quick_touch_title": "Výber prstom",
+    "help_quick_touch_desc": "Ťuknutím položku otvoríte. Podržaním zobrazíte všetky jej akcie. Voľba „Vybrať viacero“ v tejto ponuke umožní ťuknutím pridať ďalšie položky."
 }

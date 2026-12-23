@@ -178,7 +178,8 @@
             backdrop-filter: blur(10px);
         }
         /* Bars that stay in place must not cover the field that has the focus. */
-        html:has(.admin-settings-savebar) { scroll-padding-block: 5rem 9rem; }
+        html { scroll-padding-top: 6rem; }
+        html:has(.admin-settings-savebar) { scroll-padding-block: 6rem 9rem; }
         .admin-settings-savebar .form-text { color: var(--bs-secondary-color); }
 
         @media (max-width: 991.98px) {

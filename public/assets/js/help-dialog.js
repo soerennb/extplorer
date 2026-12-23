@@ -22,7 +22,9 @@ async function showHelpDialog(shortcutModifier) {
         if (text !== undefined) node.textContent = text;
         return node;
     };
+    const touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     const quickStart = [
+        ...(touchOnly ? [[i18n.t('help_quick_touch_title'), i18n.t('help_quick_touch_desc')]] : []),
         [i18n.t('help_quick_upload_title'), i18n.t('help_quick_upload_desc')],
         [i18n.t('help_quick_share_title'), i18n.t('help_quick_share_desc')],
         [i18n.t('help_quick_trash_title'), i18n.t('help_quick_trash_desc')],

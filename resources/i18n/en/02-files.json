@@ -276,5 +276,6 @@
     "editor_find_pattern": "Regular expression",
     "editor_find_case": "Match case",
     "editor_find_word": "Whole words",
-    "editor_find_selection": "Only in the selection"
+    "editor_find_selection": "Only in the selection",
+    "touch_select_hint": "Touch and hold an item to see all its actions, or tap “Select multiple”."
 }

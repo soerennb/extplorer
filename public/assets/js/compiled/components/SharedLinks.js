@@ -328,26 +328,7 @@ return function render(_ctx, _cache) {
             return t('share_expiry_in_days', 'in {days} days', { days: remaining }) + ' · ' + date;
         };
 
-        const copyLink = async (share) => {
-            const url = shareUrl(share);
-            try {
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    await navigator.clipboard.writeText(url);
-                } else {
-                    const area = document.createElement('textarea');
-                    area.value = url;
-                    area.setAttribute('readonly', 'readonly');
-                    area.className = 'position-fixed opacity-0';
-                    document.body.appendChild(area);
-                    area.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(area);
-                }
-                Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
-            } catch (e) {
-                Swal.fire(t('error', 'Error'), e.message, 'error');
-            }
-        };
+        const copyLink = (share) => AppDialogs.copyText(shareUrl(share));
 
         const openLink = (share) => {
             window.open(shareUrl(share), '_blank', 'noopener');
@@ -392,7 +373,10 @@ return function render(_ctx, _cache) {
                 });
                 return;
             }
-            if (!canShare || isExpired(share) || share.missing || share.is_transfer) return;
+            if (!canShare || isExpired(share) || share.missing || share.is_transfer) {
+                AppDialogs.showToast(t('share_stopped', 'Sharing stopped.'));
+                return;
+            }
             const result = await Swal.fire({
                 toast: true,
                 position: 'top-end',

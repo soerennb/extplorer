@@ -20,21 +20,23 @@ const FileHistoryModal = {
                             <thead>
                                 <tr>
                                     <th>{{ t('date') }}</th>
-                                    <th>{{ t('size') }}</th>
+                                    <th class="d-none d-sm-table-cell">{{ t('size') }}</th>
                                     <th class="text-end">{{ t('action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="v in versions" :key="v.id">
-                                    <td>{{ formatDate(v.timestamp) }}</td>
-                                    <td>{{ formatSize(v.size) }}</td>
-                                    <td class="text-end text-nowrap">
-                                        <button v-if="canCompare" type="button" class="btn btn-outline-secondary btn-sm py-0 me-1" :aria-label="t('compare') + ': ' + formatDate(v.timestamp)" @click="compareWithCurrent(v)">
+                                    <td>{{ formatDate(v.timestamp) }}<div class="d-sm-none text-muted">{{ formatSize(v.size) }}</div></td>
+                                    <td class="d-none d-sm-table-cell">{{ formatSize(v.size) }}</td>
+                                    <td>
+                                        <div class="d-flex flex-wrap justify-content-end gap-1">
+                                        <button v-if="canCompare" type="button" class="btn btn-outline-secondary btn-sm" :aria-label="t('compare') + ': ' + formatDate(v.timestamp)" @click="compareWithCurrent(v)">
                                             {{ t('compare') }}
                                         </button>
-                                        <button v-if="canRestore" type="button" class="btn btn-outline-success btn-sm py-0" :aria-label="t('restore') + ': ' + formatDate(v.timestamp)" @click="restore(v)">
+                                        <button v-if="canRestore" type="button" class="btn btn-outline-success btn-sm" :aria-label="t('restore') + ': ' + formatDate(v.timestamp)" @click="restore(v)">
                                             {{ t('restore') || 'Restore' }}
                                         </button>
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>

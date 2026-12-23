@@ -184,7 +184,7 @@
         </div>
 
         <!-- Toolbar -->
-        <div class="bg-body-tertiary border-bottom p-2 d-flex gap-1 gap-md-2 align-items-center flex-wrap app-toolbar">
+        <div class="bg-body-tertiary border-bottom p-2 d-flex gap-1 gap-md-2 align-items-center flex-wrap app-toolbar" :class="{ 'is-selecting': store.selectionMode }">
             <template v-if="!store.isTrashMode">
                 <button v-if="permitted('new-folder')" class="btn btn-outline-secondary btn-sm btn-icon-label d-none d-sm-inline-flex" @click="run('new-folder')" :disabled="!can('new-folder')" :title="store.cwd ? t('new_folder') : t('new_folder_select_target')" data-testid="create-folder">
                     <i class="ri-folder-add-line" aria-hidden="true"></i><span class="d-none d-md-inline">{{ t('new_folder') }}</span>
@@ -425,7 +425,7 @@
             </nav>
 
             <!-- Content -->
-            <main id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0}" @click.stop="clickEmpty" @contextmenu.prevent.stop="showFolderMenu">
+            <main id="contentArea" class="content-area position-relative" :class="{'has-selection-dock': store.selectedItems.length > 0, 'has-paste-dock': pasteDockVisible}" @click.stop="clickEmpty" @contextmenu.prevent.stop="showFolderMenu">
                 <h1 class="visually-hidden" tabindex="-1">{{ breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1].name : t('root_folder') }}</h1>
                 <div v-if="mobileSearchOpen && !store.isTrashMode" class="mobile-search-panel d-lg-none border-bottom bg-body p-2" role="search">
                     <div class="d-flex align-items-center gap-2">
@@ -627,7 +627,7 @@
                 </div>
                 <div v-if="!detailsItem" class="text-center text-muted small py-4">
                     <i class="ri-information-line d-block fs-2 mb-2" aria-hidden="true"></i>
-                    {{ t('details_empty') }}
+                    {{ t(touchOnly ? 'touch_select_hint' : 'details_empty') }}
                 </div>
                 <div v-else>
                     <div class="details-preview rounded d-flex align-items-center justify-content-center mb-3 overflow-hidden">
@@ -768,7 +768,7 @@
             </div>
         </div>
 
-        <div v-else-if="store.isMobile && !detailsPaneOpen && !store.isTrashMode && permitted('paste') && store.clipboard.items.length > 0"
+        <div v-else-if="pasteDockVisible"
              class="selection-dock paste-dock" role="region" :aria-label="t('clipboard')" data-testid="paste-dock">
             <div class="selection-dock-count">
                 <span>{{ store.clipboard.items.length === 1 ? t('clipboard_count_one') : t('clipboard_count', { count: store.clipboard.items.length }) }}</span>
@@ -1116,7 +1116,7 @@
                                 </button>
                             </div>
                         </div>
-                        <p v-if="store.selectedItems.length === 0" class="small text-muted mt-2 mb-0">{{ t('mobile_actions_select_hint', 'Select a file for more actions, or use the groups below.') }}</p>
+                        <p v-if="store.selectedItems.length === 0" class="small text-muted mt-2 mb-0">{{ t(touchOnly ? 'touch_select_hint' : 'mobile_actions_select_hint') }}</p>
                         <details v-if="['properties', 'perms', 'diff', 'history'].some(can)" class="mobile-actions-group">
                             <summary>{{ t('section_file') || 'File' }}</summary>
                             <div class="mobile-actions-grid">
@@ -1193,6 +1193,9 @@
                 <div class="dropdown-header text-truncate" aria-hidden="true">{{ store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary() }}</div>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('open')" class="dropdown-item" @click="run('open')">
                     <i class="ri-folder-open-line me-2" aria-hidden="true"></i> {{ t('open') || 'Open' }}
+                </button>
+                <button type="button" role="menuitem" tabindex="-1" v-if="contextMenu.touch && !store.selectionMode" class="dropdown-item" @click="startSelecting" data-testid="context-select">
+                    <i class="ri-checkbox-multiple-line me-2" aria-hidden="true"></i> {{ t('select_multiple') }}
                 </button>
                 <button type="button" role="menuitem" tabindex="-1" v-if="can('show-in-folder')" class="dropdown-item" @click="run('show-in-folder')">
                     <i class="ri-folder-open-line me-2" aria-hidden="true"></i> {{ t('show_in_folder') }}

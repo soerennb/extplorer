@@ -276,5 +276,6 @@
     "editor_find_pattern": "Regulárny výraz",
     "editor_find_case": "Rozlišovať veľkosť písmen",
     "editor_find_word": "Celé slová",
-    "editor_find_selection": "Len vo výbere"
+    "editor_find_selection": "Len vo výbere",
+    "touch_select_hint": "Podržte položku, aby ste videli všetky jej akcie, alebo ťuknite na „Vybrať viacero“."
 }

@@ -927,6 +927,7 @@ kbd {
     .btn.active,
     .nav-link.active { outline: 2px solid Highlight; outline-offset: -2px; }
     .file-item.file-item[aria-selected="true"] { outline: 4px solid Highlight !important; outline-offset: -4px; }
+    .command-palette .command-palette-item.command-palette-item.active { outline: 2px solid Highlight; outline-offset: -2px; }
     .progress-bar { background: Highlight; }
     /* The colour is the content here. */
     .folder-swatch { forced-color-adjust: none; }

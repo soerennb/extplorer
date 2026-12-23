@@ -37,30 +37,30 @@ const AdminLogs = {
     <div>
         <form class="border rounded p-2 mb-2 bg-body-tertiary admin-log-filters" @submit.prevent="applyLogFilters">
             <div class="row g-2 align-items-end">
-                <div class="col-md-2">
+                <div class="col-sm-6 col-lg-4 col-xl-2">
                     <label class="form-label small mb-1" for="adminLogsUser">{{ t('admin_logs_filter_user', 'User') }}</label>
                     <input id="adminLogsUser" type="text" class="form-control form-control-sm" v-model.trim="logFilters.user" :placeholder="t('admin_logs_filter_user_placeholder', 'username')">
                 </div>
-                <div class="col-md-2">
+                <div class="col-sm-6 col-lg-4 col-xl-2">
                     <label class="form-label small mb-1" for="adminLogsAction">{{ t('admin_logs_filter_action', 'Action') }}</label>
                     <select id="adminLogsAction" class="form-select form-select-sm" v-model="logFilters.action_is">
                         <option value="">{{ t('admin_logs_action_all', 'All actions') }}</option>
                         <option v-for="action in actionOptions" :key="action.value" :value="action.value">{{ action.label }}</option>
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-sm-6 col-lg-4 col-xl-2">
                     <label class="form-label small mb-1" for="adminLogsPath">{{ t('admin_logs_filter_path', 'Details contains') }}</label>
                     <input id="adminLogsPath" type="text" class="form-control form-control-sm" v-model.trim="logFilters.path_contains" :placeholder="t('admin_logs_filter_path_placeholder', 'path or event detail')">
                 </div>
-                <div class="col-md-2">
+                <div class="col-sm-6 col-lg-4 col-xl-2">
                     <label class="form-label small mb-1" for="adminLogsFrom">{{ t('admin_logs_filter_from', 'From') }}</label>
                     <input id="adminLogsFrom" type="date" class="form-control form-control-sm" v-model="logFilters.date_from">
                 </div>
-                <div class="col-md-2">
+                <div class="col-sm-6 col-lg-4 col-xl-2">
                     <label class="form-label small mb-1" for="adminLogsTo">{{ t('admin_logs_filter_to', 'To') }}</label>
                     <input id="adminLogsTo" type="date" class="form-control form-control-sm" :class="{ 'is-invalid': dateRangeError }" :aria-invalid="dateRangeError ? 'true' : null" aria-describedby="adminLogsRangeError" v-model="logFilters.date_to">
                 </div>
-                <div class="col-md-1 d-grid">
+                <div class="col-sm-auto d-grid">
                     <button type="submit" class="btn btn-primary btn-sm" :disabled="isLoadingLogs">
                         {{ isLoadingLogs ? '…' : t('admin_logs_apply', 'Apply') }}
                     </button>

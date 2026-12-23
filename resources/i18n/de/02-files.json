@@ -276,5 +276,6 @@
     "editor_find_pattern": "Regulärer Ausdruck",
     "editor_find_case": "Groß- und Kleinschreibung beachten",
     "editor_find_word": "Ganze Wörter",
-    "editor_find_selection": "Nur in der Auswahl"
+    "editor_find_selection": "Nur in der Auswahl",
+    "touch_select_hint": "Halten Sie ein Element gedrückt, um alle Aktionen zu sehen, oder tippen Sie auf „Mehrfachauswahl“."
 }

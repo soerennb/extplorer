@@ -53,6 +53,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Touch screens: every control has at least 44 px, also with the phone on its side. The menu of an entry leads to the multiple selection, and the help explains touch and hold.
+- The toolbar fits phones of 320 px width while selecting, and the bar for pasting no longer covers the last entry.
+- Back closes the open menu of the admin console on phones. The log filter fits every width, and fixed bars no longer cover the field with the focus.
+- Copying a link or password reports a refusal by the browser and offers the text to copy by hand.
 - The editor can search, replace and wrap long lines. CSV, log, YAML and similar text files open in it directly.
 - A new name that the server refuses can be corrected in the same dialog. Afterwards the renamed or created entry has the focus.
 - Archives that contain a name that is not allowed say which one.

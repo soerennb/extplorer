@@ -165,7 +165,8 @@ body, html { height: 100%; overflow: hidden; }
 }
 .selection-dock .dropdown-toggle::after { display: none; }
 /* Bars above the list must not cover the entry that has the focus. */
-.content-area.has-selection-dock { padding-bottom: 4.5rem; scroll-padding-bottom: 4.5rem; }
+.content-area.has-selection-dock,
+.content-area.has-paste-dock { padding-bottom: 4.5rem; scroll-padding-bottom: 4.5rem; }
 .command-palette-backdrop {
     position: fixed;
     inset: 0;

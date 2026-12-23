@@ -590,7 +590,29 @@
     .app-toolbar .btn-sm,
     .app-statusbar .form-select-sm { min-width: 2.75rem; min-height: 2.75rem; }
     .app-navbar .btn { display: inline-flex; align-items: center; justify-content: center; }
+    .app-navbar .btn-group > .btn-outline-light { min-width: 2.75rem; min-height: 2.75rem; }
     .app-navbar .navbar-search .form-control { min-height: 2.75rem; }
+}
+/* The size follows the finger, not the width: phones on their side are wide. */
+@media (pointer: coarse) {
+    .selection-dock .selection-dock-actions .btn,
+    .selection-dock .selection-dock-clear,
+    .mobile-search-panel .btn,
+    .upload-dropzone .btn,
+    .undo-bar .btn { min-width: 2.75rem; min-height: 2.75rem; }
+    .selection-dock .selection-dock-clear { display: inline-flex; align-items: center; }
+    .undo-bar .btn-close,
+    .modal-header .btn-close,
+    .details-pane .btn-close { flex: 0 0 auto; box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.875rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-close { width: 2.75rem; height: 2.75rem; }
+}
+/* Narrow phones: the upload button gives up its label, so that every tool stays within reach. */
+@media (max-width: 399.98px) {
+    .app-toolbar { gap: 0.25rem !important; }
+    .app-toolbar.is-selecting .app-toolbar-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 339.98px) {
+    .app-toolbar .app-toolbar-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* Fingers cannot drag files into the page. */
 @media (hover: none) and (pointer: coarse) {

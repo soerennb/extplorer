@@ -276,5 +276,6 @@
     "editor_find_pattern": "Expression régulière",
     "editor_find_case": "Respecter la casse",
     "editor_find_word": "Mots entiers",
-    "editor_find_selection": "Dans la sélection seulement"
+    "editor_find_selection": "Dans la sélection seulement",
+    "touch_select_hint": "Maintenez le doigt sur un élément pour voir toutes ses actions, ou touchez « Sélection multiple »."
 }

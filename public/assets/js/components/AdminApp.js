@@ -161,9 +161,15 @@ const AdminApp = {
         this.applyHash();
         window.addEventListener('hashchange', this.applyHash);
         window.addEventListener('beforeunload', this.warnBeforeUnload);
+        // Back closes the open menu on phones instead of changing the section behind it.
+        const drawer = document.getElementById('adminSidebarOffcanvas');
+        drawer.addEventListener('show.bs.offcanvas', () => window.history.pushState({ drawer: true }, ''));
+        drawer.addEventListener('hidden.bs.offcanvas', () => { if (window.history.state?.drawer) window.history.back(); });
+        window.addEventListener('popstate', this.closeMobileNav);
     },
     beforeUnmount() {
         window.removeEventListener('hashchange', this.applyHash);
+        window.removeEventListener('popstate', this.closeMobileNav);
         window.removeEventListener('beforeunload', this.warnBeforeUnload);
     },
     methods: {
@@ -225,7 +231,9 @@ const AdminApp = {
                 nextHash += `/${this.activeSettingsTab}`;
             }
             if (window.location.hash !== nextHash) {
-                window.location.hash = nextHash;
+                // The entry of the open menu becomes the one of the chosen section.
+                if (window.history.state?.drawer) window.history.replaceState(null, '', nextHash);
+                else window.location.hash = nextHash;
             }
         },
         setTheme(mode) {

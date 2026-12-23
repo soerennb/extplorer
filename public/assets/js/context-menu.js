@@ -3,7 +3,7 @@ function useContextMenu(focusItem) {
     const { nextTick, reactive } = Vue;
     const LONG_PRESS = 600; // ms
     const MOVE_TOLERANCE = 10; // px
-    const contextMenu = reactive({ visible: false, x: 0, y: 0, file: null });
+    const contextMenu = reactive({ visible: false, x: 0, y: 0, file: null, touch: false });
     const menuElement = () => document.querySelector('.context-menu');
     const menuItems = () => [...(menuElement()?.querySelectorAll('[role^="menuitem"]:not([disabled])') || [])];
 
@@ -12,6 +12,7 @@ function useContextMenu(focusItem) {
         contextMenu.x = e.clientX;
         contextMenu.y = e.clientY;
         contextMenu.file = f;
+        contextMenu.touch = isTap();
         // Without an entry the menu belongs to the open folder.
         if (!f) store.selectedItems = [];
         // Actions apply to the whole selection when the menu was opened on a part of it.

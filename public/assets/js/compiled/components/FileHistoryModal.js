@@ -36,10 +36,13 @@ const _hoisted_12 = {
 const _hoisted_13 = { key: 3 }
 const _hoisted_14 = { class: "small text-muted mb-3" }
 const _hoisted_15 = { class: "table table-sm table-hover small" }
-const _hoisted_16 = { class: "text-end" }
-const _hoisted_17 = { class: "text-end text-nowrap" }
-const _hoisted_18 = ["aria-label", "onClick"]
-const _hoisted_19 = ["aria-label", "onClick"]
+const _hoisted_16 = { class: "d-none d-sm-table-cell" }
+const _hoisted_17 = { class: "text-end" }
+const _hoisted_18 = { class: "d-sm-none text-muted" }
+const _hoisted_19 = { class: "d-none d-sm-table-cell" }
+const _hoisted_20 = { class: "d-flex flex-wrap justify-content-end gap-1" }
+const _hoisted_21 = ["aria-label", "onClick"]
+const _hoisted_22 = ["aria-label", "onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -83,34 +86,39 @@ return function render(_ctx, _cache) {
                         _createElementVNode("thead", null, [
                           _createElementVNode("tr", null, [
                             _createElementVNode("th", null, _toDisplayString(t('date')), 1 /* TEXT */),
-                            _createElementVNode("th", null, _toDisplayString(t('size')), 1 /* TEXT */),
-                            _createElementVNode("th", _hoisted_16, _toDisplayString(t('action')), 1 /* TEXT */)
+                            _createElementVNode("th", _hoisted_16, _toDisplayString(t('size')), 1 /* TEXT */),
+                            _createElementVNode("th", _hoisted_17, _toDisplayString(t('action')), 1 /* TEXT */)
                           ])
                         ]),
                         _createElementVNode("tbody", null, [
                           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(versions, (v) => {
                             return (_openBlock(), _createElementBlock("tr", { key: v.id }, [
-                              _createElementVNode("td", null, _toDisplayString(formatDate(v.timestamp)), 1 /* TEXT */),
-                              _createElementVNode("td", null, _toDisplayString(formatSize(v.size)), 1 /* TEXT */),
-                              _createElementVNode("td", _hoisted_17, [
-                                canCompare
-                                  ? (_openBlock(), _createElementBlock("button", {
-                                      key: 0,
-                                      type: "button",
-                                      class: "btn btn-outline-secondary btn-sm py-0 me-1",
-                                      "aria-label": t('compare') + ': ' + formatDate(v.timestamp),
-                                      onClick: $event => (compareWithCurrent(v))
-                                    }, _toDisplayString(t('compare')), 9 /* TEXT, PROPS */, _hoisted_18))
-                                  : _createCommentVNode("v-if", true),
-                                canRestore
-                                  ? (_openBlock(), _createElementBlock("button", {
-                                      key: 1,
-                                      type: "button",
-                                      class: "btn btn-outline-success btn-sm py-0",
-                                      "aria-label": t('restore') + ': ' + formatDate(v.timestamp),
-                                      onClick: $event => (restore(v))
-                                    }, _toDisplayString(t('restore') || 'Restore'), 9 /* TEXT, PROPS */, _hoisted_19))
-                                  : _createCommentVNode("v-if", true)
+                              _createElementVNode("td", null, [
+                                _createTextVNode(_toDisplayString(formatDate(v.timestamp)), 1 /* TEXT */),
+                                _createElementVNode("div", _hoisted_18, _toDisplayString(formatSize(v.size)), 1 /* TEXT */)
+                              ]),
+                              _createElementVNode("td", _hoisted_19, _toDisplayString(formatSize(v.size)), 1 /* TEXT */),
+                              _createElementVNode("td", null, [
+                                _createElementVNode("div", _hoisted_20, [
+                                  canCompare
+                                    ? (_openBlock(), _createElementBlock("button", {
+                                        key: 0,
+                                        type: "button",
+                                        class: "btn btn-outline-secondary btn-sm",
+                                        "aria-label": t('compare') + ': ' + formatDate(v.timestamp),
+                                        onClick: $event => (compareWithCurrent(v))
+                                      }, _toDisplayString(t('compare')), 9 /* TEXT, PROPS */, _hoisted_21))
+                                    : _createCommentVNode("v-if", true),
+                                  canRestore
+                                    ? (_openBlock(), _createElementBlock("button", {
+                                        key: 1,
+                                        type: "button",
+                                        class: "btn btn-outline-success btn-sm",
+                                        "aria-label": t('restore') + ': ' + formatDate(v.timestamp),
+                                        onClick: $event => (restore(v))
+                                      }, _toDisplayString(t('restore') || 'Restore'), 9 /* TEXT, PROPS */, _hoisted_22))
+                                    : _createCommentVNode("v-if", true)
+                                ])
                               ])
                             ]))
                           }), 128 /* KEYED_FRAGMENT */))

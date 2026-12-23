@@ -1066,39 +1066,8 @@ return function render(_ctx, _cache) {
             }
         };
 
-        const copyLink = () => {
-            const i = document.getElementById('shareUrlInput');
-            if (!i) return;
-            const value = i.value || shareUrl.value;
-            if (navigator.clipboard && value) {
-                navigator.clipboard.writeText(value);
-            } else {
-                i.select();
-                document.execCommand('copy');
-            }
-            Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
-        };
-
-        const copyPassword = async () => {
-            if (!knownPassword.value) return;
-            try {
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    await navigator.clipboard.writeText(knownPassword.value);
-                } else {
-                    const area = document.createElement('textarea');
-                    area.value = knownPassword.value;
-                    area.setAttribute('readonly', 'readonly');
-                    area.className = 'position-fixed opacity-0';
-                    document.body.appendChild(area);
-                    area.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(area);
-                }
-                Swal.fire({ title: t('copied', 'Copied!'), icon: 'success', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false });
-            } catch (e) {
-                Swal.fire(i18n.t('error'), e.message, 'error');
-            }
-        };
+        const copyLink = () => AppDialogs.copyText(shareUrl.value);
+        const copyPassword = () => AppDialogs.copyText(knownPassword.value);
 
         const openLink = () => {
             if (!shareUrl.value) return;

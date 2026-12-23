@@ -369,6 +369,11 @@ const app = createApp({
             if (!store.selectionMode) store.clearSelection();
             hideContextMenu();
         };
+        /** From the menu of one entry on to choosing more of them by tapping. */
+        const startSelecting = () => { store.selectionMode = true; hideContextMenu(true); };
+        const touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        const pasteDockVisible = computed(() => store.isMobile && !detailsPaneOpen.value && !store.isTrashMode
+            && store.selectedItems.length === 0 && permitted('paste') && store.clipboard.items.length > 0);
         const showFolderMenu = (event) => {
             if (store.isTrashMode || store.isLoading || store.selectionMode) hideContextMenu();
             else showContextMenu(event, null);
@@ -632,7 +637,7 @@ const app = createApp({
             transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, commandPaletteTooltip,
-            contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
+            contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
             searchPending, clearSelection, clickEmpty, showFolderMenu, selectPage, pageSelected, selectAllPages, setViewMode, trashReturnLabel,
