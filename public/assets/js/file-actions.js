@@ -17,7 +17,7 @@ const FILE_ACTION_RULES = {
     'show-in-folder': ({ item, trash }) => Boolean(item) && !trash && Boolean(store.activeQuery),
     paste: ({ busy, trash }) => !busy && !trash && !store.error && Boolean(store.cwd) && store.clipboard.items.length > 0,
     download: ({ items, trash }) => items.length > 0 && !trash,
-    edit: ({ item }) => FileTypes.isEditable(item),
+    edit: ({ items }) => items.length > 0 && items.every(FileTypes.isEditable),
     rename: ({ item, trash }) => Boolean(item) && !trash && !item.is_mount,
     share: ({ item, trash }) => !trash && FileTypes.supports(item, 'share'),
     history: ({ item, trash }) => !trash && FileTypes.supports(item, 'versions') && item.type !== 'dir',

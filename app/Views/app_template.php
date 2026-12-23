@@ -842,6 +842,7 @@
             <div class="d-flex align-items-center me-auto app-statusbar-summary">
                 <span>{{ itemsCountLabel }}</span>
                 <span v-if="connectionMode !== 'local'" class="ms-2 connection-label">({{ connectionMode.toUpperCase() }})</span>
+                <button v-if="editorTabs.length > 0 && !editorOpen" type="button" class="editor-resume" @click="resumeEditor" data-testid="editor-resume"><i class="ri-file-edit-line" aria-hidden="true"></i><span>{{ t('editor_resume', {count: editorTabs.length}) }}</span><span v-if="editorTabs.some((tab) => tab.dirty)" class="editor-resume-dot" :title="t('unsaved_changes')"><span class="visually-hidden">{{ t('unsaved_changes') }}</span></span></button>
             </div>
 
             <div v-if="!store.isTrashMode && !store.activeQuery && store.pagination.total > store.pagination.pageSize" class="d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination">
@@ -887,34 +888,41 @@
         <div class="modal fade" id="editorModal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="editorModalTitle">
             <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh">
                 <div class="modal-content h-100">
-                    <div class="modal-header py-2">
-                        <h2 class="h5 modal-title fs-6 min-w-0" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate d-none d-sm-inline">{{ t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name}) }}</span><span class="text-truncate d-sm-none">{{ editorFile?.name }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2 editor-state" :title="t('unsaved_changes')" data-testid="editor-dirty"><span>{{ t('unsaved_changes') }}</span></span><span v-else-if="editorSaveStatus" class="badge text-bg-success ms-2 editor-state" data-testid="editor-saved"><span>{{ editorSaveStatus }}</span></span></h2>
+                    <div class="modal-header editor-header">
+                        <h2 class="visually-hidden" id="editorModalTitle">{{ t(editorTab.readOnly ? 'viewing' : 'editing', {name: editorTab.file?.name}) }}</h2>
+                        <ul class="editor-tabs" :aria-label="t('editor_tabs')" data-testid="editor-tabs" @wheel.passive="$event.currentTarget.scrollLeft += $event.deltaY">
+                            <li v-for="tab in editorTabs" :key="tab.file.path" class="editor-tab-item" :class="{active: tab === editorTab, dirty: tab.dirty}" data-testid="editor-tab" @auxclick.middle.prevent="closeTab(tab)" @mousedown.middle.prevent>
+                                <button type="button" class="editor-tab" :aria-current="tab === editorTab ? 'true' : null" :title="tab.file.path" @click="showTab(tab)"><i :class="getIcon(tab.file)" aria-hidden="true"></i><span class="editor-tab-name">{{ tab.file.name }}</span><span v-if="tabFolder(tab)" class="editor-tab-folder">{{ tabFolder(tab) }}</span><span v-if="tab.dirty" class="visually-hidden" data-testid="editor-dirty">({{ t('unsaved_changes') }})</span></button>
+                                <button type="button" class="editor-tab-close" :aria-label="t('editor_tab_close', {name: tab.file.name})" :title="t(tab.dirty ? 'unsaved_changes' : 'close')" @click="closeTab(tab)" data-testid="editor-tab-close"><i class="ri-close-line" aria-hidden="true"></i></button>
+                            </li>
+                        </ul>
+                        <button type="button" class="editor-tab-add" @click="leaveEditor" :aria-label="t('editor_tab_add')" :title="t('editor_tab_add')" data-testid="editor-tab-add"><i class="ri-add-line" aria-hidden="true"></i></button>
                         <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="editor-toolbar" role="toolbar" :aria-label="t('editor_tools')" data-testid="editor-toolbar">
-                        <div v-if="!editorReadOnly" class="btn-group">
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.undo()" :disabled="editorLoading || !editorTools.canUndo" :aria-label="t('editor_undo')" :title="t('editor_undo') + ' (' + shortcutModifier + '+Z)'" data-testid="editor-undo"><i class="ri-arrow-go-back-line" aria-hidden="true"></i></button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.redo()" :disabled="editorLoading || !editorTools.canRedo" :aria-label="t('editor_redo')" :title="t('editor_redo') + ' (' + shortcutModifier + '+Shift+Z)'" data-testid="editor-redo"><i class="ri-arrow-go-forward-line" aria-hidden="true"></i></button>
+                        <div v-if="!editorTab.readOnly" class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.undo()" :disabled="editorTab.loading || !editorTools.canUndo" :aria-label="t('editor_undo')" :title="t('editor_undo') + ' (' + shortcutModifier + '+Z)'" data-testid="editor-undo"><i class="ri-arrow-go-back-line" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.redo()" :disabled="editorTab.loading || !editorTools.canRedo" :aria-label="t('editor_redo')" :title="t('editor_redo') + ' (' + shortcutModifier + '+Shift+Z)'" data-testid="editor-redo"><i class="ri-arrow-go-forward-line" aria-hidden="true"></i></button>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="findInEditor" :disabled="editorLoading" :aria-label="t('editor_search')" :title="t('editor_search') + ' (' + shortcutModifier + '+F)'" data-testid="editor-find"><i class="ri-search-line" aria-hidden="true"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label d-none d-sm-inline-flex" @click="editorTools.askLine()" :disabled="editorLoading" :title="t('editor_goto') + ' (' + shortcutModifier + '+L)'" data-testid="editor-goto"><i class="ri-hashtag" aria-hidden="true"></i><span>{{ t('editor_goto') }}</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="findInEditor" :disabled="editorTab.loading" :aria-label="t('editor_search')" :title="t('editor_search') + ' (' + shortcutModifier + '+F)'" data-testid="editor-find"><i class="ri-search-line" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label d-none d-sm-inline-flex" @click="editorTools.askLine()" :disabled="editorTab.loading" :title="t('editor_goto') + ' (' + shortcutModifier + '+L)'" data-testid="editor-goto"><i class="ri-hashtag" aria-hidden="true"></i><span>{{ t('editor_goto') }}</span></button>
                         <div class="btn-group" role="group" :aria-label="t('editor_font_size')">
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.zoom(-1)" :disabled="editorLoading || editorTools.view.size <= editorTools.sizes.min" :aria-label="t('editor_font_smaller')" :title="t('editor_font_smaller')" data-testid="editor-smaller"><i class="ri-subtract-line" aria-hidden="true"></i></button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary tabular-nums d-none d-sm-block" @click="editorTools.zoom(0)" :disabled="editorLoading" :title="t('editor_font_reset')" :aria-label="t('editor_font_size') + ': ' + editorTools.view.size + '. ' + t('editor_font_reset')" data-testid="editor-size">{{ editorTools.view.size }}</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.zoom(1)" :disabled="editorLoading || editorTools.view.size >= editorTools.sizes.max" :aria-label="t('editor_font_larger')" :title="t('editor_font_larger')" data-testid="editor-larger"><i class="ri-add-line" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.zoom(-1)" :disabled="editorTab.loading || editorTools.view.size <= editorTools.sizes.min" :aria-label="t('editor_font_smaller')" :title="t('editor_font_smaller')" data-testid="editor-smaller"><i class="ri-subtract-line" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary tabular-nums d-none d-sm-block" @click="editorTools.zoom(0)" :disabled="editorTab.loading" :title="t('editor_font_reset')" :aria-label="t('editor_font_size') + ': ' + editorTools.view.size + '. ' + t('editor_font_reset')" data-testid="editor-size">{{ editorTools.view.size }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" @click="editorTools.zoom(1)" :disabled="editorTab.loading || editorTools.view.size >= editorTools.sizes.max" :aria-label="t('editor_font_larger')" :title="t('editor_font_larger')" data-testid="editor-larger"><i class="ri-add-line" aria-hidden="true"></i></button>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" :class="{active: editorWrap}" :aria-pressed="editorWrap" @click="toggleEditorWrap" :disabled="editorLoading" :aria-label="t('editor_wrap')" :title="t('editor_wrap')" data-testid="editor-wrap"><i class="ri-text-wrap" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" :class="{active: editorWrap}" :aria-pressed="editorWrap" @click="toggleEditorWrap" :disabled="editorTab.loading" :aria-label="t('editor_wrap')" :title="t('editor_wrap')" data-testid="editor-wrap"><i class="ri-text-wrap" aria-hidden="true"></i></button>
                         <div class="dropdown ms-auto">
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" :disabled="editorLoading" :aria-label="t('editor_view')" data-testid="editor-view"><i class="ri-settings-3-line" aria-hidden="true"></i><span class="d-none d-sm-inline">{{ t('editor_view') }}</span></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" :disabled="editorTab.loading" :aria-label="t('editor_view')" data-testid="editor-view"><i class="ri-settings-3-line" aria-hidden="true"></i><span class="d-none d-sm-inline">{{ t('editor_view') }}</span></button>
                             <div class="dropdown-menu dropdown-menu-end shadow p-3 editor-view-menu">
                                 <label class="form-label small" for="editorLanguage">{{ t('editor_language') }}</label>
-                                <select id="editorLanguage" class="form-select form-select-sm mb-3" :value="editorTools.language" @change="editorTools.setLanguage($event.target.value)">
+                                <select id="editorLanguage" class="form-select form-select-sm mb-3" :value="editorTab.language" @change="editorTools.setLanguage($event.target.value)">
                                     <option value="text">{{ t('editor_language_text') }}</option>
                                     <option v-for="(name, mode) in editorTools.languages" :key="mode" :value="mode">{{ name }}</option>
                                 </select>
-                                <template v-if="!editorReadOnly">
+                                <template v-if="!editorTab.readOnly">
                                     <label class="form-label small" for="editorIndent">{{ t('editor_indent') }}</label>
-                                    <select id="editorIndent" class="form-select form-select-sm mb-3" :value="editorTools.indent" @change="editorTools.setIndent($event.target.value)">
+                                    <select id="editorIndent" class="form-select form-select-sm mb-3" :value="editorTab.indent" @change="editorTools.setIndent($event.target.value)">
                                         <option v-for="count in ['2', '4', '8']" :key="count" :value="count">{{ t('editor_indent_spaces', { count }) }}</option>
                                         <option value="tab">{{ t('editor_indent_tab') }}</option>
                                     </select>
@@ -934,21 +942,23 @@
                             </div>
                         </div>
                     </div>
-                    <div v-if="editorTools.encoding === 'binary'" class="alert alert-info rounded-0 border-0 small py-2 px-3 mb-0" role="status" data-testid="editor-binary">{{ t('editor_binary') }}</div>
+                    <div v-if="editorTab.encoding === 'binary'" class="alert alert-info rounded-0 border-0 small py-2 px-3 mb-0" role="status" data-testid="editor-binary">{{ t('editor_binary') }}</div>
                     <div class="modal-body p-0 overflow-hidden position-relative">
-                        <div v-if="editorLoading" class="d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3" role="status">
+                        <div v-if="editorTab.loading" class="d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3" role="status">
                             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                             <span class="small text-muted">{{ t('editor_loading') || 'Loading editor…' }}</span>
                         </div>
                         <div id="aceEditor" class="h-100 w-100"></div>
-                        <div class="visually-hidden" role="status" aria-live="polite">{{ editorSaveStatus }}</div>
+                        <div class="visually-hidden" role="status" aria-live="polite">{{ editorTab.status }}</div>
                     </div>
                     <div class="modal-footer py-2">
-                        <span v-if="!editorReadOnly" id="editorKeyboardHint" class="small text-muted me-auto editor-hint">{{ t('editor_keyboard_hint', { modifier: shortcutModifier }) }}</span>
-                        <span v-if="!['UTF-8', 'binary'].includes(editorTools.encoding)" class="small text-muted" :title="t('editor_encoding')" data-testid="editor-encoding">{{ editorTools.encoding }}</span>
+                        <span v-if="editorTab.status && !editorTab.dirty" class="badge text-bg-success" data-testid="editor-saved">{{ editorTab.status }}</span>
+                        <span v-if="editorTab.readOnly" class="small text-muted me-auto text-truncate">{{ t('viewing', {name: editorTab.file?.name}) }}</span>
+                        <span v-if="!editorTab.readOnly" id="editorKeyboardHint" class="small text-muted me-auto editor-hint">{{ t('editor_keyboard_hint', { modifier: shortcutModifier }) }}</span>
+                        <span v-if="!['UTF-8', 'binary'].includes(editorTab.encoding)" class="small text-muted" :title="t('editor_encoding')" data-testid="editor-encoding">{{ editorTab.encoding }}</span>
                         <span v-if="editorTools.selected" class="small text-muted tabular-nums">{{ t('editor_selected', { count: editorTools.selected }) }}</span>
-                        <button type="button" class="btn btn-sm btn-link text-reset text-decoration-none tabular-nums" @click="editorTools.askLine()" :disabled="editorLoading" :title="t('editor_goto') + ' (' + shortcutModifier + '+L)'" data-testid="editor-position">{{ t('editor_position', { line: editorTools.line, column: editorTools.column }) }}</button>
-                        <button v-if="!editorReadOnly" type="button" class="btn btn-primary btn-sm" :disabled="editorLoading || !editorDirty" @click="saveFile">{{ t('save') }}</button>
+                        <button type="button" class="btn btn-sm btn-link text-reset text-decoration-none tabular-nums" @click="editorTools.askLine()" :disabled="editorTab.loading" :title="t('editor_goto') + ' (' + shortcutModifier + '+L)'" data-testid="editor-position">{{ t('editor_position', { line: editorTools.line, column: editorTools.column }) }}</button>
+                        <button v-if="!editorTab.readOnly" type="button" class="btn btn-primary btn-sm" :disabled="editorTab.loading || !editorTab.dirty" @click="saveFile">{{ t('save') }}</button>
                     </div>
                 </div>
             </div>

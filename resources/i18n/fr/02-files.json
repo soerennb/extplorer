@@ -326,5 +326,10 @@
     "editor_encoding_title": "Enregistrer en UTF-8 ?",
     "editor_encoding_text": "Le texte contient des caractères absents de {encoding}. UTF-8 les connaît tous, mais de très anciens programmes peuvent mal afficher les accents.",
     "editor_encoding_save": "Enregistrer en UTF-8",
-    "editor_binary": "Ce fichier ne contient pas de texte lisible. Vous voyez ses octets, au plus les 64 premiers Ko. Il ne peut pas être modifié ici."
+    "editor_binary": "Ce fichier ne contient pas de texte lisible. Vous voyez ses octets, au plus les 64 premiers Ko. Il ne peut pas être modifié ici.",
+    "editor_tabs": "Fichiers ouverts",
+    "editor_tab_close": "Fermer {name}",
+    "editor_tab_add": "Ouvrir un autre fichier. Les fichiers ouverts sont conservés.",
+    "editor_resume": "Retour à l’éditeur ({count})",
+    "editor_save_all": "Tout enregistrer"
 }

@@ -326,5 +326,10 @@
     "editor_encoding_title": "Save as UTF-8?",
     "editor_encoding_text": "The text contains characters that {encoding} does not have. UTF-8 has all characters, but very old programs may show accented letters wrongly.",
     "editor_encoding_save": "Save as UTF-8",
-    "editor_binary": "This file contains no readable text. You see its bytes, at most the first 64 KB. It cannot be edited here."
+    "editor_binary": "This file contains no readable text. You see its bytes, at most the first 64 KB. It cannot be edited here.",
+    "editor_tabs": "Open files",
+    "editor_tab_close": "Close {name}",
+    "editor_tab_add": "Open another file. The open files stay.",
+    "editor_resume": "Back to the editor ({count})",
+    "editor_save_all": "Save all"
 }

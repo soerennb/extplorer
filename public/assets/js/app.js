@@ -40,7 +40,7 @@ const app = createApp({
             formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon
         } = FileTypes;
         const reload = () => store.reload();
-        const { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
+        const { editorTabs, editorTab, editorOpen, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, leaveEditor, resumeEditor, showTab, closeTab, tabFolder, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
         const { propFile, propertiesTargetSummary, showProperties, saveChown, calcDirSize } = useFileProperties(reload);
         const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch(() => settle());
         const operations = useFileOperations(reload, openEditor);
@@ -560,7 +560,7 @@ const app = createApp({
             'show-in-folder': () => operations.showInFolder(),
             paste: operations.paste,
             download: operations.downloadSelected,
-            edit: () => openEditor(store.selectedItems[0]),
+            edit: () => openEditor([...store.selectedItems]),
             rename: operations.renameSelected,
             share: openShare,
             history: openHistory,
@@ -583,7 +583,7 @@ const app = createApp({
 
         const handleShortcut = useKeyboardShortcuts({
             can, run, openHelp, focusSearch, files: filteredFiles,
-            editor: { isOpen: () => Boolean(editorFile.value), save: saveChangedFile },
+            editor: { isOpen: () => editorOpen.value, save: saveChangedFile },
             palette: { isOpen: () => commandPaletteOpen.value, open: openCommandPalette, handleKey: handlePaletteKey },
             menu: { handleKey: handleMenuKey },
             sheet: {
@@ -717,7 +717,7 @@ const app = createApp({
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
             transferAvailable, transferSetupUrl, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
-            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, editorTools, findInEditor, commandPaletteTooltip,
+            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorTabs, editorTab, editorOpen, leaveEditor, resumeEditor, showTab, closeTab, tabFolder, editorWrap, toggleEditorWrap, editorTools, findInEditor, commandPaletteTooltip,
             startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
@@ -725,7 +725,7 @@ const app = createApp({
             searchPending, clearSelection, clickEmpty, showFolderMenu, selectPage, pageSelected, selectAllPages, setViewMode, trashReturnLabel,
             holdUndo, dismissUndo, undoLast, showInFolder: operations.showInFolder, targetSummary: operations.selectedTargetSummary, shortcutModifier,
             setSort, sortOptions, isImage, getThumbUrl,
-            editorFile, propFile, propertiesTargetSummary, saveChown, calcDirSize,
+            propFile, propertiesTargetSummary, saveChown, calcDirSize,
             toggleTrash, emptyTrash,
             username: window.username,
             baseUrl: window.baseUrl,

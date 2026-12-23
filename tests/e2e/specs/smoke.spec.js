@@ -349,7 +349,13 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   );
   await page.locator("#aceEditor .ace_text-input").press("Control+s");
   expect((await saveResponsePromise).status()).toBe(200);
-  await expect(page.locator("#editorModalTitle").locator("..")).toContainText("Saved");
+  await expect(page.getByTestId("editor-saved")).toContainText("Saved");
+  // The open file stays in its tab while the file list is visible.
+  await page.getByTestId("editor-tab-add").click();
+  await expect(page.locator("#editorModal")).toBeHidden();
+  await page.getByTestId("editor-resume").click();
+  await expect(page.locator("#aceEditor")).toContainText("updated vendor editor line");
+  await expect(page.getByTestId("editor-tab")).toHaveCount(1);
   await page.locator("#editorModal .btn-close").click();
   await expect(page.locator("#editorModal")).toBeHidden();
 

@@ -13,22 +13,25 @@ function detectIndent(text, mode = 'text') {
     return widths.every((width) => width % 8 === 0) ? '8' : '4';
 }
 
-/** The text editor dialog, including the question about unsaved changes. */
+/** The text editor dialog with a tab for every open file, including the questions about unsaved changes. */
 function useFileEditor(reload) {
-    const { onMounted, reactive, ref } = Vue;
+    const { computed, markRaw, nextTick, onMounted, reactive, ref, shallowRef } = Vue;
     const { showError, showToast } = AppDialogs;
-    const editorFile = ref(null);
-    const editorLoading = ref(false);
-    const editorDirty = ref(false);
-    const editorReadOnly = ref(false);
-    const editorSaveStatus = ref('');
+    const newTab = (file) => reactive({
+        file, session: null, loading: false, dirty: false, readOnly: false, status: '', loaded: '', revision: '',
+        encoding: 'UTF-8', language: 'text', indent: '4'
+    });
+    const NO_TAB = newTab(null);
+    const editorTabs = ref([]);
+    const activeTab = shallowRef(null);
+    const editorTab = computed(() => activeTab.value || NO_TAB);
+    /** The dialog is on the screen. With open tabs and without the dialog, the editor waits in the status bar. */
+    const editorOpen = ref(false);
     const editorWrap = ref(false);
     let aceEditor = null;
     let editorModal = null;
-    let editorAllowClose = false;
-    let editorSuppressChange = false;
-    let editorLoadedValue = '';
-    let editorRevision = '';
+    let keepTabs = false;
+    let asking = false;
 
     const applyEditorTheme = () => {
         const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
@@ -40,7 +43,7 @@ function useFileEditor(reload) {
     /** Long lines of prose break, lines of code do not, unless the user chose otherwise. */
     const applyEditorWrap = () => {
         const saved = localStorage.getItem('extplorer_editor_wrap');
-        editorWrap.value = saved === null ? ['text', 'markdown'].includes(FileTypes.editorMode(editorFile.value)) : saved === '1';
+        editorWrap.value = saved === null ? ['text', 'markdown'].includes(FileTypes.editorMode(editorTab.value.file)) : saved === '1';
         aceEditor.session.setUseWrapMode(editorWrap.value);
     };
     const toggleEditorWrap = () => {
@@ -48,13 +51,14 @@ function useFileEditor(reload) {
         applyEditorWrap();
         aceEditor.focus();
     };
+    const indentOptions = (indent) => ({ useSoftTabs: indent !== 'tab', tabSize: Number(indent) || 4 });
     const FONT_SIZES = { min: 10, max: 32, usual: 14 };
     const savedView = () => { try { return JSON.parse(localStorage.getItem('extplorer_editor_view')) || {}; } catch { return {}; } };
     /** Size and view stay for every file; language and indentation belong to the open one. */
     const editorTools = reactive({
         view: { size: FONT_SIZES.usual, numbers: true, invisibles: false, guide: false, ...savedView() },
         sizes: FONT_SIZES, languages: FileTypes.EDITOR_LANGUAGES,
-        language: 'text', indent: '4', encoding: 'UTF-8', line: 1, column: 1, selected: 0, canUndo: false, canRedo: false,
+        line: 1, column: 1, selected: 0, canUndo: false, canRedo: false,
         applyView() {
             const { size, numbers, invisibles, guide } = editorTools.view;
             aceEditor.setOptions({ fontSize: size, showGutter: numbers, showInvisibles: invisibles, showPrintMargin: guide, printMarginColumn: 80 });
@@ -69,12 +73,12 @@ function useFileEditor(reload) {
             editorTools.changeView('size', Math.min(FONT_SIZES.max, Math.max(FONT_SIZES.min, size)));
         },
         setLanguage(mode) {
-            editorTools.language = mode;
-            aceEditor.session.setMode('ace/mode/' + mode);
+            editorTab.value.language = mode;
+            editorTab.value.session.setMode('ace/mode/' + mode);
         },
         setIndent(indent) {
-            editorTools.indent = indent;
-            aceEditor.session.setOptions({ useSoftTabs: indent !== 'tab', tabSize: Number(indent) || 4 });
+            editorTab.value.indent = indent;
+            editorTab.value.session.setOptions(indentOptions(indent));
         },
         undo() { aceEditor.undo(); aceEditor.focus(); },
         redo() { aceEditor.redo(); aceEditor.focus(); },
@@ -107,7 +111,6 @@ function useFileEditor(reload) {
         // These need parts of Ace that are not shipped.
         for (const name of ['showSettingsMenu', 'openCommandPalette', 'openCommandPallete']) aceEditor.commands.removeCommand(name);
         aceEditor.commands.addCommand({ name: 'gotoline', bindKey: { win: 'Ctrl-L', mac: 'Command-L' }, exec: editorTools.askLine, readOnly: true });
-        aceEditor.session.on('change', () => { if (!editorSuppressChange) editorDirty.value = aceEditor.getValue() !== editorLoadedValue; });
         aceEditor.on('changeSelection', followCursor);
         aceEditor.on('input', followHistory);
     };
@@ -122,69 +125,160 @@ function useFileEditor(reload) {
         'search-box.toggle-whole-word.title': i18n.t('editor_find_word'), 'search-box.toggle-in-selection.title': i18n.t('editor_find_selection'),
         'search-box.search-counter': '$0 / $1'
     });
-    const openEditor = async (file) => {
+    /** Read the file of a tab. Text that was not saved stays, and so does the position when nothing changed. */
+    const loadTab = async (tab) => {
+        if (tab.loading || tab.dirty) return;
+        tab.loading = true;
         try {
-            editorLoading.value = true;
-            editorDirty.value = false;
-            editorAllowClose = false;
-            editorSaveStatus.value = '';
+            const { file } = tab;
             const [res] = await Promise.all([Api.get('content', { path: file.path, encoding: 'auto' }), LazyAssets.ace()]);
             store.addToRecent(file);
-            editorFile.value = file;
-            editorRevision = res.revision;
-            editorTools.encoding = res.encoding;
+            if (tab.session && (tab.dirty || res.revision === tab.revision)) return;
+            const binary = res.encoding === 'binary';
+            const language = binary ? 'text' : FileTypes.editorMode(file);
+            const indent = detectIndent(res.content, language);
+            const session = markRaw(ace.createEditSession(res.content, 'ace/mode/' + language));
+            session.setOptions(indentOptions(indent));
+            session.on('change', () => { tab.dirty = session.getValue() !== tab.loaded; });
+            const previous = tab.session;
             // The table of bytes is no text that could be saved.
-            editorReadOnly.value = res.encoding === 'binary' || !FileTypes.isEditable(file);
-            editorModal.show();
-            const setContent = () => {
-                if (!aceEditor) return;
-                translateEditorSearch(file);
-                editorSuppressChange = true;
-                editorLoadedValue = res.content;
-                aceEditor.setValue(res.content, -1);
-                // Otherwise undoing would empty the file.
-                aceEditor.session.getUndoManager().reset();
-                followHistory();
-                followCursor();
-                editorTools.setLanguage(res.encoding === 'binary' ? 'text' : FileTypes.editorMode(file));
-                editorTools.setIndent(detectIndent(res.content, editorTools.language));
-                applyEditorWrap();
-                aceEditor.setReadOnly(editorReadOnly.value);
-                editorSuppressChange = false;
-                editorDirty.value = false;
-                editorLoading.value = false;
-                applyEditorAccessibility(res.name || file.name);
-                aceEditor.resize(true);
-                aceEditor.renderer.updateFull(true);
-                aceEditor.container.classList.remove('invisible');
-                aceEditor.focus();
-            };
-            // The dialog takes the focus when it is shown, so the text gets it afterwards.
-            document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
-        } catch(e) {
-            editorLoading.value = false;
-            if (['error_file_missing', 'error_not_found'].includes(e.key)) store.removeRecent(file.path);
-            showError(e);
+            Object.assign(tab, { session, language, indent, loaded: res.content, revision: res.revision, encoding: res.encoding, readOnly: binary || !FileTypes.isEditable(file) });
+            if (tab === activeTab.value) drawTab();
+            previous?.destroy();
+        } catch (e) {
+            if (['error_file_missing', 'error_not_found'].includes(e.key)) store.removeRecent(tab.file.path);
+            throw e;
+        } finally {
+            tab.loading = false;
         }
+    };
+    /** Show the text of the active tab. Until it is there, nothing of another file may be visible. */
+    const drawTab = (focus = true) => {
+        const { session, file, readOnly } = editorTab.value;
+        if (!aceEditor) return;
+        aceEditor.container.classList.toggle('invisible', !session);
+        if (!session) return;
+        translateEditorSearch(file);
+        aceEditor.setSession(session);
+        aceEditor.setReadOnly(readOnly);
+        applyEditorWrap();
+        followHistory();
+        followCursor();
+        applyEditorAccessibility(file.name);
+        aceEditor.resize(true);
+        aceEditor.renderer.updateFull(true);
+        if (focus) aceEditor.focus();
+    };
+    const revealTab = () => document.querySelector('.editor-tab-item.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const showTab = async (tab) => {
+        // Otherwise a screen reader would hear about the last saving again.
+        tab.status = '';
+        activeTab.value = tab;
+        if (editorOpen.value) drawTab();
+        nextTick(revealTab);
+        if (tab.session) return;
+        try { await loadTab(tab); } catch (e) { removeTab(tab); showError(e); }
+    };
+    const removeTab = (tab) => {
+        const index = editorTabs.value.indexOf(tab);
+        if (index < 0) return;
+        editorTabs.value.splice(index, 1);
+        if (tab === activeTab.value) {
+            const next = editorTabs.value[Math.min(index, editorTabs.value.length - 1)];
+            activeTab.value = null;
+            if (next) showTab(next);
+            else if (editorOpen.value) editorModal.hide();
+        }
+        // The editor must not hold the text any more when it is taken apart.
+        if (aceEditor && aceEditor.session === tab.session) {
+            aceEditor.container.classList.add('invisible');
+            aceEditor.setSession(ace.createEditSession('', 'ace/mode/text'));
+        }
+        tab.session?.destroy();
+    };
+    const findTab = (path) => editorTabs.value.find((tab) => tab.file.path === path);
+    /**
+     * Open files in tabs and show the first one. The others are read when their tab is shown.
+     * @param {object|object[]} files
+     */
+    const openEditor = async (files) => {
+        const wanted = [].concat(files);
+        let opened = null;
+        while (wanted.length > 0) {
+            opened = findTab(wanted[0].path) || newTab(wanted[0]);
+            // The file may have changed since its tab was opened.
+            try { await loadTab(opened); break; } catch (e) { showError(e); wanted.shift(); }
+        }
+        if (wanted.length === 0) return;
+        for (const file of wanted) if (!findTab(file.path)) editorTabs.value.push(file === wanted[0] ? opened : newTab(file));
+        showTab(findTab(wanted[0].path));
+        editorModal.show();
+    };
+    /** Go to the file list and keep the tabs. */
+    const leaveEditor = () => { keepTabs = true; editorModal.hide(); };
+    const resumeEditor = () => editorModal.show();
+    const stepTab = (step) => {
+        const tabs = editorTabs.value;
+        if (tabs.length > 1) showTab(tabs[(tabs.indexOf(activeTab.value) + step + tabs.length) % tabs.length]);
+    };
+    /** Files with the same name are told apart by their folder. */
+    const tabFolder = (tab) => (editorTabs.value.some((other) => other !== tab && other.file.name === tab.file.name)
+        ? tab.file.path.split('/').at(-2) || '' : '');
+    /** Ask about unsaved changes. True when the tabs may be closed. */
+    const settleTabs = async (tabs) => {
+        const unsaved = tabs.filter((tab) => tab.dirty);
+        if (unsaved.length === 0) return true;
+        if (asking) return false;
+        asking = true;
+        try {
+            const result = await Swal.fire({
+                icon: 'warning',
+                title: i18n.t('editor_unsaved_title'),
+                text: i18n.t('editor_unsaved_text') + ' ' + unsaved.map((tab) => tab.file.name).join(', '),
+                showCancelButton: true,
+                showDenyButton: true,
+                showCloseButton: true,
+                confirmButtonText: i18n.t(unsaved.length > 1 ? 'editor_save_all' : 'save'),
+                denyButtonText: i18n.t('editor_discard'),
+                denyButtonColor: '#b02a37',
+                cancelButtonText: i18n.t('editor_keep_editing')
+            });
+            if (result.isDenied) return true;
+            if (!result.isConfirmed) return false;
+            for (const tab of unsaved) {
+                if (await saveTab(tab) && !tab.dirty) continue;
+                // This one still needs the user.
+                if (tab !== activeTab.value) showTab(tab);
+                return false;
+            }
+            showToast(i18n.t('saved'));
+            return true;
+        } finally { asking = false; }
+    };
+    const closeTab = async (tab) => {
+        if (tab.dirty && tab !== activeTab.value) showTab(tab);
+        if (await settleTabs([tab])) removeTab(tab);
+        else aceEditor?.focus();
     };
 
     const applyEditorAccessibility = (fileName) => {
         if (!aceEditor || !aceEditor.textInput || typeof aceEditor.textInput.getElement !== 'function') return;
         const element = aceEditor.textInput.getElement();
         if (!element) return;
-        element.setAttribute('aria-label', i18n.t('editor_content_label', { name: fileName || editorFile.value?.name || '' }));
+        element.setAttribute('aria-label', i18n.t('editor_content_label', { name: fileName }));
         element.setAttribute('aria-describedby', 'editorKeyboardHint');
         if (!element.id) element.id = 'aceEditorTextInput';
         if (!element.getAttribute('name')) element.setAttribute('name', 'file_content');
     };
     /** Save under the first free name next to the file. The empty revision refuses existing files. */
-    const saveCopy = async (file, content) => {
+    const saveCopy = async (tab, content) => {
+        const { file, encoding } = tab;
         const [, stem, extension] = file.name.match(/^(.+?)(\.[^.]+)?$/);
         const folder = file.path.slice(0, -file.name.length);
         for (let number = 1; ; number++) {
             const name = `${stem} (${number})${extension || ''}`;
             try {
-                const result = await Api.post('save', { path: folder + name, content, encoding: editorTools.encoding, revision: '' });
+                const result = await Api.post('save', { path: folder + name, content, encoding, revision: '' });
                 return { file: { ...file, name, path: folder + name }, result };
             } catch (e) { if (e.code !== 'content_changed' || number >= 99) throw e; }
         }
@@ -206,10 +300,10 @@ function useFileEditor(reload) {
         });
         return answer.isConfirmed ? 'copy' : (answer.isDenied ? 'overwrite' : null);
     };
-    const storeContent = async (file, content) => {
-        const encoding = editorTools.encoding;
+    const storeContent = async (tab, content) => {
+        const { file, encoding, revision } = tab;
         try {
-            return { file, result: await Api.post('save', { path: file.path, content, encoding, revision: editorRevision }) };
+            return { file, result: await Api.post('save', { path: file.path, content, encoding, revision }) };
         } catch (e) {
             if (e.code === 'encoding_lacks_character') {
                 const { isConfirmed } = await Swal.fire({
@@ -217,89 +311,70 @@ function useFileEditor(reload) {
                     showCancelButton: true, confirmButtonText: i18n.t('editor_encoding_save'), cancelButtonText: i18n.t('editor_keep_editing')
                 });
                 if (!isConfirmed) return null;
-                editorTools.encoding = 'UTF-8';
-                return storeContent(file, content);
+                tab.encoding = 'UTF-8';
+                return storeContent(tab, content);
             }
             if (e.code !== 'content_changed') throw e;
             const choice = await askAboutChangedFile(file);
-            if (choice === 'copy') return saveCopy(file, content);
+            if (choice === 'copy') return saveCopy(tab, content);
             return choice && { file, result: await Api.post('save', { path: file.path, content, encoding }) };
         }
     };
-    const saveFile = async () => {
-        if (!editorFile.value || !aceEditor || editorReadOnly.value) return false;
-        const content = aceEditor.getValue();
+    const saveTab = async (tab) => {
+        if (!tab.session || tab.readOnly) return false;
+        const content = tab.session.getValue();
         // The same text twice in a row is not announced again.
-        editorSaveStatus.value = '';
+        tab.status = '';
         try {
-            const saved = await storeContent(editorFile.value, content);
+            const saved = await storeContent(tab, content);
             if (!saved) return false;
-            editorFile.value = saved.file;
-            editorRevision = saved.result.revision;
             // The user may have typed on while the request was running.
-            editorLoadedValue = content;
-            editorDirty.value = aceEditor.getValue() !== content;
-            editorSaveStatus.value = i18n.t('editor_saved');
+            Object.assign(tab, { file: saved.file, revision: saved.result.revision, loaded: content, dirty: tab.session.getValue() !== content, status: i18n.t('editor_saved') });
             // The button is off now; without this the focus would go to the next one.
-            if (document.activeElement === document.body || document.activeElement?.closest('#editorModal')) aceEditor.focus();
+            if (editorOpen.value && (document.activeElement === document.body || document.activeElement?.closest('#editorModal'))) aceEditor.focus();
             reload();
             return true;
-        } catch (e) { editorSaveStatus.value = ''; showError(e); return false; }
+        } catch (e) { showError(e); return false; }
     };
-    const saveChangedFile = () => { if (editorDirty.value && !editorLoading.value) saveFile(); };
+    const saveFile = () => saveTab(editorTab.value);
+    const saveChangedFile = () => { if (editorTab.value.dirty && !editorTab.value.loading) saveFile(); };
 
     onMounted(() => {
         window.addEventListener('beforeunload', (event) => {
-            if (editorDirty.value) event.preventDefault();
+            if (editorTabs.value.some((tab) => tab.dirty)) event.preventDefault();
         });
-        editorModal = new bootstrap.Modal(document.getElementById('editorModal'));
-        const editorModalEl = document.getElementById('editorModal');
-        editorModalEl.addEventListener('shown.bs.modal', () => {
-            if (!aceEditor) {
-                createEditor();
-                applyEditorAccessibility(editorFile.value?.name);
-            }
-            aceEditor.resize();
+        const element = document.getElementById('editorModal');
+        editorModal = new bootstrap.Modal(element);
+        element.addEventListener('show.bs.modal', () => { editorOpen.value = true; });
+        // The dialog takes the focus when it is shown, so the text gets it afterwards.
+        element.addEventListener('shown.bs.modal', () => {
+            if (!aceEditor) createEditor();
+            drawTab();
+            revealTab();
         });
-        editorModalEl.addEventListener('hide.bs.modal', async (event) => {
-            if (!editorDirty.value || editorAllowClose) return;
+        element.addEventListener('keydown', (event) => {
+            if (!event.altKey || event.ctrlKey || event.metaKey || !['PageUp', 'PageDown'].includes(event.key)) return;
             event.preventDefault();
-            const result = await Swal.fire({
-                icon: 'warning',
-                title: i18n.t('editor_unsaved_title'),
-                text: i18n.t('editor_unsaved_text'),
-                showCancelButton: true,
-                showDenyButton: true,
-                showCloseButton: true,
-                confirmButtonText: i18n.t('save'),
-                denyButtonText: i18n.t('editor_discard'),
-                denyButtonColor: '#b02a37',
-                cancelButtonText: i18n.t('editor_keep_editing')
-            });
-            const saved = result.isConfirmed && await saveFile();
-            if (saved) showToast(i18n.t('saved'));
-            if (saved || result.isDenied) {
-                editorAllowClose = true;
-                editorDirty.value = false;
-                editorModal.hide();
-            }
+            event.stopPropagation();
+            stepTab(event.key === 'PageUp' ? -1 : 1);
+        }, true);
+        element.addEventListener('hide.bs.modal', async (event) => {
+            if (keepTabs || !editorTabs.value.some((tab) => tab.dirty)) return;
+            event.preventDefault();
+            if (!await settleTabs([...editorTabs.value])) return;
+            editorTabs.value.forEach((tab) => { tab.dirty = false; });
+            editorModal.hide();
         });
-        editorModalEl.addEventListener('hidden.bs.modal', () => {
-            editorAllowClose = false;
-            editorDirty.value = false;
-            editorLoading.value = false;
-            editorFile.value = null;
-            editorSaveStatus.value = '';
-            // The next file must not open with this text. Ace draws nothing while it is closed, so the old lines are hidden, too.
-            if (aceEditor) {
-                aceEditor.container.classList.add('invisible');
-                editorSuppressChange = true;
-                aceEditor.session.setValue('');
-                editorSuppressChange = false;
-                editorTools.setLanguage('text');
+        element.addEventListener('hidden.bs.modal', () => {
+            editorOpen.value = false;
+            // Ace draws nothing while it is closed. The old lines must not appear when the dialog opens again.
+            aceEditor?.container.classList.add('invisible');
+            if (!keepTabs) {
+                activeTab.value = null;
+                [...editorTabs.value].forEach(removeTab);
             }
-            Object.assign(editorTools, { encoding: 'UTF-8', line: 1, column: 1, selected: 0, canUndo: false, canRedo: false });
+            keepTabs = false;
         });
     });
-    return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme };
+    return { editorTabs, editorTab, editorOpen, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, leaveEditor, resumeEditor, showTab, closeTab, tabFolder, saveFile, saveChangedFile, applyEditorTheme };
 }
