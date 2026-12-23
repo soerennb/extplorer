@@ -4,6 +4,14 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-23
+
+**Before you upgrade:** Back up the writable state, the configuration and the encryption keys.
+
+- **Native installations:** run `php spark security:migrate` after updating. Sharing and sending files need the new permission `share`, which the migration grants to every role with `read`. Until then only administrators can share. Docker runs the migration by itself.
+- **API clients and scripts:** `mv`, `cp`, `archive`, `extract` and `mkdir` no longer replace an existing entry and answer `409` instead. Send `conflict` with `replace` to get the earlier behaviour, except for `mkdir`.
+- **Logs:** files written since 3.2.2 may contain parts of rejected uploads. Delete old logs that you no longer need.
+
 ### Security
 
 - The log no longer contains the content of rejected uploads. Logs written since 3.2.2 may contain parts of binary files that failed to upload.
