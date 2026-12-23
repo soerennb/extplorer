@@ -62,6 +62,28 @@ const AdminShared = {
             window.location.href = Api.route('login');
             return true;
         },
+        /** Links outlive the right to create them. After taking it away, offer to end them. */
+        async offerToStopLinks(response) {
+            const count = response?.links_left || 0;
+            if (!count) return;
+            const { isConfirmed } = await Swal.fire({
+                icon: 'warning',
+                title: this.t('admin_links_left_title', '', { count }),
+                text: this.t('admin_links_left_text'),
+                showCancelButton: true,
+                focusCancel: true,
+                confirmButtonText: this.t('admin_links_left_stop'),
+                cancelButtonText: this.t('admin_links_left_keep'),
+                confirmButtonColor: '#b02a37'
+            });
+            if (!isConfirmed) return;
+            try {
+                const { stopped } = await Api.post('shares/stop-without-right', {});
+                this.toastSuccess(this.t('admin_links_stopped', '', { count: stopped }));
+            } catch (e) {
+                this.reportFailure(e);
+            }
+        },
         async confirmDanger(title, text, confirmText) {
             const result = await Swal.fire({
                 icon: 'warning',

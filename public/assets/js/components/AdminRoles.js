@@ -320,6 +320,7 @@ const AdminRoles = {
                 this.editingRole = null;
                 this.error = null;
                 this.toastSuccess(this.t('admin_roles_saved', 'Role saved.'));
+                await this.offerToStopLinks(response);
             } catch (e) {
                 if (e.code === 'role_exists' || e.key === 'error_role_name_invalid') {
                     this.formError = e.message;

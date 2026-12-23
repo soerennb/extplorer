@@ -926,6 +926,7 @@ return function render(_ctx, _cache) {
                 this.editingUser.home_dir = homeDir;
             }
             this.isSavingUser = true;
+            let response = null;
             try {
                 if (this.isNew) {
                     await Api.post('users', this.editingUser);
@@ -937,13 +938,15 @@ return function render(_ctx, _cache) {
                         delete payload.role;
                         delete payload.groups;
                     }
-                    if (await this.signInAgain(await Api.put('users/' + this.editingUser.username, payload))) return;
+                    response = await Api.put('users/' + this.editingUser.username, payload);
+                    if (await this.signInAgain(response)) return;
                 }
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_saved', 'User saved.'));
                 this.editingUser = null;
                 this.formError = null;
                 this.fieldErrors = emptyUserErrors();
+                await this.offerToStopLinks(response);
             } catch (e) {
                 const field = USER_ERROR_FIELDS[e.key];
                 if (field) {

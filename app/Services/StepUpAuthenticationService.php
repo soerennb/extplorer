@@ -25,6 +25,7 @@ final class StepUpAuthenticationService
         'role.delete',
         'group.save',
         'group.delete',
+        'share.stop',
         'settings.update',
         'settings.email.test',
         'settings.email.validate',

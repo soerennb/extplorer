@@ -250,7 +250,7 @@ const UserProfile = {
                             <div class="col-sm-9 offset-sm-3">
                                 <button type="submit" class="btn btn-primary btn-sm" :disabled="passwordSaving || passwordInvalid">
                                     <span v-if="passwordSaving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-                                    {{ passwordSaving ? (t('updating') || 'Updating...') : (t('update') || 'Update') }}
+                                    {{ passwordSaving ? (t('updating') || 'Updating...') : t('change_password') }}
                                 </button>
                             </div>
                         </div>
@@ -844,7 +844,7 @@ const UserProfile = {
         const askBeforeClosing = async () => {
             const codes = setup.recoveryCodes.length > 0;
             const { isConfirmed } = await Swal.fire({
-                icon: 'warning', title: t(codes ? 'recovery_codes_close_title' : 'webdav_secret_close_title'), text: t('secret_close_text'),
+                icon: 'warning', title: t(codes ? 'recovery_codes_close_title' : 'webdav_secret_close_title'), text: t(codes ? 'recovery_codes_close_text' : 'secret_close_text'),
                 showCancelButton: true, focusCancel: true, confirmButtonText: t('secret_close_confirm'), cancelButtonText: t('cancel')
             });
             if (!isConfirmed) return;

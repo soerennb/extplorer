@@ -50,7 +50,7 @@ function useProfileSessions(t, notices) {
     const endDeviceSession = (item) => {
         const name = deviceSessionName(item);
         return endSessions('profile/sessions/' + encodeURIComponent(item.id),
-            { title: t('session_end_title'), text: i18n.t('session_end_text', { name }) }, i18n.t('session_ended', { name }));
+            { title: i18n.t('session_end_title', { name }), text: i18n.t('session_end_text', { name }) }, i18n.t('session_ended', { name }));
     };
 
     const endOtherSessions = () => endSessions('profile/sessions',

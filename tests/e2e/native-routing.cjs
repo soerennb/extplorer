@@ -70,7 +70,7 @@ async function verifyArchive(archive) {
                 await page.getByTestId('upload-submit').click();
                 const uploadResponse = await uploaded;
                 if (uploadResponse.status() >= 400) throw new Error(await uploadResponse.text());
-                await expect(page.locator('.swal2-toast')).toContainText('Uploaded!', { timeout: 20000 });
+                await expect(page.locator('.swal2-toast')).toContainText('Uploaded.', { timeout: 20000 });
                 await page.getByTestId('upload-close').click();
                 await expect(page.locator('[data-file-name="large.txt"]')).toBeVisible();
                 await page.goto(route + 'admin#settings/mounts');

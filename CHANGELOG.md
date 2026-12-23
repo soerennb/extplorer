@@ -53,6 +53,8 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Taking the right to share away from a role, group or account names the links that still work and offers to end them.
+- Texts use one term for one thing: storage locations, personal folder, two-factor sign-in, permissions and sent files.
 - Links can be limited to a number of downloads. The list and the dialog show how many are left.
 - A required password change shows only the password form, offers to sign out, and closes when it is done.
 - Two-factor sign-in confirms the identity before the QR code appears and says that it ends other sessions. The profile shows how many recovery codes are left and creates new ones.

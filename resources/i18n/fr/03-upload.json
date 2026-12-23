@@ -1,6 +1,6 @@
 {
     "upload": "Téléverser",
-    "uploaded": "Téléversé !",
+    "uploaded": "Téléversé.",
     "upload_files": "Téléverser des fichiers",
     "drag_drop_desc": "Glissez des fichiers ici ou cliquez pour parcourir",
     "ready": "Prêt",
@@ -16,20 +16,20 @@
     "upload_conflict_keep_both": "Conserver les deux fichiers",
     "upload_total_progress": "Progression totale",
     "upload_files_queued": "fichiers",
-    "upload_checking_permissions": "Vérification des autorisations...",
+    "upload_checking_permissions": "Vérification des autorisations…",
     "upload_empty_queue": "Aucun fichier en attente.",
     "upload_file_progress": "Progression du fichier",
     "upload_retry": "Réessayer",
     "upload_remove_file": "Retirer le fichier",
     "upload_clear_finished": "Effacer les terminés",
-    "uploading": "Téléversement...",
+    "uploading": "Téléversement…",
     "upload_done": "Terminé",
     "upload_skipped": "Ignoré",
     "upload_canceled": "Annulé",
     "upload_saved_as": "Enregistré sous {path}",
     "upload_not_allowed": "Absent de la liste autorisée",
     "upload_blocked_user": "Dans la liste bloquée",
-    "upload_blocked_system": "Extension bloquée par le système",
+    "upload_blocked_system": "Les fichiers avec cette extension ne sont pas autorisés ici.",
     "file_extensions": "Extensions de fichiers",
     "allowed": "Autorisé",
     "blocked_user": "Bloqué (Utilisateur)",
@@ -47,5 +47,5 @@
     "upload_summary": "{done} téléversés, {failed} en échec",
     "upload_blocked_notice": "Les fichiers marqués comme bloqués ne sont pas téléversés.",
     "upload_tray_progress": "Téléversement {current} sur {total} :",
-    "upload_unreadable": "Ce fichier n'a pas pu être lu."
+    "upload_unreadable": "Ce fichier n’a pas pu être lu."
 }

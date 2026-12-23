@@ -35,7 +35,7 @@ final class LoginTranslationTest extends CIUnitTestCase
         return [
             'English' => ['en', ['Sign in', 'Username', 'Password', 'Sign in']],
             'German' => ['de', ['Anmelden', 'Benutzername', 'Passwort', 'Anmelden']],
-            'French' => ['fr', ['Se connecter', "Nom d'utilisateur", 'Mot de passe', 'Se connecter']],
+            'French' => ['fr', ['Se connecter', "Nom d’utilisateur", 'Mot de passe', 'Se connecter']],
             'Slovak' => ['sk', ['Prihlásiť sa', 'Používateľské meno', 'Heslo', 'Prihlásiť sa']],
         ];
     }

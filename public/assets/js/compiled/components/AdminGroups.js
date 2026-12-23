@@ -364,6 +364,7 @@ return function render(_ctx, _cache) {
                 this.editingGroup = null;
                 this.error = null;
                 this.toastSuccess(this.t('admin_groups_saved', 'Group saved.'));
+                await this.offerToStopLinks(response);
             } catch (e) {
                 if (e.code === 'group_exists' || e.key === 'error_role_name_invalid') {
                     this.formError = e.message;

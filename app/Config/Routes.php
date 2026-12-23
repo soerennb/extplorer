@@ -92,6 +92,7 @@ $routes->group('api', function($routes) {
     $routes->post('users/(:segment)/reset-2fa', 'UserAdminController::resetTwoFactor/$1');
     $routes->get('users/(:segment)/permissions', 'UserAdminController::userPermissions/$1');
     
+    $routes->post('shares/stop-without-right', 'UserAdminController::stopLinksWithoutRight');
     $routes->get('roles', 'UserAdminController::getRoles');
     $routes->post('roles', 'UserAdminController::saveRole');
     $routes->get('roles/(:segment)/usage', 'UserAdminController::roleUsage/$1');

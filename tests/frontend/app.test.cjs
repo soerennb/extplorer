@@ -433,12 +433,12 @@ test('moving to the recycle bin asks only for shared or many items', async () =>
 
 test('messages name new names and skipped items', async () => {
     const app = loadApp();
-    const messages = { copied: 'Copied!', new_names: 'Saved as:', skipped_count: '{count} skipped' };
+    const messages = { copied: 'Copied.', new_names: 'Saved as:', skipped_count: '{count} skipped' };
     app.bindings.i18n.t = (key, params = {}) => Object.entries(params).reduce((text, [name, value]) => text.replace(`{${name}}`, value), messages[key] || key);
     withServer(app, ['Target/a', 'Target/b'], [KEEP, SKIP]);
     app.store.clipboard = { mode: 'copy', items: [file('a'), file('b')] };
     await act(app, 'paste');
-    assert.equal(app.store.undoOffer.message, 'Copied! Saved as: a (1) 1 skipped');
+    assert.equal(app.store.undoOffer.message, 'Copied. Saved as: a (1) 1 skipped');
 });
 
 test('text dragged from elsewhere is not taken for entries of the list', async () => {

@@ -956,7 +956,7 @@ return function render(_ctx, _cache) {
                             passwordSaving
                               ? (_openBlock(), _createElementBlock("span", _hoisted_88))
                               : _createCommentVNode("v-if", true),
-                            _createTextVNode(" " + _toDisplayString(passwordSaving ? (t('updating') || 'Updating...') : (t('update') || 'Update')), 1 /* TEXT */)
+                            _createTextVNode(" " + _toDisplayString(passwordSaving ? (t('updating') || 'Updating...') : t('change_password')), 1 /* TEXT */)
                           ], 8 /* PROPS */, _hoisted_87)
                         ])
                       ])
@@ -1903,7 +1903,7 @@ return function render(_ctx, _cache) {
         const askBeforeClosing = async () => {
             const codes = setup.recoveryCodes.length > 0;
             const { isConfirmed } = await Swal.fire({
-                icon: 'warning', title: t(codes ? 'recovery_codes_close_title' : 'webdav_secret_close_title'), text: t('secret_close_text'),
+                icon: 'warning', title: t(codes ? 'recovery_codes_close_title' : 'webdav_secret_close_title'), text: t(codes ? 'recovery_codes_close_text' : 'secret_close_text'),
                 showCancelButton: true, focusCancel: true, confirmButtonText: t('secret_close_confirm'), cancelButtonText: t('cancel')
             });
             if (!isConfirmed) return;

@@ -58,6 +58,46 @@ final class AdminDelegationControllerTest extends CIUnitTestCase
         }
     }
 
+    public function testLinksWhoseOwnerMayNoLongerShareAreCountedAndCanBeStopped(): void
+    {
+        $sandbox = new StorageSandbox();
+        $logProperty = new \ReflectionProperty(LogService::class, 'filePath');
+        $oldLogPath = $logProperty->getValue();
+        $logProperty->setValue(null, null);
+        try {
+            $model = new UserModel();
+            $model->saveRoles(['admin' => ['*'], 'user' => ['read', 'share'], 'sharing' => ['read', 'share']]);
+            $account = static fn(string $name, string $role): array => ['username' => $name, 'role' => $role, 'groups' => [], 'home_dir' => '/' . $name,
+                'password_hash' => password_hash('correct-password', PASSWORD_DEFAULT), 'auth_version' => 1];
+            $model->saveUsers([$account('boss', 'admin'), $account('anna', 'user'), $account('ben', 'sharing')]);
+            $shares = new \App\Services\ShareService();
+            $kept = $shares->createShare('Home/ben.txt', 'ben')['hash'];
+            $left = $shares->createShare('Home/anna.txt', 'anna')['hash'];
+            $shares->createShare('Home/old.txt', 'anna', null, time() - 60);
+            session()->set(['username' => 'boss', 'permissions' => ['*'], 'isLoggedIn' => true, 'auth_version' => 1]);
+            Services::request()->setHeader('X-Extplorer-Step-Up', (new StepUpAuthenticationService())->issue('role.save', 'correct-password'));
+            $call = static function (string $method, array $body): array {
+                Services::resetSingle('response');
+                Services::request()->setBody(json_encode((object)$body, JSON_THROW_ON_ERROR));
+                $controller = new UserAdminController();
+                $controller->initController(Services::request(), Services::response(), Services::logger());
+                return json_decode($controller->$method()->getBody(), true);
+            };
+            $this->assertSame(0, $call('saveRole', ['name' => 'user', 'permissions' => ['read', 'write', 'share']])['links_left']);
+            $this->assertSame(1, $call('saveRole', ['name' => 'user', 'permissions' => ['read']])['links_left']);
+            // Asked once, not with every later change.
+            $this->assertSame(0, $call('saveRole', ['name' => 'user', 'permissions' => ['read', 'write']])['links_left']);
+            $this->assertNotNull($shares->getShare($left));
+            $this->assertSame(1, $call('stopLinksWithoutRight', [])['stopped']);
+            $this->assertNull($shares->getShare($left));
+            $this->assertNotNull($shares->getShare($kept));
+        } finally {
+            session()->destroy();
+            $logProperty->setValue(null, $oldLogPath);
+            $sandbox->close();
+        }
+    }
+
     public function testNamesThatDifferOnlyInCaseAreTheSame(): void
     {
         $sandbox = new StorageSandbox();

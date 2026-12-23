@@ -6,6 +6,8 @@ use App\Models\UserModel;
 use App\Services\LogService;
 use App\Services\PublicException;
 use App\Services\AuthenticationService;
+use App\Services\AuthorizationState;
+use App\Services\ShareService;
 use App\Services\AdminDelegationException;
 use App\Services\FileNamePolicy;
 use App\Services\AdminDelegationPolicy;
@@ -44,11 +46,50 @@ class UserAdminController extends BaseController
     }
 
     /** A change to the own rights ends the own session with the next request; the client says so. */
-    private function saved()
+    private function saved(int $linksBefore = PHP_INT_MAX)
     {
         $user = $this->userModel->getUser((string)session('username'));
         $ended = $user !== null && (int)session('auth_version') > 0 && (int)($user['auth_version'] ?? 1) !== (int)session('auth_version');
-        return $this->respond(['status' => 'success', 'sign_in_again' => $ended]);
+        $links = count($this->linksWithoutRight());
+        return $this->respond(['status' => 'success', 'sign_in_again' => $ended, 'links_left' => $links > $linksBefore ? $links : 0]);
+    }
+
+    /**
+     * Links that still work although their owner may no longer share. Only owners the current account may manage count.
+     *
+     * @return list<string>
+     */
+    private function linksWithoutRight(): array
+    {
+        $owners = [];
+        foreach ((new ShareService())->getAllShares() as $hash => $share) {
+            if (!ShareService::isExpired($share) && !ShareService::isUsedUp($share)) $owners[(string)($share['created_by'] ?? '')][] = (string)$hash;
+        }
+        $state = (new AuthorizationState())->snapshot();
+        foreach ($state['users'] as $user) {
+            // Links of disabled accounts do not open anyway.
+            if (!empty($user['disabled']) || array_intersect(['*', 'share'], AuthorizationState::permissions($user, $state['roles'], $state['groups'])) !== []) {
+                unset($owners[$user['username']]);
+            }
+        }
+        $owners = array_intersect_key($owners, array_column($state['users'], null, 'username'));
+        $allowed = array_filter((new AdminDelegationPolicy())->mayActForEach((string)session('username'), array_map('strval', array_keys($owners))));
+        return array_merge(...array_values(array_intersect_key($owners, $allowed)));
+    }
+
+    public function stopLinksWithoutRight()
+    {
+        if (($check = $this->checkAdmin()) !== true) return $check;
+        if (($stepUp = $this->requireStepUp('share.stop')) !== true) return $stepUp;
+        $service = new ShareService();
+        $stopped = 0;
+        foreach ($this->linksWithoutRight() as $hash) {
+            $share = $service->getShareRaw($hash);
+            if ($share === null || !$service->deleteShare($hash)) continue;
+            $stopped++;
+            LogService::log('Delete Share', ShareService::auditName($share));
+        }
+        return $this->respond(['status' => 'success', 'stopped' => $stopped]);
     }
 
     // --- Roles ---
@@ -88,11 +129,12 @@ class UserAdminController extends BaseController
             return $this->fail('The admin role must retain wildcard permissions');
         }
 
+        $links = count($this->linksWithoutRight());
         try { $this->userModel->saveRole($name, $permissions, (string)session('username'), ($json->create ?? false) === true); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (PublicException $exception) { return $this->failWith($exception); }
         LogService::log('Save Role', $name);
-        return $this->saved();
+        return $this->saved($links);
     }
 
     public function deleteRole($name = null)
@@ -179,11 +221,12 @@ class UserAdminController extends BaseController
         }
         $roles = array_values(array_unique($roles));
 
+        $links = count($this->linksWithoutRight());
         try { $this->userModel->saveGroup($name, $roles, (string)session('username'), ($json->create ?? false) === true); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Save Group', $name);
-        return $this->saved();
+        return $this->saved($links);
     }
 
     public function deleteGroup($name = null)
@@ -400,6 +443,7 @@ class UserAdminController extends BaseController
             $data['must_change_password'] = true;
         }
 
+        $links = count($this->linksWithoutRight());
         try {
             if ($this->userModel->updateUser($username, $data, (string)session('username'))) {
                 $credentialAffectingFields = [
@@ -415,7 +459,7 @@ class UserAdminController extends BaseController
                     (new WebDavCredentialService())->revokeUser($username);
                 }
                 LogService::log('Update User', $username);
-                return $this->saved();
+                return $this->saved($links);
             }
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) {
