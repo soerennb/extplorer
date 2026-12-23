@@ -693,7 +693,8 @@ const app = createApp({
             watch(() => commandPaletteOpen.value || contextMenu.visible || mobileActionsOpen.value || mobileSearchOpen.value || (detailsPaneOpen.value && store.isMobile), (open) => { if (open) guard(); });
             for (const event of ['show.bs.modal', 'show.bs.offcanvas', 'show.bs.dropdown']) document.addEventListener(event, guard);
             new MutationObserver(() => { if (document.querySelector('body > .swal2-container .swal2-popup:not(.swal2-toast)')) guard(); }).observe(document.body, { childList: true });
-            loadTransferCapability();
+            // Until the password is changed the server refuses everything else.
+            if (!window.forcePasswordChange) loadTransferCapability();
             WebApp.register().catch((e) => console.warn('App worker unavailable', e));
             if (adminDenied) AppDialogs.showToast(i18n.t('admin_denied'), 'info');
 
