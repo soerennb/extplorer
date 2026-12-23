@@ -154,7 +154,9 @@ function useFileEditor(reload) {
                 editorDirty.value = false;
                 editorLoading.value = false;
                 applyEditorAccessibility(res.name || file.name);
-                aceEditor.resize();
+                aceEditor.resize(true);
+                aceEditor.renderer.updateFull(true);
+                aceEditor.container.classList.remove('invisible');
                 aceEditor.focus();
             };
             // The dialog takes the focus when it is shown, so the text gets it afterwards.
@@ -288,6 +290,15 @@ function useFileEditor(reload) {
             editorLoading.value = false;
             editorFile.value = null;
             editorSaveStatus.value = '';
+            // The next file must not open with this text. Ace draws nothing while it is closed, so the old lines are hidden, too.
+            if (aceEditor) {
+                aceEditor.container.classList.add('invisible');
+                editorSuppressChange = true;
+                aceEditor.session.setValue('');
+                editorSuppressChange = false;
+                editorTools.setLanguage('text');
+            }
+            Object.assign(editorTools, { encoding: 'UTF-8', line: 1, column: 1, selected: 0, canUndo: false, canRedo: false });
         });
     });
     return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme };
