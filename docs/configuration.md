@@ -132,6 +132,13 @@ WebDAV request depth is limited to one level by default. Configure
 the value finite; `Depth: infinity` is always rejected to avoid unbounded
 recursive requests. Cross-origin `Destination` headers are rejected.
 
+Program files (PHP, Python, shell scripts, `.exe` and similar) are blocked by
+default. An administrator with all permissions can allow them under
+**Settings → Security**. Do so only if no web server runs files from the storage
+locations, including local mounts. The extension lists of an account can still
+limit it, visitors with an upload link can never send such files, and
+`.htaccess`, `.htpasswd`, `.user.ini` and `web.config` stay blocked.
+
 For public deployments, set `EXTPLORER_UPLOAD_SCAN_MODE=external` to keep both
 authenticated and public-share uploads out of the managed file tree until an
 external scanner approves them. Pending payloads and JSON manifests are stored

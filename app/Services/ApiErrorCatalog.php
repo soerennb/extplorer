@@ -83,6 +83,8 @@ final class ApiErrorCatalog
         'error_share_uploads_disabled' => ['Public uploads are disabled.', 'Uploads are not allowed for this share.', 'Share mode is not allowed by policy.'],
         'error_share_upload_folder' => ['Upload-mode shares must target a folder.', 'Upload mode is only available for folders.'],
         'error_share_upload_permission' => ['Upload permission is required for upload shares.'],
+        'error_filename_program' => ['Program files are not allowed on this server.'],
+        'error_program_files_admin' => ['Only administrators with all permissions can change whether program files are allowed.'],
         'error_filename_reserved' => ['This filename is reserved by Windows.'],
         'error_share_target_missing' => ['The file or folder to share does not exist.'],
         'error_share_scope' => ['Only Home and Shared paths can be published.', 'Publishing is unavailable for this storage.'],

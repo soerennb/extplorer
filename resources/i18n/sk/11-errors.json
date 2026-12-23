@@ -9,7 +9,7 @@
     "error_create_folder": "Priečinok sa nepodarilo vytvoriť. Skontrolujte, či sem môžete zapisovať.",
     "error_filename_invalid": "Tento názov nie je platný. Nepoužívajte / \\ : ani riadiace znaky a neukončujte ho bodkou ani medzerou.",
     "error_filename_too_long": "Tento názov je príliš dlhý.",
-    "error_filename_blocked": "Názvy tohto druhu sú blokované, pretože server by takéto súbory mohol spustiť ako program.",
+    "error_filename_blocked": "Názvy tohto druhu sú blokované, pretože takéto súbory menia nastavenia webového servera.",
     "error_type_not_allowed": "Tento typ súboru nie je povolený.",
     "error_archive_type_not_allowed": "Archív obsahuje typ súboru, ktorý váš účet nesmie používať.",
     "error_archive_unsafe": "Archív obsahuje nebezpečné položky a nebol rozbalený.",
@@ -101,5 +101,7 @@
     "error_share_not_restorable": "Tento odkaz sa už nedá obnoviť. Vytvorte nový.",
     "error_recipient_refused": "Nič sa neodoslalo. Poštový server neprijal tieto adresy: {addresses}. Skontrolujte pravopis.",
     "error_filename_reserved": "Systém Windows si tento názov vyhradzuje pre zariadenia, napríklad tlačiarne. Zvoľte iný.",
-    "error_share_target_missing": "Tento súbor alebo priečinok už neexistuje, preto sa nedá zdieľať. Načítajte priečinok znova."
+    "error_share_target_missing": "Tento súbor alebo priečinok už neexistuje, preto sa nedá zdieľať. Načítajte priečinok znova.",
+    "error_filename_program": "Tento server blokuje programové súbory, napríklad PHP alebo shell skripty. Správca ich môže povoliť v časti Nastavenia → Zabezpečenie.",
+    "error_program_files_admin": "Toto môžu zmeniť iba správcovia so všetkými oprávneniami."
 }

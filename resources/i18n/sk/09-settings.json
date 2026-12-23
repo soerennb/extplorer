@@ -122,5 +122,9 @@
     "admin_settings_share_show_creator_help": "Návštevníci vidia, ktorý účet súbory zdieľal.",
     "admin_settings_email_incomplete": "Najprv zadajte server a adresu odosielateľa.",
     "admin_settings_sharing_require_password_help": "Platí pre zdieľané odkazy. Súbory odoslané e-mailom môže otvoriť každý, kto má odkaz z e-mailu.",
-    "admin_settings_email_password_none": "Nie je uložené žiadne heslo. Ak ho server nevyžaduje, nechajte pole prázdne."
+    "admin_settings_email_password_none": "Nie je uložené žiadne heslo. Ak ho server nevyžaduje, nechajte pole prázdne.",
+    "admin_settings_files_heading": "Typy súborov",
+    "admin_settings_program_files": "Povoliť programové súbory",
+    "admin_settings_program_files_hint": "Súbory PHP, Python, shell, .exe a podobné možno potom nahrávať, vytvárať, premenovať a rozbaľovať. Zoznamy používateľa to môžu obmedziť. Odkazy na nahrávanie pre návštevníkov ich nikdy neprijmú. Súbory, ktoré nastavujú webový server, napríklad .htaccess, zostávajú blokované.",
+    "admin_settings_program_files_warning": "Uistite sa, že žiadny webový server nespúšťa súbory z vašich úložísk. Inak môže server ovládnuť každý, kto smie nahrávať."
 }

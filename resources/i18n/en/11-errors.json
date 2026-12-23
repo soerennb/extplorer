@@ -9,7 +9,7 @@
     "error_create_folder": "The folder could not be created. Check that you may write here.",
     "error_filename_invalid": "This name is not valid. Avoid / \\ : and control characters, and do not end it with a dot or a space.",
     "error_filename_too_long": "This name is too long.",
-    "error_filename_blocked": "Names of this kind are blocked, because the server could run such files as a program.",
+    "error_filename_blocked": "Names of this kind are blocked, because such files change the settings of the web server.",
     "error_type_not_allowed": "This file type is not allowed.",
     "error_archive_type_not_allowed": "The archive contains a file type your account may not use.",
     "error_archive_unsafe": "The archive contains unsafe entries and was not extracted.",
@@ -101,5 +101,7 @@
     "error_share_not_restorable": "This link can no longer be brought back. Create a new one.",
     "error_recipient_refused": "Nothing was sent. The mail server did not accept these addresses: {addresses}. Check the spelling.",
     "error_filename_reserved": "Windows reserves this name for devices such as printers. Choose another one.",
-    "error_share_target_missing": "This file or folder no longer exists, so it cannot be shared. Reload the folder."
+    "error_share_target_missing": "This file or folder no longer exists, so it cannot be shared. Reload the folder.",
+    "error_filename_program": "This server blocks program files such as PHP or shell scripts. An administrator can allow them under Settings → Security.",
+    "error_program_files_admin": "Only administrators with all permissions can change this."
 }

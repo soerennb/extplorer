@@ -38,7 +38,7 @@
     "admin_users_allowed_ext_placeholder": "ex. jpg,png,pdf",
     "admin_users_field_blocked_ext": "Extensions bloquées (séparées par des virgules)",
     "admin_users_blocked_ext_placeholder": "ex. php,exe",
-    "admin_users_system_blocklist": "Liste système bloquée (toujours appliquée) :",
+    "admin_users_system_blocklist": "Bloqué sur ce serveur pour tous :",
     "admin_users_field_groups": "Groupes",
     "admin_users_effective_perms": "Permissions effectives",
     "admin_users_refresh": "Rafraîchir",
@@ -365,5 +365,7 @@
     "admin_users_unlocked": "{name} peut de nouveau se connecter.",
     "admin_users_choice_limited": "Les rôles et groupes grisés contiennent des droits que vous n’avez pas vous-même ; vous ne pouvez donc pas les attribuer.",
     "log_action_transfer_extended": "Envoi prolongé",
-    "log_detail_files": "{count} {count|fichier|fichiers}"
+    "log_detail_files": "{count} {count|fichier|fichiers}",
+    "admin_users_allowed_ext_hint": "Laissez vide pour tout autoriser. Dès qu’une extension est indiquée, seules celles de la liste sont autorisées.",
+    "admin_users_allowed_ext_ineffective": "Sans effet : {names}. Ce serveur bloque les fichiers de programme. Modifiez cela sous Paramètres → Sécurité."
 }

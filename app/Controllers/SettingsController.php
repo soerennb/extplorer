@@ -79,6 +79,11 @@ class SettingsController extends BaseController
             return $this->fail($error->getMessage(), $error->getCode(), $error->errorKey);
         }
 
+        // Whoever may only change settings must not open the way to running code on the server.
+        if (!can('*') && ($json['allow_program_files'] ?? $currentSettings['allow_program_files']) !== $currentSettings['allow_program_files']) {
+            return $this->fail('Only administrators with all permissions can change whether program files are allowed.', 403);
+        }
+
         $this->settingsService->saveSettings($json);
         $savedSettings = $this->settingsService->getSettings();
         $areas = $this->changedAreas($currentSettings, $savedSettings);
@@ -105,7 +110,7 @@ class SettingsController extends BaseController
                 str_starts_with($key, 'share_') || $key === 'allow_public_uploads' => 'sharing',
                 in_array($key, ['upload_max_file_mb', 'quota_per_user_mb'], true) => 'governance',
                 str_starts_with($key, 'mount_') => 'mounts',
-                str_starts_with($key, 'remote_') || in_array($key, ['session_idle_timeout_minutes', 'webdav_enabled'], true) => 'security',
+                str_starts_with($key, 'remote_') || in_array($key, ['session_idle_timeout_minutes', 'webdav_enabled', 'allow_program_files'], true) => 'security',
                 $key === 'log_retention_count' => 'logging',
                 default => null
             };

@@ -38,7 +38,7 @@
     "admin_users_allowed_ext_placeholder": "e.g. jpg,png,pdf",
     "admin_users_field_blocked_ext": "Blocked extensions (comma-separated)",
     "admin_users_blocked_ext_placeholder": "e.g. php,exe",
-    "admin_users_system_blocklist": "System Blocklist (Always Applied):",
+    "admin_users_system_blocklist": "Blocked on this server for everybody:",
     "admin_users_field_groups": "Groups",
     "admin_users_effective_perms": "Effective permissions",
     "admin_users_refresh": "Refresh",
@@ -365,5 +365,7 @@
     "admin_users_unlocked": "{name} can sign in again.",
     "admin_users_choice_limited": "Roles and groups that are greyed out contain rights that you do not have yourself, so you cannot assign them.",
     "log_action_transfer_extended": "Transfer extended",
-    "log_detail_files": "{count} {count|file|files}"
+    "log_detail_files": "{count} {count|file|files}",
+    "admin_users_allowed_ext_hint": "Leave empty to allow everything. As soon as something is listed, only that is allowed.",
+    "admin_users_allowed_ext_ineffective": "No effect: {names}. This server blocks program files. Change that under Settings → Security."
 }

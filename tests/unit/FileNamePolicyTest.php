@@ -22,6 +22,27 @@ final class FileNamePolicyTest extends CIUnitTestCase
         }
     }
 
+    public function testProgramsAreAllowedByTheInstallationButNeverForVisitors(): void
+    {
+        $settings = new \App\Services\SettingsService();
+        try {
+            $settings->saveSettings(['allow_program_files' => true]);
+            $policy = new FileNamePolicy();
+            foreach (['index.php', 'run.sh', 'tool.exe', '.php'] as $name) {
+                $this->assertTrue($policy->isAllowed($name), $name);
+                $this->assertFalse(FileNamePolicy::forVisitors()->isAllowed($name), $name);
+            }
+            $this->assertFalse($policy->isAllowed('index.php', ['jpg']), 'the lists of an account still apply');
+            $this->assertFalse($policy->isAllowed('index.php', [], ['php']));
+            foreach (['.htaccess', '.user.ini', 'web.config'] as $name) $this->assertFalse($policy->isAllowed($name), $name);
+            $this->assertNotContains('php', $policy->blockedNames());
+        } finally {
+            $settings->saveSettings(['allow_program_files' => false]);
+        }
+        $this->assertContains('php', (new FileNamePolicy())->blockedNames());
+        $this->assertFalse((new FileNamePolicy())->isAllowed('index.php'));
+    }
+
     public function testOptionalAllowListCannotReenableHardDeniedName(): void
     {
         $policy = new FileNamePolicy();

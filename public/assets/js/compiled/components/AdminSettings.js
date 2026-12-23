@@ -400,25 +400,41 @@ const _hoisted_183 = {
 }
 const _hoisted_184 = { class: "form-text" }
 const _hoisted_185 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
-const _hoisted_186 = { class: "row g-3" }
-const _hoisted_187 = { class: "col-md-12" }
-const _hoisted_188 = { class: "form-check form-switch mb-0" }
-const _hoisted_189 = ["onUpdate:modelValue"]
+const _hoisted_186 = { class: "form-check form-switch mb-0" }
+const _hoisted_187 = ["onUpdate:modelValue", "disabled"]
+const _hoisted_188 = {
+  class: "form-check-label small fw-bold",
+  for: "adminAllowProgramFiles"
+}
+const _hoisted_189 = {
+  id: "adminAllowProgramFilesHelp",
+  class: "form-text"
+}
 const _hoisted_190 = {
+  key: 0,
+  class: "alert alert-warning small py-2 mt-2 mb-0",
+  role: "status"
+}
+const _hoisted_191 = { class: "h6 border-bottom pb-2 mb-3 mt-4" }
+const _hoisted_192 = { class: "row g-3" }
+const _hoisted_193 = { class: "col-md-12" }
+const _hoisted_194 = { class: "form-check form-switch mb-0" }
+const _hoisted_195 = ["onUpdate:modelValue"]
+const _hoisted_196 = {
   class: "form-check-label small fw-bold",
   for: "adminDavEnabled"
 }
-const _hoisted_191 = { class: "form-text mt-1" }
-const _hoisted_192 = { class: "mt-4 pt-3 border-top admin-settings-savebar" }
-const _hoisted_193 = { class: "d-flex flex-wrap align-items-center justify-content-end gap-2" }
-const _hoisted_194 = {
+const _hoisted_197 = { class: "form-text mt-1" }
+const _hoisted_198 = { class: "mt-4 pt-3 border-top admin-settings-savebar" }
+const _hoisted_199 = { class: "d-flex flex-wrap align-items-center justify-content-end gap-2" }
+const _hoisted_200 = {
   key: 0,
   class: "text-warning-emphasis small me-auto",
   role: "status"
 }
-const _hoisted_195 = ["onClick", "disabled"]
-const _hoisted_196 = ["onClick", "disabled", "title"]
-const _hoisted_197 = ["disabled"]
+const _hoisted_201 = ["onClick", "disabled"]
+const _hoisted_202 = ["onClick", "disabled", "title"]
+const _hoisted_203 = ["disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -1204,29 +1220,54 @@ return function render(_ctx, _cache) {
                         _createElementVNode("div", _hoisted_184, _toDisplayString(t('admin_settings_security_idle_timeout_hint', '0 disables idle timeout. Applies to API and UI sessions.')), 1 /* TEXT */)
                       ])
                     ]),
-                    _createElementVNode("h2", _hoisted_185, _toDisplayString(t('admin_settings_dav_heading', 'WebDAV')), 1 /* TEXT */),
+                    _createElementVNode("h2", _hoisted_185, _toDisplayString(t('admin_settings_files_heading')), 1 /* TEXT */),
                     _createElementVNode("div", _hoisted_186, [
-                      _createElementVNode("div", _hoisted_187, [
-                        _createElementVNode("div", _hoisted_188, [
+                      _withDirectives(_createElementVNode("input", {
+                        class: "form-check-input",
+                        type: "checkbox",
+                        id: "adminAllowProgramFiles",
+                        "onUpdate:modelValue": $event => ((settings.allow_program_files) = $event),
+                        disabled: !mayAllowPrograms,
+                        "aria-describedby": "adminAllowProgramFilesHelp"
+                      }, null, 8 /* PROPS */, _hoisted_187), [
+                        [_vModelCheckbox, settings.allow_program_files]
+                      ]),
+                      _createElementVNode("label", _hoisted_188, _toDisplayString(t('admin_settings_program_files')), 1 /* TEXT */),
+                      _createElementVNode("div", _hoisted_189, [
+                        _createTextVNode(_toDisplayString(t('admin_settings_program_files_hint')) + " ", 1 /* TEXT */),
+                        (!mayAllowPrograms)
+                          ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                              _createTextVNode(_toDisplayString(t('error_program_files_admin')), 1 /* TEXT */)
+                            ], 64 /* STABLE_FRAGMENT */))
+                          : _createCommentVNode("v-if", true)
+                      ]),
+                      (settings.allow_program_files)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_190, _toDisplayString(t('admin_settings_program_files_warning')), 1 /* TEXT */))
+                        : _createCommentVNode("v-if", true)
+                    ]),
+                    _createElementVNode("h2", _hoisted_191, _toDisplayString(t('admin_settings_dav_heading', 'WebDAV')), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_192, [
+                      _createElementVNode("div", _hoisted_193, [
+                        _createElementVNode("div", _hoisted_194, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "adminDavEnabled",
                             "onUpdate:modelValue": $event => ((settings.webdav_enabled) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_189), [
+                          }, null, 8 /* PROPS */, _hoisted_195), [
                             [_vModelCheckbox, settings.webdav_enabled]
                           ]),
-                          _createElementVNode("label", _hoisted_190, _toDisplayString(t('admin_settings_dav_enabled', 'Enable WebDAV')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_196, _toDisplayString(t('admin_settings_dav_enabled', 'Enable WebDAV')), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("div", _hoisted_191, _toDisplayString(t('admin_settings_dav_enabled_hint', 'Allow users to access files via WebDAV.')), 1 /* TEXT */)
+                        _createElementVNode("div", _hoisted_197, _toDisplayString(t('admin_settings_dav_enabled_hint', 'Allow users to access files via WebDAV.')), 1 /* TEXT */)
                       ])
                     ])
                   ], 8 /* PROPS */, _hoisted_177))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_192, [
-                _createElementVNode("div", _hoisted_193, [
+              _createElementVNode("div", _hoisted_198, [
+                _createElementVNode("div", _hoisted_199, [
                   settingsDirty
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_194, _toDisplayString(t('admin_settings_unsaved', 'You have unsaved settings changes.')), 1 /* TEXT */))
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_200, _toDisplayString(t('admin_settings_unsaved', 'You have unsaved settings changes.')), 1 /* TEXT */))
                     : _createCommentVNode("v-if", true),
                   (settingsTab === 'email')
                     ? (_openBlock(), _createElementBlock("button", {
@@ -1235,7 +1276,7 @@ return function render(_ctx, _cache) {
                         class: "btn btn-outline-secondary btn-sm",
                         onClick: validateEmailSettings,
                         disabled: !settings || settingsDirty || emailProtocolUnavailable || isValidatingEmail
-                      }, _toDisplayString(isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate')), 9 /* TEXT, PROPS */, _hoisted_195))
+                      }, _toDisplayString(isValidatingEmail ? t('admin_settings_validating', 'Validating…') : t('admin_settings_validate', 'Validate')), 9 /* TEXT, PROPS */, _hoisted_201))
                     : _createCommentVNode("v-if", true),
                   (settingsTab === 'email')
                     ? (_openBlock(), _createElementBlock("button", {
@@ -1245,13 +1286,13 @@ return function render(_ctx, _cache) {
                         onClick: testEmail,
                         disabled: !settings || settingsDirty || emailIncomplete || emailProtocolUnavailable || isTestingEmail,
                         title: emailIncomplete ? t('admin_settings_email_incomplete') : null
-                      }, _toDisplayString(isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email')), 9 /* TEXT, PROPS */, _hoisted_196))
+                      }, _toDisplayString(isTestingEmail ? t('admin_settings_sending', 'Sending…') : t('admin_settings_send_test_email', 'Send Test Email')), 9 /* TEXT, PROPS */, _hoisted_202))
                     : _createCommentVNode("v-if", true),
                   _createElementVNode("button", {
                     type: "submit",
                     class: "btn btn-primary btn-sm",
                     disabled: !settingsDirty || isSavingSettings
-                  }, _toDisplayString(isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings')), 9 /* TEXT, PROPS */, _hoisted_197)
+                  }, _toDisplayString(isSavingSettings ? t('admin_settings_saving', 'Saving…') : t('admin_settings_save', 'Save Settings')), 9 /* TEXT, PROPS */, _hoisted_203)
                 ])
               ])
             ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_13)
@@ -1275,6 +1316,7 @@ return function render(_ctx, _cache) {
         };
     },
     computed: {
+        mayAllowPrograms() { return (window.userPermissions || []).includes('*'); },
         settingsGroups() {
             return [
                 {
@@ -1460,7 +1502,7 @@ return function render(_ctx, _cache) {
                 'transfer_default_notify_download', 'log_retention_count', 'session_idle_timeout_minutes',
                 'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password', 'share_show_creator',
                 'upload_max_file_mb', 'share_upload_allowed_extensions_text', 'share_upload_quota_mb',
-                'share_upload_max_files', 'quota_per_user_mb', 'allow_public_uploads', 'webdav_enabled',
+                'share_upload_max_files', 'quota_per_user_mb', 'allow_public_uploads', 'allow_program_files', 'webdav_enabled',
                 'mount_root_allowlist_text', 'remote_login_enabled', 'remote_endpoint_allowlist_text'];
             return Object.fromEntries(fields.filter((key) => Object.hasOwn(this.settings, key))
                 .map((key) => [key, this.settings[key]]));

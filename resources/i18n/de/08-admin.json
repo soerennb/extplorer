@@ -38,7 +38,7 @@
     "admin_users_allowed_ext_placeholder": "z. B. jpg,png,pdf",
     "admin_users_field_blocked_ext": "Gesperrte Dateiendungen (kommagetrennt)",
     "admin_users_blocked_ext_placeholder": "z. B. php,exe",
-    "admin_users_system_blocklist": "System-Blockliste (immer aktiv):",
+    "admin_users_system_blocklist": "Auf diesem Server für alle gesperrt:",
     "admin_users_field_groups": "Gruppen",
     "admin_users_effective_perms": "Wirksame Berechtigungen",
     "admin_users_refresh": "Aktualisieren",
@@ -365,5 +365,7 @@
     "admin_users_unlocked": "{name} kann sich wieder anmelden.",
     "admin_users_choice_limited": "Ausgegraute Rollen und Gruppen enthalten Rechte, die Sie selbst nicht haben. Sie können sie deshalb nicht vergeben.",
     "log_action_transfer_extended": "Versand verlängert",
-    "log_detail_files": "{count} {count|Datei|Dateien}"
+    "log_detail_files": "{count} {count|Datei|Dateien}",
+    "admin_users_allowed_ext_hint": "Leer lassen, um alles zu erlauben. Sobald hier etwas steht, ist nur noch das erlaubt.",
+    "admin_users_allowed_ext_ineffective": "Ohne Wirkung: {names}. Dieser Server sperrt Programmdateien. Das ändern Sie unter Einstellungen → Sicherheit."
 }

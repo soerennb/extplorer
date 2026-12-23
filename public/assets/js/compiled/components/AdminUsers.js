@@ -185,86 +185,93 @@ const _hoisted_66 = {
   class: "invalid-feedback d-block",
   role: "alert"
 }
-const _hoisted_67 = { class: "col-md-6" }
+const _hoisted_67 = { class: "form-text" }
 const _hoisted_68 = {
+  key: 1,
+  class: "alert alert-warning small py-2 mt-1 mb-0",
+  role: "status",
+  "data-testid": "ineffective-extensions"
+}
+const _hoisted_69 = { class: "col-md-6" }
+const _hoisted_70 = {
   class: "form-label small",
   for: "adminUserBlockedExt"
 }
-const _hoisted_69 = ["aria-invalid", "aria-describedby", "onInput", "onUpdate:modelValue", "placeholder"]
-const _hoisted_70 = {
+const _hoisted_71 = ["aria-invalid", "aria-describedby", "onInput", "onUpdate:modelValue", "placeholder"]
+const _hoisted_72 = {
   key: 0,
   id: "adminUserBlockedExtError",
   class: "invalid-feedback d-block",
   role: "alert"
 }
-const _hoisted_71 = {
+const _hoisted_73 = {
   key: 1,
   class: "mt-1"
 }
-const _hoisted_72 = { class: "small text-muted d-block admin-note" }
-const _hoisted_73 = { class: "col-md-12" }
-const _hoisted_74 = { class: "form-label small d-block" }
-const _hoisted_75 = {
+const _hoisted_74 = { class: "small text-muted d-block admin-note" }
+const _hoisted_75 = { class: "col-md-12" }
+const _hoisted_76 = { class: "form-label small d-block" }
+const _hoisted_77 = {
   key: 0,
   class: "small text-muted"
 }
-const _hoisted_76 = ["onClick"]
-const _hoisted_77 = {
+const _hoisted_78 = ["onClick"]
+const _hoisted_79 = {
   key: 1,
   class: "d-flex flex-wrap gap-2"
 }
-const _hoisted_78 = ["id", "value", "onUpdate:modelValue", "disabled", "aria-describedby"]
-const _hoisted_79 = ["for"]
-const _hoisted_80 = { class: "col-md-12" }
-const _hoisted_81 = { class: "small fw-bold mb-1" }
-const _hoisted_82 = { class: "form-text mb-1" }
-const _hoisted_83 = {
+const _hoisted_80 = ["id", "value", "onUpdate:modelValue", "disabled", "aria-describedby"]
+const _hoisted_81 = ["for"]
+const _hoisted_82 = { class: "col-md-12" }
+const _hoisted_83 = { class: "small fw-bold mb-1" }
+const _hoisted_84 = { class: "form-text mb-1" }
+const _hoisted_85 = {
   key: 0,
   class: "text-muted small"
 }
-const _hoisted_84 = {
+const _hoisted_86 = {
   key: 1,
   class: "d-flex flex-wrap gap-1",
   "data-testid": "admin-user-permissions"
 }
-const _hoisted_85 = {
+const _hoisted_87 = {
   key: 0,
   class: "alert alert-warning small mt-3 mb-0",
   "data-testid": "admin-user-locked"
 }
-const _hoisted_86 = { class: "mb-2" }
-const _hoisted_87 = ["onClick", "disabled"]
-const _hoisted_88 = {
+const _hoisted_88 = { class: "mb-2" }
+const _hoisted_89 = ["onClick", "disabled"]
+const _hoisted_90 = {
   key: 1,
   class: "form-check mt-3"
 }
-const _hoisted_89 = ["onUpdate:modelValue", "disabled", "aria-describedby"]
-const _hoisted_90 = {
+const _hoisted_91 = ["onUpdate:modelValue", "disabled", "aria-describedby"]
+const _hoisted_92 = {
   class: "form-check-label small",
   for: "adminUserDisabled"
 }
-const _hoisted_91 = {
+const _hoisted_93 = {
   key: 0,
   id: "adminUserDisabledHint",
   class: "form-text"
 }
-const _hoisted_92 = {
+const _hoisted_94 = {
   key: 2,
   class: "mt-3"
 }
-const _hoisted_93 = ["onClick", "disabled"]
-const _hoisted_94 = {
+const _hoisted_95 = ["onClick", "disabled"]
+const _hoisted_96 = {
   id: "adminUserReset2faHint",
   class: "form-text"
 }
-const _hoisted_95 = {
+const _hoisted_97 = {
   key: 3,
   class: "alert alert-danger small py-2 mt-3 mb-0",
   role: "alert"
 }
-const _hoisted_96 = { class: "mt-3 text-end" }
-const _hoisted_97 = ["onClick", "disabled"]
-const _hoisted_98 = ["onClick", "disabled"]
+const _hoisted_98 = { class: "mt-3 text-end" }
+const _hoisted_99 = ["onClick", "disabled"]
+const _hoisted_100 = ["onClick", "disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -605,10 +612,14 @@ return function render(_ctx, _cache) {
                   ]),
                   (fieldErrors.allowed_extensions)
                     ? (_openBlock(), _createElementBlock("div", _hoisted_66, _toDisplayString(fieldErrors.allowed_extensions), 1 /* TEXT */))
+                    : _createCommentVNode("v-if", true),
+                  _createElementVNode("div", _hoisted_67, _toDisplayString(t('admin_users_allowed_ext_hint')), 1 /* TEXT */),
+                  (ineffectiveExtensions.length)
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_68, _toDisplayString(t('admin_users_allowed_ext_ineffective', '', { names: ineffectiveExtensions.join(', ') })), 1 /* TEXT */))
                     : _createCommentVNode("v-if", true)
                 ]),
-                _createElementVNode("div", _hoisted_67, [
-                  _createElementVNode("label", _hoisted_68, _toDisplayString(t('admin_users_field_blocked_ext', 'Blocked extensions (comma-separated)')), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_69, [
+                  _createElementVNode("label", _hoisted_70, _toDisplayString(t('admin_users_field_blocked_ext', 'Blocked extensions (comma-separated)')), 1 /* TEXT */),
                   _withDirectives(_createElementVNode("input", {
                     type: "text",
                     id: "adminUserBlockedExt",
@@ -618,15 +629,15 @@ return function render(_ctx, _cache) {
                     onInput: $event => (clearFieldError('blocked_extensions')),
                     "onUpdate:modelValue": $event => ((editingUser.blocked_extensions) = $event),
                     placeholder: t('admin_users_blocked_ext_placeholder', 'e.g. php,exe')
-                  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_69), [
+                  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_71), [
                     [_vModelText, editingUser.blocked_extensions]
                   ]),
                   (fieldErrors.blocked_extensions)
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_70, _toDisplayString(fieldErrors.blocked_extensions), 1 /* TEXT */))
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_72, _toDisplayString(fieldErrors.blocked_extensions), 1 /* TEXT */))
                     : _createCommentVNode("v-if", true),
                   (systemBlocklist.length)
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_71, [
-                        _createElementVNode("span", _hoisted_72, _toDisplayString(t('admin_users_system_blocklist', 'System Blocklist (Always Applied):')), 1 /* TEXT */),
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_73, [
+                        _createElementVNode("span", _hoisted_74, _toDisplayString(t('admin_users_system_blocklist', 'System Blocklist (Always Applied):')), 1 /* TEXT */),
                         (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(systemBlocklist, (ext) => {
                           return (_openBlock(), _createElementBlock("span", {
                             key: ext,
@@ -636,18 +647,18 @@ return function render(_ctx, _cache) {
                       ]))
                     : _createCommentVNode("v-if", true)
                 ]),
-                _createElementVNode("div", _hoisted_73, [
-                  _createElementVNode("label", _hoisted_74, _toDisplayString(t('admin_users_field_groups', 'Groups')), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_75, [
+                  _createElementVNode("label", _hoisted_76, _toDisplayString(t('admin_users_field_groups', 'Groups')), 1 /* TEXT */),
                   (Object.keys(groupsList).length === 0)
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_75, [
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_77, [
                         _createTextVNode(_toDisplayString(t('admin_users_no_groups', 'No groups defined yet.')) + " ", 1 /* TEXT */),
                         _createElementVNode("a", {
                           href: "#groups",
                           class: "ms-1",
                           onClick: _withModifiers(goToGroups, ["prevent"])
-                        }, _toDisplayString(t('admin_users_manage_groups', 'Manage groups')), 9 /* TEXT, PROPS */, _hoisted_76)
+                        }, _toDisplayString(t('admin_users_manage_groups', 'Manage groups')), 9 /* TEXT, PROPS */, _hoisted_78)
                       ]))
-                    : (_openBlock(), _createElementBlock("div", _hoisted_77, [
+                    : (_openBlock(), _createElementBlock("div", _hoisted_79, [
                         (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(groupsList, (roles, gname) => {
                           return (_openBlock(), _createElementBlock("div", {
                             key: gname,
@@ -661,23 +672,23 @@ return function render(_ctx, _cache) {
                               "onUpdate:modelValue": $event => ((editingUser.groups) = $event),
                               disabled: editingUser.auth_source === 'external' || !mayGrant(roles),
                               "aria-describedby": mayGrant(roles) ? null : 'adminUserChoiceHint'
-                            }, null, 8 /* PROPS */, _hoisted_78), [
+                            }, null, 8 /* PROPS */, _hoisted_80), [
                               [_vModelCheckbox, editingUser.groups]
                             ]),
                             _createElementVNode("label", {
                               class: "form-check-label",
                               for: 'admin_chk_g_'+gname
-                            }, _toDisplayString(groupName(gname)), 9 /* TEXT, PROPS */, _hoisted_79)
+                            }, _toDisplayString(groupName(gname)), 9 /* TEXT, PROPS */, _hoisted_81)
                           ]))
                         }), 128 /* KEYED_FRAGMENT */))
                       ]))
                 ]),
-                _createElementVNode("div", _hoisted_80, [
-                  _createElementVNode("h3", _hoisted_81, _toDisplayString(t('admin_users_effective_perms', 'Effective permissions')), 1 /* TEXT */),
-                  _createElementVNode("div", _hoisted_82, _toDisplayString(t('admin_users_effective_hint')), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_82, [
+                  _createElementVNode("h3", _hoisted_83, _toDisplayString(t('admin_users_effective_perms', 'Effective permissions')), 1 /* TEXT */),
+                  _createElementVNode("div", _hoisted_84, _toDisplayString(t('admin_users_effective_hint')), 1 /* TEXT */),
                   (selectedPermissions.length === 0)
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_83, _toDisplayString(t('admin_users_no_perms', 'No permissions resolved.')), 1 /* TEXT */))
-                    : (_openBlock(), _createElementBlock("div", _hoisted_84, [
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_85, _toDisplayString(t('admin_users_no_perms', 'No permissions resolved.')), 1 /* TEXT */))
+                    : (_openBlock(), _createElementBlock("div", _hoisted_86, [
                         (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(selectedPermissions, (perm) => {
                           return (_openBlock(), _createElementBlock("span", {
                             key: perm,
@@ -688,19 +699,19 @@ return function render(_ctx, _cache) {
                 ])
               ]),
               (!isNew && isLocked(editingUser))
-                ? (_openBlock(), _createElementBlock("div", _hoisted_85, [
-                    _createElementVNode("p", _hoisted_86, _toDisplayString(t('admin_users_locked_text')), 1 /* TEXT */),
+                ? (_openBlock(), _createElementBlock("div", _hoisted_87, [
+                    _createElementVNode("p", _hoisted_88, _toDisplayString(t('admin_users_locked_text')), 1 /* TEXT */),
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-outline-secondary btn-sm",
                       onClick: unlock,
                       disabled: isSavingUser,
                       "data-testid": "admin-user-unlock"
-                    }, _toDisplayString(t('admin_users_unlock')), 9 /* TEXT, PROPS */, _hoisted_87)
+                    }, _toDisplayString(t('admin_users_unlock')), 9 /* TEXT, PROPS */, _hoisted_89)
                   ]))
                 : _createCommentVNode("v-if", true),
               (!isNew)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_88, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_90, [
                     _withDirectives(_createElementVNode("input", {
                       id: "adminUserDisabled",
                       type: "checkbox",
@@ -708,17 +719,17 @@ return function render(_ctx, _cache) {
                       "onUpdate:modelValue": $event => ((editingUser.disabled) = $event),
                       disabled: editingUser.username === currentUsername,
                       "aria-describedby": editingUser.username === currentUsername ? 'adminUserDisabledHint' : null
-                    }, null, 8 /* PROPS */, _hoisted_89), [
+                    }, null, 8 /* PROPS */, _hoisted_91), [
                       [_vModelCheckbox, editingUser.disabled]
                     ]),
-                    _createElementVNode("label", _hoisted_90, _toDisplayString(t('external_auth_block_account')), 1 /* TEXT */),
+                    _createElementVNode("label", _hoisted_92, _toDisplayString(t('external_auth_block_account')), 1 /* TEXT */),
                     (editingUser.username === currentUsername)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_91, _toDisplayString(t('admin_users_block_self', 'You cannot block your own account.')), 1 /* TEXT */))
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_93, _toDisplayString(t('admin_users_block_self', 'You cannot block your own account.')), 1 /* TEXT */))
                       : _createCommentVNode("v-if", true)
                   ]))
                 : _createCommentVNode("v-if", true),
               (!isNew && editingUser['2fa_enabled'] && editingUser.username !== currentUsername)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_92, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_94, [
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-outline-danger btn-sm",
@@ -726,24 +737,24 @@ return function render(_ctx, _cache) {
                       disabled: isSavingUser,
                       "aria-describedby": "adminUserReset2faHint",
                       "data-testid": "admin-user-reset-2fa"
-                    }, _toDisplayString(t('admin_users_reset_2fa', 'Turn off two-factor sign-in')), 9 /* TEXT, PROPS */, _hoisted_93),
-                    _createElementVNode("div", _hoisted_94, _toDisplayString(t('admin_users_reset_2fa_hint', 'For users who lost their authenticator app and recovery codes.')), 1 /* TEXT */)
+                    }, _toDisplayString(t('admin_users_reset_2fa', 'Turn off two-factor sign-in')), 9 /* TEXT, PROPS */, _hoisted_95),
+                    _createElementVNode("div", _hoisted_96, _toDisplayString(t('admin_users_reset_2fa_hint', 'For users who lost their authenticator app and recovery codes.')), 1 /* TEXT */)
                   ]))
                 : _createCommentVNode("v-if", true),
               formError
-                ? (_openBlock(), _createElementBlock("div", _hoisted_95, _toDisplayString(formError), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("div", _hoisted_97, _toDisplayString(formError), 1 /* TEXT */))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_96, [
+              _createElementVNode("div", _hoisted_98, [
                 _createElementVNode("button", {
                   class: "btn btn-secondary btn-sm me-2",
                   onClick: cancelEdit,
                   disabled: isSavingUser
-                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_97),
+                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_99),
                 _createElementVNode("button", {
                   class: "btn btn-primary btn-sm",
                   onClick: saveUser,
                   disabled: isSavingUser
-                }, _toDisplayString(isSavingUser ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_98)
+                }, _toDisplayString(isSavingUser ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_100)
               ])
             ])
           ]))
@@ -771,6 +782,11 @@ return function render(_ctx, _cache) {
         };
     },
     computed: {
+        /** Extensions in the list of allowed ones that the installation blocks all the same */
+        ineffectiveExtensions() {
+            const wanted = String(this.editingUser?.allowed_extensions || '').toLowerCase().split(/[\s,;/|]+/).map((entry) => entry.replace(/^[*.]+/, ''));
+            return this.systemBlocklist.filter((name) => wanted.includes(name));
+        },
         passwordChecks() {
             return PasswordRules.check(this.editingUser && this.editingUser.password);
         },

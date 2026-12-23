@@ -177,7 +177,7 @@ class ProfileController extends BaseController
                 '2fa_enabled' => false,
                 'allowed_extensions' => '',
                 'blocked_extensions' => '',
-                'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd'],
+                'system_blocklist' => (new \App\Services\FileNamePolicy())->blockedNames(),
             ] + $this->uploadLimits());
         }
 
@@ -204,7 +204,7 @@ class ProfileController extends BaseController
             'recovery_codes_left' => empty($user['2fa_enabled']) ? 0 : count($userModel->getRecoveryCodes($username)),
             'allowed_extensions' => $user['allowed_extensions'] ?? '',
             'blocked_extensions' => $user['blocked_extensions'] ?? '',
-            'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd']
+            'system_blocklist' => (new \App\Services\FileNamePolicy())->blockedNames()
         ] + $this->uploadLimits());
     }
 

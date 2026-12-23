@@ -212,6 +212,8 @@ const AdminUsers = {
                             :placeholder="t('admin_users_allowed_ext_placeholder', 'e.g. jpg,png,pdf')"
                         >
                         <div v-if="fieldErrors.allowed_extensions" id="adminUserAllowedExtError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.allowed_extensions }}</div>
+                        <div class="form-text">{{ t('admin_users_allowed_ext_hint') }}</div>
+                        <div v-if="ineffectiveExtensions.length" class="alert alert-warning small py-2 mt-1 mb-0" role="status" data-testid="ineffective-extensions">{{ t('admin_users_allowed_ext_ineffective', '', { names: ineffectiveExtensions.join(', ') }) }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small" for="adminUserBlockedExt">{{ t('admin_users_field_blocked_ext', 'Blocked extensions (comma-separated)') }}</label>
@@ -297,6 +299,11 @@ const AdminUsers = {
         };
     },
     computed: {
+        /** Extensions in the list of allowed ones that the installation blocks all the same */
+        ineffectiveExtensions() {
+            const wanted = String(this.editingUser?.allowed_extensions || '').toLowerCase().split(/[\s,;/|]+/).map((entry) => entry.replace(/^[*.]+/, ''));
+            return this.systemBlocklist.filter((name) => wanted.includes(name));
+        },
         passwordChecks() {
             return PasswordRules.check(this.editingUser && this.editingUser.password);
         },

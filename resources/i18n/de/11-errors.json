@@ -9,7 +9,7 @@
     "error_create_folder": "Der Ordner konnte nicht erstellt werden. Prüfen Sie, ob Sie hier schreiben dürfen.",
     "error_filename_invalid": "Dieser Name ist nicht gültig. Vermeiden Sie / \\ : und Steuerzeichen, und beenden Sie ihn nicht mit einem Punkt oder Leerzeichen.",
     "error_filename_too_long": "Dieser Name ist zu lang.",
-    "error_filename_blocked": "Namen dieser Art sind gesperrt, weil der Server solche Dateien als Programm ausführen könnte.",
+    "error_filename_blocked": "Namen dieser Art sind gesperrt, weil solche Dateien die Einstellungen des Webservers ändern.",
     "error_type_not_allowed": "Dieser Dateityp ist nicht erlaubt.",
     "error_archive_type_not_allowed": "Das Archiv enthält einen Dateityp, der für Ihr Konto nicht erlaubt ist.",
     "error_archive_unsafe": "Das Archiv enthält unsichere Einträge und wurde nicht entpackt.",
@@ -101,5 +101,7 @@
     "error_share_not_restorable": "Dieser Link lässt sich nicht mehr wiederherstellen. Erstellen Sie einen neuen.",
     "error_recipient_refused": "Es wurde nichts gesendet. Der Mailserver hat diese Adressen nicht angenommen: {addresses}. Prüfen Sie die Schreibweise.",
     "error_filename_reserved": "Windows reserviert diesen Namen für Geräte wie Drucker. Wählen Sie einen anderen.",
-    "error_share_target_missing": "Diese Datei oder dieser Ordner existiert nicht mehr und lässt sich nicht teilen. Laden Sie den Ordner neu."
+    "error_share_target_missing": "Diese Datei oder dieser Ordner existiert nicht mehr und lässt sich nicht teilen. Laden Sie den Ordner neu.",
+    "error_filename_program": "Dieser Server sperrt Programmdateien wie PHP oder Shell-Skripte. Ein Administrator kann sie unter Einstellungen → Sicherheit erlauben.",
+    "error_program_files_admin": "Das können nur Administratoren mit allen Berechtigungen ändern."
 }

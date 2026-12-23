@@ -87,6 +87,7 @@ class SettingsService
             'share_upload_max_files' => 0,
             'quota_per_user_mb' => 0,
             'allow_public_uploads' => false,
+            'allow_program_files' => false,
             'webdav_enabled' => true,
             'mount_root_allowlist' => [],
             'mount_remote_host_allowlist' => [],

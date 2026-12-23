@@ -38,7 +38,7 @@
     "admin_users_allowed_ext_placeholder": "napr. jpg,png,pdf",
     "admin_users_field_blocked_ext": "Zakázané prípony (oddelené čiarkou)",
     "admin_users_blocked_ext_placeholder": "napr. php,exe",
-    "admin_users_system_blocklist": "Zoznam blokovaných položiek systému (vždy aplikovaný):",
+    "admin_users_system_blocklist": "Na tomto serveri blokované pre všetkých:",
     "admin_users_field_groups": "Skupiny",
     "admin_users_effective_perms": "Výsledné oprávnenia",
     "admin_users_refresh": "Obnoviť",
@@ -365,5 +365,7 @@
     "admin_users_unlocked": "{name} sa môže znova prihlásiť.",
     "admin_users_choice_limited": "Sivé roly a skupiny obsahujú práva, ktoré sami nemáte, preto ich nemôžete prideliť.",
     "log_action_transfer_extended": "Odoslanie predĺžené",
-    "log_detail_files": "{count} {count|súbor|súbory|súborov}"
+    "log_detail_files": "{count} {count|súbor|súbory|súborov}",
+    "admin_users_allowed_ext_hint": "Nechajte prázdne, ak má byť povolené všetko. Keď je niečo uvedené, je povolené iba to.",
+    "admin_users_allowed_ext_ineffective": "Bez účinku: {names}. Tento server blokuje programové súbory. Zmeníte to v časti Nastavenia → Zabezpečenie."
 }

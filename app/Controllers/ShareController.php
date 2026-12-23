@@ -377,7 +377,7 @@ class ShareController extends BaseController
         $subPath = (string)($this->request->getPost('path') ?? '');
         $subPath = ltrim($subPath, '/');
         try {
-            (new FileNamePolicy())->assertSafePath($subPath, true);
+            FileNamePolicy::forVisitors()->assertSafePath($subPath, true);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -398,7 +398,7 @@ class ShareController extends BaseController
             }
 
             $name = $this->sanitizePublicUploadFilename((string)$file->getClientName());
-            if (!(new FileNamePolicy())->isAllowed($name, $policy['allowed_extensions'])) {
+            if (!FileNamePolicy::forVisitors()->isAllowed($name, $policy['allowed_extensions'])) {
                 $label = $policy['allowed_extensions_label'];
                 return $this->fail('File type not allowed.' . ($label === '' ? '' : " Allowed types: {$label}."), 422);
             }
@@ -648,6 +648,6 @@ class ShareController extends BaseController
             throw new \RuntimeException('Invalid filename.');
         }
 
-        return (new FileNamePolicy())->assertSafe($filename);
+        return FileNamePolicy::forVisitors()->assertSafe($filename);
     }
 }

@@ -62,6 +62,7 @@ All notable changes to eXtplorer 3 are documented here.
 - Folders of the same name can be merged when copying or moving. Files with the same name are asked about one by one, and the change can be undone.
 - Bookmarks are stored on the account and appear on every device. The list of a browser moves there once. `GET` and `PUT profile/bookmarks` read and change them.
 - The admin console lists the shared links of all accounts and can stop them. `GET share/all` returns them within the authority of the administrator.
+- Administrators with all permissions can allow program files such as PHP and shell scripts under Settings → Security. They stay blocked by default and always for visitors with an upload link. Files such as `.htaccess` stay blocked. The user form says when an allowed extension has no effect.
 - Administrators see "Set up sending files" in the sidebar until a mail server is set up and tested. Until now the feature was missing without a word.
 - Entries that somebody else shares by a link are marked, and deleting them says that the link stops working. `ls` returns `is_shared_by_others`.
 - Senders can keep sent files online for longer. `POST transfer/<hash>/extend` with `days` does the same and never shortens the time.

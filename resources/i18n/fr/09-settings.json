@@ -122,5 +122,9 @@
     "admin_settings_share_show_creator_help": "Les visiteurs voient quel compte a partagé les fichiers.",
     "admin_settings_email_incomplete": "Indiquez d’abord le serveur et l’adresse d’expédition.",
     "admin_settings_sharing_require_password_help": "S’applique aux liens de partage. Les fichiers envoyés par e-mail sont accessibles à toute personne disposant du lien de l’e-mail.",
-    "admin_settings_email_password_none": "Aucun mot de passe n’est enregistré. Laissez vide si le serveur n’en demande pas."
+    "admin_settings_email_password_none": "Aucun mot de passe n’est enregistré. Laissez vide si le serveur n’en demande pas.",
+    "admin_settings_files_heading": "Types de fichiers",
+    "admin_settings_program_files": "Autoriser les fichiers de programme",
+    "admin_settings_program_files_hint": "Les fichiers PHP, Python, shell, .exe et similaires peuvent alors être envoyés, créés, renommés et extraits. Les listes d’un utilisateur peuvent limiter cela. Les liens d’envoi pour visiteurs ne les acceptent jamais. Les fichiers qui configurent le serveur web, comme .htaccess, restent bloqués.",
+    "admin_settings_program_files_warning": "Assurez-vous qu’aucun serveur web n’exécute les fichiers de vos emplacements. Sinon, toute personne autorisée à envoyer des fichiers peut prendre le contrôle du serveur."
 }

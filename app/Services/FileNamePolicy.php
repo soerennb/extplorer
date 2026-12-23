@@ -8,9 +8,10 @@ use RuntimeException;
  * Security policy for names that can be introduced into a writable tree.
  *
  * This policy is intentionally independent from per-user allowlists. An
- * allowlist may narrow accepted uploads, but it must never re-enable a name
- * that could be interpreted as server configuration or executable code by a
- * misconfigured web server.
+ * allowlist may narrow accepted uploads, but it never re-enables a blocked name.
+ * Files that a misconfigured web server could run as a program are blocked until
+ * an administrator with all permissions allows them for the installation. Names
+ * that configure the web server stay blocked in any case.
  */
 final class FileNamePolicy
 {
@@ -36,6 +37,27 @@ final class FileNamePolicy
         '.user.ini',
         'web.config',
     ];
+
+    /** @param bool|null $allowPrograms Null follows the settings */
+    public function __construct(private ?bool $allowPrograms = null) {}
+
+    /** For uploads by visitors, who never may leave programs behind. */
+    public static function forVisitors(): self
+    {
+        return new self(false);
+    }
+
+    /** @return list<string> what is blocked right now, without the dot at the start */
+    public function blockedNames(): array
+    {
+        $names = array_map(static fn(string $name): string => ltrim($name, '.'), self::BLOCKED_NAMES);
+        return $this->allowsPrograms() ? $names : [...self::BLOCKED_EXTENSIONS, ...$names];
+    }
+
+    private function allowsPrograms(): bool
+    {
+        return $this->allowPrograms ??= (bool)(new SettingsService())->get('allow_program_files', false);
+    }
 
     public function assertSafe(string $filename): string
     {
@@ -63,10 +85,12 @@ final class FileNamePolicy
         if (preg_match('/\A(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?\z/i', $filename) === 1) {
             throw new RuntimeException('This filename is reserved by Windows.');
         }
-        if (in_array($normalized, self::BLOCKED_NAMES, true)
-            || in_array($extension, self::BLOCKED_EXTENSIONS, true)
-            || in_array(ltrim($normalized, '.'), self::BLOCKED_EXTENSIONS, true)) {
+        if (in_array($normalized, self::BLOCKED_NAMES, true)) {
             throw new RuntimeException('This filename is not allowed for security reasons.');
+        }
+        if ((in_array($extension, self::BLOCKED_EXTENSIONS, true) || in_array(ltrim($normalized, '.'), self::BLOCKED_EXTENSIONS, true))
+            && !$this->allowsPrograms()) {
+            throw new RuntimeException('Program files are not allowed on this server.');
         }
 
         return $filename;
@@ -96,7 +120,7 @@ final class FileNamePolicy
     }
 
     /**
-     * Applies the hard deny-list and then the optional user policy.
+     * Applies the rules of the installation and then the optional user policy.
      *
      * @param mixed $allowed
      * @param mixed $blocked
