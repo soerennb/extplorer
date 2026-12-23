@@ -316,5 +316,10 @@
     "editor_selected": "{count} selected",
     "editor_goto": "Go to line",
     "editor_goto_label": "Line number from 1 to {last}",
-    "editor_goto_go": "Go"
+    "editor_goto_go": "Go",
+    "archive_contents": "Contents of the archive",
+    "archive_contents_loading": "Reading the contents…",
+    "archive_contents_summary": "Files: {files} · {size} when extracted",
+    "archive_contents_more": "… and {count} more",
+    "archive_contents_empty": "This archive is empty."
 }

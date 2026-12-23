@@ -377,571 +377,571 @@ const _hoisted_229 = ["aria-sort"]
 const _hoisted_230 = ["onClick"]
 const _hoisted_231 = ["aria-sort"]
 const _hoisted_232 = ["onClick"]
-const _hoisted_233 = {
+const _hoisted_233 = ["aria-sort"]
+const _hoisted_234 = ["onClick"]
+const _hoisted_235 = {
   class: "file-items",
   role: "rowgroup"
 }
-const _hoisted_234 = {
+const _hoisted_236 = {
   class: "file-icon position-relative",
   "aria-hidden": "true"
 }
-const _hoisted_235 = ["src", "onError"]
-const _hoisted_236 = {
+const _hoisted_237 = ["src", "onError"]
+const _hoisted_238 = {
   key: 2,
   class: "file-select-mark",
   "aria-hidden": "true"
 }
-const _hoisted_237 = ["title"]
-const _hoisted_238 = {
+const _hoisted_239 = ["title"]
+const _hoisted_240 = {
   key: 0,
   class: "visually-hidden"
 }
-const _hoisted_239 = {
+const _hoisted_241 = {
   key: 1,
   class: "file-name-text"
 }
-const _hoisted_240 = { class: "visually-hidden" }
-const _hoisted_241 = {
+const _hoisted_242 = { class: "visually-hidden" }
+const _hoisted_243 = {
   class: "file-name-text file-name-split",
   "aria-hidden": "true"
 }
-const _hoisted_242 = { class: "file-name-start" }
-const _hoisted_243 = { class: "file-name-end" }
-const _hoisted_244 = {
+const _hoisted_244 = { class: "file-name-start" }
+const _hoisted_245 = { class: "file-name-end" }
+const _hoisted_246 = {
   key: 3,
   class: "visually-hidden"
 }
-const _hoisted_245 = ["title"]
-const _hoisted_246 = { class: "shared-pill-label" }
 const _hoisted_247 = ["title"]
 const _hoisted_248 = { class: "shared-pill-label" }
-const _hoisted_249 = {
+const _hoisted_249 = ["title"]
+const _hoisted_250 = { class: "shared-pill-label" }
+const _hoisted_251 = {
   key: 6,
   class: "badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle ms-1 mount-badge"
 }
-const _hoisted_250 = ["onClick", "aria-label", "title"]
-const _hoisted_251 = {
+const _hoisted_252 = ["onClick", "aria-label", "title"]
+const _hoisted_253 = {
   key: 8,
   class: "file-meta-line d-md-none tabular-nums"
 }
-const _hoisted_252 = ["title", "onClick", "onDblclick"]
-const _hoisted_253 = {
+const _hoisted_254 = ["title", "onClick", "onDblclick"]
+const _hoisted_255 = {
   key: 10,
   class: "trash-item-meta small text-muted"
 }
-const _hoisted_254 = { class: "fw-semibold" }
-const _hoisted_255 = ["title"]
-const _hoisted_256 = ["title"]
-const _hoisted_257 = ["onClick", "aria-label", "title"]
-const _hoisted_258 = { class: "trash-restore-label" }
-const _hoisted_259 = {
+const _hoisted_256 = { class: "fw-semibold" }
+const _hoisted_257 = ["title"]
+const _hoisted_258 = ["title"]
+const _hoisted_259 = ["onClick", "aria-label", "title"]
+const _hoisted_260 = { class: "trash-restore-label" }
+const _hoisted_261 = ["title"]
+const _hoisted_262 = {
   class: "file-meta-col size-col tabular-nums",
   role: "gridcell"
 }
-const _hoisted_260 = ["title"]
-const _hoisted_261 = {
+const _hoisted_263 = ["title"]
+const _hoisted_264 = {
   key: 1,
   class: "grid-file-meta small text-muted tabular-nums",
   role: "gridcell"
 }
-const _hoisted_262 = ["onClick"]
-const _hoisted_263 = ["role", "aria-modal", "onKeydown", "onClick"]
-const _hoisted_264 = { class: "d-flex align-items-center justify-content-between gap-2 mb-3" }
-const _hoisted_265 = {
+const _hoisted_265 = ["onClick"]
+const _hoisted_266 = ["role", "aria-modal", "onKeydown", "onClick"]
+const _hoisted_267 = { class: "d-flex align-items-center justify-content-between gap-2 mb-3" }
+const _hoisted_268 = {
   id: "detailsPaneTitle",
   class: "h6 mb-0"
 }
-const _hoisted_266 = ["onClick", "aria-label"]
-const _hoisted_267 = {
+const _hoisted_269 = ["onClick", "aria-label"]
+const _hoisted_270 = {
   key: 0,
   class: "text-center text-muted small py-4"
 }
-const _hoisted_268 = { key: 1 }
-const _hoisted_269 = { class: "details-preview rounded d-flex align-items-center justify-content-center mb-3 overflow-hidden" }
-const _hoisted_270 = ["src", "alt"]
-const _hoisted_271 = { class: "d-flex align-items-start justify-content-between gap-2 mb-3" }
-const _hoisted_272 = { class: "min-w-0" }
-const _hoisted_273 = { class: "fw-semibold text-break" }
-const _hoisted_274 = { class: "small text-muted text-break" }
-const _hoisted_275 = ["onClick", "aria-label", "title"]
-const _hoisted_276 = { class: "row small mb-3" }
-const _hoisted_277 = { class: "col-5" }
-const _hoisted_278 = ["title"]
-const _hoisted_279 = { class: "col-5" }
-const _hoisted_280 = { class: "col-7" }
-const _hoisted_281 = { class: "col-5" }
-const _hoisted_282 = { class: "col-7" }
-const _hoisted_283 = { class: "col-5" }
-const _hoisted_284 = ["title"]
-const _hoisted_285 = { class: "col-5" }
-const _hoisted_286 = { class: "col-7" }
-const _hoisted_287 = { class: "details-section-label" }
-const _hoisted_288 = ["aria-label"]
-const _hoisted_289 = ["aria-pressed", "aria-label", "title", "onClick"]
-const _hoisted_290 = {
+const _hoisted_271 = { key: 1 }
+const _hoisted_272 = { class: "details-preview rounded d-flex align-items-center justify-content-center mb-3 overflow-hidden" }
+const _hoisted_273 = ["src", "alt"]
+const _hoisted_274 = { class: "d-flex align-items-start justify-content-between gap-2 mb-3" }
+const _hoisted_275 = { class: "min-w-0" }
+const _hoisted_276 = { class: "fw-semibold text-break" }
+const _hoisted_277 = { class: "small text-muted text-break" }
+const _hoisted_278 = ["onClick", "aria-label", "title"]
+const _hoisted_279 = { class: "row small mb-3" }
+const _hoisted_280 = { class: "col-5" }
+const _hoisted_281 = ["title"]
+const _hoisted_282 = { class: "col-5" }
+const _hoisted_283 = { class: "col-7" }
+const _hoisted_284 = { class: "col-5" }
+const _hoisted_285 = { class: "col-7" }
+const _hoisted_286 = { class: "col-5" }
+const _hoisted_287 = ["title"]
+const _hoisted_288 = { class: "col-5" }
+const _hoisted_289 = { class: "col-7" }
+const _hoisted_290 = { class: "details-section-label" }
+const _hoisted_291 = ["aria-label"]
+const _hoisted_292 = ["aria-pressed", "aria-label", "title", "onClick"]
+const _hoisted_293 = {
   key: 0,
   class: "ri-check-line",
   "aria-hidden": "true"
 }
-const _hoisted_291 = { class: "d-grid gap-2" }
-const _hoisted_292 = ["onClick"]
-const _hoisted_293 = ["onClick", "disabled"]
-const _hoisted_294 = ["onClick"]
-const _hoisted_295 = { class: "app-footer" }
-const _hoisted_296 = ["aria-label"]
-const _hoisted_297 = {
+const _hoisted_294 = { class: "d-grid gap-2" }
+const _hoisted_295 = ["onClick"]
+const _hoisted_296 = ["onClick", "disabled"]
+const _hoisted_297 = ["onClick"]
+const _hoisted_298 = { class: "app-footer" }
+const _hoisted_299 = ["aria-label"]
+const _hoisted_300 = {
   class: "selection-dock-count",
   "aria-live": "polite"
 }
-const _hoisted_298 = ["onClick"]
-const _hoisted_299 = ["onClick", "aria-label", "title"]
-const _hoisted_300 = { class: "selection-dock-clear-label" }
-const _hoisted_301 = { class: "selection-dock-actions" }
-const _hoisted_302 = ["onClick", "aria-label"]
-const _hoisted_303 = { class: "selection-dock-label" }
-const _hoisted_304 = ["onClick", "aria-label"]
-const _hoisted_305 = { class: "selection-dock-label" }
-const _hoisted_306 = ["onClick", "aria-label"]
-const _hoisted_307 = { class: "selection-dock-label" }
-const _hoisted_308 = ["onClick", "aria-label"]
-const _hoisted_309 = { class: "selection-dock-label" }
-const _hoisted_310 = ["onClick", "aria-label", "title"]
-const _hoisted_311 = { class: "selection-dock-label" }
-const _hoisted_312 = ["onClick", "aria-label", "title"]
-const _hoisted_313 = { class: "selection-dock-label" }
-const _hoisted_314 = ["onClick", "aria-label", "title"]
-const _hoisted_315 = { class: "selection-dock-label" }
-const _hoisted_316 = ["onClick", "aria-label", "title"]
-const _hoisted_317 = { class: "selection-dock-label" }
-const _hoisted_318 = ["onClick", "disabled", "aria-label", "title"]
-const _hoisted_319 = { class: "selection-dock-label" }
-const _hoisted_320 = ["aria-label"]
-const _hoisted_321 = { class: "selection-dock-count" }
-const _hoisted_322 = ["onClick", "aria-label", "title"]
-const _hoisted_323 = ["disabled", "onClick"]
-const _hoisted_324 = {
+const _hoisted_301 = ["onClick"]
+const _hoisted_302 = ["onClick", "aria-label", "title"]
+const _hoisted_303 = { class: "selection-dock-clear-label" }
+const _hoisted_304 = { class: "selection-dock-actions" }
+const _hoisted_305 = ["onClick", "aria-label"]
+const _hoisted_306 = { class: "selection-dock-label" }
+const _hoisted_307 = ["onClick", "aria-label"]
+const _hoisted_308 = { class: "selection-dock-label" }
+const _hoisted_309 = ["onClick", "aria-label"]
+const _hoisted_310 = { class: "selection-dock-label" }
+const _hoisted_311 = ["onClick", "aria-label"]
+const _hoisted_312 = { class: "selection-dock-label" }
+const _hoisted_313 = ["onClick", "aria-label", "title"]
+const _hoisted_314 = { class: "selection-dock-label" }
+const _hoisted_315 = ["onClick", "aria-label", "title"]
+const _hoisted_316 = { class: "selection-dock-label" }
+const _hoisted_317 = ["onClick", "aria-label", "title"]
+const _hoisted_318 = { class: "selection-dock-label" }
+const _hoisted_319 = ["onClick", "aria-label", "title"]
+const _hoisted_320 = { class: "selection-dock-label" }
+const _hoisted_321 = ["onClick", "disabled", "aria-label", "title"]
+const _hoisted_322 = { class: "selection-dock-label" }
+const _hoisted_323 = ["aria-label"]
+const _hoisted_324 = { class: "selection-dock-count" }
+const _hoisted_325 = ["onClick", "aria-label", "title"]
+const _hoisted_326 = ["disabled", "onClick"]
+const _hoisted_327 = {
   key: 2,
   class: "undo-bar",
   role: "status",
   "data-testid": "progress-bar"
 }
-const _hoisted_325 = { class: "undo-bar-text" }
-const _hoisted_326 = ["aria-label", "onMouseenter", "onMouseleave", "onFocusin", "onFocusout"]
-const _hoisted_327 = { class: "undo-bar-text" }
-const _hoisted_328 = ["onClick", "title"]
-const _hoisted_329 = ["onClick", "aria-label"]
-const _hoisted_330 = { class: "bg-body-tertiary border-top px-3 py-2 small text-muted d-flex flex-wrap align-items-center gap-2 app-statusbar" }
-const _hoisted_331 = { class: "d-flex align-items-center me-auto app-statusbar-summary" }
-const _hoisted_332 = {
+const _hoisted_328 = { class: "undo-bar-text" }
+const _hoisted_329 = ["aria-label", "onMouseenter", "onMouseleave", "onFocusin", "onFocusout"]
+const _hoisted_330 = { class: "undo-bar-text" }
+const _hoisted_331 = ["onClick", "title"]
+const _hoisted_332 = ["onClick", "aria-label"]
+const _hoisted_333 = { class: "bg-body-tertiary border-top px-3 py-2 small text-muted d-flex flex-wrap align-items-center gap-2 app-statusbar" }
+const _hoisted_334 = { class: "d-flex align-items-center me-auto app-statusbar-summary" }
+const _hoisted_335 = {
   key: 0,
   class: "ms-2 connection-label"
 }
-const _hoisted_333 = {
+const _hoisted_336 = {
   key: 0,
   class: "d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination"
 }
-const _hoisted_334 = ["aria-label"]
-const _hoisted_335 = { class: "pagination mb-0 flex-wrap gap-1" }
-const _hoisted_336 = ["disabled", "onClick", "aria-label"]
-const _hoisted_337 = { class: "d-none d-sm-inline ms-1" }
-const _hoisted_338 = {
+const _hoisted_337 = ["aria-label"]
+const _hoisted_338 = { class: "pagination mb-0 flex-wrap gap-1" }
+const _hoisted_339 = ["disabled", "onClick", "aria-label"]
+const _hoisted_340 = { class: "d-none d-sm-inline ms-1" }
+const _hoisted_341 = {
   key: 0,
   class: "page-link"
 }
-const _hoisted_339 = ["aria-current", "onClick"]
-const _hoisted_340 = ["disabled", "onClick", "aria-label"]
-const _hoisted_341 = { class: "d-none d-sm-inline me-1" }
-const _hoisted_342 = { class: "text-muted small d-none d-md-inline" }
-const _hoisted_343 = { class: "d-flex align-items-center gap-2 ms-auto order-1 order-md-2 app-statusbar-pagesize" }
-const _hoisted_344 = {
+const _hoisted_342 = ["aria-current", "onClick"]
+const _hoisted_343 = ["disabled", "onClick", "aria-label"]
+const _hoisted_344 = { class: "d-none d-sm-inline me-1" }
+const _hoisted_345 = { class: "text-muted small d-none d-md-inline" }
+const _hoisted_346 = { class: "d-flex align-items-center gap-2 ms-auto order-1 order-md-2 app-statusbar-pagesize" }
+const _hoisted_347 = {
   for: "pageSizeSelect",
   class: "small text-muted mb-0"
 }
-const _hoisted_345 = ["aria-label", "value", "onChange"]
-const _hoisted_346 = {
+const _hoisted_348 = ["aria-label", "value", "onChange"]
+const _hoisted_349 = {
   class: "modal fade",
   id: "editorModal",
   tabindex: "-1",
   "data-bs-backdrop": "static",
   "aria-labelledby": "editorModalTitle"
 }
-const _hoisted_347 = { class: "modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh" }
-const _hoisted_348 = { class: "modal-content h-100" }
-const _hoisted_349 = { class: "modal-header py-2" }
-const _hoisted_350 = {
+const _hoisted_350 = { class: "modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh" }
+const _hoisted_351 = { class: "modal-content h-100" }
+const _hoisted_352 = { class: "modal-header py-2" }
+const _hoisted_353 = {
   class: "h5 modal-title fs-6 min-w-0",
   id: "editorModalTitle"
 }
-const _hoisted_351 = { class: "text-truncate d-none d-sm-inline" }
-const _hoisted_352 = { class: "text-truncate d-sm-none" }
-const _hoisted_353 = ["title"]
-const _hoisted_354 = {
+const _hoisted_354 = { class: "text-truncate d-none d-sm-inline" }
+const _hoisted_355 = { class: "text-truncate d-sm-none" }
+const _hoisted_356 = ["title"]
+const _hoisted_357 = {
   key: 2,
   class: "badge text-bg-success ms-2 editor-state",
   "data-testid": "editor-saved"
 }
-const _hoisted_355 = ["aria-label"]
-const _hoisted_356 = ["aria-label"]
-const _hoisted_357 = {
+const _hoisted_358 = ["aria-label"]
+const _hoisted_359 = ["aria-label"]
+const _hoisted_360 = {
   key: 0,
   class: "btn-group"
 }
-const _hoisted_358 = ["onClick", "disabled", "aria-label", "title"]
-const _hoisted_359 = ["onClick", "disabled", "aria-label", "title"]
-const _hoisted_360 = ["onClick", "disabled", "aria-label", "title"]
-const _hoisted_361 = ["onClick", "disabled", "title"]
-const _hoisted_362 = ["aria-label"]
+const _hoisted_361 = ["onClick", "disabled", "aria-label", "title"]
+const _hoisted_362 = ["onClick", "disabled", "aria-label", "title"]
 const _hoisted_363 = ["onClick", "disabled", "aria-label", "title"]
-const _hoisted_364 = ["onClick", "disabled", "title", "aria-label"]
-const _hoisted_365 = ["onClick", "disabled", "aria-label", "title"]
-const _hoisted_366 = ["aria-pressed", "onClick", "disabled", "aria-label", "title"]
-const _hoisted_367 = { class: "dropdown ms-auto" }
-const _hoisted_368 = ["disabled", "aria-label"]
-const _hoisted_369 = { class: "d-none d-sm-inline" }
-const _hoisted_370 = { class: "dropdown-menu dropdown-menu-end shadow p-3 editor-view-menu" }
-const _hoisted_371 = {
+const _hoisted_364 = ["onClick", "disabled", "title"]
+const _hoisted_365 = ["aria-label"]
+const _hoisted_366 = ["onClick", "disabled", "aria-label", "title"]
+const _hoisted_367 = ["onClick", "disabled", "title", "aria-label"]
+const _hoisted_368 = ["onClick", "disabled", "aria-label", "title"]
+const _hoisted_369 = ["aria-pressed", "onClick", "disabled", "aria-label", "title"]
+const _hoisted_370 = { class: "dropdown ms-auto" }
+const _hoisted_371 = ["disabled", "aria-label"]
+const _hoisted_372 = { class: "d-none d-sm-inline" }
+const _hoisted_373 = { class: "dropdown-menu dropdown-menu-end shadow p-3 editor-view-menu" }
+const _hoisted_374 = {
   class: "form-label small",
   for: "editorLanguage"
 }
-const _hoisted_372 = ["value", "onChange"]
-const _hoisted_373 = { value: "text" }
-const _hoisted_374 = ["value"]
-const _hoisted_375 = {
+const _hoisted_375 = ["value", "onChange"]
+const _hoisted_376 = { value: "text" }
+const _hoisted_377 = ["value"]
+const _hoisted_378 = {
   class: "form-label small",
   for: "editorIndent"
 }
-const _hoisted_376 = ["value", "onChange"]
-const _hoisted_377 = ["value"]
-const _hoisted_378 = { value: "tab" }
-const _hoisted_379 = { class: "form-check form-switch mb-2" }
-const _hoisted_380 = ["checked", "onChange"]
-const _hoisted_381 = {
-  class: "form-check-label small",
-  for: "editorNumbers"
-}
+const _hoisted_379 = ["value", "onChange"]
+const _hoisted_380 = ["value"]
+const _hoisted_381 = { value: "tab" }
 const _hoisted_382 = { class: "form-check form-switch mb-2" }
 const _hoisted_383 = ["checked", "onChange"]
 const _hoisted_384 = {
   class: "form-check-label small",
-  for: "editorInvisibles"
+  for: "editorNumbers"
 }
-const _hoisted_385 = { class: "form-check form-switch mb-0" }
+const _hoisted_385 = { class: "form-check form-switch mb-2" }
 const _hoisted_386 = ["checked", "onChange"]
 const _hoisted_387 = {
   class: "form-check-label small",
+  for: "editorInvisibles"
+}
+const _hoisted_388 = { class: "form-check form-switch mb-0" }
+const _hoisted_389 = ["checked", "onChange"]
+const _hoisted_390 = {
+  class: "form-check-label small",
   for: "editorGuide"
 }
-const _hoisted_388 = { class: "modal-body p-0 overflow-hidden position-relative" }
-const _hoisted_389 = {
+const _hoisted_391 = { class: "modal-body p-0 overflow-hidden position-relative" }
+const _hoisted_392 = {
   key: 0,
   class: "d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3",
   role: "status"
 }
-const _hoisted_390 = { class: "small text-muted" }
-const _hoisted_391 = {
+const _hoisted_393 = { class: "small text-muted" }
+const _hoisted_394 = {
   class: "visually-hidden",
   role: "status",
   "aria-live": "polite"
 }
-const _hoisted_392 = { class: "modal-footer py-2" }
-const _hoisted_393 = {
+const _hoisted_395 = { class: "modal-footer py-2" }
+const _hoisted_396 = {
   key: 0,
   id: "editorKeyboardHint",
   class: "small text-muted me-auto editor-hint"
 }
-const _hoisted_394 = {
+const _hoisted_397 = {
   key: 1,
   class: "small text-muted tabular-nums"
 }
-const _hoisted_395 = ["onClick", "disabled", "title"]
-const _hoisted_396 = ["disabled", "onClick"]
-const _hoisted_397 = {
+const _hoisted_398 = ["onClick", "disabled", "title"]
+const _hoisted_399 = ["disabled", "onClick"]
+const _hoisted_400 = {
   class: "modal fade",
   id: "diffModal",
   tabindex: "-1",
   "aria-labelledby": "diffModalTitle"
 }
-const _hoisted_398 = { class: "modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh" }
-const _hoisted_399 = { class: "modal-content h-100" }
-const _hoisted_400 = { class: "modal-header py-2" }
-const _hoisted_401 = {
+const _hoisted_401 = { class: "modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered h-90vh" }
+const _hoisted_402 = { class: "modal-content h-100" }
+const _hoisted_403 = { class: "modal-header py-2" }
+const _hoisted_404 = {
   class: "h5 modal-title fs-6",
   id: "diffModalTitle"
 }
-const _hoisted_402 = ["aria-label"]
-const _hoisted_403 = { class: "modal-body overflow-auto" }
-const _hoisted_404 = {
+const _hoisted_405 = ["aria-label"]
+const _hoisted_406 = { class: "modal-body overflow-auto" }
+const _hoisted_407 = {
   class: "row small fw-semibold text-break mb-2",
   "data-testid": "diff-names"
 }
-const _hoisted_405 = { class: "col-6" }
-const _hoisted_406 = { class: "col-6" }
-const _hoisted_407 = {
+const _hoisted_408 = { class: "col-6" }
+const _hoisted_409 = { class: "col-6" }
+const _hoisted_410 = {
   key: 0,
   class: "text-muted text-center py-4 mb-0"
 }
-const _hoisted_408 = {
+const _hoisted_411 = {
   key: 1,
   class: "text-muted text-center py-4 mb-0"
 }
-const _hoisted_409 = {
+const _hoisted_412 = {
   class: "modal fade",
   id: "previewModal",
   tabindex: "-1",
   "aria-labelledby": "previewModalTitle"
 }
-const _hoisted_410 = { class: "modal-dialog modal-xl modal-dialog-centered" }
-const _hoisted_411 = { class: "modal-content bg-dark border-0 shadow-lg" }
-const _hoisted_412 = { class: "modal-header border-0 py-2" }
-const _hoisted_413 = {
+const _hoisted_413 = { class: "modal-dialog modal-xl modal-dialog-centered" }
+const _hoisted_414 = { class: "modal-content bg-dark border-0 shadow-lg" }
+const _hoisted_415 = { class: "modal-header border-0 py-2" }
+const _hoisted_416 = {
   class: "h6 modal-title text-white",
   id: "previewModalTitle"
 }
-const _hoisted_414 = {
+const _hoisted_417 = {
   key: 0,
   class: "small text-white-50 ms-3 text-nowrap",
   "aria-hidden": "true"
 }
-const _hoisted_415 = {
+const _hoisted_418 = {
   class: "visually-hidden",
   role: "status"
 }
-const _hoisted_416 = ["href", "aria-label", "title"]
-const _hoisted_417 = ["href"]
-const _hoisted_418 = ["aria-label"]
-const _hoisted_419 = {
+const _hoisted_419 = ["href", "aria-label", "title"]
+const _hoisted_420 = ["href"]
+const _hoisted_421 = ["aria-label"]
+const _hoisted_422 = {
   key: 0,
   class: "preview-failed text-white p-5",
   role: "alert",
   "data-testid": "preview-failed"
 }
-const _hoisted_420 = { class: "mb-3" }
-const _hoisted_421 = ["href"]
-const _hoisted_422 = ["src", "alt", "onError"]
-const _hoisted_423 = ["src", "onError"]
-const _hoisted_424 = {
+const _hoisted_423 = { class: "mb-3" }
+const _hoisted_424 = ["href"]
+const _hoisted_425 = ["src", "alt", "onError"]
+const _hoisted_426 = ["src", "onError"]
+const _hoisted_427 = {
   key: 3,
   class: "preview-audio py-5 w-100"
 }
-const _hoisted_425 = ["src", "onError"]
-const _hoisted_426 = ["src", "title"]
-const _hoisted_427 = ["onClick", "aria-disabled", "aria-label"]
-const _hoisted_428 = ["onClick", "aria-disabled", "aria-label"]
-const _hoisted_429 = {
+const _hoisted_428 = ["src", "onError"]
+const _hoisted_429 = ["src", "title"]
+const _hoisted_430 = ["onClick", "aria-disabled", "aria-label"]
+const _hoisted_431 = ["onClick", "aria-disabled", "aria-label"]
+const _hoisted_432 = {
   class: "modal fade",
   id: "propModal",
   tabindex: "-1",
   "aria-labelledby": "propModalTitle"
 }
-const _hoisted_430 = { class: "modal-dialog modal-dialog-scrollable" }
-const _hoisted_431 = { class: "modal-content" }
-const _hoisted_432 = { class: "modal-header py-2" }
-const _hoisted_433 = {
+const _hoisted_433 = { class: "modal-dialog modal-dialog-scrollable" }
+const _hoisted_434 = { class: "modal-content" }
+const _hoisted_435 = { class: "modal-header py-2" }
+const _hoisted_436 = {
   class: "h5 modal-title fs-6",
   id: "propModalTitle"
 }
-const _hoisted_434 = ["aria-label"]
-const _hoisted_435 = {
+const _hoisted_437 = ["aria-label"]
+const _hoisted_438 = {
   key: 0,
   class: "modal-body"
 }
-const _hoisted_436 = { class: "text-center mb-3" }
-const _hoisted_437 = { class: "h6 mt-2" }
-const _hoisted_438 = { "aria-labelledby": "propertiesMetadataHeading" }
-const _hoisted_439 = {
+const _hoisted_439 = { class: "text-center mb-3" }
+const _hoisted_440 = { class: "h6 mt-2" }
+const _hoisted_441 = { "aria-labelledby": "propertiesMetadataHeading" }
+const _hoisted_442 = {
   id: "propertiesMetadataHeading",
   class: "text-uppercase text-muted small fw-bold mb-2"
 }
-const _hoisted_440 = { class: "table table-sm small mb-0" }
-const _hoisted_441 = {
+const _hoisted_443 = { class: "table table-sm small mb-0" }
+const _hoisted_444 = {
   key: 0,
   class: "text-muted"
 }
-const _hoisted_442 = ["onClick"]
-const _hoisted_443 = ["title"]
-const _hoisted_444 = ["title"]
-const _hoisted_445 = {
+const _hoisted_445 = ["onClick"]
+const _hoisted_446 = ["title"]
+const _hoisted_447 = ["title"]
+const _hoisted_448 = {
   key: 0,
   class: "border border-warning-subtle rounded bg-warning-subtle p-3 mt-3"
 }
-const _hoisted_446 = { class: "d-flex align-items-center gap-2 fw-semibold" }
-const _hoisted_447 = {
+const _hoisted_449 = { class: "d-flex align-items-center gap-2 fw-semibold" }
+const _hoisted_450 = {
   id: "propertiesOwnershipHelp",
   class: "small text-warning-emphasis mt-2 mb-3"
 }
-const _hoisted_448 = { class: "row g-2" }
-const _hoisted_449 = { class: "col-sm-6" }
-const _hoisted_450 = {
-  class: "form-label small",
-  for: "propOwner"
-}
-const _hoisted_451 = ["onUpdate:modelValue"]
+const _hoisted_451 = { class: "row g-2" }
 const _hoisted_452 = { class: "col-sm-6" }
 const _hoisted_453 = {
   class: "form-label small",
-  for: "propGroup"
+  for: "propOwner"
 }
 const _hoisted_454 = ["onUpdate:modelValue"]
-const _hoisted_455 = { class: "form-check small mt-3" }
-const _hoisted_456 = ["onUpdate:modelValue"]
-const _hoisted_457 = {
+const _hoisted_455 = { class: "col-sm-6" }
+const _hoisted_456 = {
+  class: "form-label small",
+  for: "propGroup"
+}
+const _hoisted_457 = ["onUpdate:modelValue"]
+const _hoisted_458 = { class: "form-check small mt-3" }
+const _hoisted_459 = ["onUpdate:modelValue"]
+const _hoisted_460 = {
   class: "form-check-label",
   for: "propRecursive"
 }
-const _hoisted_458 = {
+const _hoisted_461 = {
   key: 0,
   class: "alert alert-warning small py-2 mt-2 mb-0"
 }
-const _hoisted_459 = { class: "d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" }
-const _hoisted_460 = { class: "small text-muted" }
-const _hoisted_461 = ["onClick"]
-const _hoisted_462 = {
+const _hoisted_462 = { class: "d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" }
+const _hoisted_463 = { class: "small text-muted" }
+const _hoisted_464 = ["onClick"]
+const _hoisted_465 = {
   class: "modal fade",
   id: "webdavModal",
   tabindex: "-1",
   "aria-labelledby": "webdavModalTitle"
 }
-const _hoisted_463 = { class: "modal-dialog modal-lg modal-dialog-centered" }
-const _hoisted_464 = { class: "modal-content" }
-const _hoisted_465 = { class: "modal-header py-2" }
-const _hoisted_466 = {
+const _hoisted_466 = { class: "modal-dialog modal-lg modal-dialog-centered" }
+const _hoisted_467 = { class: "modal-content" }
+const _hoisted_468 = { class: "modal-header py-2" }
+const _hoisted_469 = {
   class: "h5 modal-title fs-6",
   id: "webdavModalTitle"
 }
-const _hoisted_467 = ["aria-label"]
-const _hoisted_468 = { class: "modal-body" }
-const _hoisted_469 = { class: "small text-muted" }
-const _hoisted_470 = { class: "mb-3" }
-const _hoisted_471 = {
+const _hoisted_470 = ["aria-label"]
+const _hoisted_471 = { class: "modal-body" }
+const _hoisted_472 = { class: "small text-muted" }
+const _hoisted_473 = { class: "mb-3" }
+const _hoisted_474 = {
   class: "form-label small fw-bold",
   for: "webdav_url_input"
 }
-const _hoisted_472 = { class: "input-group input-group-sm" }
-const _hoisted_473 = ["value"]
-const _hoisted_474 = ["onClick"]
-const _hoisted_475 = { class: "row g-3 mb-3" }
-const _hoisted_476 = { class: "col-md-4" }
-const _hoisted_477 = { class: "border rounded p-3 h-100" }
-const _hoisted_478 = { class: "fw-bold small mb-2" }
-const _hoisted_479 = { class: "small text-muted" }
-const _hoisted_480 = { class: "col-md-4" }
-const _hoisted_481 = { class: "border rounded p-3 h-100" }
-const _hoisted_482 = { class: "fw-bold small mb-2" }
-const _hoisted_483 = { class: "small text-muted" }
-const _hoisted_484 = { class: "col-md-4" }
-const _hoisted_485 = { class: "border rounded p-3 h-100" }
-const _hoisted_486 = { class: "fw-bold small mb-2" }
-const _hoisted_487 = { class: "small text-muted" }
-const _hoisted_488 = { class: "alert alert-info py-2 small mb-2" }
-const _hoisted_489 = { class: "alert alert-warning py-2 small mb-2" }
-const _hoisted_490 = { class: "alert alert-light border py-2 small mb-0" }
-const _hoisted_491 = ["onClick"]
-const _hoisted_492 = ["onKeydown"]
-const _hoisted_493 = { class: "mobile-actions-header" }
-const _hoisted_494 = {
+const _hoisted_475 = { class: "input-group input-group-sm" }
+const _hoisted_476 = ["value"]
+const _hoisted_477 = ["onClick"]
+const _hoisted_478 = { class: "row g-3 mb-3" }
+const _hoisted_479 = { class: "col-md-4" }
+const _hoisted_480 = { class: "border rounded p-3 h-100" }
+const _hoisted_481 = { class: "fw-bold small mb-2" }
+const _hoisted_482 = { class: "small text-muted" }
+const _hoisted_483 = { class: "col-md-4" }
+const _hoisted_484 = { class: "border rounded p-3 h-100" }
+const _hoisted_485 = { class: "fw-bold small mb-2" }
+const _hoisted_486 = { class: "small text-muted" }
+const _hoisted_487 = { class: "col-md-4" }
+const _hoisted_488 = { class: "border rounded p-3 h-100" }
+const _hoisted_489 = { class: "fw-bold small mb-2" }
+const _hoisted_490 = { class: "small text-muted" }
+const _hoisted_491 = { class: "alert alert-info py-2 small mb-2" }
+const _hoisted_492 = { class: "alert alert-warning py-2 small mb-2" }
+const _hoisted_493 = { class: "alert alert-light border py-2 small mb-0" }
+const _hoisted_494 = ["onClick"]
+const _hoisted_495 = ["onKeydown"]
+const _hoisted_496 = { class: "mobile-actions-header" }
+const _hoisted_497 = {
   class: "h6 mb-0 text-break",
   id: "mobileActionsTitle"
 }
-const _hoisted_495 = {
+const _hoisted_498 = {
   key: 0,
   class: "d-block small fw-normal text-muted"
 }
-const _hoisted_496 = ["onClick", "aria-label"]
-const _hoisted_497 = { class: "mobile-actions-body" }
-const _hoisted_498 = ["onClick"]
-const _hoisted_499 = { class: "text-truncate" }
-const _hoisted_500 = { class: "mobile-actions-grid mobile-actions-quick" }
+const _hoisted_499 = ["onClick", "aria-label"]
+const _hoisted_500 = { class: "mobile-actions-body" }
 const _hoisted_501 = ["onClick"]
-const _hoisted_502 = ["onClick"]
-const _hoisted_503 = ["onClick"]
+const _hoisted_502 = { class: "text-truncate" }
+const _hoisted_503 = { class: "mobile-actions-grid mobile-actions-quick" }
 const _hoisted_504 = ["onClick"]
 const _hoisted_505 = ["onClick"]
 const _hoisted_506 = ["onClick"]
 const _hoisted_507 = ["onClick"]
 const _hoisted_508 = ["onClick"]
-const _hoisted_509 = {
+const _hoisted_509 = ["onClick"]
+const _hoisted_510 = ["onClick"]
+const _hoisted_511 = ["onClick"]
+const _hoisted_512 = {
   key: 0,
   class: "mobile-actions-color"
 }
-const _hoisted_510 = { class: "details-section-label" }
-const _hoisted_511 = ["aria-label"]
-const _hoisted_512 = ["aria-pressed", "aria-label", "title", "onClick"]
-const _hoisted_513 = {
+const _hoisted_513 = { class: "details-section-label" }
+const _hoisted_514 = ["aria-label"]
+const _hoisted_515 = ["aria-pressed", "aria-label", "title", "onClick"]
+const _hoisted_516 = {
   key: 0,
   class: "ri-check-line",
   "aria-hidden": "true"
 }
-const _hoisted_514 = {
+const _hoisted_517 = {
   key: 1,
   class: "small text-muted mt-2 mb-0"
 }
-const _hoisted_515 = {
+const _hoisted_518 = {
   key: 2,
   class: "mobile-actions-group"
 }
-const _hoisted_516 = { class: "mobile-actions-grid" }
-const _hoisted_517 = ["onClick"]
-const _hoisted_518 = ["onClick"]
-const _hoisted_519 = ["onClick"]
+const _hoisted_519 = { class: "mobile-actions-grid" }
 const _hoisted_520 = ["onClick"]
-const _hoisted_521 = {
+const _hoisted_521 = ["onClick"]
+const _hoisted_522 = ["onClick"]
+const _hoisted_523 = ["onClick"]
+const _hoisted_524 = {
   key: 3,
   class: "mobile-actions-group"
 }
-const _hoisted_522 = { class: "mobile-actions-grid" }
-const _hoisted_523 = ["onClick"]
-const _hoisted_524 = ["onClick"]
-const _hoisted_525 = ["open"]
-const _hoisted_526 = { class: "mobile-actions-grid" }
-const _hoisted_527 = ["aria-pressed", "onClick"]
-const _hoisted_528 = {
+const _hoisted_525 = { class: "mobile-actions-grid" }
+const _hoisted_526 = ["onClick"]
+const _hoisted_527 = ["onClick"]
+const _hoisted_528 = ["open"]
+const _hoisted_529 = { class: "mobile-actions-grid" }
+const _hoisted_530 = ["aria-pressed", "onClick"]
+const _hoisted_531 = {
   key: 0,
   class: "ri-check-line ms-auto",
   "aria-hidden": "true"
 }
-const _hoisted_529 = ["aria-pressed", "onClick"]
-const _hoisted_530 = {
+const _hoisted_532 = ["aria-pressed", "onClick"]
+const _hoisted_533 = {
   key: 0,
   class: "ri-check-line ms-auto",
   "aria-hidden": "true"
 }
-const _hoisted_531 = ["aria-pressed", "onClick"]
-const _hoisted_532 = {
+const _hoisted_534 = ["aria-pressed", "onClick"]
+const _hoisted_535 = {
   key: 0,
   class: "ri-check-line ms-auto",
   "aria-hidden": "true"
 }
-const _hoisted_533 = ["aria-label", "onContextmenu"]
-const _hoisted_534 = {
+const _hoisted_536 = ["aria-label", "onContextmenu"]
+const _hoisted_537 = {
   class: "dropdown-header text-truncate",
   "aria-hidden": "true"
 }
-const _hoisted_535 = ["onClick"]
-const _hoisted_536 = ["onClick"]
-const _hoisted_537 = ["onClick"]
 const _hoisted_538 = ["onClick"]
-const _hoisted_539 = { class: "flex-grow-1" }
-const _hoisted_540 = { class: "ms-3" }
+const _hoisted_539 = ["onClick"]
+const _hoisted_540 = ["onClick"]
 const _hoisted_541 = ["onClick"]
 const _hoisted_542 = { class: "flex-grow-1" }
 const _hoisted_543 = { class: "ms-3" }
 const _hoisted_544 = ["onClick"]
-const _hoisted_545 = {
+const _hoisted_545 = { class: "flex-grow-1" }
+const _hoisted_546 = { class: "ms-3" }
+const _hoisted_547 = ["onClick"]
+const _hoisted_548 = {
   class: "dropdown-header text-truncate",
   "aria-hidden": "true"
 }
-const _hoisted_546 = ["onClick"]
-const _hoisted_547 = { class: "flex-grow-1" }
-const _hoisted_548 = { class: "ms-3" }
 const _hoisted_549 = ["onClick"]
-const _hoisted_550 = ["onClick"]
-const _hoisted_551 = ["onClick"]
-const _hoisted_552 = { class: "flex-grow-1" }
+const _hoisted_550 = { class: "flex-grow-1" }
+const _hoisted_551 = { class: "ms-3" }
+const _hoisted_552 = ["onClick"]
 const _hoisted_553 = ["onClick"]
 const _hoisted_554 = ["onClick"]
-const _hoisted_555 = ["onClick"]
-const _hoisted_556 = { class: "flex-grow-1" }
-const _hoisted_557 = { class: "ms-3" }
+const _hoisted_555 = { class: "flex-grow-1" }
+const _hoisted_556 = ["onClick"]
+const _hoisted_557 = ["onClick"]
 const _hoisted_558 = ["onClick"]
 const _hoisted_559 = { class: "flex-grow-1" }
 const _hoisted_560 = { class: "ms-3" }
@@ -950,30 +950,33 @@ const _hoisted_562 = { class: "flex-grow-1" }
 const _hoisted_563 = { class: "ms-3" }
 const _hoisted_564 = ["onClick"]
 const _hoisted_565 = { class: "flex-grow-1" }
-const _hoisted_566 = ["onClick"]
+const _hoisted_566 = { class: "ms-3" }
 const _hoisted_567 = ["onClick"]
-const _hoisted_568 = ["onClick"]
+const _hoisted_568 = { class: "flex-grow-1" }
 const _hoisted_569 = ["onClick"]
 const _hoisted_570 = ["onClick"]
 const _hoisted_571 = ["onClick"]
-const _hoisted_572 = { class: "dropdown-header" }
-const _hoisted_573 = ["aria-label"]
-const _hoisted_574 = ["aria-checked", "aria-label", "title", "onClick"]
-const _hoisted_575 = {
+const _hoisted_572 = ["onClick"]
+const _hoisted_573 = ["onClick"]
+const _hoisted_574 = ["onClick"]
+const _hoisted_575 = { class: "dropdown-header" }
+const _hoisted_576 = ["aria-label"]
+const _hoisted_577 = ["aria-checked", "aria-label", "title", "onClick"]
+const _hoisted_578 = {
   key: 0,
   class: "ri-check-line",
   "aria-hidden": "true"
 }
-const _hoisted_576 = ["onClick"]
-const _hoisted_577 = { class: "flex-grow-1" }
-const _hoisted_578 = { class: "ms-3" }
-const _hoisted_579 = {
+const _hoisted_579 = ["onClick"]
+const _hoisted_580 = { class: "flex-grow-1" }
+const _hoisted_581 = { class: "ms-3" }
+const _hoisted_582 = {
   class: "dropdown-header text-truncate",
   "aria-hidden": "true"
 }
-const _hoisted_580 = ["onClick"]
-const _hoisted_581 = ["onClick"]
-const _hoisted_582 = ["onClick"]
+const _hoisted_583 = ["onClick"]
+const _hoisted_584 = ["onClick"]
+const _hoisted_585 = ["onClick"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -2639,6 +2642,26 @@ return function render(_ctx, _cache) {
                                     ], 8 /* PROPS */, _hoisted_228)
                                   ], 8 /* PROPS */, _hoisted_227),
                                   _createElementVNode("div", {
+                                    class: "file-meta-col type-col",
+                                    role: "columnheader",
+                                    "aria-sort": store.sortBy === 'type' ? (store.sortDesc ? 'descending' : 'ascending') : null
+                                  }, [
+                                    _createElementVNode("button", {
+                                      type: "button",
+                                      class: "list-sort-btn",
+                                      onClick: $event => (setSort('type'))
+                                    }, [
+                                      _createTextVNode(_toDisplayString(t('type')) + " ", 1 /* TEXT */),
+                                      (store.sortBy === 'type')
+                                        ? (_openBlock(), _createElementBlock("i", {
+                                            key: 0,
+                                            class: _normalizeClass(store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'),
+                                            "aria-hidden": "true"
+                                          }, null, 2 /* CLASS */))
+                                        : _createCommentVNode("v-if", true)
+                                    ], 8 /* PROPS */, _hoisted_230)
+                                  ], 8 /* PROPS */, _hoisted_229),
+                                  _createElementVNode("div", {
                                     class: "file-meta-col size-col",
                                     role: "columnheader",
                                     "aria-sort": store.sortBy === 'size' ? (store.sortDesc ? 'descending' : 'ascending') : null
@@ -2656,8 +2679,8 @@ return function render(_ctx, _cache) {
                                             "aria-hidden": "true"
                                           }, null, 2 /* CLASS */))
                                         : _createCommentVNode("v-if", true)
-                                    ], 8 /* PROPS */, _hoisted_230)
-                                  ], 8 /* PROPS */, _hoisted_229),
+                                    ], 8 /* PROPS */, _hoisted_232)
+                                  ], 8 /* PROPS */, _hoisted_231),
                                   _createElementVNode("div", {
                                     class: "file-meta-col date-col",
                                     role: "columnheader",
@@ -2676,13 +2699,13 @@ return function render(_ctx, _cache) {
                                             "aria-hidden": "true"
                                           }, null, 2 /* CLASS */))
                                         : _createCommentVNode("v-if", true)
-                                    ], 8 /* PROPS */, _hoisted_232)
-                                  ], 8 /* PROPS */, _hoisted_231)
+                                    ], 8 /* PROPS */, _hoisted_234)
+                                  ], 8 /* PROPS */, _hoisted_233)
                                 ])
                               ]))
                             : _createCommentVNode("v-if", true),
                           _createCommentVNode(" File Loop "),
-                          _createElementVNode("div", _hoisted_233, [
+                          _createElementVNode("div", _hoisted_235, [
                             (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(filteredFiles, (file, index, ___, _cached) => {
                               const _memo = (rowState(file, index))
                               if (_cached && _cached.el && _cached.key === (file.path || file.originalPath || file.name) && _isMemoSame(_cached, _memo)) return _cached
@@ -2711,7 +2734,7 @@ return function render(_ctx, _cache) {
                                 onFocus: $event => (keepFocused(file)),
                                 onKeydown: $event => (handleItemKey($event, file))
                               }, [
-                                _createElementVNode("div", _hoisted_234, [
+                                _createElementVNode("div", _hoisted_236, [
                                   (store.viewMode === 'grid' && isImage(file))
                                     ? (_openBlock(), _createElementBlock("img", {
                                         key: 0,
@@ -2724,14 +2747,14 @@ return function render(_ctx, _cache) {
                                         decoding: "async",
                                         draggable: "false",
                                         onError: $event => (file.thumbFailed = true)
-                                      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_235))
+                                      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_237))
                                     : (_openBlock(), _createElementBlock("i", {
                                         key: 1,
                                         class: _normalizeClass(getIcon(file)),
                                         "aria-hidden": "true"
                                       }, null, 2 /* CLASS */)),
                                   (store.selectionMode)
-                                    ? (_openBlock(), _createElementBlock("span", _hoisted_236, [
+                                    ? (_openBlock(), _createElementBlock("span", _hoisted_238, [
                                         _createElementVNode("i", {
                                           class: _normalizeClass(isSelected(file) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line')
                                         }, null, 2 /* CLASS */)
@@ -2744,19 +2767,19 @@ return function render(_ctx, _cache) {
                                   title: displayName(file)
                                 }, [
                                   (file.type === 'dir')
-                                    ? (_openBlock(), _createElementBlock("span", _hoisted_238, _toDisplayString(t('folder_type')) + ": ", 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("span", _hoisted_240, _toDisplayString(t('folder_type')) + ": ", 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true),
                                   (!nameParts(file))
-                                    ? (_openBlock(), _createElementBlock("span", _hoisted_239, _toDisplayString(displayName(file)), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("span", _hoisted_241, _toDisplayString(displayName(file)), 1 /* TEXT */))
                                     : (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
-                                        _createElementVNode("span", _hoisted_240, _toDisplayString(displayName(file)), 1 /* TEXT */),
-                                        _createElementVNode("span", _hoisted_241, [
-                                          _createElementVNode("span", _hoisted_242, _toDisplayString(nameParts(file)[0]), 1 /* TEXT */),
-                                          _createElementVNode("span", _hoisted_243, _toDisplayString(nameParts(file)[1]), 1 /* TEXT */)
+                                        _createElementVNode("span", _hoisted_242, _toDisplayString(displayName(file)), 1 /* TEXT */),
+                                        _createElementVNode("span", _hoisted_243, [
+                                          _createElementVNode("span", _hoisted_244, _toDisplayString(nameParts(file)[0]), 1 /* TEXT */),
+                                          _createElementVNode("span", _hoisted_245, _toDisplayString(nameParts(file)[1]), 1 /* TEXT */)
                                         ])
                                       ], 64 /* STABLE_FRAGMENT */)),
                                   (isCut(file))
-                                    ? (_openBlock(), _createElementBlock("span", _hoisted_244, ", " + _toDisplayString(t('entry_is_cut')), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("span", _hoisted_246, ", " + _toDisplayString(t('entry_is_cut')), 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true),
                                   (file.is_shared)
                                     ? (_openBlock(), _createElementBlock("span", {
@@ -2768,8 +2791,8 @@ return function render(_ctx, _cache) {
                                           class: "ri-share-forward-line",
                                           "aria-hidden": "true"
                                         }, null, -1 /* CACHED */)),
-                                        _createElementVNode("span", _hoisted_246, _toDisplayString(t('shared_badge_label') || 'Shared'), 1 /* TEXT */)
-                                      ], 8 /* PROPS */, _hoisted_245))
+                                        _createElementVNode("span", _hoisted_248, _toDisplayString(t('shared_badge_label') || 'Shared'), 1 /* TEXT */)
+                                      ], 8 /* PROPS */, _hoisted_247))
                                     : (file.is_shared_by_others)
                                       ? (_openBlock(), _createElementBlock("span", {
                                           key: 5,
@@ -2780,11 +2803,11 @@ return function render(_ctx, _cache) {
                                             class: "ri-share-forward-line",
                                             "aria-hidden": "true"
                                           }, null, -1 /* CACHED */)),
-                                          _createElementVNode("span", _hoisted_248, _toDisplayString(t('share_status_others')), 1 /* TEXT */)
-                                        ], 8 /* PROPS */, _hoisted_247))
+                                          _createElementVNode("span", _hoisted_250, _toDisplayString(t('share_status_others')), 1 /* TEXT */)
+                                        ], 8 /* PROPS */, _hoisted_249))
                                       : _createCommentVNode("v-if", true),
                                   (file.is_mount && file.is_external)
-                                    ? (_openBlock(), _createElementBlock("span", _hoisted_249, _toDisplayString(t('mount') || 'Mount'), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("span", _hoisted_251, _toDisplayString(t('mount') || 'Mount'), 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true),
                                   (file.type === 'dir' && !store.isTrashMode)
                                     ? (_openBlock(), _createElementBlock("button", {
@@ -2800,10 +2823,10 @@ return function render(_ctx, _cache) {
                                           class: "ri-arrow-right-line",
                                           "aria-hidden": "true"
                                         }, null, -1 /* CACHED */)
-                                      ]))], 8 /* PROPS */, _hoisted_250))
+                                      ]))], 8 /* PROPS */, _hoisted_252))
                                     : _createCommentVNode("v-if", true),
                                   (store.viewMode === 'list' && !store.isTrashMode)
-                                    ? (_openBlock(), _createElementBlock("div", _hoisted_251, _toDisplayString(mobileMetaLine(file)), 1 /* TEXT */))
+                                    ? (_openBlock(), _createElementBlock("div", _hoisted_253, _toDisplayString(mobileMetaLine(file)), 1 /* TEXT */))
                                     : _createCommentVNode("v-if", true),
                                   (store.activeQuery && file.path)
                                     ? (_openBlock(), _createElementBlock("button", {
@@ -2815,20 +2838,20 @@ return function render(_ctx, _cache) {
                                         onClick: _withModifiers($event => (showInFolder(file)), ["stop"]),
                                         onDblclick: _withModifiers(() => {}, ["stop"]),
                                         "data-testid": "show-in-folder"
-                                      }, _toDisplayString(resultFolder(file)), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_252))
+                                      }, _toDisplayString(resultFolder(file)), 41 /* TEXT, PROPS, NEED_HYDRATION */, _hoisted_254))
                                     : _createCommentVNode("v-if", true),
                                   (store.isTrashMode)
-                                    ? (_openBlock(), _createElementBlock("div", _hoisted_253, [
-                                        _createElementVNode("div", _hoisted_254, _toDisplayString(trashExpiryLabel(file)), 1 /* TEXT */),
+                                    ? (_openBlock(), _createElementBlock("div", _hoisted_255, [
+                                        _createElementVNode("div", _hoisted_256, _toDisplayString(trashExpiryLabel(file)), 1 /* TEXT */),
                                         _createElementVNode("div", {
                                           class: "text-truncate",
                                           title: displayPath(file.originalPath || file.name)
-                                        }, _toDisplayString(displayPath(file.originalPath || file.name)), 9 /* TEXT, PROPS */, _hoisted_255),
+                                        }, _toDisplayString(displayPath(file.originalPath || file.name)), 9 /* TEXT, PROPS */, _hoisted_257),
                                         (file.deletedAt && store.viewMode === 'grid')
                                           ? (_openBlock(), _createElementBlock("div", {
                                               key: 0,
                                               title: formatDateExact(file.deletedAt)
-                                            }, _toDisplayString(formatDate(file.deletedAt)), 9 /* TEXT, PROPS */, _hoisted_256))
+                                            }, _toDisplayString(formatDate(file.deletedAt)), 9 /* TEXT, PROPS */, _hoisted_258))
                                           : _createCommentVNode("v-if", true)
                                       ]))
                                     : _createCommentVNode("v-if", true),
@@ -2845,23 +2868,28 @@ return function render(_ctx, _cache) {
                                           class: "ri-restart-line me-1",
                                           "aria-hidden": "true"
                                         }, null, -1 /* CACHED */)),
-                                        _createElementVNode("span", _hoisted_258, _toDisplayString(t('restore') || 'Restore'), 1 /* TEXT */)
-                                      ], 8 /* PROPS */, _hoisted_257))
+                                        _createElementVNode("span", _hoisted_260, _toDisplayString(t('restore') || 'Restore'), 1 /* TEXT */)
+                                      ], 8 /* PROPS */, _hoisted_259))
                                     : _createCommentVNode("v-if", true)
-                                ], 8 /* PROPS */, _hoisted_237),
+                                ], 8 /* PROPS */, _hoisted_239),
                                 _createCommentVNode(" List View Meta "),
                                 (store.viewMode === 'list')
                                   ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                                      _createElementVNode("div", _hoisted_259, _toDisplayString(file.type === 'dir' ? '' : formatSize(file.size)), 1 /* TEXT */),
+                                      _createElementVNode("div", {
+                                        class: "file-meta-col type-col text-truncate",
+                                        role: "gridcell",
+                                        title: friendlyTypeLabel(file)
+                                      }, _toDisplayString(friendlyTypeLabel(file)), 9 /* TEXT, PROPS */, _hoisted_261),
+                                      _createElementVNode("div", _hoisted_262, _toDisplayString(file.type === 'dir' ? '' : formatSize(file.size)), 1 /* TEXT */),
                                       _createElementVNode("div", {
                                         class: "file-meta-col date-col tabular-nums",
                                         role: "gridcell",
                                         title: formatDateExact(file.mtime)
-                                      }, _toDisplayString(formatDate(file.mtime)), 9 /* TEXT, PROPS */, _hoisted_260)
+                                      }, _toDisplayString(formatDate(file.mtime)), 9 /* TEXT, PROPS */, _hoisted_263)
                                     ], 64 /* STABLE_FRAGMENT */))
                                   : _createCommentVNode("v-if", true),
                                 (store.viewMode === 'grid' && !store.isTrashMode && file.type !== 'dir' && file.size != null)
-                                  ? (_openBlock(), _createElementBlock("div", _hoisted_261, _toDisplayString(formatSize(file.size)), 1 /* TEXT */))
+                                  ? (_openBlock(), _createElementBlock("div", _hoisted_264, _toDisplayString(formatSize(file.size)), 1 /* TEXT */))
                                   : _createCommentVNode("v-if", true)
                               ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["tabindex", "aria-selected", "data-file-name", "data-file-path", "onDragstart", "onDragend", "onDragover", "onDragleave", "onDrop", "onClick", "onTouchstartPassive", "onTouchmovePassive", "onTouchend", "onTouchcancel", "onDblclick", "onContextmenu", "onFocus", "onKeydown"]))
                               _item.memo = _memo
@@ -2877,7 +2905,7 @@ return function render(_ctx, _cache) {
               key: 1,
               class: "details-backdrop d-lg-none",
               onClick: closeDetailsPane
-            }, null, 8 /* PROPS */, _hoisted_262))
+            }, null, 8 /* PROPS */, _hoisted_265))
           : _createCommentVNode("v-if", true),
         detailsPaneOpen
           ? (_openBlock(), _createElementBlock("aside", {
@@ -2890,42 +2918,42 @@ return function render(_ctx, _cache) {
               onKeydown: _withKeys(trapSheetFocus, ["tab"]),
               onClick: _withModifiers(() => {}, ["stop"])
             }, [
-              _createElementVNode("div", _hoisted_264, [
-                _createElementVNode("h2", _hoisted_265, _toDisplayString(t('details')), 1 /* TEXT */),
+              _createElementVNode("div", _hoisted_267, [
+                _createElementVNode("h2", _hoisted_268, _toDisplayString(t('details')), 1 /* TEXT */),
                 _createElementVNode("button", {
                   type: "button",
                   class: "btn-close",
                   onClick: closeDetailsPane,
                   "aria-label": t('close') || 'Close'
-                }, null, 8 /* PROPS */, _hoisted_266)
+                }, null, 8 /* PROPS */, _hoisted_269)
               ]),
               (!detailsItem)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_267, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_270, [
                     _cache[90] || (_cache[90] = _createElementVNode("i", {
                       class: "ri-information-line d-block fs-2 mb-2",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(" " + _toDisplayString(t(touchOnly ? 'touch_select_hint' : 'details_empty')), 1 /* TEXT */)
                   ]))
-                : (_openBlock(), _createElementBlock("div", _hoisted_268, [
-                    _createElementVNode("div", _hoisted_269, [
+                : (_openBlock(), _createElementBlock("div", _hoisted_271, [
+                    _createElementVNode("div", _hoisted_272, [
                       (!detailsItem.isBulk && isImage(detailsItem))
                         ? (_openBlock(), _createElementBlock("img", {
                             key: 0,
                             src: getThumbUrl(detailsItem),
                             class: "w-100 h-100 object-fit-cover",
                             alt: detailsItem.name
-                          }, null, 8 /* PROPS */, _hoisted_270))
+                          }, null, 8 /* PROPS */, _hoisted_273))
                         : (_openBlock(), _createElementBlock("i", {
                             key: 1,
                             class: _normalizeClass([getIcon(detailsItem), "details-preview-icon"]),
                             "aria-hidden": "true"
                           }, null, 2 /* CLASS */))
                     ]),
-                    _createElementVNode("div", _hoisted_271, [
-                      _createElementVNode("div", _hoisted_272, [
-                        _createElementVNode("div", _hoisted_273, _toDisplayString(displayName(detailsItem)), 1 /* TEXT */),
-                        _createElementVNode("div", _hoisted_274, _toDisplayString(displayPath(detailsItem.path)), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_274, [
+                      _createElementVNode("div", _hoisted_275, [
+                        _createElementVNode("div", _hoisted_276, _toDisplayString(displayName(detailsItem)), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_277, _toDisplayString(displayPath(detailsItem.path)), 1 /* TEXT */)
                       ]),
                       (!detailsItem.isBulk)
                         ? (_openBlock(), _createElementBlock("button", {
@@ -2939,32 +2967,32 @@ return function render(_ctx, _cache) {
                               class: _normalizeClass(store.isBookmarked(detailsItem) ? 'ri-star-fill' : 'ri-star-line'),
                               "aria-hidden": "true"
                             }, null, 2 /* CLASS */)
-                          ], 8 /* PROPS */, _hoisted_275))
+                          ], 8 /* PROPS */, _hoisted_278))
                         : _createCommentVNode("v-if", true)
                     ]),
-                    _createElementVNode("dl", _hoisted_276, [
-                      _createElementVNode("dt", _hoisted_277, _toDisplayString(t('type')), 1 /* TEXT */),
+                    _createElementVNode("dl", _hoisted_279, [
+                      _createElementVNode("dt", _hoisted_280, _toDisplayString(t('type')), 1 /* TEXT */),
                       _createElementVNode("dd", {
                         class: "col-7 text-truncate",
                         title: detailsItem.mime || ''
-                      }, _toDisplayString(detailsTypeLabel), 9 /* TEXT, PROPS */, _hoisted_278),
+                      }, _toDisplayString(detailsTypeLabel), 9 /* TEXT, PROPS */, _hoisted_281),
                       (detailsItem.type !== 'dir' && detailsItem.type !== 'multiple')
                         ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                            _createElementVNode("dt", _hoisted_279, _toDisplayString(t('size')), 1 /* TEXT */),
-                            _createElementVNode("dd", _hoisted_280, _toDisplayString(detailsItem.type === 'dir' ? '—' : formatSize(detailsItem.size)), 1 /* TEXT */)
+                            _createElementVNode("dt", _hoisted_282, _toDisplayString(t('size')), 1 /* TEXT */),
+                            _createElementVNode("dd", _hoisted_283, _toDisplayString(detailsItem.type === 'dir' ? '—' : formatSize(detailsItem.size)), 1 /* TEXT */)
                           ], 64 /* STABLE_FRAGMENT */))
                         : _createCommentVNode("v-if", true),
-                      _createElementVNode("dt", _hoisted_281, _toDisplayString(t('date')), 1 /* TEXT */),
-                      _createElementVNode("dd", _hoisted_282, _toDisplayString(formatDateExact(detailsItem.mtime)), 1 /* TEXT */),
-                      _createElementVNode("dt", _hoisted_283, _toDisplayString(t('perms')), 1 /* TEXT */),
+                      _createElementVNode("dt", _hoisted_284, _toDisplayString(t('date')), 1 /* TEXT */),
+                      _createElementVNode("dd", _hoisted_285, _toDisplayString(formatDateExact(detailsItem.mtime)), 1 /* TEXT */),
+                      _createElementVNode("dt", _hoisted_286, _toDisplayString(t('perms')), 1 /* TEXT */),
                       _createElementVNode("dd", {
                         class: "col-7",
                         title: detailsItem.perms || ''
-                      }, _toDisplayString(detailsPermissionsLabel), 9 /* TEXT, PROPS */, _hoisted_284),
+                      }, _toDisplayString(detailsPermissionsLabel), 9 /* TEXT, PROPS */, _hoisted_287),
                       (!detailsItem.isBulk)
                         ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                            _createElementVNode("dt", _hoisted_285, _toDisplayString(t('share_state')), 1 /* TEXT */),
-                            _createElementVNode("dd", _hoisted_286, [
+                            _createElementVNode("dt", _hoisted_288, _toDisplayString(t('share_state')), 1 /* TEXT */),
+                            _createElementVNode("dd", _hoisted_289, [
                               _createElementVNode("span", {
                                 class: _normalizeClass(["badge", detailsItem.is_shared ? 'text-bg-primary' : 'text-bg-secondary'])
                               }, _toDisplayString(detailsShareLabel), 3 /* TEXT, CLASS */)
@@ -2974,7 +3002,7 @@ return function render(_ctx, _cache) {
                     ]),
                     (!detailsItem.isBulk && detailsItem.type === 'dir' && detailsItem.path && !store.isTrashMode)
                       ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                          _createElementVNode("div", _hoisted_287, _toDisplayString(t('folder_color') || 'Folder colour'), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_290, _toDisplayString(t('folder_color') || 'Folder colour'), 1 /* TEXT */),
                           _createElementVNode("div", {
                             class: "folder-color-picker mb-3",
                             role: "group",
@@ -2991,14 +3019,14 @@ return function render(_ctx, _cache) {
                                 onClick: _withModifiers($event => (setFolderColor(detailsItem, c.key)), ["stop"])
                               }, [
                                 (folderColorOf(detailsItem) === c.key)
-                                  ? (_openBlock(), _createElementBlock("i", _hoisted_290))
+                                  ? (_openBlock(), _createElementBlock("i", _hoisted_293))
                                   : _createCommentVNode("v-if", true)
-                              ], 10 /* CLASS, PROPS */, _hoisted_289))
+                              ], 10 /* CLASS, PROPS */, _hoisted_292))
                             }), 128 /* KEYED_FRAGMENT */))
-                          ], 8 /* PROPS */, _hoisted_288)
+                          ], 8 /* PROPS */, _hoisted_291)
                         ], 64 /* STABLE_FRAGMENT */))
                       : _createCommentVNode("v-if", true),
-                    _createElementVNode("div", _hoisted_291, [
+                    _createElementVNode("div", _hoisted_294, [
                       (can('edit'))
                         ? (_openBlock(), _createElementBlock("button", {
                             key: 0,
@@ -3011,7 +3039,7 @@ return function render(_ctx, _cache) {
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
                             _createTextVNode(_toDisplayString(t('edit')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_292))
+                          ], 8 /* PROPS */, _hoisted_295))
                         : _createCommentVNode("v-if", true),
                       _createElementVNode("button", {
                         class: "btn btn-outline-primary btn-sm",
@@ -3023,7 +3051,7 @@ return function render(_ctx, _cache) {
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)),
                         _createTextVNode(_toDisplayString(t('properties')), 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_293),
+                      ], 8 /* PROPS */, _hoisted_296),
                       (can('share'))
                         ? (_openBlock(), _createElementBlock("button", {
                             key: 1,
@@ -3035,15 +3063,15 @@ return function render(_ctx, _cache) {
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
                             _createTextVNode(_toDisplayString(t('share')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_294))
+                          ], 8 /* PROPS */, _hoisted_297))
                         : _createCommentVNode("v-if", true)
                     ])
                   ]))
-            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_263))
+            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_266))
           : _createCommentVNode("v-if", true)
       ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_145),
       _createCommentVNode(" Footer: selection dock floats above the status bar, so selecting never shifts the file list "),
-      _createElementVNode("div", _hoisted_295, [
+      _createElementVNode("div", _hoisted_298, [
         _createCommentVNode(" The open details cover a small screen and offer their own actions. "),
         (store.selectedItems.length > 0 && !(detailsPaneOpen && store.isMobile))
           ? (_openBlock(), _createElementBlock("div", {
@@ -3053,7 +3081,7 @@ return function render(_ctx, _cache) {
               "aria-label": t('selection_bar_label'),
               "data-testid": "selection-dock"
             }, [
-              _createElementVNode("div", _hoisted_297, [
+              _createElementVNode("div", _hoisted_300, [
                 _cache[94] || (_cache[94] = _createElementVNode("i", {
                   class: "ri-checkbox-multiple-line",
                   "aria-hidden": "true"
@@ -3067,7 +3095,7 @@ return function render(_ctx, _cache) {
                     class: "btn btn-link btn-sm p-0 text-nowrap",
                     onClick: selectAllPages,
                     "data-testid": "select-all-pages"
-                  }, _toDisplayString(t('select_all_pages', { count: store.pagination.total })), 9 /* TEXT, PROPS */, _hoisted_298))
+                  }, _toDisplayString(t('select_all_pages', { count: store.pagination.total })), 9 /* TEXT, PROPS */, _hoisted_301))
                 : _createCommentVNode("v-if", true),
               _createElementVNode("button", {
                 type: "button",
@@ -3080,13 +3108,13 @@ return function render(_ctx, _cache) {
                   class: "ri-close-line",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
-                _createElementVNode("span", _hoisted_300, _toDisplayString(t('clear_selection_short') || 'Clear'), 1 /* TEXT */)
-              ], 8 /* PROPS */, _hoisted_299),
+                _createElementVNode("span", _hoisted_303, _toDisplayString(t('clear_selection_short') || 'Clear'), 1 /* TEXT */)
+              ], 8 /* PROPS */, _hoisted_302),
               _cache[105] || (_cache[105] = _createElementVNode("div", {
                 class: "selection-dock-divider",
                 "aria-hidden": "true"
               }, null, -1 /* CACHED */)),
-              _createElementVNode("div", _hoisted_301, [
+              _createElementVNode("div", _hoisted_304, [
                 (store.isTrashMode)
                   ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
                       (can('restore'))
@@ -3102,8 +3130,8 @@ return function render(_ctx, _cache) {
                               class: "ri-restart-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_303, _toDisplayString(t('restore')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_302))
+                            _createElementVNode("span", _hoisted_306, _toDisplayString(t('restore')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_305))
                         : _createCommentVNode("v-if", true),
                       (can('delete-permanent'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3118,8 +3146,8 @@ return function render(_ctx, _cache) {
                               class: "ri-delete-bin-2-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_305, _toDisplayString(t('delete_perm')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_304))
+                            _createElementVNode("span", _hoisted_308, _toDisplayString(t('delete_perm')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_307))
                         : _createCommentVNode("v-if", true)
                     ], 64 /* STABLE_FRAGMENT */))
                   : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
@@ -3136,8 +3164,8 @@ return function render(_ctx, _cache) {
                               class: "ri-download-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_307, _toDisplayString(t('download')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_306))
+                            _createElementVNode("span", _hoisted_310, _toDisplayString(t('download')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_309))
                         : _createCommentVNode("v-if", true),
                       (can('edit'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3152,8 +3180,8 @@ return function render(_ctx, _cache) {
                               class: "ri-file-edit-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_309, _toDisplayString(t('edit')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_308))
+                            _createElementVNode("span", _hoisted_312, _toDisplayString(t('edit')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_311))
                         : _createCommentVNode("v-if", true),
                       (can('share'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3169,8 +3197,8 @@ return function render(_ctx, _cache) {
                               class: "ri-share-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_311, _toDisplayString(t('share')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_310))
+                            _createElementVNode("span", _hoisted_314, _toDisplayString(t('share')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_313))
                         : _createCommentVNode("v-if", true),
                       (can('rename'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3186,8 +3214,8 @@ return function render(_ctx, _cache) {
                               class: "ri-edit-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_313, _toDisplayString(t('rename')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_312))
+                            _createElementVNode("span", _hoisted_316, _toDisplayString(t('rename')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_315))
                         : _createCommentVNode("v-if", true),
                       (can('copy'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3203,8 +3231,8 @@ return function render(_ctx, _cache) {
                               class: "ri-file-copy-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_315, _toDisplayString(t('copy')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_314))
+                            _createElementVNode("span", _hoisted_318, _toDisplayString(t('copy')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_317))
                         : _createCommentVNode("v-if", true),
                       (can('cut'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3219,8 +3247,8 @@ return function render(_ctx, _cache) {
                               class: "ri-scissors-cut-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_317, _toDisplayString(t('cut')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_316))
+                            _createElementVNode("span", _hoisted_320, _toDisplayString(t('cut')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_319))
                         : _createCommentVNode("v-if", true),
                       (permitted('delete'))
                         ? (_openBlock(), _createElementBlock("button", {
@@ -3237,12 +3265,12 @@ return function render(_ctx, _cache) {
                               class: "ri-delete-bin-line",
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
-                            _createElementVNode("span", _hoisted_319, _toDisplayString(t('delete')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_318))
+                            _createElementVNode("span", _hoisted_322, _toDisplayString(t('delete')), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_321))
                         : _createCommentVNode("v-if", true)
                     ], 64 /* STABLE_FRAGMENT */))
               ])
-            ], 8 /* PROPS */, _hoisted_296))
+            ], 8 /* PROPS */, _hoisted_299))
           : pasteDockVisible
             ? (_openBlock(), _createElementBlock("div", {
                 key: 1,
@@ -3251,7 +3279,7 @@ return function render(_ctx, _cache) {
                 "aria-label": t('clipboard'),
                 "data-testid": "paste-dock"
               }, [
-                _createElementVNode("div", _hoisted_321, [
+                _createElementVNode("div", _hoisted_324, [
                   _createElementVNode("span", null, _toDisplayString(store.clipboard.items.length === 1 ? t('clipboard_count_one') : t('clipboard_count', { count: store.clipboard.items.length })), 1 /* TEXT */)
                 ]),
                 _createElementVNode("button", {
@@ -3265,7 +3293,7 @@ return function render(_ctx, _cache) {
                     class: "ri-close-line",
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)
-                ]))], 8 /* PROPS */, _hoisted_322),
+                ]))], 8 /* PROPS */, _hoisted_325),
                 _createElementVNode("button", {
                   type: "button",
                   class: "btn btn-primary btn-sm btn-icon-label",
@@ -3278,16 +3306,16 @@ return function render(_ctx, _cache) {
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)),
                   _createElementVNode("span", null, _toDisplayString(t('paste_here')), 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_323)
-              ], 8 /* PROPS */, _hoisted_320))
+                ], 8 /* PROPS */, _hoisted_326)
+              ], 8 /* PROPS */, _hoisted_323))
             : _createCommentVNode("v-if", true),
         (store.progress)
-          ? (_openBlock(), _createElementBlock("div", _hoisted_324, [
+          ? (_openBlock(), _createElementBlock("div", _hoisted_327, [
               _cache[108] || (_cache[108] = _createElementVNode("span", {
                 class: "spinner-border spinner-border-sm",
                 "aria-hidden": "true"
               }, null, -1 /* CACHED */)),
-              _createElementVNode("span", _hoisted_325, _toDisplayString(store.progress), 1 /* TEXT */)
+              _createElementVNode("span", _hoisted_328, _toDisplayString(store.progress), 1 /* TEXT */)
             ]))
           : _createCommentVNode("v-if", true),
         _createCommentVNode(" Offer to take the last change back. Screen readers hear the message through the announcement. "),
@@ -3307,34 +3335,34 @@ return function render(_ctx, _cache) {
                 class: "ri-checkbox-circle-line text-success-emphasis",
                 "aria-hidden": "true"
               }, null, -1 /* CACHED */)),
-              _createElementVNode("span", _hoisted_327, _toDisplayString(store.undoOffer.message), 1 /* TEXT */),
+              _createElementVNode("span", _hoisted_330, _toDisplayString(store.undoOffer.message), 1 /* TEXT */),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn btn-primary btn-sm",
                 onClick: undoLast,
                 title: shortcutModifier + '+Z',
                 "data-testid": "undo"
-              }, _toDisplayString(t('undo')), 9 /* TEXT, PROPS */, _hoisted_328),
+              }, _toDisplayString(t('undo')), 9 /* TEXT, PROPS */, _hoisted_331),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn-close",
                 onClick: dismissUndo,
                 "aria-label": t('close')
-              }, null, 8 /* PROPS */, _hoisted_329)
-            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_326))
+              }, null, 8 /* PROPS */, _hoisted_332)
+            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_329))
           : _createCommentVNode("v-if", true),
         _createCommentVNode(" Status Bar "),
-        _createElementVNode("div", _hoisted_330, [
-          _createElementVNode("div", _hoisted_331, [
+        _createElementVNode("div", _hoisted_333, [
+          _createElementVNode("div", _hoisted_334, [
             _createElementVNode("span", null, _toDisplayString(itemsCountLabel), 1 /* TEXT */),
             (connectionMode !== 'local')
-              ? (_openBlock(), _createElementBlock("span", _hoisted_332, "(" + _toDisplayString(connectionMode.toUpperCase()) + ")", 1 /* TEXT */))
+              ? (_openBlock(), _createElementBlock("span", _hoisted_335, "(" + _toDisplayString(connectionMode.toUpperCase()) + ")", 1 /* TEXT */))
               : _createCommentVNode("v-if", true)
           ]),
           (!store.isTrashMode && !store.activeQuery && store.pagination.total > store.pagination.pageSize)
-            ? (_openBlock(), _createElementBlock("div", _hoisted_333, [
+            ? (_openBlock(), _createElementBlock("div", _hoisted_336, [
                 _createElementVNode("nav", { "aria-label": t('file_list_pagination') || 'File list pagination' }, [
-                  _createElementVNode("ul", _hoisted_335, [
+                  _createElementVNode("ul", _hoisted_338, [
                     _createElementVNode("li", {
                       class: _normalizeClass(["page-item", {disabled: store.pagination.page <= 1}])
                     }, [
@@ -3346,8 +3374,8 @@ return function render(_ctx, _cache) {
                         "aria-label": t('previous_page') || 'Previous page'
                       }, [
                         _cache[110] || (_cache[110] = _createElementVNode("i", { class: "ri-arrow-left-s-line" }, null, -1 /* CACHED */)),
-                        _createElementVNode("span", _hoisted_337, _toDisplayString(t('prev')), 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_336)
+                        _createElementVNode("span", _hoisted_340, _toDisplayString(t('prev')), 1 /* TEXT */)
+                      ], 8 /* PROPS */, _hoisted_339)
                     ], 2 /* CLASS */),
                     (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(paginationPages, (p) => {
                       return (_openBlock(), _createElementBlock("li", {
@@ -3355,14 +3383,14 @@ return function render(_ctx, _cache) {
                         class: _normalizeClass(["page-item", {active: p.type === 'page' && p.number === store.pagination.page, disabled: p.type === 'ellipsis'}])
                       }, [
                         (p.type === 'ellipsis')
-                          ? (_openBlock(), _createElementBlock("span", _hoisted_338, "…"))
+                          ? (_openBlock(), _createElementBlock("span", _hoisted_341, "…"))
                           : (_openBlock(), _createElementBlock("button", {
                               key: 1,
                               type: "button",
                               class: "page-link",
                               "aria-current": p.number === store.pagination.page ? 'page' : null,
                               onClick: $event => (goToPage(p.number))
-                            }, _toDisplayString(p.number), 9 /* TEXT, PROPS */, _hoisted_339))
+                            }, _toDisplayString(p.number), 9 /* TEXT, PROPS */, _hoisted_342))
                       ], 2 /* CLASS */))
                     }), 128 /* KEYED_FRAGMENT */)),
                     _createElementVNode("li", {
@@ -3375,17 +3403,17 @@ return function render(_ctx, _cache) {
                         onClick: $event => (changePage(1)),
                         "aria-label": t('next_page') || 'Next page'
                       }, [
-                        _createElementVNode("span", _hoisted_341, _toDisplayString(t('next')), 1 /* TEXT */),
+                        _createElementVNode("span", _hoisted_344, _toDisplayString(t('next')), 1 /* TEXT */),
                         _cache[111] || (_cache[111] = _createElementVNode("i", { class: "ri-arrow-right-s-line" }, null, -1 /* CACHED */))
-                      ], 8 /* PROPS */, _hoisted_340)
+                      ], 8 /* PROPS */, _hoisted_343)
                     ], 2 /* CLASS */)
                   ])
-                ], 8 /* PROPS */, _hoisted_334),
-                _createElementVNode("span", _hoisted_342, _toDisplayString(t('page_info', {current: store.pagination.page, total: totalPages})), 1 /* TEXT */)
+                ], 8 /* PROPS */, _hoisted_337),
+                _createElementVNode("span", _hoisted_345, _toDisplayString(t('page_info', {current: store.pagination.page, total: totalPages})), 1 /* TEXT */)
               ]))
             : _createCommentVNode("v-if", true),
-          _createElementVNode("div", _hoisted_343, [
-            _createElementVNode("label", _hoisted_344, _toDisplayString(t('rows_per_page') || 'Rows per page'), 1 /* TEXT */),
+          _createElementVNode("div", _hoisted_346, [
+            _createElementVNode("label", _hoisted_347, _toDisplayString(t('rows_per_page') || 'Rows per page'), 1 /* TEXT */),
             _createElementVNode("select", {
               id: "pageSizeSelect",
               class: "form-select form-select-sm w-auto",
@@ -3397,17 +3425,17 @@ return function render(_ctx, _cache) {
               _createElementVNode("option", { value: "50" }, "50", -1 /* CACHED */),
               _createElementVNode("option", { value: "100" }, "100", -1 /* CACHED */),
               _createElementVNode("option", { value: "200" }, "200", -1 /* CACHED */)
-            ]))], 40 /* PROPS, NEED_HYDRATION */, _hoisted_345)
+            ]))], 40 /* PROPS, NEED_HYDRATION */, _hoisted_348)
           ])
         ])
       ]),
       _createCommentVNode(" Modals "),
       _createCommentVNode(" Editor Modal "),
-      _createElementVNode("div", _hoisted_346, [
-        _createElementVNode("div", _hoisted_347, [
-          _createElementVNode("div", _hoisted_348, [
-            _createElementVNode("div", _hoisted_349, [
-              _createElementVNode("h2", _hoisted_350, [
+      _createElementVNode("div", _hoisted_349, [
+        _createElementVNode("div", _hoisted_350, [
+          _createElementVNode("div", _hoisted_351, [
+            _createElementVNode("div", _hoisted_352, [
+              _createElementVNode("h2", _hoisted_353, [
                 editorFile
                   ? (_openBlock(), _createElementBlock("i", {
                       key: 0,
@@ -3415,8 +3443,8 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, 2 /* CLASS */))
                   : _createCommentVNode("v-if", true),
-                _createElementVNode("span", _hoisted_351, _toDisplayString(t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name})), 1 /* TEXT */),
-                _createElementVNode("span", _hoisted_352, _toDisplayString(editorFile?.name), 1 /* TEXT */),
+                _createElementVNode("span", _hoisted_354, _toDisplayString(t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name})), 1 /* TEXT */),
+                _createElementVNode("span", _hoisted_355, _toDisplayString(editorFile?.name), 1 /* TEXT */),
                 _cache[113] || (_cache[113] = _createTextVNode(" ", -1 /* CACHED */)),
                 editorDirty
                   ? (_openBlock(), _createElementBlock("span", {
@@ -3426,9 +3454,9 @@ return function render(_ctx, _cache) {
                       "data-testid": "editor-dirty"
                     }, [
                       _createElementVNode("span", null, _toDisplayString(t('unsaved_changes')), 1 /* TEXT */)
-                    ], 8 /* PROPS */, _hoisted_353))
+                    ], 8 /* PROPS */, _hoisted_356))
                   : editorSaveStatus
-                    ? (_openBlock(), _createElementBlock("span", _hoisted_354, [
+                    ? (_openBlock(), _createElementBlock("span", _hoisted_357, [
                         _createElementVNode("span", null, _toDisplayString(editorSaveStatus), 1 /* TEXT */)
                       ]))
                     : _createCommentVNode("v-if", true)
@@ -3438,7 +3466,7 @@ return function render(_ctx, _cache) {
                 class: "btn-close ms-auto",
                 "data-bs-dismiss": "modal",
                 "aria-label": t('close') || 'Close'
-              }, null, 8 /* PROPS */, _hoisted_355)
+              }, null, 8 /* PROPS */, _hoisted_358)
             ]),
             _createElementVNode("div", {
               class: "editor-toolbar",
@@ -3447,7 +3475,7 @@ return function render(_ctx, _cache) {
               "data-testid": "editor-toolbar"
             }, [
               (!editorReadOnly)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_357, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_360, [
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-sm btn-outline-secondary btn-icon-label",
@@ -3461,7 +3489,7 @@ return function render(_ctx, _cache) {
                         class: "ri-arrow-go-back-line",
                         "aria-hidden": "true"
                       }, null, -1 /* CACHED */)
-                    ]))], 8 /* PROPS */, _hoisted_358),
+                    ]))], 8 /* PROPS */, _hoisted_361),
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-sm btn-outline-secondary btn-icon-label",
@@ -3475,7 +3503,7 @@ return function render(_ctx, _cache) {
                         class: "ri-arrow-go-forward-line",
                         "aria-hidden": "true"
                       }, null, -1 /* CACHED */)
-                    ]))], 8 /* PROPS */, _hoisted_359)
+                    ]))], 8 /* PROPS */, _hoisted_362)
                   ]))
                 : _createCommentVNode("v-if", true),
               _createElementVNode("button", {
@@ -3491,7 +3519,7 @@ return function render(_ctx, _cache) {
                   class: "ri-search-line",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)
-              ]))], 8 /* PROPS */, _hoisted_360),
+              ]))], 8 /* PROPS */, _hoisted_363),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn btn-sm btn-outline-secondary btn-icon-label d-none d-sm-inline-flex",
@@ -3505,7 +3533,7 @@ return function render(_ctx, _cache) {
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
                 _createElementVNode("span", null, _toDisplayString(t('editor_goto')), 1 /* TEXT */)
-              ], 8 /* PROPS */, _hoisted_361),
+              ], 8 /* PROPS */, _hoisted_364),
               _createElementVNode("div", {
                 class: "btn-group",
                 role: "group",
@@ -3524,7 +3552,7 @@ return function render(_ctx, _cache) {
                     class: "ri-subtract-line",
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)
-                ]))], 8 /* PROPS */, _hoisted_363),
+                ]))], 8 /* PROPS */, _hoisted_366),
                 _createElementVNode("button", {
                   type: "button",
                   class: "btn btn-sm btn-outline-secondary tabular-nums d-none d-sm-block",
@@ -3533,7 +3561,7 @@ return function render(_ctx, _cache) {
                   title: t('editor_font_reset'),
                   "aria-label": t('editor_font_size') + ': ' + editorTools.view.size + '. ' + t('editor_font_reset'),
                   "data-testid": "editor-size"
-                }, _toDisplayString(editorTools.view.size), 9 /* TEXT, PROPS */, _hoisted_364),
+                }, _toDisplayString(editorTools.view.size), 9 /* TEXT, PROPS */, _hoisted_367),
                 _createElementVNode("button", {
                   type: "button",
                   class: "btn btn-sm btn-outline-secondary btn-icon-label",
@@ -3547,8 +3575,8 @@ return function render(_ctx, _cache) {
                     class: "ri-add-line",
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)
-                ]))], 8 /* PROPS */, _hoisted_365)
-              ], 8 /* PROPS */, _hoisted_362),
+                ]))], 8 /* PROPS */, _hoisted_368)
+              ], 8 /* PROPS */, _hoisted_365),
               _createElementVNode("button", {
                 type: "button",
                 class: _normalizeClass(["btn btn-sm btn-outline-secondary btn-icon-label", {active: editorWrap}]),
@@ -3563,8 +3591,8 @@ return function render(_ctx, _cache) {
                   class: "ri-text-wrap",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)
-              ]))], 10 /* CLASS, PROPS */, _hoisted_366),
-              _createElementVNode("div", _hoisted_367, [
+              ]))], 10 /* CLASS, PROPS */, _hoisted_369),
+              _createElementVNode("div", _hoisted_370, [
                 _createElementVNode("button", {
                   type: "button",
                   class: "btn btn-sm btn-outline-secondary btn-icon-label dropdown-toggle",
@@ -3579,27 +3607,27 @@ return function render(_ctx, _cache) {
                     class: "ri-settings-3-line",
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)),
-                  _createElementVNode("span", _hoisted_369, _toDisplayString(t('editor_view')), 1 /* TEXT */)
-                ], 8 /* PROPS */, _hoisted_368),
-                _createElementVNode("div", _hoisted_370, [
-                  _createElementVNode("label", _hoisted_371, _toDisplayString(t('editor_language')), 1 /* TEXT */),
+                  _createElementVNode("span", _hoisted_372, _toDisplayString(t('editor_view')), 1 /* TEXT */)
+                ], 8 /* PROPS */, _hoisted_371),
+                _createElementVNode("div", _hoisted_373, [
+                  _createElementVNode("label", _hoisted_374, _toDisplayString(t('editor_language')), 1 /* TEXT */),
                   _createElementVNode("select", {
                     id: "editorLanguage",
                     class: "form-select form-select-sm mb-3",
                     value: editorTools.language,
                     onChange: $event => (editorTools.setLanguage($event.target.value))
                   }, [
-                    _createElementVNode("option", _hoisted_373, _toDisplayString(t('editor_language_text')), 1 /* TEXT */),
+                    _createElementVNode("option", _hoisted_376, _toDisplayString(t('editor_language_text')), 1 /* TEXT */),
                     (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(editorTools.languages, (name, mode) => {
                       return (_openBlock(), _createElementBlock("option", {
                         key: mode,
                         value: mode
-                      }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_374))
+                      }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_377))
                     }), 128 /* KEYED_FRAGMENT */))
-                  ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_372),
+                  ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_375),
                   (!editorReadOnly)
                     ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                        _createElementVNode("label", _hoisted_375, _toDisplayString(t('editor_indent')), 1 /* TEXT */),
+                        _createElementVNode("label", _hoisted_378, _toDisplayString(t('editor_indent')), 1 /* TEXT */),
                         _createElementVNode("select", {
                           id: "editorIndent",
                           class: "form-select form-select-sm mb-3",
@@ -3610,13 +3638,13 @@ return function render(_ctx, _cache) {
                             return (_openBlock(), _createElementBlock("option", {
                               key: count,
                               value: count
-                            }, _toDisplayString(t('editor_indent_spaces', { count })), 9 /* TEXT, PROPS */, _hoisted_377))
+                            }, _toDisplayString(t('editor_indent_spaces', { count })), 9 /* TEXT, PROPS */, _hoisted_380))
                           }), 128 /* KEYED_FRAGMENT */)),
-                          _createElementVNode("option", _hoisted_378, _toDisplayString(t('editor_indent_tab')), 1 /* TEXT */)
-                        ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_376)
+                          _createElementVNode("option", _hoisted_381, _toDisplayString(t('editor_indent_tab')), 1 /* TEXT */)
+                        ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_379)
                       ], 64 /* STABLE_FRAGMENT */))
                     : _createCommentVNode("v-if", true),
-                  _createElementVNode("div", _hoisted_379, [
+                  _createElementVNode("div", _hoisted_382, [
                     _createElementVNode("input", {
                       class: "form-check-input",
                       type: "checkbox",
@@ -3624,10 +3652,10 @@ return function render(_ctx, _cache) {
                       id: "editorNumbers",
                       checked: editorTools.view.numbers,
                       onChange: $event => (editorTools.changeView('numbers', $event.target.checked))
-                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_380),
-                    _createElementVNode("label", _hoisted_381, _toDisplayString(t('editor_line_numbers')), 1 /* TEXT */)
+                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_383),
+                    _createElementVNode("label", _hoisted_384, _toDisplayString(t('editor_line_numbers')), 1 /* TEXT */)
                   ]),
-                  _createElementVNode("div", _hoisted_382, [
+                  _createElementVNode("div", _hoisted_385, [
                     _createElementVNode("input", {
                       class: "form-check-input",
                       type: "checkbox",
@@ -3635,10 +3663,10 @@ return function render(_ctx, _cache) {
                       id: "editorInvisibles",
                       checked: editorTools.view.invisibles,
                       onChange: $event => (editorTools.changeView('invisibles', $event.target.checked))
-                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_383),
-                    _createElementVNode("label", _hoisted_384, _toDisplayString(t('editor_invisibles')), 1 /* TEXT */)
+                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_386),
+                    _createElementVNode("label", _hoisted_387, _toDisplayString(t('editor_invisibles')), 1 /* TEXT */)
                   ]),
-                  _createElementVNode("div", _hoisted_385, [
+                  _createElementVNode("div", _hoisted_388, [
                     _createElementVNode("input", {
                       class: "form-check-input",
                       type: "checkbox",
@@ -3646,34 +3674,34 @@ return function render(_ctx, _cache) {
                       id: "editorGuide",
                       checked: editorTools.view.guide,
                       onChange: $event => (editorTools.changeView('guide', $event.target.checked))
-                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_386),
-                    _createElementVNode("label", _hoisted_387, _toDisplayString(t('editor_guide')), 1 /* TEXT */)
+                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_389),
+                    _createElementVNode("label", _hoisted_390, _toDisplayString(t('editor_guide')), 1 /* TEXT */)
                   ])
                 ])
               ])
-            ], 8 /* PROPS */, _hoisted_356),
-            _createElementVNode("div", _hoisted_388, [
+            ], 8 /* PROPS */, _hoisted_359),
+            _createElementVNode("div", _hoisted_391, [
               editorLoading
-                ? (_openBlock(), _createElementBlock("div", _hoisted_389, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_392, [
                     _cache[122] || (_cache[122] = _createElementVNode("span", {
                       class: "spinner-border spinner-border-sm",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
-                    _createElementVNode("span", _hoisted_390, _toDisplayString(t('editor_loading') || 'Loading editor…'), 1 /* TEXT */)
+                    _createElementVNode("span", _hoisted_393, _toDisplayString(t('editor_loading') || 'Loading editor…'), 1 /* TEXT */)
                   ]))
                 : _createCommentVNode("v-if", true),
               _cache[123] || (_cache[123] = _createElementVNode("div", {
                 id: "aceEditor",
                 class: "h-100 w-100"
               }, null, -1 /* CACHED */)),
-              _createElementVNode("div", _hoisted_391, _toDisplayString(editorSaveStatus), 1 /* TEXT */)
+              _createElementVNode("div", _hoisted_394, _toDisplayString(editorSaveStatus), 1 /* TEXT */)
             ]),
-            _createElementVNode("div", _hoisted_392, [
+            _createElementVNode("div", _hoisted_395, [
               (!editorReadOnly)
-                ? (_openBlock(), _createElementBlock("span", _hoisted_393, _toDisplayString(t('editor_keyboard_hint', { modifier: shortcutModifier })), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("span", _hoisted_396, _toDisplayString(t('editor_keyboard_hint', { modifier: shortcutModifier })), 1 /* TEXT */))
                 : _createCommentVNode("v-if", true),
               (editorTools.selected)
-                ? (_openBlock(), _createElementBlock("span", _hoisted_394, _toDisplayString(t('editor_selected', { count: editorTools.selected })), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("span", _hoisted_397, _toDisplayString(t('editor_selected', { count: editorTools.selected })), 1 /* TEXT */))
                 : _createCommentVNode("v-if", true),
               _createElementVNode("button", {
                 type: "button",
@@ -3682,7 +3710,7 @@ return function render(_ctx, _cache) {
                 disabled: editorLoading,
                 title: t('editor_goto') + ' (' + shortcutModifier + '+L)',
                 "data-testid": "editor-position"
-              }, _toDisplayString(t('editor_position', { line: editorTools.line, column: editorTools.column })), 9 /* TEXT, PROPS */, _hoisted_395),
+              }, _toDisplayString(t('editor_position', { line: editorTools.line, column: editorTools.column })), 9 /* TEXT, PROPS */, _hoisted_398),
               (!editorReadOnly)
                 ? (_openBlock(), _createElementBlock("button", {
                     key: 2,
@@ -3690,35 +3718,35 @@ return function render(_ctx, _cache) {
                     class: "btn btn-primary btn-sm",
                     disabled: editorLoading || !editorDirty,
                     onClick: saveFile
-                  }, _toDisplayString(t('save')), 9 /* TEXT, PROPS */, _hoisted_396))
+                  }, _toDisplayString(t('save')), 9 /* TEXT, PROPS */, _hoisted_399))
                 : _createCommentVNode("v-if", true)
             ])
           ])
         ])
       ]),
       _createCommentVNode(" Diff Modal "),
-      _createElementVNode("div", _hoisted_397, [
-        _createElementVNode("div", _hoisted_398, [
-          _createElementVNode("div", _hoisted_399, [
-            _createElementVNode("div", _hoisted_400, [
-              _createElementVNode("h2", _hoisted_401, _toDisplayString(diffNames.title), 1 /* TEXT */),
+      _createElementVNode("div", _hoisted_400, [
+        _createElementVNode("div", _hoisted_401, [
+          _createElementVNode("div", _hoisted_402, [
+            _createElementVNode("div", _hoisted_403, [
+              _createElementVNode("h2", _hoisted_404, _toDisplayString(diffNames.title), 1 /* TEXT */),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn-close",
                 "data-bs-dismiss": "modal",
                 "aria-label": t('close') || 'Close'
-              }, null, 8 /* PROPS */, _hoisted_402)
+              }, null, 8 /* PROPS */, _hoisted_405)
             ]),
-            _createElementVNode("div", _hoisted_403, [
-              _createElementVNode("div", _hoisted_404, [
-                _createElementVNode("div", _hoisted_405, [
+            _createElementVNode("div", _hoisted_406, [
+              _createElementVNode("div", _hoisted_407, [
+                _createElementVNode("div", _hoisted_408, [
                   _cache[124] || (_cache[124] = _createElementVNode("i", {
                     class: "ri-file-text-line me-1",
                     "aria-hidden": "true"
                   }, null, -1 /* CACHED */)),
                   _createTextVNode(_toDisplayString(diffNames.left), 1 /* TEXT */)
                 ]),
-                _createElementVNode("div", _hoisted_406, [
+                _createElementVNode("div", _hoisted_409, [
                   _cache[125] || (_cache[125] = _createElementVNode("i", {
                     class: "ri-file-text-line me-1",
                     "aria-hidden": "true"
@@ -3727,9 +3755,9 @@ return function render(_ctx, _cache) {
                 ])
               ]),
               (diffNames.identical)
-                ? (_openBlock(), _createElementBlock("p", _hoisted_407, _toDisplayString(t('diff_identical')), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("p", _hoisted_410, _toDisplayString(t('diff_identical')), 1 /* TEXT */))
                 : (diffNames.newlineOnly)
-                  ? (_openBlock(), _createElementBlock("p", _hoisted_408, _toDisplayString(t('diff_newline_only')), 1 /* TEXT */))
+                  ? (_openBlock(), _createElementBlock("p", _hoisted_411, _toDisplayString(t('diff_newline_only')), 1 /* TEXT */))
                   : _createCommentVNode("v-if", true),
               _cache[126] || (_cache[126] = _createElementVNode("div", { id: "diffViewer" }, null, -1 /* CACHED */))
             ])
@@ -3737,15 +3765,15 @@ return function render(_ctx, _cache) {
         ])
       ]),
       _createCommentVNode(" Preview Modal "),
-      _createElementVNode("div", _hoisted_409, [
-        _createElementVNode("div", _hoisted_410, [
-          _createElementVNode("div", _hoisted_411, [
-            _createElementVNode("div", _hoisted_412, [
-              _createElementVNode("h2", _hoisted_413, _toDisplayString(previewState.filename), 1 /* TEXT */),
+      _createElementVNode("div", _hoisted_412, [
+        _createElementVNode("div", _hoisted_413, [
+          _createElementVNode("div", _hoisted_414, [
+            _createElementVNode("div", _hoisted_415, [
+              _createElementVNode("h2", _hoisted_416, _toDisplayString(previewState.filename), 1 /* TEXT */),
               (previewState.position)
-                ? (_openBlock(), _createElementBlock("span", _hoisted_414, _toDisplayString(previewState.position), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("span", _hoisted_417, _toDisplayString(previewState.position), 1 /* TEXT */))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("span", _hoisted_415, _toDisplayString(previewState.filename ? [previewState.filename, previewState.position].filter(Boolean).join(', ') : ''), 1 /* TEXT */),
+              _createElementVNode("span", _hoisted_418, _toDisplayString(previewState.filename ? [previewState.filename, previewState.position].filter(Boolean).join(', ') : ''), 1 /* TEXT */),
               (previewState.download)
                 ? (_openBlock(), _createElementBlock("a", {
                     key: 1,
@@ -3760,7 +3788,7 @@ return function render(_ctx, _cache) {
                       class: "ri-download-line",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_416))
+                  ]))], 8 /* PROPS */, _hoisted_419))
                 : _createCommentVNode("v-if", true),
               (previewState.type === 'pdf')
                 ? (_openBlock(), _createElementBlock("a", {
@@ -3769,33 +3797,33 @@ return function render(_ctx, _cache) {
                     target: "_blank",
                     rel: "noopener",
                     class: "btn btn-sm btn-outline-light touch-only ms-2"
-                  }, _toDisplayString(t('open_pdf')), 9 /* TEXT, PROPS */, _hoisted_417))
+                  }, _toDisplayString(t('open_pdf')), 9 /* TEXT, PROPS */, _hoisted_420))
                 : _createCommentVNode("v-if", true),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn-close btn-close-white ms-2",
                 "data-bs-dismiss": "modal",
                 "aria-label": t('close') || 'Close'
-              }, null, 8 /* PROPS */, _hoisted_418)
+              }, null, 8 /* PROPS */, _hoisted_421)
             ]),
             _createElementVNode("div", {
               class: _normalizeClass(["modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body", { 'preview-stage': previewState.list.length > 1 }])
             }, [
               _createCommentVNode(" Image "),
               (previewState.failed)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_419, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_422, [
                     _cache[128] || (_cache[128] = _createElementVNode("i", {
                       class: "ri-image-line fs-1 d-block mb-3",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
-                    _createElementVNode("p", _hoisted_420, _toDisplayString(t('preview_failed')), 1 /* TEXT */),
+                    _createElementVNode("p", _hoisted_423, _toDisplayString(t('preview_failed')), 1 /* TEXT */),
                     (previewState.download)
                       ? (_openBlock(), _createElementBlock("a", {
                           key: 0,
                           href: previewState.download,
                           download: "",
                           class: "btn btn-outline-light"
-                        }, _toDisplayString(t('download')), 9 /* TEXT, PROPS */, _hoisted_421))
+                        }, _toDisplayString(t('download')), 9 /* TEXT, PROPS */, _hoisted_424))
                       : _createCommentVNode("v-if", true)
                   ]))
                 : (previewState.type === 'image')
@@ -3805,7 +3833,7 @@ return function render(_ctx, _cache) {
                       class: "img-fluid rounded max-h-90vh",
                       alt: previewState.filename,
                       onError: previewError
-                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_422))
+                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_425))
                   : _createCommentVNode("v-if", true),
               _createCommentVNode(" Video "),
               (previewState.type === 'video' && !previewState.failed)
@@ -3816,11 +3844,11 @@ return function render(_ctx, _cache) {
                     autoplay: "",
                     class: "w-100 max-h-90vh",
                     onError: previewError
-                  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_423))
+                  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_426))
                 : _createCommentVNode("v-if", true),
               _createCommentVNode(" Audio "),
               (previewState.type === 'audio' && !previewState.failed)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_424, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_427, [
                     _cache[129] || (_cache[129] = _createElementVNode("i", { class: "ri-music-2-line fs-1 text-white-50 d-block mb-3" }, null, -1 /* CACHED */)),
                     _createElementVNode("audio", {
                       src: previewState.src,
@@ -3828,7 +3856,7 @@ return function render(_ctx, _cache) {
                       autoplay: "",
                       class: "w-100",
                       onError: previewError
-                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_425)
+                    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_428)
                   ]))
                 : _createCommentVNode("v-if", true),
               _createCommentVNode(" PDF "),
@@ -3838,7 +3866,7 @@ return function render(_ctx, _cache) {
                     src: previewState.src,
                     title: previewState.filename,
                     class: "w-100 preview-pdf-frame"
-                  }, null, 8 /* PROPS */, _hoisted_426))
+                  }, null, 8 /* PROPS */, _hoisted_429))
                 : _createCommentVNode("v-if", true),
               _createCommentVNode(" Controls "),
               (previewState.list.length > 1)
@@ -3853,7 +3881,7 @@ return function render(_ctx, _cache) {
                       class: "ri-arrow-left-s-line fs-4",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_427))
+                  ]))], 8 /* PROPS */, _hoisted_430))
                 : _createCommentVNode("v-if", true),
               (previewState.list.length > 1)
                 ? (_openBlock(), _createElementBlock("button", {
@@ -3867,36 +3895,36 @@ return function render(_ctx, _cache) {
                       class: "ri-arrow-right-s-line fs-4",
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_428))
+                  ]))], 8 /* PROPS */, _hoisted_431))
                 : _createCommentVNode("v-if", true)
             ], 2 /* CLASS */)
           ])
         ])
       ]),
       _createCommentVNode(" Properties Modal "),
-      _createElementVNode("div", _hoisted_429, [
-        _createElementVNode("div", _hoisted_430, [
-          _createElementVNode("div", _hoisted_431, [
-            _createElementVNode("div", _hoisted_432, [
-              _createElementVNode("h2", _hoisted_433, _toDisplayString(t('properties')), 1 /* TEXT */),
+      _createElementVNode("div", _hoisted_432, [
+        _createElementVNode("div", _hoisted_433, [
+          _createElementVNode("div", _hoisted_434, [
+            _createElementVNode("div", _hoisted_435, [
+              _createElementVNode("h2", _hoisted_436, _toDisplayString(t('properties')), 1 /* TEXT */),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn-close",
                 "data-bs-dismiss": "modal",
                 "aria-label": t('close') || 'Close'
-              }, null, 8 /* PROPS */, _hoisted_434)
+              }, null, 8 /* PROPS */, _hoisted_437)
             ]),
             propFile
-              ? (_openBlock(), _createElementBlock("div", _hoisted_435, [
-                  _createElementVNode("div", _hoisted_436, [
+              ? (_openBlock(), _createElementBlock("div", _hoisted_438, [
+                  _createElementVNode("div", _hoisted_439, [
                     _createElementVNode("i", {
                       class: _normalizeClass([getIcon(propFile), "icon-large"])
                     }, null, 2 /* CLASS */),
-                    _createElementVNode("h3", _hoisted_437, _toDisplayString(displayName(propFile)), 1 /* TEXT */)
+                    _createElementVNode("h3", _hoisted_440, _toDisplayString(displayName(propFile)), 1 /* TEXT */)
                   ]),
-                  _createElementVNode("section", _hoisted_438, [
-                    _createElementVNode("h3", _hoisted_439, _toDisplayString(t('properties_metadata')), 1 /* TEXT */),
-                    _createElementVNode("table", _hoisted_440, [
+                  _createElementVNode("section", _hoisted_441, [
+                    _createElementVNode("h3", _hoisted_442, _toDisplayString(t('properties_metadata')), 1 /* TEXT */),
+                    _createElementVNode("table", _hoisted_443, [
                       _createElementVNode("tbody", null, [
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('name')), 1 /* TEXT */),
@@ -3911,7 +3939,7 @@ return function render(_ctx, _cache) {
                           _createElementVNode("td", null, [
                             _createTextVNode(_toDisplayString(formatSize(propFile.size)), 1 /* TEXT */),
                             (propFile.withoutFolders)
-                              ? (_openBlock(), _createElementBlock("span", _hoisted_441, " (" + _toDisplayString(t('size_without_folders')) + ")", 1 /* TEXT */))
+                              ? (_openBlock(), _createElementBlock("span", _hoisted_444, " (" + _toDisplayString(t('size_without_folders')) + ")", 1 /* TEXT */))
                               : _createCommentVNode("v-if", true),
                             (propFile.type === 'dir')
                               ? (_openBlock(), _createElementBlock("button", {
@@ -3924,13 +3952,13 @@ return function render(_ctx, _cache) {
                                     "aria-hidden": "true"
                                   }, null, -1 /* CACHED */)),
                                   _createTextVNode(" " + _toDisplayString(t('calculate')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_442))
+                                ], 8 /* PROPS */, _hoisted_445))
                               : _createCommentVNode("v-if", true)
                           ])
                         ]),
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('type')), 1 /* TEXT */),
-                          _createElementVNode("td", { title: propFile.mime || '' }, _toDisplayString(friendlyTypeLabel(propFile)), 9 /* TEXT, PROPS */, _hoisted_443)
+                          _createElementVNode("td", { title: propFile.mime || '' }, _toDisplayString(friendlyTypeLabel(propFile)), 9 /* TEXT, PROPS */, _hoisted_446)
                         ]),
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('date')), 1 /* TEXT */),
@@ -3938,7 +3966,7 @@ return function render(_ctx, _cache) {
                         ]),
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('perms')), 1 /* TEXT */),
-                          _createElementVNode("td", { title: propFile.perms || '' }, _toDisplayString(friendlyPermissions(propFile.perms)), 9 /* TEXT, PROPS */, _hoisted_444)
+                          _createElementVNode("td", { title: propFile.perms || '' }, _toDisplayString(friendlyPermissions(propFile.perms)), 9 /* TEXT, PROPS */, _hoisted_447)
                         ]),
                         _createElementVNode("tr", null, [
                           _createElementVNode("th", null, _toDisplayString(t('owner')), 1 /* TEXT */),
@@ -3952,18 +3980,18 @@ return function render(_ctx, _cache) {
                     ])
                   ]),
                   isAdmin
-                    ? (_openBlock(), _createElementBlock("details", _hoisted_445, [
-                        _createElementVNode("summary", _hoisted_446, [
+                    ? (_openBlock(), _createElementBlock("details", _hoisted_448, [
+                        _createElementVNode("summary", _hoisted_449, [
                           _cache[133] || (_cache[133] = _createElementVNode("i", {
                             class: "ri-shield-keyhole-line text-warning-emphasis fs-5",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createElementVNode("span", null, _toDisplayString(t('properties_ownership_actions')), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("div", _hoisted_447, _toDisplayString(t('properties_ownership_desc')), 1 /* TEXT */),
-                        _createElementVNode("div", _hoisted_448, [
-                          _createElementVNode("div", _hoisted_449, [
-                            _createElementVNode("label", _hoisted_450, _toDisplayString(t('owner')), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_450, _toDisplayString(t('properties_ownership_desc')), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_451, [
+                          _createElementVNode("div", _hoisted_452, [
+                            _createElementVNode("label", _hoisted_453, _toDisplayString(t('owner')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
                               id: "propOwner",
                               name: "owner",
@@ -3972,12 +4000,12 @@ return function render(_ctx, _cache) {
                               "onUpdate:modelValue": $event => ((propFile.owner) = $event),
                               autocomplete: "off",
                               "aria-describedby": "propertiesOwnershipHelp"
-                            }, null, 8 /* PROPS */, _hoisted_451), [
+                            }, null, 8 /* PROPS */, _hoisted_454), [
                               [_vModelText, propFile.owner]
                             ])
                           ]),
-                          _createElementVNode("div", _hoisted_452, [
-                            _createElementVNode("label", _hoisted_453, _toDisplayString(t('group')), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_455, [
+                            _createElementVNode("label", _hoisted_456, _toDisplayString(t('group')), 1 /* TEXT */),
                             _withDirectives(_createElementVNode("input", {
                               id: "propGroup",
                               name: "group",
@@ -3986,27 +4014,27 @@ return function render(_ctx, _cache) {
                               "onUpdate:modelValue": $event => ((propFile.group) = $event),
                               autocomplete: "off",
                               "aria-describedby": "propertiesOwnershipHelp"
-                            }, null, 8 /* PROPS */, _hoisted_454), [
+                            }, null, 8 /* PROPS */, _hoisted_457), [
                               [_vModelText, propFile.group]
                             ])
                           ])
                         ]),
-                        _createElementVNode("div", _hoisted_455, [
+                        _createElementVNode("div", _hoisted_458, [
                           _withDirectives(_createElementVNode("input", {
                             class: "form-check-input",
                             type: "checkbox",
                             id: "propRecursive",
                             "onUpdate:modelValue": $event => ((propFile.recursive) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_456), [
+                          }, null, 8 /* PROPS */, _hoisted_459), [
                             [_vModelCheckbox, propFile.recursive]
                           ]),
-                          _createElementVNode("label", _hoisted_457, _toDisplayString(t('apply_recursively')), 1 /* TEXT */)
+                          _createElementVNode("label", _hoisted_460, _toDisplayString(t('apply_recursively')), 1 /* TEXT */)
                         ]),
                         (propFile.recursive)
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_458, _toDisplayString(t('recursive_owner_warning')), 1 /* TEXT */))
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_461, _toDisplayString(t('recursive_owner_warning')), 1 /* TEXT */))
                           : _createCommentVNode("v-if", true),
-                        _createElementVNode("div", _hoisted_459, [
-                          _createElementVNode("div", _hoisted_460, _toDisplayString(propertiesTargetSummary), 1 /* TEXT */),
+                        _createElementVNode("div", _hoisted_462, [
+                          _createElementVNode("div", _hoisted_463, _toDisplayString(propertiesTargetSummary), 1 /* TEXT */),
                           _createElementVNode("button", {
                             class: "btn btn-warning btn-sm",
                             type: "button",
@@ -4017,7 +4045,7 @@ return function render(_ctx, _cache) {
                               "aria-hidden": "true"
                             }, null, -1 /* CACHED */)),
                             _createTextVNode(_toDisplayString(t('apply_owner_group')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_461)
+                          ], 8 /* PROPS */, _hoisted_464)
                         ])
                       ]))
                     : _createCommentVNode("v-if", true)
@@ -4027,30 +4055,30 @@ return function render(_ctx, _cache) {
         ])
       ]),
       _createCommentVNode(" WebDAV Modal "),
-      _createElementVNode("div", _hoisted_462, [
-        _createElementVNode("div", _hoisted_463, [
-          _createElementVNode("div", _hoisted_464, [
-            _createElementVNode("div", _hoisted_465, [
-              _createElementVNode("h2", _hoisted_466, _toDisplayString(t('webdav_connect')), 1 /* TEXT */),
+      _createElementVNode("div", _hoisted_465, [
+        _createElementVNode("div", _hoisted_466, [
+          _createElementVNode("div", _hoisted_467, [
+            _createElementVNode("div", _hoisted_468, [
+              _createElementVNode("h2", _hoisted_469, _toDisplayString(t('webdav_connect')), 1 /* TEXT */),
               _createElementVNode("button", {
                 type: "button",
                 class: "btn-close",
                 "data-bs-dismiss": "modal",
                 "aria-label": t('close') || 'Close'
-              }, null, 8 /* PROPS */, _hoisted_467)
+              }, null, 8 /* PROPS */, _hoisted_470)
             ]),
-            _createElementVNode("div", _hoisted_468, [
-              _createElementVNode("p", _hoisted_469, _toDisplayString(t('webdav_help')), 1 /* TEXT */),
-              _createElementVNode("div", _hoisted_470, [
-                _createElementVNode("label", _hoisted_471, _toDisplayString(t('webdav_url')), 1 /* TEXT */),
-                _createElementVNode("div", _hoisted_472, [
+            _createElementVNode("div", _hoisted_471, [
+              _createElementVNode("p", _hoisted_472, _toDisplayString(t('webdav_help')), 1 /* TEXT */),
+              _createElementVNode("div", _hoisted_473, [
+                _createElementVNode("label", _hoisted_474, _toDisplayString(t('webdav_url')), 1 /* TEXT */),
+                _createElementVNode("div", _hoisted_475, [
                   _createElementVNode("input", {
                     type: "text",
                     class: "form-control",
                     value: webDavUrl,
                     readonly: "",
                     id: "webdav_url_input"
-                  }, null, 8 /* PROPS */, _hoisted_473),
+                  }, null, 8 /* PROPS */, _hoisted_476),
                   _createElementVNode("button", {
                     class: "btn btn-outline-secondary",
                     onClick: copyWebDavUrl
@@ -4060,62 +4088,62 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createElementVNode("span", null, _toDisplayString(t('webdav_copy_url')), 1 /* TEXT */)
-                  ], 8 /* PROPS */, _hoisted_474)
+                  ], 8 /* PROPS */, _hoisted_477)
                 ])
               ]),
-              _createElementVNode("div", _hoisted_475, [
-                _createElementVNode("div", _hoisted_476, [
-                  _createElementVNode("div", _hoisted_477, [
-                    _createElementVNode("div", _hoisted_478, [
+              _createElementVNode("div", _hoisted_478, [
+                _createElementVNode("div", _hoisted_479, [
+                  _createElementVNode("div", _hoisted_480, [
+                    _createElementVNode("div", _hoisted_481, [
                       _cache[136] || (_cache[136] = _createElementVNode("i", {
                         class: "ri-windows-line me-1",
                         "aria-hidden": "true"
                       }, null, -1 /* CACHED */)),
                       _createTextVNode(_toDisplayString(t('webdav_windows_title')), 1 /* TEXT */)
                     ]),
-                    _createElementVNode("div", _hoisted_479, _toDisplayString(t('webdav_windows_hint')), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_482, _toDisplayString(t('webdav_windows_hint')), 1 /* TEXT */)
                   ])
                 ]),
-                _createElementVNode("div", _hoisted_480, [
-                  _createElementVNode("div", _hoisted_481, [
-                    _createElementVNode("div", _hoisted_482, [
+                _createElementVNode("div", _hoisted_483, [
+                  _createElementVNode("div", _hoisted_484, [
+                    _createElementVNode("div", _hoisted_485, [
                       _cache[137] || (_cache[137] = _createElementVNode("i", {
                         class: "ri-apple-line me-1",
                         "aria-hidden": "true"
                       }, null, -1 /* CACHED */)),
                       _createTextVNode(_toDisplayString(t('webdav_macos_title')), 1 /* TEXT */)
                     ]),
-                    _createElementVNode("div", _hoisted_483, _toDisplayString(t('webdav_macos_hint')), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_486, _toDisplayString(t('webdav_macos_hint')), 1 /* TEXT */)
                   ])
                 ]),
-                _createElementVNode("div", _hoisted_484, [
-                  _createElementVNode("div", _hoisted_485, [
-                    _createElementVNode("div", _hoisted_486, [
+                _createElementVNode("div", _hoisted_487, [
+                  _createElementVNode("div", _hoisted_488, [
+                    _createElementVNode("div", _hoisted_489, [
                       _cache[138] || (_cache[138] = _createElementVNode("i", {
                         class: "ri-terminal-box-line me-1",
                         "aria-hidden": "true"
                       }, null, -1 /* CACHED */)),
                       _createTextVNode(_toDisplayString(t('webdav_linux_title')), 1 /* TEXT */)
                     ]),
-                    _createElementVNode("div", _hoisted_487, _toDisplayString(t('webdav_linux_hint')), 1 /* TEXT */)
+                    _createElementVNode("div", _hoisted_490, _toDisplayString(t('webdav_linux_hint')), 1 /* TEXT */)
                   ])
                 ])
               ]),
-              _createElementVNode("div", _hoisted_488, [
+              _createElementVNode("div", _hoisted_491, [
                 _cache[139] || (_cache[139] = _createElementVNode("i", {
                   class: "ri-key-2-line me-1",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
                 _createTextVNode(" " + _toDisplayString(t('webdav_credentials_note', {username: username})), 1 /* TEXT */)
               ]),
-              _createElementVNode("div", _hoisted_489, [
+              _createElementVNode("div", _hoisted_492, [
                 _cache[140] || (_cache[140] = _createElementVNode("i", {
                   class: "ri-shield-check-line me-1",
                   "aria-hidden": "true"
                 }, null, -1 /* CACHED */)),
                 _createTextVNode(" " + _toDisplayString(t('webdav_https_note')), 1 /* TEXT */)
               ]),
-              _createElementVNode("div", _hoisted_490, [
+              _createElementVNode("div", _hoisted_493, [
                 _cache[141] || (_cache[141] = _createElementVNode("i", {
                   class: "ri-admin-line me-1",
                   "aria-hidden": "true"
@@ -4185,11 +4213,11 @@ return function render(_ctx, _cache) {
               "aria-modal": "true",
               "aria-labelledby": "mobileActionsTitle"
             }, [
-              _createElementVNode("div", _hoisted_493, [
-                _createElementVNode("h2", _hoisted_494, [
+              _createElementVNode("div", _hoisted_496, [
+                _createElementVNode("h2", _hoisted_497, [
                   _createTextVNode(_toDisplayString(t('more_actions')), 1 /* TEXT */),
                   (store.selectedItems.length)
-                    ? (_openBlock(), _createElementBlock("span", _hoisted_495, _toDisplayString(targetSummary()), 1 /* TEXT */))
+                    ? (_openBlock(), _createElementBlock("span", _hoisted_498, _toDisplayString(targetSummary()), 1 /* TEXT */))
                     : _createCommentVNode("v-if", true)
                 ]),
                 _createElementVNode("button", {
@@ -4197,9 +4225,9 @@ return function render(_ctx, _cache) {
                   class: "btn-close",
                   onClick: closeMobileActions,
                   "aria-label": t('close') || 'Close'
-                }, null, 8 /* PROPS */, _hoisted_496)
+                }, null, 8 /* PROPS */, _hoisted_499)
               ]),
-              _createElementVNode("div", _hoisted_497, [
+              _createElementVNode("div", _hoisted_500, [
                 (store.undoOffer)
                   ? (_openBlock(), _createElementBlock("button", {
                       key: 0,
@@ -4212,12 +4240,12 @@ return function render(_ctx, _cache) {
                         class: "ri-arrow-go-back-line",
                         "aria-hidden": "true"
                       }, null, -1 /* CACHED */)),
-                      _createElementVNode("span", _hoisted_499, _toDisplayString(t('undo')) + ": " + _toDisplayString(store.undoOffer.message), 1 /* TEXT */)
-                    ], 8 /* PROPS */, _hoisted_498))
+                      _createElementVNode("span", _hoisted_502, _toDisplayString(t('undo')) + ": " + _toDisplayString(store.undoOffer.message), 1 /* TEXT */)
+                    ], 8 /* PROPS */, _hoisted_501))
                   : _createCommentVNode("v-if", true),
                 (!store.isTrashMode)
                   ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                      _createElementVNode("div", _hoisted_500, [
+                      _createElementVNode("div", _hoisted_503, [
                         (can('download'))
                           ? (_openBlock(), _createElementBlock("button", {
                               key: 0,
@@ -4230,7 +4258,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('download')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_501))
+                            ], 8 /* PROPS */, _hoisted_504))
                           : _createCommentVNode("v-if", true),
                         (can('edit'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4245,7 +4273,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('edit')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_502))
+                            ], 8 /* PROPS */, _hoisted_505))
                           : _createCommentVNode("v-if", true),
                         (can('share'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4259,7 +4287,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('share')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_503))
+                            ], 8 /* PROPS */, _hoisted_506))
                           : _createCommentVNode("v-if", true),
                         (can('rename'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4273,7 +4301,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('rename')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_504))
+                            ], 8 /* PROPS */, _hoisted_507))
                           : _createCommentVNode("v-if", true),
                         (can('delete'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4287,7 +4315,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('delete')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_505))
+                            ], 8 /* PROPS */, _hoisted_508))
                           : _createCommentVNode("v-if", true),
                         (can('new-folder'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4301,7 +4329,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('new_folder')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_506))
+                            ], 8 /* PROPS */, _hoisted_509))
                           : _createCommentVNode("v-if", true),
                         (can('new-file'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4315,7 +4343,7 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('new_text_file')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_507))
+                            ], 8 /* PROPS */, _hoisted_510))
                           : _createCommentVNode("v-if", true),
                         (can('paste'))
                           ? (_openBlock(), _createElementBlock("button", {
@@ -4329,12 +4357,12 @@ return function render(_ctx, _cache) {
                                 "aria-hidden": "true"
                               }, null, -1 /* CACHED */)),
                               _createTextVNode(_toDisplayString(t('paste')), 1 /* TEXT */)
-                            ], 8 /* PROPS */, _hoisted_508))
+                            ], 8 /* PROPS */, _hoisted_511))
                           : _createCommentVNode("v-if", true)
                       ]),
                       (store.selectedItems.length === 1 && store.selectedItems[0].type === 'dir' && store.selectedItems[0].path)
-                        ? (_openBlock(), _createElementBlock("div", _hoisted_509, [
-                            _createElementVNode("div", _hoisted_510, _toDisplayString(t('folder_color') || 'Folder colour'), 1 /* TEXT */),
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_512, [
+                            _createElementVNode("div", _hoisted_513, _toDisplayString(t('folder_color') || 'Folder colour'), 1 /* TEXT */),
                             _createElementVNode("div", {
                               class: "folder-color-picker",
                               role: "group",
@@ -4351,20 +4379,20 @@ return function render(_ctx, _cache) {
                                   onClick: $event => (setFolderColor(store.selectedItems[0], c.key))
                                 }, [
                                   (folderColorOf(store.selectedItems[0]) === c.key)
-                                    ? (_openBlock(), _createElementBlock("i", _hoisted_513))
+                                    ? (_openBlock(), _createElementBlock("i", _hoisted_516))
                                     : _createCommentVNode("v-if", true)
-                                ], 10 /* CLASS, PROPS */, _hoisted_512))
+                                ], 10 /* CLASS, PROPS */, _hoisted_515))
                               }), 128 /* KEYED_FRAGMENT */))
-                            ], 8 /* PROPS */, _hoisted_511)
+                            ], 8 /* PROPS */, _hoisted_514)
                           ]))
                         : _createCommentVNode("v-if", true),
                       (store.selectedItems.length === 0)
-                        ? (_openBlock(), _createElementBlock("p", _hoisted_514, _toDisplayString(t(touchOnly ? 'touch_select_hint' : 'mobile_actions_select_hint')), 1 /* TEXT */))
+                        ? (_openBlock(), _createElementBlock("p", _hoisted_517, _toDisplayString(t(touchOnly ? 'touch_select_hint' : 'mobile_actions_select_hint')), 1 /* TEXT */))
                         : _createCommentVNode("v-if", true),
                       (['properties', 'perms', 'diff', 'history'].some(can))
-                        ? (_openBlock(), _createElementBlock("details", _hoisted_515, [
+                        ? (_openBlock(), _createElementBlock("details", _hoisted_518, [
                             _createElementVNode("summary", null, _toDisplayString(t('section_file') || 'File'), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_516, [
+                            _createElementVNode("div", _hoisted_519, [
                               (can('properties'))
                                 ? (_openBlock(), _createElementBlock("button", {
                                     key: 0,
@@ -4377,7 +4405,7 @@ return function render(_ctx, _cache) {
                                       "aria-hidden": "true"
                                     }, null, -1 /* CACHED */)),
                                     _createTextVNode(_toDisplayString(t('properties')), 1 /* TEXT */)
-                                  ], 8 /* PROPS */, _hoisted_517))
+                                  ], 8 /* PROPS */, _hoisted_520))
                                 : _createCommentVNode("v-if", true),
                               (can('perms'))
                                 ? (_openBlock(), _createElementBlock("button", {
@@ -4391,7 +4419,7 @@ return function render(_ctx, _cache) {
                                       "aria-hidden": "true"
                                     }, null, -1 /* CACHED */)),
                                     _createTextVNode(_toDisplayString(t('perms')), 1 /* TEXT */)
-                                  ], 8 /* PROPS */, _hoisted_518))
+                                  ], 8 /* PROPS */, _hoisted_521))
                                 : _createCommentVNode("v-if", true),
                               (can('diff'))
                                 ? (_openBlock(), _createElementBlock("button", {
@@ -4405,7 +4433,7 @@ return function render(_ctx, _cache) {
                                       "aria-hidden": "true"
                                     }, null, -1 /* CACHED */)),
                                     _createTextVNode(_toDisplayString(t('compare') || 'Compare'), 1 /* TEXT */)
-                                  ], 8 /* PROPS */, _hoisted_519))
+                                  ], 8 /* PROPS */, _hoisted_522))
                                 : _createCommentVNode("v-if", true),
                               (can('history'))
                                 ? (_openBlock(), _createElementBlock("button", {
@@ -4419,15 +4447,15 @@ return function render(_ctx, _cache) {
                                       "aria-hidden": "true"
                                     }, null, -1 /* CACHED */)),
                                     _createTextVNode(_toDisplayString(t('version_history')), 1 /* TEXT */)
-                                  ], 8 /* PROPS */, _hoisted_520))
+                                  ], 8 /* PROPS */, _hoisted_523))
                                 : _createCommentVNode("v-if", true)
                             ])
                           ]))
                         : _createCommentVNode("v-if", true),
                       (can('archive') || can('extract'))
-                        ? (_openBlock(), _createElementBlock("details", _hoisted_521, [
+                        ? (_openBlock(), _createElementBlock("details", _hoisted_524, [
                             _createElementVNode("summary", null, _toDisplayString(t('section_archive') || 'Archive'), 1 /* TEXT */),
-                            _createElementVNode("div", _hoisted_522, [
+                            _createElementVNode("div", _hoisted_525, [
                               (can('archive'))
                                 ? (_openBlock(), _createElementBlock("button", {
                                     key: 0,
@@ -4440,7 +4468,7 @@ return function render(_ctx, _cache) {
                                       "aria-hidden": "true"
                                     }, null, -1 /* CACHED */)),
                                     _createTextVNode(_toDisplayString(t('archive')), 1 /* TEXT */)
-                                  ], 8 /* PROPS */, _hoisted_523))
+                                  ], 8 /* PROPS */, _hoisted_526))
                                 : _createCommentVNode("v-if", true),
                               (can('extract'))
                                 ? (_openBlock(), _createElementBlock("button", {
@@ -4454,7 +4482,7 @@ return function render(_ctx, _cache) {
                                       "aria-hidden": "true"
                                     }, null, -1 /* CACHED */)),
                                     _createTextVNode(_toDisplayString(t('extract')), 1 /* TEXT */)
-                                  ], 8 /* PROPS */, _hoisted_524))
+                                  ], 8 /* PROPS */, _hoisted_527))
                                 : _createCommentVNode("v-if", true)
                             ])
                           ]))
@@ -4466,7 +4494,7 @@ return function render(_ctx, _cache) {
                   open: store.isTrashMode
                 }, [
                   _createElementVNode("summary", null, _toDisplayString(t('section_view') || 'View'), 1 /* TEXT */),
-                  _createElementVNode("div", _hoisted_526, [
+                  _createElementVNode("div", _hoisted_529, [
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-outline-secondary btn-sm btn-icon-label",
@@ -4479,9 +4507,9 @@ return function render(_ctx, _cache) {
                       }, null, 2 /* CLASS */),
                       _createTextVNode(_toDisplayString(t('show_hidden')), 1 /* TEXT */),
                       (store.showHidden)
-                        ? (_openBlock(), _createElementBlock("i", _hoisted_528))
+                        ? (_openBlock(), _createElementBlock("i", _hoisted_531))
                         : _createCommentVNode("v-if", true)
-                    ], 8 /* PROPS */, _hoisted_527),
+                    ], 8 /* PROPS */, _hoisted_530),
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-outline-secondary btn-sm btn-icon-label",
@@ -4494,9 +4522,9 @@ return function render(_ctx, _cache) {
                       }, null, -1 /* CACHED */)),
                       _createTextVNode(_toDisplayString(t('grid_view') || 'Grid view'), 1 /* TEXT */),
                       (store.viewMode === 'grid')
-                        ? (_openBlock(), _createElementBlock("i", _hoisted_530))
+                        ? (_openBlock(), _createElementBlock("i", _hoisted_533))
                         : _createCommentVNode("v-if", true)
-                    ], 8 /* PROPS */, _hoisted_529),
+                    ], 8 /* PROPS */, _hoisted_532),
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn btn-outline-secondary btn-sm btn-icon-label",
@@ -4509,14 +4537,14 @@ return function render(_ctx, _cache) {
                       }, null, -1 /* CACHED */)),
                       _createTextVNode(_toDisplayString(t('list_view') || 'List view'), 1 /* TEXT */),
                       (store.viewMode === 'list')
-                        ? (_openBlock(), _createElementBlock("i", _hoisted_532))
+                        ? (_openBlock(), _createElementBlock("i", _hoisted_535))
                         : _createCommentVNode("v-if", true)
-                    ], 8 /* PROPS */, _hoisted_531)
+                    ], 8 /* PROPS */, _hoisted_534)
                   ])
-                ], 8 /* PROPS */, _hoisted_525)
+                ], 8 /* PROPS */, _hoisted_528)
               ])
-            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_492)
-          ], 8 /* PROPS */, _hoisted_491))
+            ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_495)
+          ], 8 /* PROPS */, _hoisted_494))
         : _createCommentVNode("v-if", true),
       _createCommentVNode(" Context Menu "),
       (contextMenu.visible)
@@ -4530,7 +4558,7 @@ return function render(_ctx, _cache) {
           }, [
             (!contextMenu.file)
               ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                  _createElementVNode("div", _hoisted_534, _toDisplayString(breadcrumbs[breadcrumbs.length - 1]?.name || t('root_folder')), 1 /* TEXT */),
+                  _createElementVNode("div", _hoisted_537, _toDisplayString(breadcrumbs[breadcrumbs.length - 1]?.name || t('root_folder')), 1 /* TEXT */),
                   (can('new-folder'))
                     ? (_openBlock(), _createElementBlock("button", {
                         key: 0,
@@ -4545,7 +4573,7 @@ return function render(_ctx, _cache) {
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)),
                         _createTextVNode(_toDisplayString(t('new_folder')), 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_535))
+                      ], 8 /* PROPS */, _hoisted_538))
                     : _createCommentVNode("v-if", true),
                   (can('new-file'))
                     ? (_openBlock(), _createElementBlock("button", {
@@ -4561,7 +4589,7 @@ return function render(_ctx, _cache) {
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)),
                         _createTextVNode(_toDisplayString(t('new_text_file')), 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_536))
+                      ], 8 /* PROPS */, _hoisted_539))
                     : _createCommentVNode("v-if", true),
                   (can('upload'))
                     ? (_openBlock(), _createElementBlock("button", {
@@ -4577,7 +4605,7 @@ return function render(_ctx, _cache) {
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)),
                         _createTextVNode(_toDisplayString(t('upload')), 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_537))
+                      ], 8 /* PROPS */, _hoisted_540))
                     : _createCommentVNode("v-if", true),
                   (can('paste'))
                     ? (_openBlock(), _createElementBlock("button", {
@@ -4592,9 +4620,9 @@ return function render(_ctx, _cache) {
                           class: "ri-clipboard-line me-2",
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)),
-                        _createElementVNode("span", _hoisted_539, _toDisplayString(t('paste')), 1 /* TEXT */),
-                        _createElementVNode("kbd", _hoisted_540, _toDisplayString(shortcutModifier) + "+V", 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_538))
+                        _createElementVNode("span", _hoisted_542, _toDisplayString(t('paste')), 1 /* TEXT */),
+                        _createElementVNode("kbd", _hoisted_543, _toDisplayString(shortcutModifier) + "+V", 1 /* TEXT */)
+                      ], 8 /* PROPS */, _hoisted_541))
                     : _createCommentVNode("v-if", true),
                   (filteredFiles.length > 0)
                     ? (_openBlock(), _createElementBlock("button", {
@@ -4609,9 +4637,9 @@ return function render(_ctx, _cache) {
                           class: "ri-check-double-line me-2",
                           "aria-hidden": "true"
                         }, null, -1 /* CACHED */)),
-                        _createElementVNode("span", _hoisted_542, _toDisplayString(t('select_all')), 1 /* TEXT */),
-                        _createElementVNode("kbd", _hoisted_543, _toDisplayString(shortcutModifier) + "+A", 1 /* TEXT */)
-                      ], 8 /* PROPS */, _hoisted_541))
+                        _createElementVNode("span", _hoisted_545, _toDisplayString(t('select_all')), 1 /* TEXT */),
+                        _createElementVNode("kbd", _hoisted_546, _toDisplayString(shortcutModifier) + "+A", 1 /* TEXT */)
+                      ], 8 /* PROPS */, _hoisted_544))
                     : _createCommentVNode("v-if", true),
                   _createElementVNode("button", {
                     type: "button",
@@ -4625,11 +4653,11 @@ return function render(_ctx, _cache) {
                       "aria-hidden": "true"
                     }, null, -1 /* CACHED */)),
                     _createTextVNode(_toDisplayString(t('refresh')), 1 /* TEXT */)
-                  ], 8 /* PROPS */, _hoisted_544)
+                  ], 8 /* PROPS */, _hoisted_547)
                 ], 64 /* STABLE_FRAGMENT */))
               : (!store.isTrashMode)
                 ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                    _createElementVNode("div", _hoisted_545, _toDisplayString(store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary()), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_548, _toDisplayString(store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary()), 1 /* TEXT */),
                     (can('open'))
                       ? (_openBlock(), _createElementBlock("button", {
                           key: 0,
@@ -4643,9 +4671,9 @@ return function render(_ctx, _cache) {
                             class: "ri-folder-open-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_547, _toDisplayString(t('open') || 'Open'), 1 /* TEXT */),
-                          _createElementVNode("kbd", _hoisted_548, _toDisplayString(t('key_enter')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_546))
+                          _createElementVNode("span", _hoisted_550, _toDisplayString(t('open') || 'Open'), 1 /* TEXT */),
+                          _createElementVNode("kbd", _hoisted_551, _toDisplayString(t('key_enter')), 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_549))
                       : _createCommentVNode("v-if", true),
                     (contextMenu.touch && !store.selectionMode)
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4662,7 +4690,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('select_multiple')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_549))
+                        ], 8 /* PROPS */, _hoisted_552))
                       : _createCommentVNode("v-if", true),
                     (can('show-in-folder'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4678,7 +4706,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('show_in_folder')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_550))
+                        ], 8 /* PROPS */, _hoisted_553))
                       : _createCommentVNode("v-if", true),
                     (can('edit'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4694,9 +4722,9 @@ return function render(_ctx, _cache) {
                             class: "ri-file-edit-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_552, _toDisplayString(t('edit') || 'Edit'), 1 /* TEXT */),
+                          _createElementVNode("span", _hoisted_555, _toDisplayString(t('edit') || 'Edit'), 1 /* TEXT */),
                           _cache[169] || (_cache[169] = _createElementVNode("kbd", { class: "ms-3" }, "E", -1 /* CACHED */))
-                        ], 8 /* PROPS */, _hoisted_551))
+                        ], 8 /* PROPS */, _hoisted_554))
                       : _createCommentVNode("v-if", true),
                     (can('download'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4712,7 +4740,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('download')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_553))
+                        ], 8 /* PROPS */, _hoisted_556))
                       : _createCommentVNode("v-if", true),
                     (can('share'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4728,7 +4756,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('share_title') || 'Share'), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_554))
+                        ], 8 /* PROPS */, _hoisted_557))
                       : _createCommentVNode("v-if", true),
                     _cache[185] || (_cache[185] = _createElementVNode("div", {
                       class: "dropdown-divider",
@@ -4747,9 +4775,9 @@ return function render(_ctx, _cache) {
                             class: "ri-file-copy-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_556, _toDisplayString(t('copy')), 1 /* TEXT */),
-                          _createElementVNode("kbd", _hoisted_557, _toDisplayString(shortcutModifier) + "+C", 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_555))
+                          _createElementVNode("span", _hoisted_559, _toDisplayString(t('copy')), 1 /* TEXT */),
+                          _createElementVNode("kbd", _hoisted_560, _toDisplayString(shortcutModifier) + "+C", 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_558))
                       : _createCommentVNode("v-if", true),
                     (can('cut'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4764,9 +4792,9 @@ return function render(_ctx, _cache) {
                             class: "ri-scissors-cut-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_559, _toDisplayString(t('cut')), 1 /* TEXT */),
-                          _createElementVNode("kbd", _hoisted_560, _toDisplayString(shortcutModifier) + "+X", 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_558))
+                          _createElementVNode("span", _hoisted_562, _toDisplayString(t('cut')), 1 /* TEXT */),
+                          _createElementVNode("kbd", _hoisted_563, _toDisplayString(shortcutModifier) + "+X", 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_561))
                       : _createCommentVNode("v-if", true),
                     (can('paste'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4781,9 +4809,9 @@ return function render(_ctx, _cache) {
                             class: "ri-clipboard-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_562, _toDisplayString(t('paste')), 1 /* TEXT */),
-                          _createElementVNode("kbd", _hoisted_563, _toDisplayString(shortcutModifier) + "+V", 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_561))
+                          _createElementVNode("span", _hoisted_565, _toDisplayString(t('paste')), 1 /* TEXT */),
+                          _createElementVNode("kbd", _hoisted_566, _toDisplayString(shortcutModifier) + "+V", 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_564))
                       : _createCommentVNode("v-if", true),
                     _cache[186] || (_cache[186] = _createElementVNode("div", {
                       class: "dropdown-divider",
@@ -4802,9 +4830,9 @@ return function render(_ctx, _cache) {
                             class: "ri-edit-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_565, _toDisplayString(t('rename')), 1 /* TEXT */),
+                          _createElementVNode("span", _hoisted_568, _toDisplayString(t('rename')), 1 /* TEXT */),
                           _cache[176] || (_cache[176] = _createElementVNode("kbd", { class: "ms-3" }, "F2", -1 /* CACHED */))
-                        ], 8 /* PROPS */, _hoisted_564))
+                        ], 8 /* PROPS */, _hoisted_567))
                       : _createCommentVNode("v-if", true),
                     (can('archive'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4820,7 +4848,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('archive')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_566))
+                        ], 8 /* PROPS */, _hoisted_569))
                       : _createCommentVNode("v-if", true),
                     (can('extract'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4836,7 +4864,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('extract')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_567))
+                        ], 8 /* PROPS */, _hoisted_570))
                       : _createCommentVNode("v-if", true),
                     (can('diff'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4852,7 +4880,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('compare')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_568))
+                        ], 8 /* PROPS */, _hoisted_571))
                       : _createCommentVNode("v-if", true),
                     (can('perms'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4868,7 +4896,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('perms')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_569))
+                        ], 8 /* PROPS */, _hoisted_572))
                       : _createCommentVNode("v-if", true),
                     (can('properties'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4884,7 +4912,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('properties')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_570))
+                        ], 8 /* PROPS */, _hoisted_573))
                       : _createCommentVNode("v-if", true),
                     (can('history'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4900,7 +4928,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('version_history') || 'Version History'), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_571))
+                        ], 8 /* PROPS */, _hoisted_574))
                       : _createCommentVNode("v-if", true),
                     (contextMenu.file && contextMenu.file.type === 'dir' && contextMenu.file.path)
                       ? (_openBlock(), _createElementBlock(_Fragment, { key: 16 }, [
@@ -4908,7 +4936,7 @@ return function render(_ctx, _cache) {
                             class: "dropdown-divider",
                             role: "separator"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("div", _hoisted_572, _toDisplayString(t('folder_color') || 'Folder colour'), 1 /* TEXT */),
+                          _createElementVNode("div", _hoisted_575, _toDisplayString(t('folder_color') || 'Folder colour'), 1 /* TEXT */),
                           _createElementVNode("div", {
                             class: "folder-color-picker px-2 pb-1",
                             role: "group",
@@ -4927,11 +4955,11 @@ return function render(_ctx, _cache) {
                                 onClick: _withModifiers($event => (setFolderColor(contextMenu.file, c.key)), ["stop"])
                               }, [
                                 (folderColorOf(contextMenu.file) === c.key)
-                                  ? (_openBlock(), _createElementBlock("i", _hoisted_575))
+                                  ? (_openBlock(), _createElementBlock("i", _hoisted_578))
                                   : _createCommentVNode("v-if", true)
-                              ], 10 /* CLASS, PROPS */, _hoisted_574))
+                              ], 10 /* CLASS, PROPS */, _hoisted_577))
                             }), 128 /* KEYED_FRAGMENT */))
-                          ], 8 /* PROPS */, _hoisted_573)
+                          ], 8 /* PROPS */, _hoisted_576)
                         ], 64 /* STABLE_FRAGMENT */))
                       : _createCommentVNode("v-if", true),
                     _cache[187] || (_cache[187] = _createElementVNode("div", {
@@ -4951,13 +4979,13 @@ return function render(_ctx, _cache) {
                             class: "ri-delete-bin-line me-2",
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
-                          _createElementVNode("span", _hoisted_577, _toDisplayString(t('delete')), 1 /* TEXT */),
-                          _createElementVNode("kbd", _hoisted_578, _toDisplayString(t('key_delete')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_576))
+                          _createElementVNode("span", _hoisted_580, _toDisplayString(t('delete')), 1 /* TEXT */),
+                          _createElementVNode("kbd", _hoisted_581, _toDisplayString(t('key_delete')), 1 /* TEXT */)
+                        ], 8 /* PROPS */, _hoisted_579))
                       : _createCommentVNode("v-if", true)
                   ], 64 /* STABLE_FRAGMENT */))
                 : (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
-                    _createElementVNode("div", _hoisted_579, _toDisplayString(store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary()), 1 /* TEXT */),
+                    _createElementVNode("div", _hoisted_582, _toDisplayString(store.selectedItems.length === 1 ? displayName(contextMenu.file) : targetSummary()), 1 /* TEXT */),
                     (can('restore'))
                       ? (_openBlock(), _createElementBlock("button", {
                           key: 0,
@@ -4972,7 +5000,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('restore') || 'Restore'), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_580))
+                        ], 8 /* PROPS */, _hoisted_583))
                       : _createCommentVNode("v-if", true),
                     (can('properties'))
                       ? (_openBlock(), _createElementBlock("button", {
@@ -4988,7 +5016,7 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('properties')), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_581))
+                        ], 8 /* PROPS */, _hoisted_584))
                       : _createCommentVNode("v-if", true),
                     _cache[191] || (_cache[191] = _createElementVNode("div", {
                       class: "dropdown-divider",
@@ -5008,10 +5036,10 @@ return function render(_ctx, _cache) {
                             "aria-hidden": "true"
                           }, null, -1 /* CACHED */)),
                           _createTextVNode(_toDisplayString(t('delete_perm') || 'Delete Permanently'), 1 /* TEXT */)
-                        ], 8 /* PROPS */, _hoisted_582))
+                        ], 8 /* PROPS */, _hoisted_585))
                       : _createCommentVNode("v-if", true)
                   ], 64 /* STABLE_FRAGMENT */))
-          ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_533))
+          ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_536))
         : _createCommentVNode("v-if", true)
     ], 64 /* STABLE_FRAGMENT */))
   }

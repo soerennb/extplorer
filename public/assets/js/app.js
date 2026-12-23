@@ -456,6 +456,32 @@ const app = createApp({
             store.setPageSize(next);
         };
 
+        /** The question whether to extract, with a list that is filled in as soon as it is known. */
+        const archiveQuestion = (file) => {
+            const element = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+            const status = element('p', 'small text-muted mb-0', i18n.t('archive_contents_loading'));
+            status.setAttribute('role', 'status');
+            const box = element('div', '');
+            box.append(element('p', '', i18n.t('extract_question')), status);
+            Api.get('archive/contents', { path: file.path }).then(({ files, bytes, items }) => {
+                if (!items.length) { status.textContent = i18n.t('archive_contents_empty'); return; }
+                status.textContent = i18n.t('archive_contents_summary', { files, size: formatSize(bytes) });
+                const list = element('ul', 'archive-contents list-unstyled small text-start');
+                // The list scrolls, so the keyboard has to reach it.
+                list.tabIndex = 0;
+                list.setAttribute('aria-label', i18n.t('archive_contents'));
+                list.append(...items.map(({ name, size }) => {
+                    const row = element('li', '');
+                    row.append(element('span', 'text-break', name), element('span', 'text-muted text-nowrap tabular-nums', size === null ? '' : formatSize(size)));
+                    return row;
+                }));
+                const hidden = files - items.filter((item) => item.size !== null).length;
+                if (hidden > 0) list.append(element('li', 'text-muted', i18n.t('archive_contents_more', { count: hidden })));
+                box.append(list);
+            }).catch((error) => { status.textContent = error.message; });
+            return box;
+        };
+
         /** An archive can be extracted. Other files without viewer or editor can still be downloaded. */
         const offerUnsupported = async (file) => {
             store.selectedItems = [file];
@@ -463,7 +489,7 @@ const app = createApp({
                 const answer = await Swal.fire({
                     icon: 'question',
                     title: file.name,
-                    text: i18n.t('extract_question'),
+                    html: archiveQuestion(file),
                     showCloseButton: true,
                     showCancelButton: true,
                     cancelButtonText: i18n.t('cancel'),

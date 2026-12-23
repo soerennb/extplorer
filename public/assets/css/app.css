@@ -538,6 +538,17 @@ body, html { height: 100%; overflow: hidden; }
     margin-left: 0;
     justify-self: end;
 }
+/* The kind of file needs a wide list. */
+.list-view .file-meta-col.type-col,
+.list-view-header .file-meta-col.type-col { display: none; justify-self: start; max-width: 100%; text-align: left; }
+@container (min-width: 800px) {
+    .list-view .file-item,
+    .list-view-header {
+        grid-template-columns: var(--list-icon, 32px) minmax(var(--list-name-min), 1fr) clamp(150px, 17cqw, 230px) var(--list-size) var(--list-date);
+    }
+    .list-view .file-meta-col.type-col,
+    .list-view-header .file-meta-col.type-col { display: block; }
+}
 .list-view-name-col {
     min-width: 0;
 }

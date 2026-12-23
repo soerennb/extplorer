@@ -158,6 +158,7 @@ async function fuzz(client, random, until, ownMarker, foreignMarker, damaged) {
         () => ['POST', 'api/archive', { paths: [value(), value()], name: pick(['e.zip', 'e.tar', '../e.zip', 'e.php', null]), cwd: pick(['Home', 'Home/a', '..', '']) }],
         () => ['POST', 'api/extract', { path: value(), cwd: pick(['Home', 'Home/b', '..', null]) }],
         () => ['GET', `api/thumb?path=${query(pick(damaged))}`],
+        () => ['GET', `api/archive/contents?path=${query(pick([...damaged, value()]))}`],
         () => ['POST', 'api/extract', { path: pick(damaged), cwd: pick(['Home', 'Home/b']) }],
         () => ['POST', 'api/share/create', { path: value(), mode: pick(['read', 'upload', 'x', null]), expires: pick([null, 0, 'x', 4102444800]) }],
         () => ['POST', 'api/share/delete', { hash: random() < 0.2 && shares.length > 4 ? shares.shift() : pick(['x', null, []]) }],

@@ -553,6 +553,12 @@
                                     <i v-if="store.sortBy === 'name'" :class="store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'" aria-hidden="true"></i>
                                 </button>
                             </div>
+                            <div class="file-meta-col type-col" role="columnheader" :aria-sort="store.sortBy === 'type' ? (store.sortDesc ? 'descending' : 'ascending') : null">
+                                <button type="button" class="list-sort-btn" @click="setSort('type')">
+                                    {{ t('type') }}
+                                    <i v-if="store.sortBy === 'type'" :class="store.sortDesc ? 'ri-arrow-down-s-fill' : 'ri-arrow-up-s-fill'" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             <div class="file-meta-col size-col" role="columnheader" :aria-sort="store.sortBy === 'size' ? (store.sortDesc ? 'descending' : 'ascending') : null">
                                 <button type="button" class="list-sort-btn" @click="setSort('size')">
                                     {{ t('size') }}
@@ -644,6 +650,7 @@
 
                             <!-- List View Meta -->
                             <template v-if="store.viewMode === 'list'">
+                                <div class="file-meta-col type-col text-truncate" role="gridcell" :title="friendlyTypeLabel(file)">{{ friendlyTypeLabel(file) }}</div>
                                 <div class="file-meta-col size-col tabular-nums" role="gridcell">{{ file.type === 'dir' ? '' : formatSize(file.size) }}</div>
                                 <div class="file-meta-col date-col tabular-nums" role="gridcell" :title="formatDateExact(file.mtime)">{{ formatDate(file.mtime) }}</div>
                             </template>

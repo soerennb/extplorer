@@ -316,5 +316,10 @@
     "editor_selected": "Vybrané: {count}",
     "editor_goto": "Prejsť na riadok",
     "editor_goto_label": "Číslo riadka od 1 do {last}",
-    "editor_goto_go": "Prejsť"
+    "editor_goto_go": "Prejsť",
+    "archive_contents": "Obsah archívu",
+    "archive_contents_loading": "Načítava sa obsah…",
+    "archive_contents_summary": "Súbory: {files} · po rozbalení {size}",
+    "archive_contents_more": "… a ďalšie: {count}",
+    "archive_contents_empty": "Tento archív je prázdny."
 }

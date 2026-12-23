@@ -22,7 +22,7 @@
     *   **Cut/Copy/Paste:** Standard clipboard operations.
     *   **Download:** Download file to your computer.
     *   **Archive:** Zip/Tar selected files.
-    *   **Extract archive:** Unpacks into a new folder with the name of the archive.
+    *   **Extract archive:** Unpacks into a new folder with the name of the archive. A double click on an archive first shows what it contains.
     *   **Permissions:** Change chmod (e.g., 0755).
     *   With several items, boxes with a dash mark permissions that differ. They stay as they are unless you change them.
 *   **New files and the folder menu:** Right-click an empty area for the menu of the open folder, for example to create a folder or a text file.

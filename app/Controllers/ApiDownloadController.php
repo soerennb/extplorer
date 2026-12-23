@@ -254,6 +254,23 @@ final class ApiDownloadController extends ApiBaseController
         }
     }
 
+    /** What an archive contains, to look at before extracting it */
+    public function archiveContents()
+    {
+        if (!can('read')) return $this->failForbidden();
+        $path = $this->request->getGet('path');
+        if (!is_string($path) || $path === '') return $this->fail('Path required');
+
+        try {
+            $file = FileCapabilities::localPath($this->fs, $path);
+            if ($file === null) throw new \App\Services\PublicException('Archives are only available on local storage.', 'unsupported_operation');
+            if (!is_file($file)) return $this->failNotFound('File not found');
+            return $this->respond((new \App\Services\ArchiveContents())->read($file, $path));
+        } catch (\Throwable $e) {
+            return $this->failWith($e);
+        }
+    }
+
     public function extract()
     {
         if (!can('extract')) return $this->failForbidden();

@@ -62,6 +62,8 @@ All notable changes to eXtplorer 3 are documented here.
 - Folders of the same name can be merged when copying or moving. Files with the same name are asked about one by one, and the change can be undone.
 - Bookmarks are stored on the account and appear on every device. The list of a browser moves there once. `GET` and `PUT profile/bookmarks` read and change them.
 - The admin console lists the shared links of all accounts and can stop them. `GET share/all` returns them within the authority of the administrator.
+- On phones, dialogs with three answers show them below each other instead of cutting them off.
+- Opening an archive lists its contents before it is extracted (`GET api/archive/contents`). Wide lists have a sortable type column, and menus show a shadow where they go on.
 - The editor has a toolbar with undo, redo, search, font size, wrapping and view options, shows the cursor position and jumps to a line. The text has a margin, and the line at 80 characters is off by default. 23 more languages are highlighted, among them Python, Perl, shell and YAML; more program files, `Dockerfile` and `Makefile` can be edited. New lines are indented like the rest of the file.
 - Browsers load the icon font again after an update that changes it, so new icons no longer stay empty.
 - Undo in the editor no longer empties a file that was just opened.

@@ -826,6 +826,24 @@
     #previewModal .max-h-80vh { max-height: calc(100dvh - 3.5rem); }
 }
 
+/* A shadow at the edge shows that a menu goes on. The upper layers move with the content and cover it at the ends. */
+.context-menu,
+.app-toolbar .dropdown-menu {
+    --menu-shadow: rgba(15, 23, 42, 0.28);
+    background:
+        linear-gradient(var(--ext-elevated) 40%, transparent) top / 100% 2.5rem no-repeat local,
+        linear-gradient(transparent, var(--ext-elevated) 60%) bottom / 100% 2.5rem no-repeat local,
+        linear-gradient(var(--menu-shadow), transparent) top / 100% 0.875rem no-repeat scroll,
+        linear-gradient(transparent, var(--menu-shadow)) bottom / 100% 0.875rem no-repeat scroll,
+        var(--ext-elevated);
+}
+[data-bs-theme="dark"] .context-menu,
+[data-bs-theme="dark"] .app-toolbar .dropdown-menu { --menu-shadow: rgba(148, 163, 184, 0.4); }
+
+/* What an archive contains, in the question before extracting it */
+.archive-contents { max-height: min(16rem, 40dvh); margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; overflow-y: auto; border: 1px solid var(--bs-border-color); border-radius: var(--app-radius); }
+.archive-contents li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.125rem; }
+
 /* The editor: tools above the text, room around it */
 .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--bs-border-color); }
 .editor-view-menu { width: 17rem; max-width: calc(100vw - 2rem); }
@@ -907,4 +925,12 @@ body.is-framing { user-select: none; }
     .selection-dock:not(.paste-dock) ~ .undo-bar { bottom: calc(100% + 11rem); }
     .main-container:has(+ .app-footer .selection-dock:not(.paste-dock) ~ .undo-bar) .content-area { padding-bottom: 16rem; scroll-padding-bottom: 16rem; }
     body:has(.selection-dock:not(.paste-dock)) .swal2-container.swal2-bottom { padding-bottom: calc(15rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Phones: three answers do not fit side by side. */
+@media (max-width: 575.98px) {
+    .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) { flex-direction: column; align-items: stretch; width: 100%; padding-inline: 1.25rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) > button { width: 100%; margin: 0.25rem 0; }
+    /* Below the answers, where people look for it */
+    .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) > .swal2-cancel { order: 1; }
 }

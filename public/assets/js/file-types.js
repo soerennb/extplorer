@@ -17,7 +17,7 @@ const FileTypes = (() => {
             [['zip', 'tar', 'gz', 'rar', '7z'], 'file_kind_archive', 'Archive'],
             [['csv', 'xls', 'xlsx', 'ods'], 'file_kind_spreadsheet', 'Spreadsheet'],
             [['doc', 'docx', 'odt', 'rtf'], 'file_kind_document', 'Document'],
-            [['php', 'js', 'css', 'html', 'json', 'xml', 'sql', 'py', 'rb', 'sh', 'ts'], 'file_kind_code', 'Source code']
+            [['php', 'js', 'css', 'html', 'json', 'xml', 'sql', 'py', 'rb', 'sh', 'ts', 'pl', 'go', 'java', 'c', 'h', 'cpp', 'cs', 'rs', 'lua', 'bat', 'ps1', 'scss', 'less', 'yml', 'yaml'], 'file_kind_code', 'Source code']
         ];
         for (const [exts, key, fallback] of kinds) {
             if (exts.includes(ext)) {

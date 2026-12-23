@@ -53,6 +53,7 @@ $routes->group('api', function($routes) {
     $routes->get('search', 'ApiDownloadController::search');
     $routes->get('dirsize', 'ApiDownloadController::dirsize');
     $routes->post('archive', 'ApiDownloadController::archive');
+    $routes->get('archive/contents', 'ApiDownloadController::archiveContents');
     $routes->post('extract', 'ApiDownloadController::extract');
     $routes->post('chmod', 'ApiDownloadController::chmod');
     $routes->post('chown', 'ApiFileController::chown');
