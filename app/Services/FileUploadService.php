@@ -84,7 +84,9 @@ final class FileUploadService
         $size = (int)filesize($payload);
         $this->policy->assertSize($size);
         $conflict = $this->policy->conflict($conflict);
-        $key = hash('sha256', $target->kind . '|' . $target->fingerprint . '|' . dirname($path));
+        // A shared folder can be reached under several names.
+        $local = FileCapabilities::localPath($fs, $path);
+        $key = hash('sha256', $local !== null ? 'path|' . dirname($local) : $target->kind . '|' . $target->fingerprint . '|' . dirname($path));
         return OperationLock::run(config('Storage')->runtime . '/.upload-target-' . $key . '.lock', function () use ($fs, $path, $payload, $size, $conflict, $target): array {
             $existing = $fs->getMetadata($path);
             if ($existing !== null) {

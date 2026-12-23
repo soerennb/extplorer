@@ -27,6 +27,10 @@ class UploadTargetResolver
             $fingerprint = $this->localFingerprint($alias, $user);
             return new UploadTarget($owner, 'local', $path, $alias, $fingerprint, (int)$user['auth_version']);
         }
+        if (FolderShareService::idOf($alias) !== null) {
+            $share = $this->sharedFolder($alias, $owner);
+            return new UploadTarget($owner, 'share', $relative, $alias, $this->shareFingerprint($share), (int)$user['auth_version']);
+        }
         foreach ((new MountService())->getUserMounts($owner) as $mount) {
             if (($mount['name'] ?? '') === $alias) return new UploadTarget($owner, 'mount', $relative, (string)$mount['id'], $this->mountFingerprint($mount), (int)$user['auth_version']);
         }
@@ -44,6 +48,12 @@ class UploadTargetResolver
         $user = $this->authorizedUser($target->owner);
         if ((int)$user['auth_version'] !== $target->authVersion) throw new RuntimeException('Upload account authorization changed.');
         if (!(new FileNamePolicy())->isAllowed(basename($target->path), $user['allowed_extensions'] ?? '', $user['blocked_extensions'] ?? '')) throw new RuntimeException('File type is no longer allowed.');
+        if ($target->kind === 'share') {
+            // Asked again for every part, so that ending the share also ends uploads that are running.
+            $share = $this->sharedFolder($target->identity, $target->owner);
+            if (!hash_equals($target->fingerprint, $this->shareFingerprint($share))) throw new RuntimeException('Upload storage namespace changed.');
+            return [FolderShareService::fileSystem($share), $target->path];
+        }
         if ($target->kind === 'mount') {
             $mount = (new MountService())->getMountForUser($target->identity, $target->owner, true);
             if (!hash_equals($target->fingerprint, $this->mountFingerprint($mount))) throw new RuntimeException('Upload mount namespace changed.');
@@ -58,6 +68,7 @@ class UploadTargetResolver
     /** The path of a local target as its owner sees it, for example in the recycle bin. */
     public function virtualPath(UploadTarget $target): string
     {
+        if ($target->kind === 'share') return $target->identity . '/' . $target->path;
         if ($target->kind !== 'mount') return $target->path;
         return (new MountService())->getMountForUser($target->identity, $target->owner)['name'] . '/' . $target->path;
     }
@@ -85,6 +96,19 @@ class UploadTargetResolver
         if ($user === null || !\App\Services\ExternalAuth\ExternalState::accountAllowed($user)
             || (!in_array('*', $permissions, true) && !in_array('upload', $permissions, true))) throw new RuntimeException('Upload account is no longer authorized.');
         return $user;
+    }
+
+    /** @return array{id: string, alias: string, name: string, owner: string, path: string, level: string, new: bool, root: string} */
+    private function sharedFolder(string $alias, string $username): array
+    {
+        $share = (new FolderShareService())->incomingFrom($alias, $username) ?? throw new RuntimeException('Upload storage was not found.');
+        FolderShareService::fileSystem($share)->assertWritable();
+        return $share;
+    }
+
+    private function shareFingerprint(array $share): string
+    {
+        return hash('sha256', $share['id'] . '|' . $share['root']);
     }
 
     private function localFingerprint(string $alias, array $user): string

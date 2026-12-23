@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\AccountFilePolicy;
+use App\Services\FileOwner;
 use App\Services\LogService;
 use App\Services\ResourcePolicy;
 use App\Services\FileNamePolicy;
@@ -98,6 +99,7 @@ final class ApiFileController extends ApiBaseController
                 foreach ($shares as $s) {
                     if (!\App\Services\ShareService::isExpired($s)) $shareMap[$s['path']] = true;
                 }
+                foreach ($username === null ? [] : (new \App\Services\FolderShareService())->ownedBy($username) as $s) $shareMap[$s['path']] = true;
 
                 foreach ($data as &$item) {
                     if (isset($shareMap[$item['path']])) $item['is_shared'] = true;
@@ -207,10 +209,10 @@ final class ApiFileController extends ApiBaseController
                 return $this->fail('The file was changed after it was opened.', 409, 'content_changed');
             }
             // Versioning: Backup existing file before saving
-            $username = session('username');
+            $owner = FileOwner::forChange($this->fs, (string)session('username'), (string)$path);
             $fullPath = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path);
             if ($fullPath !== null) {
-                (new \App\Services\VersionService($username))->createVersion($fullPath, $path);
+                $owner->versions()->createVersion($fullPath, $owner->path);
             }
 
             if (!$this->fs->writeFile($path, $content)) {
@@ -231,9 +233,8 @@ final class ApiFileController extends ApiBaseController
 
         try {
             if (\App\Services\VFS\FileCapabilities::localPath($this->fs, $path) === null) return $this->fail('Version history is unavailable for this storage.', 422, 'unsupported_operation');
-            $username = session('username');
-            $versionService = new \App\Services\VersionService($username);
-            return $this->respond(['versions' => $versionService->listVersions($path)]);
+            $owner = FileOwner::of($this->fs, (string)session('username'), $path);
+            return $this->respond(['versions' => $owner->versions()->listVersions($owner->path)]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -248,7 +249,8 @@ final class ApiFileController extends ApiBaseController
 
         try {
             if (\App\Services\VFS\FileCapabilities::localPath($this->fs, $path) === null) return $this->fail('Version history is unavailable for this storage.', 422, 'unsupported_operation');
-            return $this->respondText((new \App\Services\VersionService(session('username')))->readVersion($path, $versionId));
+            $owner = FileOwner::of($this->fs, (string)session('username'), $path);
+            return $this->respondText($owner->versions()->readVersion($owner->path, $versionId));
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -266,10 +268,9 @@ final class ApiFileController extends ApiBaseController
 
         try {
             AccountFilePolicy::forCurrentSession()->assertFile((string)$path);
-            $username = session('username');
-            $versionService = new \App\Services\VersionService($username);
             if (\App\Services\VFS\FileCapabilities::localPath($this->fs, $path) === null) return $this->fail('Version history is unavailable for this storage.', 422, 'unsupported_operation');
-            $versionService->restoreVersion($path, $versionId, $this->fs);
+            $owner = FileOwner::forChange($this->fs, (string)session('username'), (string)$path);
+            $owner->versions()->restoreVersion($owner->path, $versionId, $owner->fileSystem());
             LogService::log('Restore Version', $path, 'Version: ' . $versionId);
             return $this->respond(['status' => 'success']);
         } catch (\Throwable $e) {
@@ -287,8 +288,6 @@ final class ApiFileController extends ApiBaseController
         if (!$path) return $this->fail('Path required');
 
         try {
-            // Use TrashService instead of direct delete
-            $username = session('username');
             $path = (string)$path;
             $normalizedPath = trim(str_replace('\\', '/', $path), '/');
             if ($normalizedPath === '') {
@@ -303,10 +302,12 @@ final class ApiFileController extends ApiBaseController
             $fullPath = \App\Services\VFS\FileCapabilities::localPath($this->fs, $path);
             if ($fullPath === null) return $this->fail('Recycle bin is unavailable for this storage.', 422, 'unsupported_operation');
 
-            $trashId = (new \App\Services\TrashService($username))->moveToTrash($fullPath, $path);
+            $owner = FileOwner::forChange($this->fs, (string)session('username'), $path);
+            $trashId = $owner->trash()->moveToTrash($fullPath, $owner->path);
 
             LogService::log('Move to Trash', $path);
-            return $this->respond(['status' => 'success', 'trash_id' => $trashId]);
+            // Only the owner can bring something back from the own recycle bin.
+            return $this->respond(['status' => 'success'] + ($owner->isActor() ? ['trash_id' => $trashId] : ['trash_owner' => $owner->username]));
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }

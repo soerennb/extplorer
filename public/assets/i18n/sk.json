@@ -1712,5 +1712,9 @@
     "error_share_target_missing": "Tento súbor alebo priečinok už neexistuje, preto sa nedá zdieľať. Načítajte priečinok znova.",
     "error_filename_program": "Tento server blokuje programové súbory, napríklad PHP alebo shell skripty. Správca ich môže povoliť v časti Nastavenia → Zabezpečenie.",
     "error_program_files_admin": "Toto môžu zmeniť iba správcovia so všetkými oprávneniami.",
-    "error_encoding_lacks_character": "Text obsahuje znaky, ktoré kódovanie tohto súboru nemá."
+    "error_encoding_lacks_character": "Text obsahuje znaky, ktoré kódovanie tohto súboru nemá.",
+    "error_share_read_only": "Tento priečinok je s vami zdieľaný len na čítanie.",
+    "error_share_owner_only": "Toto môže urobiť len vlastník zdieľaného priečinka.",
+    "error_folder_share_place": "S inými účtami možno zdieľať len existujúce priečinky z vlastných súborov.",
+    "error_folder_share_recipient": "Tento účet alebo skupina neexistuje."
 }

@@ -57,6 +57,8 @@ final class FileUploadPolicy
 
     public function withAccountQuota(string $owner, IFileSystem $fs, string $path, int $bytes, callable $callback): mixed
     {
+        // Files in a shared folder count for the account that shares it.
+        if ($fs instanceof \App\Services\VFS\SharedFolderAdapter) $owner = $fs->owner;
         $physical = FileCapabilities::localPath($fs, $path);
         if ($physical === null) return $callback();
         $user = (new UserModel())->getUser($owner);

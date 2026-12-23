@@ -8,7 +8,6 @@ use App\Services\LogService;
 use App\Services\ResourcePolicy;
 use App\Services\StreamDownloadResponse;
 use App\Services\TargetConflictService;
-use App\Services\TrashService;
 use App\Services\VFS\FileCapabilities;
 use App\Services\VFS\LocalAdapter;
 use App\Services\VFS\PrivateStaging;
@@ -283,10 +282,10 @@ final class ApiDownloadController extends ApiBaseController
 
         try {
             $mode = $this->conflictMode($json);
-            $trash = new TrashService((string)session('username'));
             $replaced = [];
-            $setAside = function (string $file) use ($trash, &$replaced): void {
-                $replaced[] = $trash->moveToTrash((string)FileCapabilities::localPath($this->fs, $file), $file);
+            $setAside = function (string $file) use (&$replaced): void {
+                $owner = \App\Services\FileOwner::forChange($this->fs, (string)session('username'), $file);
+                $replaced[] = [$owner, $owner->trash()->moveToTrash((string)FileCapabilities::localPath($this->fs, $file), $owner->path)];
             };
             $extract = fn(string $target): bool => $this->fs->extract((string)$path, $target,
                 AccountFilePolicy::forCurrentSession(), $mode === TargetConflictService::REPLACE, $setAside);
@@ -298,7 +297,7 @@ final class ApiDownloadController extends ApiBaseController
                 try {
                     if (!$extract($target)) throw new Exception('Unable to extract archive.');
                 } catch (\Throwable $exception) {
-                    foreach (array_reverse($replaced) as $id) $trash->restore($id, $this->fs);
+                    foreach (array_reverse($replaced) as [$owner, $id]) $owner->trash()->restore($id, $owner->fileSystem());
                     throw $exception;
                 }
             }

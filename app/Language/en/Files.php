@@ -9,5 +9,7 @@ return [
     'archive_format' => 'Archives can be created as .zip, .tar or .tar.gz.',
     'target_exists' => '"{0}" already exists.',
     'target_not_replaceable' => '"{0}" cannot be replaced by this item.',
+    'share_read_only' => 'This folder is shared with you for reading only.',
+    'share_owner_only' => 'Only the owner of the shared folder can do this.',
     'replace_not_allowed' => 'Replacing existing items requires the delete permission.',
 ];

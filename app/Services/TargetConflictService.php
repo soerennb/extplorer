@@ -88,9 +88,12 @@ final class TargetConflictService
     {
         $local = FileCapabilities::localPath($this->fs, $path);
         if ($local !== null) {
-            $trash = new TrashService($this->owner);
-            $id = $trash->moveToTrash($local, $path);
-            return $this->writeOrRestore($path, $write, fn() => $trash->restore($id, $this->fs)) + ['replaced_trash_id' => $id];
+            $owner = FileOwner::forChange($this->fs, $this->owner, $path);
+            $trash = $owner->trash();
+            $id = $trash->moveToTrash($local, $owner->path);
+            $result = $this->writeOrRestore($path, $write, fn() => $trash->restore($id, $owner->fileSystem()));
+            // Only the owner can bring something back from the own recycle bin.
+            return $owner->isActor() ? $result + ['replaced_trash_id' => $id] : $result;
         }
 
         $parent = dirname($path);

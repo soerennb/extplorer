@@ -104,5 +104,9 @@
     "error_share_target_missing": "Diese Datei oder dieser Ordner existiert nicht mehr und lässt sich nicht teilen. Laden Sie den Ordner neu.",
     "error_filename_program": "Dieser Server sperrt Programmdateien wie PHP oder Shell-Skripte. Ein Administrator kann sie unter Einstellungen → Sicherheit erlauben.",
     "error_program_files_admin": "Das können nur Administratoren mit allen Berechtigungen ändern.",
-    "error_encoding_lacks_character": "Der Text enthält Zeichen, die es in der Kodierung dieser Datei nicht gibt."
+    "error_encoding_lacks_character": "Der Text enthält Zeichen, die es in der Kodierung dieser Datei nicht gibt.",
+    "error_share_read_only": "Dieser Ordner ist für Sie nur zum Lesen freigegeben.",
+    "error_share_owner_only": "Das kann nur der Besitzer des geteilten Ordners.",
+    "error_folder_share_place": "Mit anderen Konten können Sie nur vorhandene Ordner aus „Eigene Dateien“ teilen.",
+    "error_folder_share_recipient": "Dieses Konto oder diese Gruppe gibt es nicht."
 }
