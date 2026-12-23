@@ -329,7 +329,9 @@
     "editor_binary": "Ce fichier ne contient pas de texte lisible. Vous voyez ses octets, au plus les 64 premiers Ko. Il ne peut pas être modifié ici.",
     "editor_tabs": "Fichiers ouverts",
     "editor_tab_close": "Fermer {name}",
-    "editor_tab_add": "Ouvrir un autre fichier. Les fichiers ouverts sont conservés.",
-    "editor_resume": "Retour à l’éditeur ({count})",
-    "editor_save_all": "Tout enregistrer"
+    "editor_tab_add": "Ouvrir un autre fichier",
+    "editor_save_all": "Tout enregistrer",
+    "editor_files_search": "Rechercher dans tous les dossiers…",
+    "editor_files_close": "Fermer la liste des fichiers",
+    "editor_files_empty": "Il n’y a ici ni dossier ni fichier texte."
 }

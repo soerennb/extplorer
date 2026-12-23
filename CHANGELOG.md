@@ -6,7 +6,7 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Added
 
-- The editor holds several files in tabs, each with its own undo history, position and encoding. The file list stays reachable meanwhile, and several selected files open together.
+- The editor holds several files in tabs, each with its own undo history, position and encoding. A file list inside the editor reaches and searches all folders, and several selected files open together.
 
 ### Changed
 

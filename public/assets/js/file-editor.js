@@ -25,12 +25,11 @@ function useFileEditor(reload) {
     const editorTabs = ref([]);
     const activeTab = shallowRef(null);
     const editorTab = computed(() => activeTab.value || NO_TAB);
-    /** The dialog is on the screen. With open tabs and without the dialog, the editor waits in the status bar. */
+    /** The dialog is on the screen. */
     const editorOpen = ref(false);
     const editorWrap = ref(false);
     let aceEditor = null;
     let editorModal = null;
-    let keepTabs = false;
     let asking = false;
 
     const applyEditorTheme = () => {
@@ -160,6 +159,8 @@ function useFileEditor(reload) {
         if (!session) return;
         translateEditorSearch(file);
         aceEditor.setSession(session);
+        // Undo must not take back what was typed before the tab was left.
+        session.getUndoManager().startNewGroup();
         aceEditor.setReadOnly(readOnly);
         applyEditorWrap();
         followHistory();
@@ -214,9 +215,7 @@ function useFileEditor(reload) {
         showTab(findTab(wanted[0].path));
         editorModal.show();
     };
-    /** Go to the file list and keep the tabs. */
-    const leaveEditor = () => { keepTabs = true; editorModal.hide(); };
-    const resumeEditor = () => editorModal.show();
+    const editorFiles = useEditorFiles(() => editorTab.value.file, openEditor, () => aceEditor?.focus());
     const stepTab = (step) => {
         const tabs = editorTabs.value;
         if (tabs.length > 1) showTab(tabs[(tabs.indexOf(activeTab.value) + step + tabs.length) % tabs.length]);
@@ -359,7 +358,7 @@ function useFileEditor(reload) {
             stepTab(event.key === 'PageUp' ? -1 : 1);
         }, true);
         element.addEventListener('hide.bs.modal', async (event) => {
-            if (keepTabs || !editorTabs.value.some((tab) => tab.dirty)) return;
+            if (!editorTabs.value.some((tab) => tab.dirty)) return;
             event.preventDefault();
             if (!await settleTabs([...editorTabs.value])) return;
             editorTabs.value.forEach((tab) => { tab.dirty = false; });
@@ -369,12 +368,10 @@ function useFileEditor(reload) {
             editorOpen.value = false;
             // Ace draws nothing while it is closed. The old lines must not appear when the dialog opens again.
             aceEditor?.container.classList.add('invisible');
-            if (!keepTabs) {
-                activeTab.value = null;
-                [...editorTabs.value].forEach(removeTab);
-            }
-            keepTabs = false;
+            activeTab.value = null;
+            [...editorTabs.value].forEach(removeTab);
+            editorFiles.reset();
         });
     });
-    return { editorTabs, editorTab, editorOpen, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, leaveEditor, resumeEditor, showTab, closeTab, tabFolder, saveFile, saveChangedFile, applyEditorTheme };
+    return { editorTabs, editorTab, editorOpen, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, editorFiles, showTab, closeTab, tabFolder, saveFile, saveChangedFile, applyEditorTheme };
 }

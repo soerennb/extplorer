@@ -329,7 +329,9 @@
     "editor_binary": "Tento súbor neobsahuje čitateľný text. Vidíte jeho bajty, najviac prvých 64 KB. Tu ho nemožno upraviť.",
     "editor_tabs": "Otvorené súbory",
     "editor_tab_close": "Zavrieť {name}",
-    "editor_tab_add": "Otvoriť ďalší súbor. Otvorené súbory zostanú.",
-    "editor_resume": "Späť do editora ({count})",
-    "editor_save_all": "Uložiť všetko"
+    "editor_tab_add": "Otvoriť ďalší súbor",
+    "editor_save_all": "Uložiť všetko",
+    "editor_files_search": "Hľadať vo všetkých priečinkoch…",
+    "editor_files_close": "Zavrieť zoznam súborov",
+    "editor_files_empty": "Nie sú tu žiadne priečinky ani textové súbory."
 }

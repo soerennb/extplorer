@@ -854,16 +854,35 @@
 .editor-tab-close { position: relative; justify-content: center; flex: 0 0 auto; width: 1.5rem; height: 1.5rem; margin-right: 0.375rem; border-radius: var(--app-radius-xs); }
 .editor-tab-close:hover, .editor-tab-add:hover { background: var(--ext-tonal-bg-hover); color: var(--bs-emphasis-color); }
 .editor-tab-add { justify-content: center; flex: 0 0 auto; width: 2.25rem; height: 2.25rem; margin-right: auto; font-size: 1.125rem; color: var(--bs-secondary-color); }
-.editor-tab:focus-visible, .editor-tab-close:focus-visible, .editor-tab-add:focus-visible, .editor-resume:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.editor-tab:focus-visible, .editor-tab-close:focus-visible, .editor-tab-add:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
 /* Unsaved: a dot in place of the cross, until the pointer or the focus is on it */
 .editor-tab-item.dirty .editor-tab-close:not(:hover, :focus-visible) > i { visibility: hidden; }
 .editor-tab-item.dirty .editor-tab-close:not(:hover, :focus-visible)::after { content: ""; position: absolute; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
-/* The way back to the open files */
-.editor-resume { display: inline-flex; align-items: center; gap: 0.375rem; margin-left: 0.75rem; padding: 0.125rem 0.625rem; min-height: 1.75rem; border: 0; border-radius: var(--app-radius-sm); background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); font-weight: 600; white-space: nowrap; }
-.editor-resume:hover { background: var(--ext-tonal-bg-hover); }
-.editor-resume-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.editor-tab-add.active { background: var(--ext-tonal-bg); color: var(--bs-emphasis-color); }
+/* The file list beside the text */
+.editor-files { display: flex; flex-direction: column; flex: 0 0 18rem; min-width: 0; border-right: 1px solid var(--bs-border-color); background: var(--ext-elevated); }
+.editor-files-head { display: flex; align-items: center; gap: 0.25rem; padding: 0.75rem 0.5rem 0.25rem 1rem; }
+.editor-files-head .editor-tab-close { width: 2rem; height: 2rem; margin: 0; }
+.editor-files-path { display: flex; flex-wrap: wrap; align-items: center; padding: 0.25rem 1rem 0.25rem 0.625rem; font-size: 0.8125rem; color: var(--bs-secondary-color); }
+.editor-files-path button { max-width: 100%; min-height: 1.75rem; padding: 0 0.375rem; border: 0; border-radius: var(--app-radius-xs); background: none; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-files-path button[aria-current] { color: var(--bs-body-color); font-weight: 600; }
+.editor-files-list { flex: 0 1 auto; min-height: 0; margin: 0; padding: 0.25rem 0.5rem; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.editor-files-list button { display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem; border: 0; border-radius: var(--app-radius-sm); background: none; color: var(--bs-body-color); font-size: 0.875rem; text-align: left; }
+.editor-files-list button:hover, .editor-files-path button:hover { background: var(--ext-tonal-bg); color: var(--bs-body-color); }
+.editor-files-list button.active { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); font-weight: 600; }
+.editor-files-list button > i { flex: 0 0 auto; font-size: 1.0625rem; }
+.editor-files-name { flex: 1 1 auto; min-width: 0; }
+.editor-files-name > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-files-name small { white-space: normal; overflow-wrap: anywhere; font-size: 0.75rem; font-weight: 400; color: var(--bs-secondary-color); }
+.editor-files-list button:focus-visible, .editor-files-path button:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.editor-files-note { margin: 0; padding: 0.25rem 1rem 0.75rem; font-size: 0.8125rem; color: var(--bs-secondary-color); overflow-wrap: anywhere; }
+.editor-files-note:empty { display: none; }
+@media (max-width: 767.98px) { .editor-files { position: absolute; inset: 0; z-index: 5; border-right: 0; } }
 @media (pointer: coarse) {
-    .editor-tab-item, .editor-tab-add, .editor-resume { height: 2.75rem; }
+    .editor-tab-item, .editor-tab-add { height: 2.75rem; }
+    .editor-files-list button, .editor-files-path button { min-height: 2.75rem; }
+    .editor-files-path button { min-width: 2.25rem; }
+    .editor-files-head .editor-tab-close { width: 2.75rem; height: 2.75rem; }
     .editor-tab-close, .editor-tab-add { width: 2.75rem; }
     .editor-tab-close { height: 2.75rem; margin-right: 0; }
 }

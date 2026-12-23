@@ -329,7 +329,9 @@
     "editor_binary": "This file contains no readable text. You see its bytes, at most the first 64 KB. It cannot be edited here.",
     "editor_tabs": "Open files",
     "editor_tab_close": "Close {name}",
-    "editor_tab_add": "Open another file. The open files stay.",
-    "editor_resume": "Back to the editor ({count})",
-    "editor_save_all": "Save all"
+    "editor_tab_add": "Open another file",
+    "editor_save_all": "Save all",
+    "editor_files_search": "Search all folders …",
+    "editor_files_close": "Close the file list",
+    "editor_files_empty": "There are no folders or text files here."
 }

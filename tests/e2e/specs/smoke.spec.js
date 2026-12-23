@@ -350,12 +350,17 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await page.locator("#aceEditor .ace_text-input").press("Control+s");
   expect((await saveResponsePromise).status()).toBe(200);
   await expect(page.getByTestId("editor-saved")).toContainText("Saved");
-  // The open file stays in its tab while the file list is visible.
+  // The file list inside the editor starts in the folder of the open file and searches everywhere.
   await page.getByTestId("editor-tab-add").click();
-  await expect(page.locator("#editorModal")).toBeHidden();
-  await page.getByTestId("editor-resume").click();
+  const listed = page.getByTestId("editor-files-item").filter({ hasText: originalName });
+  await expect(listed).toHaveCount(1);
+  await page.getByTestId("editor-files-root").click();
+  await expect(listed).toHaveCount(0);
+  await page.getByTestId("editor-files-search").fill(originalName);
+  await expect(page.locator(`[data-testid="editor-files-item"][title$="${folderName}/${originalName}"]`)).toBeVisible();
+  await page.getByTestId("editor-files-search").press("Escape");
+  await expect(page.getByTestId("editor-files")).toHaveCount(0);
   await expect(page.locator("#aceEditor")).toContainText("updated vendor editor line");
-  await expect(page.getByTestId("editor-tab")).toHaveCount(1);
   await page.locator("#editorModal .btn-close").click();
   await expect(page.locator("#editorModal")).toBeHidden();
 

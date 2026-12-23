@@ -329,7 +329,9 @@
     "editor_binary": "Diese Datei enthält keinen lesbaren Text. Sie sehen ihre Bytes, höchstens die ersten 64 KB. Bearbeiten lässt sie sich hier nicht.",
     "editor_tabs": "Geöffnete Dateien",
     "editor_tab_close": "{name} schließen",
-    "editor_tab_add": "Weitere Datei öffnen. Die geöffneten bleiben erhalten.",
-    "editor_resume": "Zurück zum Editor ({count})",
-    "editor_save_all": "Alle speichern"
+    "editor_tab_add": "Weitere Datei öffnen",
+    "editor_save_all": "Alle speichern",
+    "editor_files_search": "Alle Ordner durchsuchen …",
+    "editor_files_close": "Dateiliste schließen",
+    "editor_files_empty": "Hier gibt es keine Ordner oder Textdateien."
 }

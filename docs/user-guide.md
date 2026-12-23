@@ -36,7 +36,7 @@
 
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).
-*   **Tabs:** Every file opens in a tab of its own. **+** beside the tabs leads to the file list and keeps the open files; **Back to the editor** below the list returns to them. Select several files and choose **Edit** to open them together. `Alt+Page Up` and `Alt+Page Down` change the tab, and a dot marks unsaved changes. Closing the editor closes all tabs.
+*   **Tabs:** Every file opens in a tab of its own. **+** beside the tabs shows a file list inside the editor. The path above it leads to every folder, and its search covers all folders. Select several files and choose **Edit** to open them together. `Alt+Page Up` and `Alt+Page Down` change the tab, and a dot marks unsaved changes. Closing the editor closes all tabs.
 *   **Syntax Highlighting:** Automatically detects file type. **View** offers another language for the open file.
 *   **Tools:** Undo, redo, search, font size and line wrapping are above the text. **View** also contains the indentation, line numbers, visible spaces and a line at 80 characters. Size and view are kept in this browser. The indentation follows the opened file.
 *   **Other encodings:** Text in Windows-1252, ISO-8859-1 or UTF-16 keeps its encoding when you save. Files that contain no text show their bytes and cannot be edited.

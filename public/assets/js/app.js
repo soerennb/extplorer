@@ -40,7 +40,7 @@ const app = createApp({
             formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon
         } = FileTypes;
         const reload = () => store.reload();
-        const { editorTabs, editorTab, editorOpen, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, leaveEditor, resumeEditor, showTab, closeTab, tabFolder, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
+        const { editorTabs, editorTab, editorOpen, editorWrap, toggleEditorWrap, editorTools, findInEditor, openEditor, editorFiles, showTab, closeTab, tabFolder, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
         const { propFile, propertiesTargetSummary, showProperties, saveChown, calcDirSize } = useFileProperties(reload);
         const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch(() => settle());
         const operations = useFileOperations(reload, openEditor);
@@ -717,7 +717,7 @@ const app = createApp({
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
             transferAvailable, transferSetupUrl, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
-            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorTabs, editorTab, editorOpen, leaveEditor, resumeEditor, showTab, closeTab, tabFolder, editorWrap, toggleEditorWrap, editorTools, findInEditor, commandPaletteTooltip,
+            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorTabs, editorTab, editorFiles, showTab, closeTab, tabFolder, editorWrap, toggleEditorWrap, editorTools, findInEditor, commandPaletteTooltip,
             startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,

@@ -842,7 +842,6 @@
             <div class="d-flex align-items-center me-auto app-statusbar-summary">
                 <span>{{ itemsCountLabel }}</span>
                 <span v-if="connectionMode !== 'local'" class="ms-2 connection-label">({{ connectionMode.toUpperCase() }})</span>
-                <button v-if="editorTabs.length > 0 && !editorOpen" type="button" class="editor-resume" @click="resumeEditor" data-testid="editor-resume"><i class="ri-file-edit-line" aria-hidden="true"></i><span>{{ t('editor_resume', {count: editorTabs.length}) }}</span><span v-if="editorTabs.some((tab) => tab.dirty)" class="editor-resume-dot" :title="t('unsaved_changes')"><span class="visually-hidden">{{ t('unsaved_changes') }}</span></span></button>
             </div>
 
             <div v-if="!store.isTrashMode && !store.activeQuery && store.pagination.total > store.pagination.pageSize" class="d-flex align-items-center gap-2 mx-auto order-2 order-md-1 app-statusbar-pagination">
@@ -896,7 +895,7 @@
                                 <button type="button" class="editor-tab-close" :aria-label="t('editor_tab_close', {name: tab.file.name})" :title="t(tab.dirty ? 'unsaved_changes' : 'close')" @click="closeTab(tab)" data-testid="editor-tab-close"><i class="ri-close-line" aria-hidden="true"></i></button>
                             </li>
                         </ul>
-                        <button type="button" class="editor-tab-add" @click="leaveEditor" :aria-label="t('editor_tab_add')" :title="t('editor_tab_add')" data-testid="editor-tab-add"><i class="ri-add-line" aria-hidden="true"></i></button>
+                        <button type="button" class="editor-tab-add" @click="editorFiles.toggle()" :class="{active: editorFiles.state.open}" :aria-expanded="editorFiles.state.open" aria-controls="editorFiles" :aria-label="t('editor_tab_add')" :title="t('editor_tab_add')" data-testid="editor-tab-add"><i class="ri-add-line" aria-hidden="true"></i></button>
                         <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="editor-toolbar" role="toolbar" :aria-label="t('editor_tools')" data-testid="editor-toolbar">
@@ -943,13 +942,31 @@
                         </div>
                     </div>
                     <div v-if="editorTab.encoding === 'binary'" class="alert alert-info rounded-0 border-0 small py-2 px-3 mb-0" role="status" data-testid="editor-binary">{{ t('editor_binary') }}</div>
-                    <div class="modal-body p-0 overflow-hidden position-relative">
+                    <div class="modal-body p-0 overflow-hidden position-relative d-flex">
+                        <section v-if="editorFiles.state.open" id="editorFiles" class="editor-files" :aria-label="t('editor_tab_add')" @keydown.esc.stop.prevent="editorFiles.close()" data-testid="editor-files">
+                            <div class="editor-files-head">
+                                <input type="search" class="form-control form-control-sm" :ref="(element) => { editorFiles.input = element }" v-model="editorFiles.state.query" @input="editorFiles.search()" @keydown.enter.prevent="editorFiles.load()" :placeholder="t('editor_files_search')" :aria-label="t('editor_files_search')" autocomplete="off" data-testid="editor-files-search">
+                                <button type="button" class="editor-tab-close" @click="editorFiles.close()" :aria-label="t('editor_files_close')" :title="t('editor_files_close')" data-testid="editor-files-close"><i class="ri-close-line" aria-hidden="true"></i></button>
+                            </div>
+                            <nav v-if="!editorFiles.state.query.trim()" class="editor-files-path" :aria-label="t('path')">
+                                <button type="button" @click="editorFiles.goTo('')" :aria-label="t('root_folder')" :title="t('root_folder')" data-testid="editor-files-root"><i class="ri-hard-drive-2-line" aria-hidden="true"></i></button>
+                                <template v-for="crumb in editorFiles.crumbs" :key="crumb.path"><span aria-hidden="true">/</span><button type="button" :aria-current="crumb.path === editorFiles.state.path ? 'true' : null" @click="editorFiles.goTo(crumb.path)">{{ crumb.name }}</button></template>
+                            </nav>
+                            <ul class="editor-files-list" :aria-busy="editorFiles.state.loading">
+                                <li v-for="item in editorFiles.state.items" :key="item.path">
+                                    <button type="button" :class="{active: item.path === editorTab.file?.path}" :title="item.path" @click="editorFiles.choose(item)" data-testid="editor-files-item"><i :class="getIcon(item)" aria-hidden="true"></i><span class="editor-files-name"><span>{{ displayName(item) }}</span><small v-if="editorFiles.state.query.trim()">{{ editorFiles.place(item) }}</small></span><i v-if="item.type === 'dir'" class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+                                </li>
+                            </ul>
+                            <p class="editor-files-note" role="status">{{ editorFiles.state.error || (editorFiles.state.loading ? t('loading') : editorFiles.state.items.length === 0 ? t(editorFiles.state.query.trim() ? 'no_results' : 'editor_files_empty') : editorFiles.state.skipped.length > 0 ? t('search_skipped', {places: editorFiles.state.skipped.join(', ')}) : '') }}</p>
+                        </section>
+                        <div class="flex-grow-1 min-w-0 h-100 position-relative">
                         <div v-if="editorTab.loading" class="d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3" role="status">
                             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
                             <span class="small text-muted">{{ t('editor_loading') || 'Loading editor…' }}</span>
                         </div>
                         <div id="aceEditor" class="h-100 w-100"></div>
                         <div class="visually-hidden" role="status" aria-live="polite">{{ editorTab.status }}</div>
+                        </div>
                     </div>
                     <div class="modal-footer py-2">
                         <span v-if="editorTab.status && !editorTab.dirty" class="badge text-bg-success" data-testid="editor-saved">{{ editorTab.status }}</span>
