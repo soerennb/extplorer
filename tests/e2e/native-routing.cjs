@@ -65,8 +65,9 @@ async function verifyArchive(archive) {
                 await page.locator('[data-testid="file-item"][data-file-name="Home"]').dblclick();
                 await expect(page.getByTestId('current-path')).toContainText('Home');
                 await page.getByTestId('upload').click();
-                await page.locator('#uploadFileInput').setInputFiles({ name: 'large.txt', mimeType: 'text/plain', buffer: Buffer.alloc(1048577, 'x') });
+                // The upload starts as soon as the file is chosen.
                 const uploaded = page.waitForResponse((response) => response.url().includes('/api/upload') && (response.status() >= 400 || response.url().endsWith('/complete')));
+                await page.locator('#uploadFileInput').setInputFiles({ name: 'large.txt', mimeType: 'text/plain', buffer: Buffer.alloc(1048577, 'x') });
                 const uploadResponse = await uploaded;
                 if (uploadResponse.status() >= 400) throw new Error(await uploadResponse.text());
                 await expect(page.locator('.swal2-toast')).toContainText('Uploaded.', { timeout: 20000 });

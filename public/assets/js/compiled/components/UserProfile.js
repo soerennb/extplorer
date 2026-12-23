@@ -1969,7 +1969,7 @@ return function render(_ctx, _cache) {
             passwordMessage,
             passwordChecks,
             passwordStrength,
-            passwordTouched,
+            passwordTouched, passwordUnchanged,
             passwordMismatch,
             passwordInvalid,
             passwordInvalidMessage,

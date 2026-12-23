@@ -75,7 +75,8 @@ styles.
 ### Bottom sheets (phones, below 576px)
 
 - Every non-fullscreen modal and SweetAlert dialog docks to the bottom edge, full width, with 22px top
-  corners and a grab handle. It is at most 94dvh tall; the body scrolls while the footer stays visible.
+  corners. Modals have a grab handle; SweetAlert dialogs ask for a decision or an entry, so they close
+  only with their buttons and show none. A sheet is at most 94dvh tall; the body scrolls while the footer stays visible.
   The footer respects `env(safe-area-inset-bottom)`.
 - **Swipe to dismiss:** `public/assets/js/sheet-gestures.js` lets the header drag the sheet down.
   The sheet closes after 96px, or after a quick flick. The body never starts the gesture, so scrolling

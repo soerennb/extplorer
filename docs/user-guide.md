@@ -21,15 +21,15 @@
     *   **Cut/Copy/Paste:** Standard clipboard operations.
     *   **Download:** Download file to your computer.
     *   **Archive:** Zip/Tar selected files.
-    *   **Extract archive:** Unpacks into the current folder.
+    *   **Extract archive:** Unpacks into a new folder with the name of the archive.
     *   **Permissions:** Change chmod (e.g., 0755).
     *   With several items, boxes with a dash mark permissions that differ. They stay as they are unless you change them.
 *   **New files and the folder menu:** Right-click an empty area for the menu of the open folder, for example to create a folder or a text file.
-*   **Undo:** After renaming, moving, copying or deleting, a bar offers to undo the change.
+*   **Undo:** After renaming, moving, copying, unpacking or deleting, a bar offers to undo the change.
 *   **Search:** Results can be opened or shown in their folder.
-*   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. The question shows the size and date of both items; a folder is replaced as a whole, not merged. On local storage the replaced item moves to the Recycle Bin. On remote storage it cannot be restored. Extraction can use a new folder instead.
-*   **Uploading:** Choose files in the upload dialog or drop files and folders on the file list. You can close the dialog during an upload; a bar above the list shows the progress and lets you cancel.
-*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them. Choose a new expiry to renew an expired link with the same address.
+*   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. The question shows the size and date of both items; a folder is replaced as a whole, not merged. On local storage the replaced item moves to the Recycle Bin. On remote storage it cannot be restored.
+*   **Uploading:** Choose files in the upload dialog or drop files and folders on the file list. The upload starts at once. You can close the dialog during an upload; a bar above the list shows the progress and lets you cancel.
+*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them. Choose a new expiry to renew an expired link with the same address. A link can end after a number of downloads; it then has no preview. Upload links show how many files arrived.
 *   **Sending files:** If your administrator has set up email, **Send files** mails a download link. Enter your address under **Profile → General** to receive replies and, if you choose so, a message when the files are downloaded. Recipients see this address.
 
 ## 3. The Editor

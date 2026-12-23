@@ -9,6 +9,16 @@ const updatedPassword = "E2e-New-Password!2026";
 const verifyMailBoundary = require('../mail-security.cjs');
 const fixturePath = path.resolve(__dirname, "../fixtures/smoke-upload.txt");
 
+/** A dialog that is still opening ignores the request to close. */
+async function closeUpload(page) {
+  await expect(page.getByTestId("upload-close")).toBeVisible();
+  await expect(async () => {
+    const close = page.getByTestId("upload-close");
+    if (await close.isVisible()) await close.click();
+    await expect(page.locator("#uploadModal")).toBeHidden({ timeout: 1_000 });
+  }).toPass();
+}
+
 async function monitorPage(page) {
   const pageErrors = [];
   const failedResponses = [];
@@ -77,7 +87,7 @@ async function completeRequiredPasswordChange(page) {
   await page.locator("#profile-current-password").fill(password);
   await newPasswordInput.fill(updatedPassword);
   await page.locator("#profile-confirm-password").fill(updatedPassword);
-  await page.locator("#profile-panel-security button").filter({ hasText: "Update" }).click();
+  await page.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
   await expect(page.locator("#profile-new-password")).toHaveValue("");
   password = updatedPassword;
   await page.locator("#userProfileModal .btn-close").click();
@@ -94,7 +104,7 @@ async function restoreInitialPassword(page) {
   await page.locator("#profile-current-password").fill(password);
   await page.locator("#profile-new-password").fill(initialPassword);
   await page.locator("#profile-confirm-password").fill(initialPassword);
-  await page.locator("#profile-panel-security button").filter({ hasText: "Update" }).click();
+  await page.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
   await expect(page.locator("#profile-new-password")).toHaveValue("");
   password = initialPassword;
   await page.locator("#userProfileModal .btn-close").click();
@@ -117,7 +127,7 @@ async function uploadTextFile(page, name, content) {
     buffer: Buffer.from(content),
   });
   await expect(page.locator(".swal2-toast")).toContainText("Uploaded.");
-  await page.getByTestId("upload-close").click();
+  await closeUpload(page);
   await expect(fileItem(page, name)).toBeVisible();
 }
 
@@ -214,7 +224,7 @@ test("local user can reject invalid credentials, sign in, and sign out", async (
   await page.locator("#profile-current-password").fill("incorrect-password");
   await page.locator("#profile-new-password").fill(updatedPassword);
   await page.locator("#profile-confirm-password").fill(updatedPassword);
-  await page.locator("#profile-panel-security button").filter({ hasText: "Update" }).click();
+  await page.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
   await expect(page.locator("#profile-panel-security .alert-danger")).toContainText(
     "Current password is incorrect.",
   );
@@ -318,7 +328,7 @@ test("local user can edit, compare, download, and restore files", async ({ page 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
   await expect(page.locator(".swal2-toast")).toContainText("Uploaded.");
-  await page.getByTestId("upload-close").click();
+  await closeUpload(page);
   await expect(fileItem(page, originalName)).toBeVisible();
 
   await fileItem(page, originalName).dblclick();
@@ -485,7 +495,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
   await expect(page.locator(".swal2-toast")).toContainText("Uploaded.");
-  await page.getByTestId("upload-close").click();
+  await closeUpload(page);
   await expect(fileItem(page, nestedFileName)).toBeVisible();
 
   await page.getByTestId("go-up").click();

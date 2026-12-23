@@ -898,7 +898,7 @@ const UserProfile = {
             passwordMessage,
             passwordChecks,
             passwordStrength,
-            passwordTouched,
+            passwordTouched, passwordUnchanged,
             passwordMismatch,
             passwordInvalid,
             passwordInvalidMessage,
