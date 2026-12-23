@@ -521,6 +521,11 @@ class UserModel
             $user[$field] = is_array($value)
                 ? implode(',', array_filter($value, static fn($item): bool => is_string($item) && $item !== ''))
                 : (is_string($value) ? $value : '');
+            if ($user[$field] !== '') {
+                // The browser splits at commas; older entries may use other separators.
+                $list = (new \App\Services\FileNamePolicy())->parseExtensionList($user[$field]);
+                $user[$field] = implode(',', [...$list['extensions'], ...$list['invalid']]);
+            }
         }
         return $user;
     }

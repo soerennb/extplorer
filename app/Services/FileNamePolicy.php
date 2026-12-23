@@ -136,11 +136,27 @@ final class FileNamePolicy
         return $actorAllowed === [] && array_diff($actorBlocked, $targetBlocked) === [];
     }
 
+    /**
+     * People write lists as "jpg, png", "*.jpg; *.png" or one per line.
+     *
+     * @return array{extensions: list<string>, invalid: list<string>}
+     */
+    public function parseExtensionList(string $input): array
+    {
+        $result = ['extensions' => [], 'invalid' => []];
+        foreach (preg_split('~[\s,;/|]+~', $input, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $entry) {
+            $extension = strtolower(ltrim($entry, '*.'));
+            if ($extension !== '' && preg_match('/\A[a-z0-9]+\z/', $extension) === 1) $result['extensions'][] = $extension;
+            else $result['invalid'][] = $entry;
+        }
+        return ['extensions' => array_values(array_unique($result['extensions'])), 'invalid' => array_values(array_unique($result['invalid']))];
+    }
+
     /** @param mixed $raw @return list<string> */
     private function normalizeExtensions($raw): array
     {
         if (is_string($raw)) {
-            $raw = preg_split('/[\s,;]+/', $raw) ?: [];
+            return $this->parseExtensionList($raw)['extensions'];
         }
         if (!is_array($raw)) {
             return [];

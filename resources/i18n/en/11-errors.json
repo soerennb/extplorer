@@ -41,11 +41,11 @@
     "error_username_invalid": "This username is not valid. Use 3 to 64 characters: a-z, A-Z, 0-9, dots, dashes and underscores, no accents.",
     "error_user_credentials_required": "Enter a username and a password.",
     "error_password_policy": "This password does not meet the requirements.",
-    "error_home_invalid": "This home directory is not valid.",
+    "error_home_invalid": "This home directory is not valid. Write a path like /alice, without “..” and special characters such as : or \\.",
     "error_user_settings_invalid": "The role, groups or other values of this account are not valid. Reload the page and try again.",
     "error_delete_yourself": "You cannot delete your own account.",
     "error_last_admin": "This is the last active administrator. Appoint another one first.",
-    "error_role_name_invalid": "This name is not valid. Use letters, digits, hyphens and underscores.",
+    "error_role_name_invalid": "This name is not valid. Use only a–z, A–Z, 0–9, hyphens and underscores, no accents.",
     "error_role_missing": "This role no longer exists.",
     "error_group_missing": "This group no longer exists.",
     "error_role_unknown_permission": "The role contains a permission this version does not know.",
@@ -65,7 +65,7 @@
     "error_extension_list": "Enter file extensions only, for example pdf or jpg.",
     "error_value_range": "Enter a whole number from {min} to {max}.",
     "error_expiry_above_max": "The default expiry must not exceed the maximum expiry.",
-    "error_smtp_target_denied": "This mail server address is not allowed. The server operator must approve internal addresses.",
+    "error_smtp_target_denied": "This mail server address is not allowed. For a server in the own network, the server operator must set EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS=1 (see docs/configuration.md).",
     "error_smtp_target_unresolved": "No address was found for this mail server name. Check the spelling.",
     "error_mail_not_ready": "An administrator must set up and test email delivery first.",
     "error_transfer_mail_failed": "The notification could not be sent. An administrator should test email delivery again.",
@@ -95,5 +95,6 @@
     "error_transfer_incomplete": "Some files have not arrived. Nothing was sent. Please try again.",
     "error_recipient_invalid": "“{address}” is not a valid email address. Nothing was sent.",
     "error_recipient_count": "You can send files to at most {count} recipients at once.",
-    "error_archive_entry_name": "The archive was not extracted because it contains “{name}”. Names like this, for example programs and server scripts, are not allowed here."
+    "error_archive_entry_name": "The archive was not extracted because it contains “{name}”. Names like this, for example programs and server scripts, are not allowed here.",
+    "error_extension_invalid": "“{name}” is not a file extension. Write for example: jpg, png, pdf"
 }

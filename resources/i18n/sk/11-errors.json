@@ -41,11 +41,11 @@
     "error_username_invalid": "Toto používateľské meno nie je platné. Použite 3 až 64 znakov: a-z, A-Z, 0-9, bodky, spojovníky a podčiarkovníky, bez diakritiky.",
     "error_user_credentials_required": "Zadajte používateľské meno a heslo.",
     "error_password_policy": "Toto heslo nespĺňa požiadavky.",
-    "error_home_invalid": "Tento domovský priečinok nie je platný.",
+    "error_home_invalid": "Tento domovský priečinok nie je platný. Napíšte cestu ako /alice, bez „..“ a špeciálnych znakov ako : alebo \\.",
     "error_user_settings_invalid": "Rola, skupiny alebo iné údaje tohto účtu nie sú platné. Načítajte stránku znova a skúste to ešte raz.",
     "error_delete_yourself": "Vlastný účet nemôžete odstrániť.",
     "error_last_admin": "Toto je posledný aktívny správca. Najprv určte ďalšieho.",
-    "error_role_name_invalid": "Tento názov nie je platný. Použite písmená, číslice, spojovníky a podčiarkovníky.",
+    "error_role_name_invalid": "Tento názov nie je platný. Použite iba a–z, A–Z, 0–9, spojovníky a podčiarkovníky, bez diakritiky.",
     "error_role_missing": "Táto rola už neexistuje.",
     "error_group_missing": "Táto skupina už neexistuje.",
     "error_role_unknown_permission": "Rola obsahuje oprávnenie, ktoré táto verzia nepozná.",
@@ -65,7 +65,7 @@
     "error_extension_list": "Zadajte iba prípony súborov, napríklad pdf alebo jpg.",
     "error_value_range": "Zadajte celé číslo od {min} do {max}.",
     "error_expiry_above_max": "Predvolená platnosť nesmie prekročiť maximálnu platnosť.",
-    "error_smtp_target_denied": "Táto adresa poštového servera nie je povolená. Interné adresy musí schváliť prevádzkovateľ servera.",
+    "error_smtp_target_denied": "Táto adresa poštového servera nie je povolená. Pre server vo vlastnej sieti musí prevádzkovateľ nastaviť EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS=1 (pozri docs/configuration.md).",
     "error_smtp_target_unresolved": "Pre tento názov poštového servera sa nenašla žiadna adresa. Skontrolujte pravopis.",
     "error_mail_not_ready": "Správca musí najprv nastaviť a otestovať odosielanie e-mailov.",
     "error_transfer_mail_failed": "Oznámenie sa nepodarilo odoslať. Správca by mal znova otestovať odosielanie e-mailov.",
@@ -95,5 +95,6 @@
     "error_transfer_incomplete": "Niektoré súbory nedorazili. Nič sa neodoslalo. Skúste to znova.",
     "error_recipient_invalid": "„{address}“ nie je platná e-mailová adresa. Nič sa neodoslalo.",
     "error_recipient_count": "Súbory môžete naraz odoslať najviac {count} príjemcom.",
-    "error_archive_entry_name": "Archív sa nerozbalil, pretože obsahuje „{name}“. Takéto názvy, napríklad programov a serverových skriptov, tu nie sú povolené."
+    "error_archive_entry_name": "Archív sa nerozbalil, pretože obsahuje „{name}“. Takéto názvy, napríklad programov a serverových skriptov, tu nie sú povolené.",
+    "error_extension_invalid": "„{name}“ nie je prípona súboru. Napíšte napríklad: jpg, png, pdf"
 }

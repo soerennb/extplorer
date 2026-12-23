@@ -3,13 +3,13 @@ const AdminGroups = {
     adminForm: 'editingGroup',
     template: `
     <div>
+        <div v-if="error" class="alert alert-danger small" role="alert">{{ error }}</div>
+        <div v-show="!editingGroup">
         <div v-if="Object.keys(groupsList).length > 0" class="d-flex align-items-end justify-content-end gap-2 mb-3">
             <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddGroupForm">
                 <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_groups_add', 'Add Group') }}</span>
             </button>
         </div>
-
-        <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div v-if="Object.keys(groupsList).length === 0" class="text-center text-muted py-5 border rounded bg-body-tertiary">
             <i class="ri-group-line fs-1 d-block mb-2" aria-hidden="true"></i>
@@ -66,8 +66,9 @@ const AdminGroups = {
                 </tbody>
             </table>
         </div>
+        </div>
 
-        <div v-if="editingGroup" class="card admin-form mt-3 bg-body-tertiary border">
+        <div v-if="editingGroup" class="card admin-form bg-body-tertiary border">
             <div class="card-body">
                 <h2 class="h6">{{ t('admin_groups_group_label', 'Group: ') }}{{ editingGroup.name || t('admin_new', 'New') }}</h2>
                 <div v-if="!editingGroup.isEdit" class="mb-2">
@@ -78,12 +79,13 @@ const AdminGroups = {
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': formError }"
                         :aria-invalid="formError ? 'true' : 'false'"
-                        :aria-describedby="formError ? 'adminGroupNameError' : null"
+                        :aria-describedby="formError ? 'adminGroupNameError' : 'adminGroupNameHint'"
                         :placeholder="t('admin_groups_col_name', 'Group Name')"
                         v-model="editingGroup.name"
                         @input="formError = null"
                     >
                     <div v-if="formError" id="adminGroupNameError" class="invalid-feedback d-block" role="alert">{{ formError }}</div>
+                    <div v-else id="adminGroupNameHint" class="form-text">{{ t('admin_groups_name_hint') }}</div>
                 </div>
                 <label class="small d-block mb-1">{{ t('admin_groups_roles_label', 'Roles') }}</label>
                 <div class="d-flex flex-wrap gap-2">
@@ -191,6 +193,11 @@ const AdminGroups = {
                 this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
                 return;
             }
+            if (!this.editingGroup.isEdit && !/^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,63}$/.test(name)) {
+                this.formError = this.t('error_role_name_invalid');
+                this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
+                return;
+            }
             this.formError = null;
             this.error = null;
             this.isSavingGroup = true;
@@ -202,7 +209,7 @@ const AdminGroups = {
                 this.error = null;
                 this.toastSuccess(this.t('admin_groups_saved', 'Group saved.'));
             } catch (e) {
-                if (e.code === 'group_exists') {
+                if (e.code === 'group_exists' || e.key === 'error_role_name_invalid') {
                     this.formError = e.message;
                     this.$nextTick(() => document.getElementById('adminGroupName')?.focus());
                     return;

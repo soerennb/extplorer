@@ -7,6 +7,8 @@ use App\Services\LogService;
 use App\Services\PublicException;
 use App\Services\AuthenticationService;
 use App\Services\AdminDelegationException;
+use App\Services\FileNamePolicy;
+use App\Services\AdminDelegationPolicy;
 use App\Services\PasswordPolicy;
 use App\Services\WebDavCredentialService;
 use App\Services\VFS\PathPolicy;
@@ -234,6 +236,10 @@ class UserAdminController extends BaseController
             unset($user['password_hash']);
             unset($user['2fa_secret'], $user['recovery_codes']);
         }
+        unset($user);
+        $manageable = (new AdminDelegationPolicy())->mayActForEach((string)session('username'), array_column($users, 'username'));
+        foreach ($users as &$user) $user['manageable'] = $manageable[$user['username']] ?? false;
+        unset($user);
         return $this->respond($users);
     }
 
@@ -271,6 +277,12 @@ class UserAdminController extends BaseController
         if (!is_string($homeDir) || !is_string($allowedExt) || !is_string($blockedExt)) {
             return $this->fail('Invalid user settings');
         }
+        foreach ([&$allowedExt, &$blockedExt] as &$extensions) {
+            $list = (new FileNamePolicy())->parseExtensionList($extensions);
+            if ($list['invalid'] !== []) return $this->fail('Invalid file extension: ' . $list['invalid'][0]);
+            $extensions = implode(',', $list['extensions']);
+        }
+        unset($extensions);
         if (!is_array($groups) || array_filter($groups, 'is_string') !== $groups
             || array_diff($groups, array_map('strval', array_keys($this->userModel->getGroups()))) !== []) {
             return $this->fail('Invalid groups');
@@ -359,7 +371,11 @@ class UserAdminController extends BaseController
         // Same field types as account creation; loose casts would turn the
         // string "false" into a disabled account or break later sign-ins.
         foreach (['allowed_extensions', 'blocked_extensions'] as $field) {
-            if (array_key_exists($field, $data) && !is_string($data[$field])) return $this->fail('Invalid user settings');
+            if (!array_key_exists($field, $data)) continue;
+            if (!is_string($data[$field])) return $this->fail('Invalid user settings');
+            $list = (new FileNamePolicy())->parseExtensionList($data[$field]);
+            if ($list['invalid'] !== []) return $this->fail('Invalid file extension: ' . $list['invalid'][0]);
+            $data[$field] = implode(',', $list['extensions']);
         }
         if (array_key_exists('disabled', $data)) {
             if (!is_bool($data['disabled'])) return $this->fail('Invalid user settings');

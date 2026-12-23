@@ -53,6 +53,11 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Admin console: the form replaces the list while editing, and errors appear at the field they concern. The permissions of a user follow the chosen role and groups before saving.
+- Lists of file extensions accept separators such as `;`, spaces and `*.pdf`; anything unclear is reported instead of being saved without effect.
+- Accounts beyond the own rights are marked in the user list. Role and group names that differ only in case are refused, and a role without permissions needs a confirmation.
+- The audit log names the folder or file of a link and the changed areas of the settings. Mail checks are translated, and the CSV export has the technical action name in a column of its own.
+- Clearer wording for storage limits, effective permissions, SSH key pairs, certificate fingerprints and links to view and download.
 - Touch screens: every control has at least 44 px, also with the phone on its side. The menu of an entry leads to the multiple selection, and the help explains touch and hold.
 - The toolbar fits phones of 320 px width while selecting, and the bar for pasting no longer covers the last entry.
 - Back closes the open menu of the admin console on phones. The log filter fits every width, and fixed bars no longer cover the field with the focus.

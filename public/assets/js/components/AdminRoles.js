@@ -3,13 +3,13 @@ const AdminRoles = {
     adminForm: 'editingRole',
     template: `
     <div>
+        <div v-if="error" class="alert alert-danger small" role="alert">{{ error }}</div>
+        <div v-show="!editingRole">
         <div class="d-flex align-items-end justify-content-end gap-2 mb-3">
             <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddRoleForm">
                 <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_roles_add', 'Add Role') }}</span>
             </button>
         </div>
-
-        <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div class="table-responsive admin-table-scroll">
             <table class="table table-striped table-hover small align-middle admin-stack-table">
@@ -78,8 +78,9 @@ const AdminRoles = {
                 </tbody>
             </table>
         </div>
+        </div>
 
-        <div v-if="editingRole" class="card admin-form mt-3 bg-body-tertiary border">
+        <div v-if="editingRole" class="card admin-form bg-body-tertiary border">
             <div class="card-body">
                 <h2 class="h6">{{ editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + editingRole.name : t('admin_roles_new_role', 'New role') }}</h2>
                 <div v-if="!editingRole.isEdit" class="mb-2">
@@ -90,12 +91,13 @@ const AdminRoles = {
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': formError }"
                         :aria-invalid="formError ? 'true' : 'false'"
-                        :aria-describedby="formError ? 'adminRoleNameError' : null"
+                        :aria-describedby="formError ? 'adminRoleNameError' : 'adminRoleNameHint'"
                         :placeholder="t('admin_roles_col_name', 'Role Name')"
                         v-model="editingRole.name"
                         @input="formError = null"
                     >
                     <div v-if="formError" id="adminRoleNameError" class="invalid-feedback d-block" role="alert">{{ formError }}</div>
+                    <div v-else id="adminRoleNameHint" class="form-text">{{ t('admin_roles_name_hint') }}</div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="small fw-bold">{{ t('admin_roles_permissions_label', 'Permissions') }}</span>
@@ -301,6 +303,12 @@ const AdminRoles = {
                 this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                 return;
             }
+            if (!this.editingRole.isEdit && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(name)) {
+                this.formError = this.t('error_role_name_invalid');
+                this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
+                return;
+            }
+            if (!this.editingRole.perms.length && !(await this.confirmDanger(this.t('admin_roles_empty_title'), this.t('admin_roles_empty_text'), this.t('save', 'Save')))) return;
             this.formError = null;
             this.error = null;
             this.isSavingRole = true;
@@ -313,7 +321,7 @@ const AdminRoles = {
                 this.error = null;
                 this.toastSuccess(this.t('admin_roles_saved', 'Role saved.'));
             } catch (e) {
-                if (e.code === 'role_exists') {
+                if (e.code === 'role_exists' || e.key === 'error_role_name_invalid') {
                     this.formError = e.message;
                     this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                     return;

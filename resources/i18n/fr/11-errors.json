@@ -41,11 +41,11 @@
     "error_username_invalid": "Ce nom d'utilisateur n'est pas valide. Utilisez 3 à 64 caractères : a-z, A-Z, 0-9, points, tirets et traits de soulignement, sans accents.",
     "error_user_credentials_required": "Saisissez un nom d'utilisateur et un mot de passe.",
     "error_password_policy": "Ce mot de passe ne respecte pas les exigences.",
-    "error_home_invalid": "Ce répertoire personnel n'est pas valide.",
+    "error_home_invalid": "Ce répertoire personnel n’est pas valide. Écrivez un chemin comme /alice, sans « .. » ni caractères spéciaux comme : ou \\.",
     "error_user_settings_invalid": "Le rôle, les groupes ou d'autres valeurs de ce compte ne sont pas valides. Rechargez la page et réessayez.",
     "error_delete_yourself": "Vous ne pouvez pas supprimer votre propre compte.",
     "error_last_admin": "Il s'agit du dernier administrateur actif. Désignez-en d'abord un autre.",
-    "error_role_name_invalid": "Ce nom n'est pas valide. Utilisez des lettres, chiffres, tirets et traits de soulignement.",
+    "error_role_name_invalid": "Ce nom n’est pas valide. Utilisez seulement a–z, A–Z, 0–9, tirets et traits de soulignement, sans accents.",
     "error_role_missing": "Ce rôle n'existe plus.",
     "error_group_missing": "Ce groupe n'existe plus.",
     "error_role_unknown_permission": "Le rôle contient une permission inconnue de cette version.",
@@ -65,7 +65,7 @@
     "error_extension_list": "Saisissez uniquement des extensions, par exemple pdf ou jpg.",
     "error_value_range": "Saisissez un nombre entier de {min} à {max}.",
     "error_expiry_above_max": "L'expiration par défaut ne doit pas dépasser l'expiration maximale.",
-    "error_smtp_target_denied": "Cette adresse de serveur de messagerie n'est pas autorisée. L'exploitant du serveur doit approuver les adresses internes.",
+    "error_smtp_target_denied": "Cette adresse de serveur de messagerie n’est pas autorisée. Pour un serveur du réseau interne, l’exploitant doit définir EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS=1 (voir docs/configuration.md).",
     "error_smtp_target_unresolved": "Aucune adresse n'a été trouvée pour ce serveur de messagerie. Vérifiez l'orthographe.",
     "error_mail_not_ready": "Un administrateur doit d'abord configurer et tester l'envoi d'e-mails.",
     "error_transfer_mail_failed": "La notification n'a pas pu être envoyée. Un administrateur devrait retester l'envoi d'e-mails.",
@@ -95,5 +95,6 @@
     "error_transfer_incomplete": "Certains fichiers ne sont pas arrivés. Rien n’a été envoyé. Veuillez réessayer.",
     "error_recipient_invalid": "« {address} » n’est pas une adresse e-mail valide. Rien n’a été envoyé.",
     "error_recipient_count": "Vous pouvez envoyer des fichiers à {count} destinataires au maximum à la fois.",
-    "error_archive_entry_name": "L’archive n’a pas été extraite, car elle contient « {name} ». De tels noms, par exemple de programmes ou de scripts serveur, ne sont pas autorisés ici."
+    "error_archive_entry_name": "L’archive n’a pas été extraite, car elle contient « {name} ». De tels noms, par exemple de programmes ou de scripts serveur, ne sont pas autorisés ici.",
+    "error_extension_invalid": "« {name} » n’est pas une extension de fichier. Écrivez par exemple : jpg, png, pdf"
 }

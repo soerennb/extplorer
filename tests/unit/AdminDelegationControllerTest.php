@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Controllers\UserAdminController;
 use App\Models\UserModel;
+use App\Services\AdminDelegationPolicy;
 use App\Services\AuthorizationState;
 use App\Services\LogService;
 use App\Services\StepUpAuthenticationService;
@@ -29,6 +30,9 @@ final class AdminDelegationControllerTest extends CIUnitTestCase
             ]);
             session()->set(['username' => 'manager', 'permissions' => ['read', 'admin_users'], 'isLoggedIn' => true, 'auth_version' => 1]);
             Services::request()->setHeader('X-Extplorer-Step-Up', (new StepUpAuthenticationService())->issue('user.create', 'correct-password'));
+            $policy = new AdminDelegationPolicy();
+            $this->assertSame(['manager' => true, 'settings' => false, 'nobody' => false], $policy->mayActForEach('manager', ['manager', 'settings', 'nobody']));
+            $this->assertFalse($policy->mayActFor('settings', 'manager'));
             $before = (new AuthorizationState())->snapshot();
             foreach ([
                 ['create', [], ['username' => 'new-admin', 'password' => 'Replacement!2026', 'role' => 'admin', 'home_dir' => '/team/new']],
@@ -53,6 +57,25 @@ final class AdminDelegationControllerTest extends CIUnitTestCase
             $sandbox->close();
         }
     }
+
+    public function testNamesThatDifferOnlyInCaseAreTheSame(): void
+    {
+        $sandbox = new StorageSandbox();
+        try {
+            $state = new AuthorizationState();
+            $state->saveRole('Editors', ['read'], null, true);
+            $state->saveGroup('Team', ['Editors'], null, true);
+            foreach ([fn() => $state->saveRole('editors', ['read'], null, true), fn() => $state->saveGroup('TEAM', [], null, true)] as $create) {
+                try { $create(); $this->fail('A second spelling was accepted.'); }
+                catch (\App\Services\PublicException $exception) { $this->assertStringContainsString('already exists', $exception->getMessage()); }
+            }
+            $state->saveRole('Editors', ['read', 'write']);
+            $this->assertSame(['read', 'write'], $state->snapshot()['roles']['Editors']);
+        } finally {
+            $sandbox->close();
+        }
+    }
+
     public function testTheLastActiveAdministratorStaysAvailable(): void
     {
         $sandbox = new StorageSandbox();

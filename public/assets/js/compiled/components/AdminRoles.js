@@ -5,12 +5,13 @@ const AdminRoles = {
 const _Vue = Vue
 const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode } = _Vue
 
-const _hoisted_1 = { class: "d-flex align-items-end justify-content-end gap-2 mb-3" }
-const _hoisted_2 = ["onClick"]
-const _hoisted_3 = {
+const _hoisted_1 = {
   key: 0,
-  class: "alert alert-danger small"
+  class: "alert alert-danger small",
+  role: "alert"
 }
+const _hoisted_2 = { class: "d-flex align-items-end justify-content-end gap-2 mb-3" }
+const _hoisted_3 = ["onClick"]
 const _hoisted_4 = { class: "table-responsive admin-table-scroll" }
 const _hoisted_5 = { class: "table table-striped table-hover small align-middle admin-stack-table" }
 const _hoisted_6 = { class: "sticky-top bg-body" }
@@ -49,7 +50,7 @@ const _hoisted_24 = {
 }
 const _hoisted_25 = {
   key: 1,
-  class: "card admin-form mt-3 bg-body-tertiary border"
+  class: "card admin-form bg-body-tertiary border"
 }
 const _hoisted_26 = { class: "card-body" }
 const _hoisted_27 = { class: "h6" }
@@ -68,160 +69,169 @@ const _hoisted_31 = {
   class: "invalid-feedback d-block",
   role: "alert"
 }
-const _hoisted_32 = { class: "d-flex flex-wrap align-items-center gap-2 mb-2" }
-const _hoisted_33 = { class: "small fw-bold" }
-const _hoisted_34 = { class: "small text-muted" }
-const _hoisted_35 = ["onClick"]
-const _hoisted_36 = {
+const _hoisted_32 = {
+  key: 1,
+  id: "adminRoleNameHint",
+  class: "form-text"
+}
+const _hoisted_33 = { class: "d-flex flex-wrap align-items-center gap-2 mb-2" }
+const _hoisted_34 = { class: "small fw-bold" }
+const _hoisted_35 = { class: "small text-muted" }
+const _hoisted_36 = ["onClick"]
+const _hoisted_37 = {
   key: 1,
   class: "alert alert-info small py-2"
 }
-const _hoisted_37 = {
+const _hoisted_38 = {
   key: 2,
   class: "row g-2 mb-2"
 }
-const _hoisted_38 = { class: "col-md-6" }
-const _hoisted_39 = { class: "form-check" }
-const _hoisted_40 = ["onUpdate:modelValue"]
-const _hoisted_41 = {
+const _hoisted_39 = { class: "col-md-6" }
+const _hoisted_40 = { class: "form-check" }
+const _hoisted_41 = ["onUpdate:modelValue"]
+const _hoisted_42 = {
   class: "form-check-label small",
   for: "adminRolePermAll"
 }
-const _hoisted_42 = { class: "fw-semibold" }
-const _hoisted_43 = { class: "d-block text-muted" }
-const _hoisted_44 = { class: "h6 text-uppercase text-muted small fw-bold border-bottom pb-1 mb-2" }
-const _hoisted_45 = { class: "row g-2" }
-const _hoisted_46 = ["title"]
-const _hoisted_47 = ["id", "value", "onUpdate:modelValue"]
-const _hoisted_48 = ["for"]
-const _hoisted_49 = { class: "fw-semibold" }
-const _hoisted_50 = { class: "d-block text-muted" }
-const _hoisted_51 = { class: "mt-3 text-end" }
-const _hoisted_52 = ["onClick", "disabled"]
+const _hoisted_43 = { class: "fw-semibold" }
+const _hoisted_44 = { class: "d-block text-muted" }
+const _hoisted_45 = { class: "h6 text-uppercase text-muted small fw-bold border-bottom pb-1 mb-2" }
+const _hoisted_46 = { class: "row g-2" }
+const _hoisted_47 = ["title"]
+const _hoisted_48 = ["id", "value", "onUpdate:modelValue"]
+const _hoisted_49 = ["for"]
+const _hoisted_50 = { class: "fw-semibold" }
+const _hoisted_51 = { class: "d-block text-muted" }
+const _hoisted_52 = { class: "mt-3 text-end" }
 const _hoisted_53 = ["onClick", "disabled"]
+const _hoisted_54 = ["onClick", "disabled"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment, vModelText: _vModelText, normalizeClass: _normalizeClass, withDirectives: _withDirectives, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createElementVNode: _createElementVNode, renderList: _renderList, Fragment: _Fragment, vShow: _vShow, withDirectives: _withDirectives, vModelText: _vModelText, normalizeClass: _normalizeClass, vModelCheckbox: _vModelCheckbox } = _Vue
 
     return (_openBlock(), _createElementBlock("div", null, [
-      _createElementVNode("div", _hoisted_1, [
-        _createElementVNode("button", {
-          class: "btn btn-primary btn-sm btn-icon-label",
-          onClick: showAddRoleForm
-        }, [
-          _cache[0] || (_cache[0] = _createElementVNode("i", {
-            class: "ri-add-line",
-            "aria-hidden": "true"
-          }, null, -1 /* CACHED */)),
-          _createElementVNode("span", null, _toDisplayString(t('admin_roles_add', 'Add Role')), 1 /* TEXT */)
-        ], 8 /* PROPS */, _hoisted_2)
-      ]),
       error
-        ? (_openBlock(), _createElementBlock("div", _hoisted_3, _toDisplayString(error), 1 /* TEXT */))
+        ? (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(error), 1 /* TEXT */))
         : _createCommentVNode("v-if", true),
-      _createElementVNode("div", _hoisted_4, [
-        _createElementVNode("table", _hoisted_5, [
-          _createElementVNode("thead", _hoisted_6, [
-            _createElementVNode("tr", null, [
-              _createElementVNode("th", null, _toDisplayString(t('admin_roles_col_name', 'Role Name')), 1 /* TEXT */),
-              _createElementVNode("th", null, _toDisplayString(t('admin_roles_col_usage', 'Usage')), 1 /* TEXT */),
-              _createElementVNode("th", null, _toDisplayString(t('admin_roles_col_permissions', 'Permissions')), 1 /* TEXT */),
-              _createElementVNode("th", _hoisted_7, _toDisplayString(t('admin_actions', 'Actions')), 1 /* TEXT */)
-            ])
-          ]),
-          _createElementVNode("tbody", null, [
-            (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rolesList, (perms, name) => {
-              return (_openBlock(), _createElementBlock("tr", { key: name }, [
-                _createElementVNode("td", {
-                  class: "fw-semibold",
-                  "data-label": t('admin_roles_col_name', 'Role Name')
-                }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_8),
-                _createElementVNode("td", { "data-label": t('admin_roles_col_usage', 'Usage') }, [
-                  _createElementVNode("div", _hoisted_10, [
-                    (roleUsage(name).protected)
-                      ? (_openBlock(), _createElementBlock("span", {
-                          key: 0,
-                          class: "badge bg-warning-subtle text-warning-emphasis border border-warning-subtle",
-                          title: t('admin_roles_system_role_title', 'System role')
-                        }, _toDisplayString(t('admin_roles_system_role_badge', 'System')), 9 /* TEXT, PROPS */, _hoisted_11))
-                      : _createCommentVNode("v-if", true),
-                    (roleUsage(name).direct_users_count > 0)
-                      ? (_openBlock(), _createElementBlock("span", {
-                          key: 1,
-                          class: "text-muted",
-                          title: t('admin_roles_direct_users_title', 'Direct users: ') + roleUsage(name).direct_users_count
-                        }, _toDisplayString(userCountLabel(name)), 9 /* TEXT, PROPS */, _hoisted_12))
-                      : _createCommentVNode("v-if", true),
-                    (roleUsage(name).groups_count > 0)
-                      ? (_openBlock(), _createElementBlock("span", {
-                          key: 2,
-                          class: "text-muted",
-                          title: t('admin_roles_groups_title', 'Groups: ') + roleUsage(name).groups_count
-                        }, _toDisplayString(groupCountLabel(name)), 9 /* TEXT, PROPS */, _hoisted_13))
-                      : _createCommentVNode("v-if", true),
-                    (roleUsage(name).users_via_groups_count)
-                      ? (_openBlock(), _createElementBlock("span", {
-                          key: 3,
-                          class: "text-muted",
-                          title: t('admin_roles_via_groups_title', 'Users via groups: ') + roleUsage(name).users_via_groups_count
-                        }, _toDisplayString(viaGroupsLabel(name)), 9 /* TEXT, PROPS */, _hoisted_14))
-                      : _createCommentVNode("v-if", true),
-                    (!roleUsage(name).protected && !roleUsage(name).direct_users_count && !roleUsage(name).groups_count)
-                      ? (_openBlock(), _createElementBlock("span", _hoisted_15, "—"))
-                      : _createCommentVNode("v-if", true)
-                  ])
-                ], 8 /* PROPS */, _hoisted_9),
-                _createElementVNode("td", { "data-label": t('admin_roles_col_permissions', 'Permissions') }, [
-                  (perms.length)
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_17, [
-                        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(perms, (perm) => {
-                          return (_openBlock(), _createElementBlock("span", {
-                            key: perm,
-                            class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge",
-                            title: perm
-                          }, _toDisplayString(permissionLabel(perm)), 9 /* TEXT, PROPS */, _hoisted_18))
-                        }), 128 /* KEYED_FRAGMENT */))
-                      ]))
-                    : (_openBlock(), _createElementBlock("span", _hoisted_19, "—"))
-                ], 8 /* PROPS */, _hoisted_16),
-                _createElementVNode("td", {
-                  class: "text-end text-nowrap",
-                  "data-label": t('admin_actions', 'Actions')
-                }, [
-                  _createElementVNode("button", {
-                    class: "btn btn-sm btn-outline-primary me-1",
-                    onClick: $event => (editRole(name, perms)),
-                    title: t('admin_roles_role_label', 'Role: ') + name,
-                    "aria-label": t('admin_roles_role_label', 'Role: ') + name
-                  }, [...(_cache[1] || (_cache[1] = [
-                    _createElementVNode("i", {
-                      class: "ri-edit-line",
-                      "aria-hidden": "true"
-                    }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_21),
-                  _createElementVNode("button", {
-                    class: "btn btn-sm btn-outline-danger",
-                    onClick: $event => (deleteRole(name)),
-                    disabled: !canDeleteRole(name),
-                    title: deleteDisabledReason(name),
-                    "aria-label": t('delete', 'Delete') + ': ' + name
-                  }, [...(_cache[2] || (_cache[2] = [
-                    _createElementVNode("i", {
-                      class: "ri-delete-bin-line",
-                      "aria-hidden": "true"
-                    }, null, -1 /* CACHED */)
-                  ]))], 8 /* PROPS */, _hoisted_22)
-                ], 8 /* PROPS */, _hoisted_20)
-              ]))
-            }), 128 /* KEYED_FRAGMENT */)),
-            (Object.keys(rolesList).length === 0)
-              ? (_openBlock(), _createElementBlock("tr", _hoisted_23, [
-                  _createElementVNode("td", _hoisted_24, _toDisplayString(t('admin_roles_empty', 'No roles defined.')), 1 /* TEXT */)
+      _withDirectives(_createElementVNode("div", null, [
+        _createElementVNode("div", _hoisted_2, [
+          _createElementVNode("button", {
+            class: "btn btn-primary btn-sm btn-icon-label",
+            onClick: showAddRoleForm
+          }, [
+            _cache[0] || (_cache[0] = _createElementVNode("i", {
+              class: "ri-add-line",
+              "aria-hidden": "true"
+            }, null, -1 /* CACHED */)),
+            _createElementVNode("span", null, _toDisplayString(t('admin_roles_add', 'Add Role')), 1 /* TEXT */)
+          ], 8 /* PROPS */, _hoisted_3)
+        ]),
+        _createElementVNode("div", _hoisted_4, [
+          _createElementVNode("table", _hoisted_5, [
+            _createElementVNode("thead", _hoisted_6, [
+              _createElementVNode("tr", null, [
+                _createElementVNode("th", null, _toDisplayString(t('admin_roles_col_name', 'Role Name')), 1 /* TEXT */),
+                _createElementVNode("th", null, _toDisplayString(t('admin_roles_col_usage', 'Usage')), 1 /* TEXT */),
+                _createElementVNode("th", null, _toDisplayString(t('admin_roles_col_permissions', 'Permissions')), 1 /* TEXT */),
+                _createElementVNode("th", _hoisted_7, _toDisplayString(t('admin_actions', 'Actions')), 1 /* TEXT */)
+              ])
+            ]),
+            _createElementVNode("tbody", null, [
+              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rolesList, (perms, name) => {
+                return (_openBlock(), _createElementBlock("tr", { key: name }, [
+                  _createElementVNode("td", {
+                    class: "fw-semibold",
+                    "data-label": t('admin_roles_col_name', 'Role Name')
+                  }, _toDisplayString(name), 9 /* TEXT, PROPS */, _hoisted_8),
+                  _createElementVNode("td", { "data-label": t('admin_roles_col_usage', 'Usage') }, [
+                    _createElementVNode("div", _hoisted_10, [
+                      (roleUsage(name).protected)
+                        ? (_openBlock(), _createElementBlock("span", {
+                            key: 0,
+                            class: "badge bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+                            title: t('admin_roles_system_role_title', 'System role')
+                          }, _toDisplayString(t('admin_roles_system_role_badge', 'System')), 9 /* TEXT, PROPS */, _hoisted_11))
+                        : _createCommentVNode("v-if", true),
+                      (roleUsage(name).direct_users_count > 0)
+                        ? (_openBlock(), _createElementBlock("span", {
+                            key: 1,
+                            class: "text-muted",
+                            title: t('admin_roles_direct_users_title', 'Direct users: ') + roleUsage(name).direct_users_count
+                          }, _toDisplayString(userCountLabel(name)), 9 /* TEXT, PROPS */, _hoisted_12))
+                        : _createCommentVNode("v-if", true),
+                      (roleUsage(name).groups_count > 0)
+                        ? (_openBlock(), _createElementBlock("span", {
+                            key: 2,
+                            class: "text-muted",
+                            title: t('admin_roles_groups_title', 'Groups: ') + roleUsage(name).groups_count
+                          }, _toDisplayString(groupCountLabel(name)), 9 /* TEXT, PROPS */, _hoisted_13))
+                        : _createCommentVNode("v-if", true),
+                      (roleUsage(name).users_via_groups_count)
+                        ? (_openBlock(), _createElementBlock("span", {
+                            key: 3,
+                            class: "text-muted",
+                            title: t('admin_roles_via_groups_title', 'Users via groups: ') + roleUsage(name).users_via_groups_count
+                          }, _toDisplayString(viaGroupsLabel(name)), 9 /* TEXT, PROPS */, _hoisted_14))
+                        : _createCommentVNode("v-if", true),
+                      (!roleUsage(name).protected && !roleUsage(name).direct_users_count && !roleUsage(name).groups_count)
+                        ? (_openBlock(), _createElementBlock("span", _hoisted_15, "—"))
+                        : _createCommentVNode("v-if", true)
+                    ])
+                  ], 8 /* PROPS */, _hoisted_9),
+                  _createElementVNode("td", { "data-label": t('admin_roles_col_permissions', 'Permissions') }, [
+                    (perms.length)
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_17, [
+                          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(perms, (perm) => {
+                            return (_openBlock(), _createElementBlock("span", {
+                              key: perm,
+                              class: "badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge",
+                              title: perm
+                            }, _toDisplayString(permissionLabel(perm)), 9 /* TEXT, PROPS */, _hoisted_18))
+                          }), 128 /* KEYED_FRAGMENT */))
+                        ]))
+                      : (_openBlock(), _createElementBlock("span", _hoisted_19, "—"))
+                  ], 8 /* PROPS */, _hoisted_16),
+                  _createElementVNode("td", {
+                    class: "text-end text-nowrap",
+                    "data-label": t('admin_actions', 'Actions')
+                  }, [
+                    _createElementVNode("button", {
+                      class: "btn btn-sm btn-outline-primary me-1",
+                      onClick: $event => (editRole(name, perms)),
+                      title: t('admin_roles_role_label', 'Role: ') + name,
+                      "aria-label": t('admin_roles_role_label', 'Role: ') + name
+                    }, [...(_cache[1] || (_cache[1] = [
+                      _createElementVNode("i", {
+                        class: "ri-edit-line",
+                        "aria-hidden": "true"
+                      }, null, -1 /* CACHED */)
+                    ]))], 8 /* PROPS */, _hoisted_21),
+                    _createElementVNode("button", {
+                      class: "btn btn-sm btn-outline-danger",
+                      onClick: $event => (deleteRole(name)),
+                      disabled: !canDeleteRole(name),
+                      title: deleteDisabledReason(name),
+                      "aria-label": t('delete', 'Delete') + ': ' + name
+                    }, [...(_cache[2] || (_cache[2] = [
+                      _createElementVNode("i", {
+                        class: "ri-delete-bin-line",
+                        "aria-hidden": "true"
+                      }, null, -1 /* CACHED */)
+                    ]))], 8 /* PROPS */, _hoisted_22)
+                  ], 8 /* PROPS */, _hoisted_20)
                 ]))
-              : _createCommentVNode("v-if", true)
+              }), 128 /* KEYED_FRAGMENT */)),
+              (Object.keys(rolesList).length === 0)
+                ? (_openBlock(), _createElementBlock("tr", _hoisted_23, [
+                    _createElementVNode("td", _hoisted_24, _toDisplayString(t('admin_roles_empty', 'No roles defined.')), 1 /* TEXT */)
+                  ]))
+                : _createCommentVNode("v-if", true)
+            ])
           ])
         ])
+      ], 512 /* NEED_PATCH */), [
+        [_vShow, !editingRole]
       ]),
       editingRole
         ? (_openBlock(), _createElementBlock("div", _hoisted_25, [
@@ -235,7 +245,7 @@ return function render(_ctx, _cache) {
                       id: "adminRoleName",
                       class: _normalizeClass(["form-control form-control-sm", { 'is-invalid': formError }]),
                       "aria-invalid": formError ? 'true' : 'false',
-                      "aria-describedby": formError ? 'adminRoleNameError' : null,
+                      "aria-describedby": formError ? 'adminRoleNameError' : 'adminRoleNameHint',
                       placeholder: t('admin_roles_col_name', 'Role Name'),
                       "onUpdate:modelValue": $event => ((editingRole.name) = $event),
                       onInput: $event => (formError = null)
@@ -244,40 +254,40 @@ return function render(_ctx, _cache) {
                     ]),
                     formError
                       ? (_openBlock(), _createElementBlock("div", _hoisted_31, _toDisplayString(formError), 1 /* TEXT */))
-                      : _createCommentVNode("v-if", true)
+                      : (_openBlock(), _createElementBlock("div", _hoisted_32, _toDisplayString(t('admin_roles_name_hint')), 1 /* TEXT */))
                   ]))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", _hoisted_32, [
-                _createElementVNode("span", _hoisted_33, _toDisplayString(t('admin_roles_permissions_label', 'Permissions')), 1 /* TEXT */),
-                _createElementVNode("span", _hoisted_34, _toDisplayString(t('admin_roles_presets_label', 'Presets')) + ":", 1 /* TEXT */),
+              _createElementVNode("div", _hoisted_33, [
+                _createElementVNode("span", _hoisted_34, _toDisplayString(t('admin_roles_permissions_label', 'Permissions')), 1 /* TEXT */),
+                _createElementVNode("span", _hoisted_35, _toDisplayString(t('admin_roles_presets_label', 'Presets')) + ":", 1 /* TEXT */),
                 (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rolePresets, (preset) => {
                   return (_openBlock(), _createElementBlock("button", {
                     key: preset.key,
                     type: "button",
                     class: "btn btn-outline-secondary btn-sm py-0 px-2",
                     onClick: $event => (applyRolePreset(preset.perms))
-                  }, _toDisplayString(t(preset.labelKey, preset.labelFallback)), 9 /* TEXT, PROPS */, _hoisted_35))
+                  }, _toDisplayString(t(preset.labelKey, preset.labelFallback)), 9 /* TEXT, PROPS */, _hoisted_36))
                 }), 128 /* KEYED_FRAGMENT */))
               ]),
               (editingRole.unknown && editingRole.unknown.length)
-                ? (_openBlock(), _createElementBlock("div", _hoisted_36, _toDisplayString(t('admin_roles_unknown_removed', 'Unknown permissions without effect are removed when you save: {names}', { names: editingRole.unknown.join(', ') })), 1 /* TEXT */))
+                ? (_openBlock(), _createElementBlock("div", _hoisted_37, _toDisplayString(t('admin_roles_unknown_removed', 'Unknown permissions without effect are removed when you save: {names}', { names: editingRole.unknown.join(', ') })), 1 /* TEXT */))
                 : _createCommentVNode("v-if", true),
               (editingRole.name === 'admin')
-                ? (_openBlock(), _createElementBlock("div", _hoisted_37, [
-                    _createElementVNode("div", _hoisted_38, [
-                      _createElementVNode("div", _hoisted_39, [
+                ? (_openBlock(), _createElementBlock("div", _hoisted_38, [
+                    _createElementVNode("div", _hoisted_39, [
+                      _createElementVNode("div", _hoisted_40, [
                         _withDirectives(_createElementVNode("input", {
                           class: "form-check-input",
                           type: "checkbox",
                           id: "adminRolePermAll",
                           value: "*",
                           "onUpdate:modelValue": $event => ((editingRole.perms) = $event)
-                        }, null, 8 /* PROPS */, _hoisted_40), [
+                        }, null, 8 /* PROPS */, _hoisted_41), [
                           [_vModelCheckbox, editingRole.perms]
                         ]),
-                        _createElementVNode("label", _hoisted_41, [
-                          _createElementVNode("span", _hoisted_42, _toDisplayString(permissionLabel('*')), 1 /* TEXT */),
-                          _createElementVNode("span", _hoisted_43, _toDisplayString(permissionDescription('*')), 1 /* TEXT */)
+                        _createElementVNode("label", _hoisted_42, [
+                          _createElementVNode("span", _hoisted_43, _toDisplayString(permissionLabel('*')), 1 /* TEXT */),
+                          _createElementVNode("span", _hoisted_44, _toDisplayString(permissionDescription('*')), 1 /* TEXT */)
                         ])
                       ])
                     ])
@@ -288,8 +298,8 @@ return function render(_ctx, _cache) {
                   key: group.key,
                   class: "mb-2"
                 }, [
-                  _createElementVNode("h3", _hoisted_44, _toDisplayString(t(group.labelKey, group.labelFallback)), 1 /* TEXT */),
-                  _createElementVNode("div", _hoisted_45, [
+                  _createElementVNode("h3", _hoisted_45, _toDisplayString(t(group.labelKey, group.labelFallback)), 1 /* TEXT */),
+                  _createElementVNode("div", _hoisted_46, [
                     (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(group.perms, (perm) => {
                       return (_openBlock(), _createElementBlock("div", {
                         key: perm,
@@ -305,33 +315,33 @@ return function render(_ctx, _cache) {
                             id: 'adminRolePerm_' + perm,
                             value: perm,
                             "onUpdate:modelValue": $event => ((editingRole.perms) = $event)
-                          }, null, 8 /* PROPS */, _hoisted_47), [
+                          }, null, 8 /* PROPS */, _hoisted_48), [
                             [_vModelCheckbox, editingRole.perms]
                           ]),
                           _createElementVNode("label", {
                             class: "form-check-label small",
                             for: 'adminRolePerm_' + perm
                           }, [
-                            _createElementVNode("span", _hoisted_49, _toDisplayString(permissionLabel(perm)), 1 /* TEXT */),
-                            _createElementVNode("span", _hoisted_50, _toDisplayString(permissionDescription(perm)), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_48)
-                        ], 8 /* PROPS */, _hoisted_46)
+                            _createElementVNode("span", _hoisted_50, _toDisplayString(permissionLabel(perm)), 1 /* TEXT */),
+                            _createElementVNode("span", _hoisted_51, _toDisplayString(permissionDescription(perm)), 1 /* TEXT */)
+                          ], 8 /* PROPS */, _hoisted_49)
+                        ], 8 /* PROPS */, _hoisted_47)
                       ]))
                     }), 128 /* KEYED_FRAGMENT */))
                   ])
                 ]))
               }), 128 /* KEYED_FRAGMENT */)),
-              _createElementVNode("div", _hoisted_51, [
+              _createElementVNode("div", _hoisted_52, [
                 _createElementVNode("button", {
                   class: "btn btn-secondary btn-sm me-2",
                   onClick: closeForm,
                   disabled: isSavingRole
-                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_52),
+                }, _toDisplayString(t('cancel', 'Cancel')), 9 /* TEXT, PROPS */, _hoisted_53),
                 _createElementVNode("button", {
                   class: "btn btn-primary btn-sm",
                   onClick: saveRole,
                   disabled: isSavingRole
-                }, _toDisplayString(isSavingRole ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_53)
+                }, _toDisplayString(isSavingRole ? t('admin_saving', 'Saving…') : t('save', 'Save')), 9 /* TEXT, PROPS */, _hoisted_54)
               ])
             ])
           ]))
@@ -495,6 +505,12 @@ return function render(_ctx, _cache) {
                 this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                 return;
             }
+            if (!this.editingRole.isEdit && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(name)) {
+                this.formError = this.t('error_role_name_invalid');
+                this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
+                return;
+            }
+            if (!this.editingRole.perms.length && !(await this.confirmDanger(this.t('admin_roles_empty_title'), this.t('admin_roles_empty_text'), this.t('save', 'Save')))) return;
             this.formError = null;
             this.error = null;
             this.isSavingRole = true;
@@ -507,7 +523,7 @@ return function render(_ctx, _cache) {
                 this.error = null;
                 this.toastSuccess(this.t('admin_roles_saved', 'Role saved.'));
             } catch (e) {
-                if (e.code === 'role_exists') {
+                if (e.code === 'role_exists' || e.key === 'error_role_name_invalid') {
                     this.formError = e.message;
                     this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                     return;

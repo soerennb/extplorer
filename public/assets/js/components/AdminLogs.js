@@ -9,7 +9,7 @@ const LOG_ACTIONS = [
     'Create User', 'Update User', 'Delete User', 'Save Role', 'Delete Role', 'Save Group', 'Delete Group', 'Update Settings',
     'Update Email', 'End Session', 'End Other Sessions', 'User Locked', 'Installation Claim', 'Installation Claim Failed', 'Remote Endpoint Denied', 'Share Auth Throttled',
     'Share Upload Throttled', 'Share Upload Forbidden', 'Share Upload Quarantined', 'WebDAV Access Forbidden', 'WebDAV Auth Required',
-    'WebDAV Request Denied'
+    'WebDAV Request Denied', 'Mail Test', 'Mail Validation', 'Mail Probe', 'Administrative Delegation', 'Settings Access'
 ];
 // Details that the server records in English. An empty key: the action already says it.
 const LOG_DETAILS = {
@@ -159,7 +159,19 @@ const AdminLogs = {
         logDetails(log) {
             return [log.path, log.details].map((text) => this.logText(text)).filter(Boolean).join(' · ');
         },
+        /** Structured events carry their outcome, a reason and technical details as JSON. */
+        eventText(text) {
+            let event;
+            try { event = JSON.parse(text); } catch (error) { return text; }
+            const { outcome, reason, ...rest } = event;
+            const cause = [`error_${reason}`, reason].map((key) => reason && this.t(key, '')).find((label, index) => label && label !== [`error_${reason}`, reason][index]);
+            return [outcome && this.t('log_outcome_' + outcome, outcome), cause || reason, ...Object.entries(rest).map(([key, value]) => `${key}: ${value}`)]
+                .filter(Boolean).join(' · ');
+        },
         logText(text) {
+            if (text?.startsWith('{')) return this.eventText(text);
+            const areas = /^Areas: (.+)$/.exec(text || '');
+            if (areas) return areas[1].split(', ').map((area) => this.t('admin_settings_tab_' + area, area)).join(', ');
             if (Object.hasOwn(LOG_DETAILS, text)) return LOG_DETAILS[text] && this.t(LOG_DETAILS[text]);
             for (const [pattern, key] of LOG_DETAIL_VALUES) {
                 const match = pattern.exec(text || '');
@@ -247,17 +259,18 @@ const AdminLogs = {
                     return;
                 }
 
-                const header = ['timestamp', 'date', 'user', 'action', 'details', 'ip'];
+                const header = ['timestamp', 'date', 'user', 'action', 'details', 'ip', 'action_code'];
                 const rows = allLogs.map((log) => {
                 const ts = (log.timestamp ?? 0);
                 const date = this.formatDate(ts);
                 return [
                     ts,
                     date,
-                    log.user ?? '',
-                    log.action ?? '',
+                    this.logUser(log.user ?? ''),
+                    this.actionLabel(log.action),
                     this.logDetails(log),
-                    log.ip ?? ''
+                    log.ip ?? '',
+                    log.action ?? ''
                 ];
             });
                 const csvLines = [header.join(',')].concat(rows.map((row) => row.map(this.csvEscape).join(',')));

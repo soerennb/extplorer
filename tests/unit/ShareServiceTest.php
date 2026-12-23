@@ -125,6 +125,9 @@ class ShareServiceTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('path', $publicView);
         $this->assertArrayNotHasKey('password_hash', $publicView);
         $this->assertSame('internal', $publicView['display_name']);
+        $this->assertSame('Home/a', ShareService::auditName(['hash' => 'abc', 'path' => 'Home/a']));
+        $this->assertSame('Plans', ShareService::auditName(['hash' => 'abc', 'path' => '.transfers/abc', 'source' => 'transfer', 'subject' => 'Plans']));
+        $this->assertSame('abc', ShareService::auditName(['hash' => 'abc', 'path' => '.transfers/abc', 'source' => 'transfer']));
         // Only recipients of a transfer see who sent it, unless the administrator shows the account of every link.
         $this->assertArrayNotHasKey('sender', $service->publicView(['path' => 'Home/a', 'created_by' => 'alice', 'sender_name' => 'x', 'message' => 'y']));
         $sent = $service->publicView(['source' => 'transfer', 'created_by' => 'alice', 'sender_name' => 'Erika', 'sender_email' => 'e@example.test', 'message' => 'Hello', 'recipients' => ['r@example.test']]);

@@ -76,3 +76,54 @@ test('the audit log shows actions, details and visitors in the language of the i
     const details = vm.runInContext('[...Object.values(LOG_DETAILS), ...LOG_DETAIL_VALUES.map(([, key]) => key)].filter(Boolean)', component);
     for (const key of details) assert.ok(messages[key], key);
 });
+
+test('the permissions of a user follow the chosen role and groups', () => {
+    const { view } = section('AdminUsers');
+    view.rolesList = { user: ['read', 'write'], viewer: ['read'], admin: ['*', 'read'], sharer: ['share'] };
+    view.groupsList = { team: ['sharer'] };
+    view.editingUser = { role: 'viewer', groups: ['team'] };
+    assert.deepEqual(Array.from(view.selectedPermissions), ['read', 'share']);
+    view.editingUser.role = 'admin';
+    assert.deepEqual(Array.from(view.selectedPermissions), ['*']);
+});
+
+test('file extensions are unified or reported at their field', () => {
+    const { view } = section('AdminUsers');
+    const plain = (value) => JSON.parse(JSON.stringify(value));
+    assert.deepEqual(plain(view.extensionList('jpg; .PNG / *.pdf')), { extensions: ['jpg', 'png', 'pdf'], invalid: [] });
+    assert.deepEqual(plain(view.extensionList('jpg, b?d')), { extensions: ['jpg'], invalid: ['b?d'] });
+});
+
+test('an error of the server appears at the field it concerns', async () => {
+    const { view, context } = section('AdminUsers');
+    context.Api.post = async () => { throw Object.assign(new Error('taken'), { key: 'error_user_exists' }); };
+    await view.showAddForm();
+    Object.assign(view.editingUser, { username: 'anna', password: 'long-enough-password', home_dir: '/anna' });
+    await view.saveUser();
+    assert.equal(view.fieldErrors.username, 'taken');
+    assert.equal(view.formError, null);
+});
+
+test('a role without permissions is saved only after a question', async () => {
+    const { view, dialogs, context } = section('AdminRoles');
+    const saved = [];
+    context.Api.post = async (path, body) => { saved.push(body.name); };
+    await view.showAddRoleForm();
+    view.editingRole.name = 'Prüfer';
+    await view.saveRole();
+    assert.equal(view.formError, 'error_role_name_invalid');
+    view.editingRole.name = 'guests';
+    await view.saveRole();
+    assert.equal(dialogs.length, 1);
+    assert.deepEqual(saved, []);
+});
+
+test('the log reads structured events and changed settings aloud', () => {
+    const { view, context } = section('AdminLogs');
+    const texts = { log_outcome_failed: 'Failed', error_smtp_target_denied: 'Not allowed', admin_settings_tab_email: 'Email', admin_settings_tab_sharing: 'Sharing' };
+    context.i18n.t = (key) => texts[key] || key;
+    assert.equal(view.logText('{"reason":"smtp_target_denied","outcome":"failed"}'), 'Failed · Not allowed');
+    assert.equal(view.logText('{"reason":null,"outcome":"failed"}'), 'Failed');
+    assert.equal(view.logText('{"provider":"corp","outcome":"failed"}'), 'Failed · provider: corp');
+    assert.equal(view.logText('Areas: email, sharing'), 'Email, Sharing');
+});

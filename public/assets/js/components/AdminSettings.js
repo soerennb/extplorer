@@ -444,6 +444,8 @@ const AdminSettings = {
                 this.onTabChange(newTab);
             }
         },
+        // A result belongs to the settings it was checked with.
+        settingsDirty() { if (this.emailValidation.ok === false) this.clearEmailValidation(); },
         initialTab(newTab) {
             if (newTab && newTab !== this.settingsTab) {
                 this.settingsTab = newTab;

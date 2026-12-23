@@ -180,7 +180,7 @@ final class ApiShareController extends ApiBaseController
                 // This also removes the stored files of a transfer.
                 if (($share['source'] ?? '') === 'transfer' && !can('delete') && !can('admin_users')) return $this->failForbidden();
                 (new \App\Services\TransferService($service))->delete($share);
-                LogService::log('Delete Share', $hash);
+                LogService::log('Delete Share', \App\Services\ShareService::auditName($share));
                 return $this->respond(['status' => 'success']);
             }
             return $this->failForbidden();

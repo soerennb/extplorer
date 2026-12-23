@@ -122,6 +122,7 @@ final class ApiErrorCatalog
         'error_file_unreadable' => '/\AUnable to open file: (?<name>.+)\z/s',
         'error_recipient_invalid' => '/\AInvalid recipient address: (?<address>.+)\z/s',
         'error_recipient_count' => '/\AA transfer can have at most (?<count>\d+) recipients\.\z/',
+        'error_extension_invalid' => '/\AInvalid file extension: (?<name>.+)\z/s',
         'error_archive_entry_name' => '/\AArchive contains a name that is not allowed: (?<name>.+)\z/s',
         'error_archive_unreadable' => '/\A(?:Failed to open archive|Failed to open or unsupported archive|Failed to read archive entry): /',
         'error_mount_path_unreadable' => '/\ALocal path does not exist or is not readable: /',

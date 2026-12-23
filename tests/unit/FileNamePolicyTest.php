@@ -66,4 +66,13 @@ final class FileNamePolicyTest extends CIUnitTestCase
             $this->assertSame($name, $policy->assertSafe($name));
         }
     }
+
+    public function testExtensionListsAcceptTheUsualNotations(): void
+    {
+        $policy = new FileNamePolicy();
+        $this->assertSame(['extensions' => ['jpg', 'png', 'pdf'], 'invalid' => []], $policy->parseExtensionList("jpg; .PNG / *.pdf\njpg"));
+        $this->assertSame(['extensions' => ['jpg'], 'invalid' => ['b?d']], $policy->parseExtensionList('jpg, b?d'));
+        $this->assertTrue($policy->isAllowed('a.pdf', 'jpg; *.pdf'));
+        $this->assertFalse($policy->isAllowed('a.txt', '*.pdf'));
+    }
 }

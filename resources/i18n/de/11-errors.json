@@ -41,11 +41,11 @@
     "error_username_invalid": "Dieser Benutzername ist nicht gültig. Verwenden Sie 3 bis 64 Zeichen: a–z, A–Z, 0–9, Punkte, Binde- und Unterstriche, keine Umlaute.",
     "error_user_credentials_required": "Geben Sie einen Benutzernamen und ein Passwort ein.",
     "error_password_policy": "Dieses Passwort erfüllt die Anforderungen nicht.",
-    "error_home_invalid": "Dieses Home-Verzeichnis ist nicht gültig.",
+    "error_home_invalid": "Dieses Home-Verzeichnis ist nicht gültig. Schreiben Sie einen Pfad wie /alice, ohne „..“ und Sonderzeichen wie : oder \\.",
     "error_user_settings_invalid": "Rolle, Gruppen oder andere Angaben zu diesem Konto sind nicht gültig. Laden Sie die Seite neu und versuchen Sie es erneut.",
     "error_delete_yourself": "Sie können Ihr eigenes Konto nicht löschen.",
     "error_last_admin": "Dies ist der letzte aktive Administrator. Ernennen Sie zuerst einen weiteren.",
-    "error_role_name_invalid": "Dieser Name ist nicht gültig. Verwenden Sie Buchstaben, Ziffern, Binde- und Unterstriche.",
+    "error_role_name_invalid": "Dieser Name ist nicht gültig. Verwenden Sie nur a–z, A–Z, 0–9, Binde- und Unterstriche, keine Umlaute.",
     "error_role_missing": "Diese Rolle existiert nicht mehr.",
     "error_group_missing": "Diese Gruppe existiert nicht mehr.",
     "error_role_unknown_permission": "Die Rolle enthält ein Recht, das diese Version nicht kennt.",
@@ -65,7 +65,7 @@
     "error_extension_list": "Geben Sie nur Dateiendungen ein, zum Beispiel pdf oder jpg.",
     "error_value_range": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
     "error_expiry_above_max": "Die Standardablaufzeit darf die maximale Ablaufzeit nicht überschreiten.",
-    "error_smtp_target_denied": "Diese Mailserver-Adresse ist nicht erlaubt. Interne Adressen muss der Serverbetreiber freigeben.",
+    "error_smtp_target_denied": "Diese Mailserver-Adresse ist nicht erlaubt. Für einen Server im eigenen Netz muss der Serverbetreiber EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS=1 setzen (siehe docs/configuration.md).",
     "error_smtp_target_unresolved": "Zu diesem Mailserver-Namen wurde keine Adresse gefunden. Prüfen Sie die Schreibweise.",
     "error_mail_not_ready": "Ein Administrator muss zuerst den E-Mail-Versand einrichten und testen.",
     "error_transfer_mail_failed": "Die Benachrichtigung konnte nicht versendet werden. Ein Administrator sollte den E-Mail-Versand erneut testen.",
@@ -95,5 +95,6 @@
     "error_transfer_incomplete": "Einige Dateien sind nicht angekommen. Es wurde nichts gesendet. Bitte versuchen Sie es erneut.",
     "error_recipient_invalid": "„{address}“ ist keine gültige E-Mail-Adresse. Es wurde nichts gesendet.",
     "error_recipient_count": "Sie können Dateien an höchstens {count} Empfänger auf einmal senden.",
-    "error_archive_entry_name": "Das Archiv wurde nicht entpackt, weil es „{name}“ enthält. Solche Namen, zum Beispiel von Programmen und Serverskripten, sind hier nicht erlaubt."
+    "error_archive_entry_name": "Das Archiv wurde nicht entpackt, weil es „{name}“ enthält. Solche Namen, zum Beispiel von Programmen und Serverskripten, sind hier nicht erlaubt.",
+    "error_extension_invalid": "„{name}“ ist keine Dateiendung. Schreiben Sie zum Beispiel: jpg, png, pdf"
 }

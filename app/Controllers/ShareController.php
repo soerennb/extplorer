@@ -133,7 +133,7 @@ class ShareController extends BaseController
         $throttler = \Config\Services::throttler();
         $authThrottleKey = 'share-auth-' . $hash . '-' . hash('sha256', $this->request->getIPAddress());
         if ($throttler->check($authThrottleKey, 10, MINUTE) === false) {
-            LogService::log('Share Auth Throttled', $hash, 'Public share auth rate limit exceeded', 'Public');
+            LogService::log('Share Auth Throttled', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Public share auth rate limit exceeded', 'Public');
             return redirect()->back()->with('error', (new BundleTranslations($this->detectLocale(config('I18n')->supportedLocales())))->get('error_too_many_requests'));
         }
 
@@ -159,7 +159,7 @@ class ShareController extends BaseController
             return redirect()->to('/s/' . $hash);
         }
 
-        LogService::log('Share Auth Failed', $hash, 'Invalid password attempt', 'Public');
+        LogService::log('Share Auth Failed', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Invalid password attempt', 'Public');
         return redirect()->back()->with('error', $invalidPasswordMessage);
     }
 
@@ -341,7 +341,7 @@ class ShareController extends BaseController
         $throttler = \Config\Services::throttler();
         $uploadThrottleKey = 'share-upload-' . $hash . '-' . hash('sha256', $this->request->getIPAddress());
         if ($throttler->check($uploadThrottleKey, 30, MINUTE) === false) {
-            LogService::log('Share Upload Throttled', $hash, 'Public share upload rate limit exceeded', 'Public');
+            LogService::log('Share Upload Throttled', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Public share upload rate limit exceeded', 'Public');
             return $this->fail('Too many requests. Please slow down.', 429);
         }
 
@@ -352,12 +352,12 @@ class ShareController extends BaseController
 
         // Password check
         if (!$this->isShareVerified($hash, $share)) {
-            LogService::log('Share Upload Forbidden', $hash, 'Upload blocked: password not verified', 'Public');
+            LogService::log('Share Upload Forbidden', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Upload blocked: password not verified', 'Public');
             return $this->failForbidden();
         }
 
         if (($share['mode'] ?? 'read') !== 'upload') {
-            LogService::log('Share Upload Forbidden', $hash, 'Upload blocked: share is not upload mode', 'Public');
+            LogService::log('Share Upload Forbidden', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Upload blocked: share is not upload mode', 'Public');
             return $this->failForbidden('Uploads are not allowed for this share.');
         }
 
@@ -458,7 +458,7 @@ class ShareController extends BaseController
             $postPolicy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             if (($pending['status'] ?? '') === 'pending') {
-                LogService::log('Share Upload Quarantined', $hash, 'File: ' . $subPath . '/' . $name, 'Public');
+                LogService::log('Share Upload Quarantined', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'File: ' . $subPath . '/' . $name, 'Public');
                 return $this->respond([
                     'status' => 'pending_scan',
                     'quarantine_id' => $pending['id'],
@@ -489,7 +489,7 @@ class ShareController extends BaseController
         try {
             $paths = (new ShareService())->resolveSharePaths($share);
         } catch (\RuntimeException $exception) {
-            LogService::log('Share Access Denied', (string)($share['hash'] ?? ''), 'Share owner or namespace is no longer authorized', 'Public');
+            LogService::log('Share Access Denied', ShareService::auditName($share), 'Share owner or namespace is no longer authorized', 'Public');
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Link expired or invalid.');
         }
         // The owner may have deleted, renamed or replaced the shared item.

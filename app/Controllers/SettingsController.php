@@ -76,9 +76,10 @@ class SettingsController extends BaseController
         }
 
         $this->settingsService->saveSettings($json);
-        LogService::log('Update Settings', 'System Settings Updated');
-
         $savedSettings = $this->settingsService->getSettings();
+        $areas = $this->changedAreas($currentSettings, $savedSettings);
+        LogService::log('Update Settings', '', $areas === [] ? '' : 'Areas: ' . implode(', ', $areas));
+
         $deliveryStatus = (new EmailService())->deliveryStatus($savedSettings);
 
         return $this->respond([
@@ -86,6 +87,27 @@ class SettingsController extends BaseController
             'email_delivery_ready' => $deliveryStatus['ready'],
             'email_delivery_verified_at' => $deliveryStatus['verified_at'],
         ]);
+    }
+
+    /** The tabs with changed values; the values themselves may be secret. @return list<string> */
+    private function changedAreas(array $before, array $after): array
+    {
+        $areas = [];
+        foreach ($after as $key => $value) {
+            if (($before[$key] ?? null) === $value) continue;
+            $area = match (true) {
+                str_starts_with($key, 'smtp_') || in_array($key, ['email_protocol', 'email_from', 'email_from_name'], true) => 'email',
+                str_starts_with($key, 'transfer_') || $key === 'default_transfer_expiry' => 'transfers',
+                str_starts_with($key, 'share_') || $key === 'allow_public_uploads' => 'sharing',
+                in_array($key, ['upload_max_file_mb', 'quota_per_user_mb'], true) => 'governance',
+                str_starts_with($key, 'mount_') => 'mounts',
+                str_starts_with($key, 'remote_') || in_array($key, ['session_idle_timeout_minutes', 'webdav_enabled'], true) => 'security',
+                $key === 'log_retention_count' => 'logging',
+                default => null
+            };
+            if ($area !== null) $areas[$area] = true;
+        }
+        return array_keys($areas);
     }
 
     public function testEmail()

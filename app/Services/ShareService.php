@@ -354,6 +354,13 @@ class ShareService
         ] : (!empty((new SettingsService())->getSettings()['share_show_creator']) ? ['sender' => (string)($share['created_by'] ?? '')] : []));
     }
 
+    /** What the audit log calls a link: its folder or file, for a transfer its subject. @param array<string, mixed> $share */
+    public static function auditName(array $share): string
+    {
+        $name = trim((string)($share[($share['source'] ?? '') === 'transfer' ? 'subject' : 'path'] ?? ''));
+        return $name !== '' ? $name : (string)($share['hash'] ?? '');
+    }
+
     /** @return list<array<string, mixed>> */
     public function listUserShareViews(string $user): array
     {
