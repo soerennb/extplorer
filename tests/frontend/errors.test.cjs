@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { createElement } = require('./fake-element.js');
 
 const read = (file) => fs.readFileSync('public/assets/js/' + file, 'utf8');
 const messages = JSON.parse(fs.readFileSync('public/assets/i18n/de.json', 'utf8'));
@@ -13,7 +14,7 @@ function page({ fetch = async () => ({}) } = {}) {
     class Swal { static fire(params) { fired.push(params); return new Promise(() => {}); } }
     const window = { Swal, i18n, baseUrl: 'https://files.test/', location: { pathname: '/', search: '', href: '' }, open: () => ({}),
         addEventListener: (name, listener) => { listeners[name] = listener; }, removeEventListener: (name) => { delete listeners[name]; } };
-    const context = vm.createContext({ window, Swal, i18n, fetch, URL, console, Intl, setTimeout, clearTimeout, store: { progress: '' }, document: { addEventListener() {} } });
+    const context = vm.createContext({ window, Swal, i18n, fetch, URL, console, Intl, setTimeout, clearTimeout, store: { progress: '' }, document: { addEventListener() {}, createElement } });
     for (const file of ['safe-alerts.js', 'api.js', 'format.js', 'storage-names.js', 'app-dialogs.js']) vm.runInContext(read(file), context);
     return { fired, listeners, Swal, Api: vm.runInContext('Api', context), AppDialogs: vm.runInContext('AppDialogs', context), formatBytes: vm.runInContext('formatBytes', context) };
 }
@@ -42,8 +43,9 @@ test('a failure in the middle does not stop the remaining entries', async () => 
     assert.deepEqual([...done].map(({ item }) => item.name), ['a', 'c']);
     assert.equal(failed, true);
     report();
-    assert.match(fired[0].html, /2 von 3 erledigt/);
-    assert.match(fired[0].html, /<strong>b<\/strong>: &lt;fehlt&gt;/);
+    assert.match(fired[0].html.textContent, /2 von 3 erledigt/);
+    // As a text, not as an element
+    assert.equal(fired[0].html.find(({ tagName }) => tagName === 'li').textContent, 'b: <fehlt>');
 });
 
 test('the dialog about an expired session stays until the session is back', async () => {

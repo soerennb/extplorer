@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { createElement } = require('./fake-element.js');
 const Vue = require('vue');
 const { compile } = require('@vue/compiler-dom');
 
@@ -17,7 +18,7 @@ function loadApp({ permissions = ['*'] } = {}) {
         // Without a mounted component there is nothing to call the lifecycle hooks.
         Vue: { ...Vue, onMounted() {}, createApp: (value) => { options = value; return { mount() {}, component() {} }; } },
         window, baseUrl: window.baseUrl, console, setTimeout, clearTimeout, URL, URLSearchParams, navigator: { platform: 'Linux' },
-        document: { title: '', getElementById: () => element, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { getAttribute: () => 'light', setAttribute() {} } },
+        document: { title: '', getElementById: () => element, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement, documentElement: { getAttribute: () => 'light', setAttribute() {} } },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
         fetch: async () => ({ ok: true, json: async () => ({}) }), bootstrap: { Offcanvas: { getInstance: () => null } }, Swal: { fire: async () => ({}) }
     });
@@ -225,7 +226,7 @@ function withFolders(app, folders, answers) {
     app.Swal.fire = async (options) => {
         const merge = answers[0] === MERGE;
         const answer = fire(options);
-        if (merge) options.didOpen({ querySelector: () => options.html.includes('conflict-merge') ? { addEventListener: (_, run) => run() } : null });
+        if (merge) options.html.find(({ dataset }) => dataset.testid === 'conflict-merge')?.click();
         return answer;
     };
     return { dialogs, requests };

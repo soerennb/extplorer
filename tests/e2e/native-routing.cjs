@@ -70,7 +70,7 @@ async function verifyArchive(archive) {
                 await page.locator('#uploadFileInput').setInputFiles({ name: 'large.txt', mimeType: 'text/plain', buffer: Buffer.alloc(1048577, 'x') });
                 const uploadResponse = await uploaded;
                 if (uploadResponse.status() >= 400) throw new Error(await uploadResponse.text());
-                await expect(page.locator('.swal2-toast')).toContainText('Uploaded.', { timeout: 20000 });
+                await expect(page.getByTestId('undo-bar')).toContainText('1 file uploaded', { timeout: 20000 });
                 await page.getByTestId('upload-close').click();
                 await expect(page.locator('[data-file-name="large.txt"]')).toBeVisible();
                 await page.goto(route + 'admin#settings/mounts');

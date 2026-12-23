@@ -28,6 +28,13 @@ const AppDialogs = (() => {
             end: () => { clearTimeout(timer); store.progress = ''; }
         };
     };
+    /** Texts among the children stay texts, so names of files cannot become markup. */
+    const element = (tag, className, ...children) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.append(...children);
+        return node;
+    };
     /**
      * Run a request for every entry and carry on after a failure.
      * Returns what worked; failures are listed by name in one message.
@@ -47,12 +54,12 @@ const AppDialogs = (() => {
         progress.end();
         const report = () => {
             if (items.length === 1) return showError(failures[0].error);
-            const rows = failures.slice(0, 10).map(({ name, error }) => `<li><strong>${escapeHtml(name)}</strong>: ${escapeHtml(error.message)}</li>`);
+            const rows = failures.slice(0, 10).map(({ name, error }) => element('li', '', element('strong', '', name), ': ' + error.message));
+            if (failures.length > rows.length) rows.push(element('li', '', '…'));
             return Swal.fire({
                 icon: done.length ? 'warning' : 'error',
                 title: i18n.t('error'),
-                html: `<div class="text-start"><p>${escapeHtml(i18n.t('partial_result', { done: done.length, total: items.length }))}</p>`
-                    + `<ul class="mb-0">${rows.join('')}${failures.length > rows.length ? '<li>…</li>' : ''}</ul></div>`
+                html: element('div', 'text-start', element('p', '', i18n.t('partial_result', { done: done.length, total: items.length })), element('ul', 'mb-0', ...rows))
             });
         };
         return { done, failed: failures.length > 0, report };
@@ -156,18 +163,32 @@ const AppDialogs = (() => {
      */
     const describeEntry = (label, entry) => {
         const facts = [entry.type === 'dir' ? i18n.t('conflict_folder') : formatBytes(Number(entry.size) || 0, i18n.locale), entry.mtime ? i18n.formatDate(entry.mtime, { timeStyle: 'medium' }) : ''];
-        return `<dt class="col-4">${escapeHtml(label)}</dt><dd class="col-8 mb-1">${escapeHtml(facts.filter(Boolean).join(' · '))}</dd>`;
+        return [element('dt', 'col-4', label), element('dd', 'col-8 mb-1', facts.filter(Boolean).join(' · '))];
     };
     const askConflict = async ({ title, text, replaceNote, keepBothText, existing, incoming, position = '', single = false, mergeable = false }) => {
-        const facts = existing?.type && incoming ? `<dl class="row small text-start mb-2" data-testid="conflict-facts">${describeEntry(i18n.t('conflict_existing'), existing)}${describeEntry(i18n.t('conflict_new'), incoming)}</dl>` : '';
-        const notes = [replaceNote, existing?.type === 'dir' ? i18n.t('conflict_replace_folder') : ''];
-        const merge = mergeable ? `<div class="d-grid gap-1 mb-3"><button type="button" class="btn btn-primary" data-testid="conflict-merge">${escapeHtml(i18n.t('conflict_merge'))}</button><span class="small">${escapeHtml(i18n.t('conflict_merge_hint'))}</span></div>` : '';
         let all = false;
         let merged = false;
+        const content = element('div', '');
+        if (position) content.append(element('p', 'small text-muted mb-1', position));
+        content.append(element('p', 'mb-2', text));
+        if (existing?.type && incoming) {
+            const facts = element('dl', 'row small text-start mb-2', ...describeEntry(i18n.t('conflict_existing'), existing), ...describeEntry(i18n.t('conflict_new'), incoming));
+            facts.dataset.testid = 'conflict-facts';
+            content.append(facts);
+        }
+        if (mergeable) {
+            const merge = element('button', 'btn btn-primary', i18n.t('conflict_merge'));
+            merge.type = 'button';
+            merge.dataset.testid = 'conflict-merge';
+            merge.addEventListener('click', () => { merged = true; Swal.clickConfirm(); });
+            content.append(element('div', 'd-grid gap-1 mb-3', merge, element('span', 'small', i18n.t('conflict_merge_hint'))));
+        }
+        const notes = [replaceNote, existing?.type === 'dir' ? i18n.t('conflict_replace_folder') : ''];
+        content.append(element('p', 'small mb-0', notes.filter(Boolean).join(' ')));
         const result = await Swal.fire({
             icon: 'warning',
             title: title || i18n.t('conflict_title'),
-            html: `${position ? `<p class="small text-muted mb-1">${escapeHtml(position)}</p>` : ''}<p class="mb-2">${escapeHtml(text)}</p>${facts}${merge}<p class="small mb-0">${escapeHtml(notes.filter(Boolean).join(' '))}</p>`,
+            html: content,
             showCloseButton: true,
             showDenyButton: hasPermission('delete'),
             showCancelButton: true,
@@ -178,7 +199,6 @@ const AppDialogs = (() => {
             cancelButtonText: i18n.t(single ? 'cancel' : 'upload_conflict_skip_short'),
             allowOutsideClick: false,
             ...(single ? {} : { input: 'checkbox', inputValue: 0, inputPlaceholder: i18n.t('conflict_apply_all') }),
-            didOpen: (popup) => popup?.querySelector('[data-testid="conflict-merge"]')?.addEventListener('click', () => { merged = true; Swal.clickConfirm(); }),
             willClose: () => { all = Boolean(Swal.getInput()?.checked); }
         });
         if (result.isConfirmed) return { choice: merged ? 'merge' : 'keep_both', all };

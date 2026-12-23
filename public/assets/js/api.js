@@ -128,11 +128,14 @@ const Api = {
                         <p>${(window.i18n && i18n.t(twoFactor ? 'step_up_description' : 'step_up_description_password')) || 'Enter your current password and, when enabled, your authenticator code.'}</p>
                         <label class="form-label" for="step-up-password">${(window.i18n && i18n.t('current_password')) || 'Current password'}</label>
                         <input id="step-up-password" type="password" class="form-control mb-3" autocomplete="current-password">
-                        ${twoFactor ? `<label class="form-label" for="step-up-code">${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code'}</label>
-                        <input id="step-up-code" type="text" inputmode="numeric" class="form-control" autocomplete="one-time-code" maxlength="8">` : ''}
+                        <div id="step-up-code-group">
+                            <label class="form-label" for="step-up-code">${(window.i18n && i18n.t('step_up_code_placeholder')) || 'Authenticator code'}</label>
+                            <input id="step-up-code" type="text" inputmode="numeric" class="form-control" autocomplete="one-time-code" maxlength="8">
+                        </div>
                     </div>
                 `,
                 didOpen: () => {
+                    if (!twoFactor) document.getElementById('step-up-code-group')?.remove();
                     for (const id of ['step-up-password', 'step-up-code']) {
                         document.getElementById(id)?.addEventListener('keydown', (event) => {
                             if (event.key !== 'Enter') return;
