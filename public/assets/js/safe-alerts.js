@@ -24,8 +24,8 @@
         if (!params.toast) return params;
         return {
             ...params,
-            // At the top a message would cover the buttons there for as long as it stays.
-            position: phone.matches ? 'bottom' : 'bottom-end',
+            // Below the toolbar, where neither the bar with Undo nor the buttons at the foot of a form are.
+            position: phone.matches ? 'bottom' : 'top-end',
             didOpen: (toast) => {
                 for (const event of ['mouseenter', 'focusin']) toast.addEventListener(event, Swal.stopTimer);
                 for (const event of ['mouseleave', 'focusout']) toast.addEventListener(event, Swal.resumeTimer);

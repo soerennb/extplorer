@@ -4,8 +4,9 @@
  * @param source Function that returns the address of a file
  * @param download Function that returns the address for saving a file
  * @param onOpen Called with the file a visitor opened
+ * @param onError Called with a file that cannot be shown
  */
-function useFilePreview(files, { source, download = () => '', onOpen = () => {} }) {
+function useFilePreview(files, { source, download = () => '', onOpen = () => {}, onError = () => {} }) {
     const { reactive, onMounted } = Vue;
     const types = { image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], video: ['mp4', 'webm', 'ogv'],
         audio: ['mp3', 'wav', 'ogg'], pdf: ['pdf'] };
@@ -13,7 +14,7 @@ function useFilePreview(files, { source, download = () => '', onOpen = () => {} 
         const extension = file.type === 'dir' ? '' : String(file.name || '').split('.').pop().toLowerCase();
         return Object.keys(types).find((type) => types[type].includes(extension));
     };
-    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '', download: '' });
+    const previewState = reactive({ src: '', index: 0, list: [], type: '', filename: '', position: '', download: '', failed: false });
     let modal;
     let element;
     let opener;
@@ -26,6 +27,7 @@ function useFilePreview(files, { source, download = () => '', onOpen = () => {} 
         previewState.filename = file.name;
         previewState.position = previewState.list.length > 1
             ? i18n.t('preview_position', { current: previewState.index + 1, total: previewState.list.length }) : '';
+        previewState.failed = false;
         previewState.src = source(file);
         previewState.download = download(file);
         previewState.type = mediaType(file);
@@ -47,6 +49,11 @@ function useFilePreview(files, { source, download = () => '', onOpen = () => {} 
         if (next < 0 || next >= previewState.list.length) return;
         previewState.index = next;
         update();
+    };
+    const previewError = () => {
+        if (!previewState.src) return;
+        previewState.failed = true;
+        onError(previewState.list[previewState.index]);
     };
     const nextPreview = () => step(1);
     const prevPreview = () => step(-1);
@@ -80,5 +87,5 @@ function useFilePreview(files, { source, download = () => '', onOpen = () => {} 
             if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) step(x < 0 ? 1 : -1);
         });
     });
-    return { previewState, openPreview, nextPreview, prevPreview, isPreviewable: (file) => Boolean(mediaType(file)) };
+    return { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable: (file) => Boolean(mediaType(file)) };
 }

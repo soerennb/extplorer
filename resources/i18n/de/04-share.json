@@ -178,5 +178,6 @@
     "shared_links_no_permission": "Ihr Konto darf keine Freigabelinks erstellen.",
     "mail_more_files": "und {count} weitere {count|Datei|Dateien}",
     "mail_test_subject": "Testnachricht von eXtplorer",
-    "mail_test_text": "Wenn Sie diese Nachricht lesen können, funktioniert der E-Mail-Versand."
+    "mail_test_text": "Wenn Sie diese Nachricht lesen können, funktioniert der E-Mail-Versand.",
+    "shared_from": "Von {name}"
 }

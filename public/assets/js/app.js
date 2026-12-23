@@ -40,7 +40,7 @@ const app = createApp({
             formatSize, formatDate, formatDateExact, mobileMetaLine, getIcon
         } = FileTypes;
         const reload = () => store.reload();
-        const { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
+        const { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme } = useFileEditor(reload);
         const { propFile, propertiesTargetSummary, showProperties, saveChown, calcDirSize } = useFileProperties(reload);
         const { mobileSearchOpen, focusSearch, openMobileSearch, closeMobileSearch, runSearch, onSearchInput, clearSearch } = useFileSearch(() => settle());
         const operations = useFileOperations(reload, openEditor);
@@ -99,10 +99,15 @@ const app = createApp({
         const {
             contextMenu, showContextMenu, hideContextMenu, handleMenuKey, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, isTap
         } = useContextMenu(focusItem);
-        const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value, {
+        const { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable } = useFilePreview(() => filteredFiles.value, {
             source: (file) => Api.route('api/download') + '?path=' + encodeURIComponent(file.path) + '&inline=1',
             download: (file) => Api.route('api/download') + '?path=' + encodeURIComponent(file.path),
-            onOpen: (file) => store.addToRecent(file)
+            onOpen: (file) => store.addToRecent(file),
+            onError: async (file) => {
+                const answer = await fetch(previewState.src).catch(() => null);
+                answer?.body?.cancel();
+                if (answer?.status === 404) store.removeRecent(file.path);
+            }
         });
 
         const totalPages = computed(() => Math.max(1, Math.ceil(store.pagination.total / store.pagination.pageSize)));
@@ -180,6 +185,11 @@ const app = createApp({
         const containerClass = computed(() => store.viewMode === 'grid' ? 'grid-view' : 'list-view');
         const displayName = (entry) => StorageNames.name(entry);
         const displayPath = (path) => StorageNames.path(path);
+        /** Folder of a search result. The end of a long path tells results with the same name apart. */
+        const resultFolder = (file) => {
+            const folders = displayPath(file.path.split('/').slice(0, -1).join('/')).split('/').filter(Boolean);
+            return folders.length > 3 ? '…/' + folders.slice(-2).join('/') : '/' + folders.join('/');
+        };
         const currentFolderName = () => displayPath(store.cwd).split('/').pop();
         const breadcrumbs = computed(() => {
             if (store.isTrashMode) {
@@ -614,16 +624,16 @@ const app = createApp({
             mobileBreadcrumbOpen, toggleMobileBreadcrumb,
             mobileActionsOpen, mobileActionsSheet, trapSheetFocus, openMobileActions, clearClipboard: operations.clearClipboard, compareVersion: operations.compareVersion, diffNames: operations.diffNames, closeMobileActions, openSharedLinks, openShareFromRecord, sharedLinksModal,
             friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, restoreTrashItem,
-            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, formatDateExact, mobileMetaLine, containerClass, filteredFiles, displayName, displayPath, breadcrumbs, pathCrumbs,
+            goUp, goToPath, reload, closeOffcanvas, handleItemClick, handleItemDoubleClick, isSelected, isCut, isTabStop, keepFocused, rowState, handleItemKey, announcement, focusList, handleTouchStart, handleTouchMove, handleTouchEnd, cancelPress, changePage, goToPage, setPageSize, open, saveFile, getIcon, formatSize, formatDate, formatDateExact, mobileMetaLine, containerClass, filteredFiles, displayName, displayPath, resultFolder, breadcrumbs, pathCrumbs,
             openCommandPalette, closeCommandPalette, moveCommandSelection, runCommand, runSelectedCommand,
             detailsPane, toggleDetailsPane, closeDetailsPane, markShared, toggleBookmark,
             emptyStateIcon, emptyStateTitle, emptyStateDescription,
             supports, isAdmin, canUploadHere, folderColorOptions, folderColorOf, setFolderColor, theme, setTheme, dialogComponents, userProfile, openProfile, shareModal, uploadModal, uploadFile, cancelUpload, fileHistoryModal, transferModal, openTransfer, openTransferWithFile,
             transferAvailable, transferSettingsUrl, showTransferHint, dismissTransferHint,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
-            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, commandPaletteTooltip,
+            runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, commandPaletteTooltip,
             contextMenu, showContextMenu, hideContextMenu, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
-            previewState, nextPreview, prevPreview, showWebDav, copyWebDavUrl, webDavUrl,
+            previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,
             searchPending, clearSelection, clickEmpty, showFolderMenu, selectPage, pageSelected, selectAllPages, setViewMode, trashReturnLabel,
             holdUndo, dismissUndo, undoLast, showInFolder: operations.showInFolder, targetSummary: operations.selectedTargetSummary, shortcutModifier,

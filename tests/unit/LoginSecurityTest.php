@@ -16,6 +16,25 @@ class LoginSecurityTest extends CIUnitTestCase
         return $m->invokeArgs($obj, $args);
     }
 
+    public function testOnlyFailedAttemptsCountAgainstAnAddress(): void
+    {
+        $controller = new Login();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $throttler = Services::throttler(false);
+        $key = $this->callPrivate($controller, 'addressKey');
+        $throttler->remove($key);
+        try {
+            for ($attempt = 0; $attempt < 12; $attempt++) {
+                $this->assertTrue($throttler->check($key, 5, 60));
+                $this->callPrivate($controller, 'forgiveAttempt');
+            }
+            for ($attempt = 0; $attempt < 5; $attempt++) $this->assertTrue($throttler->check($key, 5, 60));
+            $this->assertFalse($throttler->check($key, 5, 60));
+        } finally {
+            $throttler->remove($key);
+        }
+    }
+
     public function testSafeReturnPathAllowsInternalRelativePath(): void
     {
         $controller = new Login();

@@ -178,5 +178,6 @@
     "shared_links_no_permission": "Your account may not create share links.",
     "mail_more_files": "and {count} more {count|file|files}",
     "mail_test_subject": "Test message from eXtplorer",
-    "mail_test_text": "If you can read this message, sending email works."
+    "mail_test_text": "If you can read this message, sending email works.",
+    "shared_from": "From {name}"
 }

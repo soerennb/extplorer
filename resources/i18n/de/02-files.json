@@ -264,5 +264,17 @@
     "confirm_lock_out_text": "{target}: Ohne diese Rechte des Besitzers kann eXtplorer das Element nicht mehr öffnen. Die Berechtigungen lassen sich hier wieder ändern.",
     "confirm_lock_out_apply": "Trotzdem ändern",
     "search_skipped": "Nicht durchsucht: {places}",
-    "copy_by_hand": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn selbst."
+    "copy_by_hand": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn selbst.",
+    "preview_failed": "Diese Datei lässt sich nicht anzeigen. Vielleicht ist sie beschädigt oder nicht mehr vorhanden.",
+    "editor_search": "Suchen und ersetzen",
+    "editor_wrap": "Lange Zeilen umbrechen",
+    "editor_find": "Suchen",
+    "editor_find_all": "Alle",
+    "editor_replace": "Ersetzen durch",
+    "editor_replace_one": "Ersetzen",
+    "editor_replace_all": "Alle ersetzen",
+    "editor_find_pattern": "Regulärer Ausdruck",
+    "editor_find_case": "Groß- und Kleinschreibung beachten",
+    "editor_find_word": "Ganze Wörter",
+    "editor_find_selection": "Nur in der Auswahl"
 }

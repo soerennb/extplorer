@@ -15,6 +15,7 @@ ACE_TARBALL_URL="https://registry.npmjs.org/ace-builds/-/ace-builds-${ACE_VERSIO
 
 ACE_FILES=(
   "ace.js"
+  "ext-searchbox.js"
   "mode-css.js"
   "mode-html.js"
   "mode-javascript.js"

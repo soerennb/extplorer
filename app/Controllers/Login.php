@@ -66,8 +66,7 @@ class Login extends BaseController
     {
         $loginMessages = $this->loginTranslations($this->preferredLoginLocale());
         $throttler = \Config\Services::throttler();
-        $ipKey = 'login_ip_' . hash('sha256', $this->request->getIPAddress());
-        if ($throttler->check($ipKey, 5, 60) === false) {
+        if ($throttler->check($this->addressKey(), 5, 60) === false) {
             return redirect()->back()->with('error', $loginMessages['login_too_many_attempts']);
         }
 
@@ -98,6 +97,7 @@ class Login extends BaseController
                 (new RemoteEndpointPolicy())->assertDirectLoginEnabled();
                 $connection = $this->requestedConnection();
                 $connection->fileSystem()->connect();
+                $this->forgiveAttempt();
                 (new AuthenticationService())->startRemoteSession(trim($username),
                     ['mode' => $connection->protocol, 'direct_login' => true] + $connection->toConfig());
                 $remember = new RememberMeService();
@@ -114,6 +114,9 @@ class Login extends BaseController
         $user = (new AuthenticationService($userModel))->verifyPassword($this->request, $username, $password);
 
         if ($user) {
+            $this->forgiveAttempt();
+            // After the correct password only the code can still be guessed, which has limits of its own.
+            if (!$trustedDevice) $this->forgiveAttempt('login_user_' . hash('sha256', strtolower($usernameKey)), 300);
             if (!empty($user['2fa_enabled'])) {
                 SecondFactorStep::start($user, $rememberRequested, $returnPath);
                 $code = $this->request->getPost('2fa_code');
@@ -141,7 +144,7 @@ class Login extends BaseController
         $throttler = \Config\Services::throttler();
         $username = (string)$step['user']['username'];
         $recovery = $this->request->getPost('recovery') === '1';
-        if ($throttler->check('login_ip_' . hash('sha256', $this->request->getIPAddress()), 5, 60) === false
+        if ($throttler->check($this->addressKey(), 5, 60) === false
             || $throttler->check('login_code_' . hash('sha256', strtolower($username)), 5, 300) === false) {
             return redirect()->to(self::secondStepUrl($recovery))->with('error', $loginMessages['login_too_many_attempts']);
         }
@@ -170,8 +173,22 @@ class Login extends BaseController
                     ->with('login_username', $username)->with('error', $loginMessages['login_second_step_failed']);
         }
         SecondFactorStep::clear();
+        $this->forgiveAttempt();
         return $this->completeLogin($userModel, $user, $step['remember'], self::returnUrl($step['return']))
             ?? redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+    }
+
+    private function addressKey(): string
+    {
+        return 'login_ip_' . hash('sha256', $this->request->getIPAddress());
+    }
+
+    /** Only failures count, so that colleagues behind one address can all sign in. */
+    private function forgiveAttempt(?string $key = null, int $seconds = 60): void
+    {
+        $name = 'throttler_' . ($key ?? $this->addressKey());
+        $left = cache()->get($name);
+        if (is_numeric($left)) cache()->save($name, min(5, $left + 1), $seconds);
     }
 
     private static function secondStepUrl(bool $recovery): string

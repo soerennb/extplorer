@@ -169,9 +169,10 @@ const AppDialogs = (() => {
      */
     const conflictHandler = (options = {}) => {
         let remembered = null;
-        return async ({ name, path, permanent = false, incoming }, send) => {
-            let existing;
-            try {
+        /** @param known Details of the existing entry if an earlier request already found it */
+        return async ({ name, path, permanent = false, incoming }, send, known = null) => {
+            let existing = known;
+            if (!known) try {
                 return await send(['replace', 'keep_both'].includes(remembered) ? remembered : 'fail');
             } catch (error) {
                 if (error.code !== 'target_exists') throw error;

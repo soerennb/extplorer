@@ -293,6 +293,7 @@ const Api = {
         }
         const error = new Error(this.errorFromPayload(payload, fallback || res.statusText || this.genericServerError()));
         error.code = payload?.error;
+        error.key = payload?.message_key;
         error.details = payload?.messages?.details;
         throw error;
     },

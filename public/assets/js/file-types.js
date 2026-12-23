@@ -101,9 +101,7 @@ const FileTypes = (() => {
         return icon + ' ft ft-' + kind;
     };
 
-    // Opening one of these files goes straight to the editor; the wider list can be edited on request.
-    const TEXT_OPEN_EXTENSIONS = ['php','js','css','html','json','xml','txt','md','sql','gitignore','env'];
-    const EDITABLE_EXTENSIONS = [...TEXT_OPEN_EXTENSIONS,
+    const EDITABLE_EXTENSIONS = ['php','js','css','html','json','xml','txt','md','sql','gitignore','env',
         'htm','mjs','ts','scss','less','vue','svg','csv','tsv','log','markdown','rst','yml','yaml','toml','ini','conf','cfg',
         'htaccess','sh','py','rb','go','java','c','h','cpp','properties','editorconfig','tpl','twig','phtml'];
     const isEditable = (file) => Boolean(file)
@@ -113,7 +111,8 @@ const FileTypes = (() => {
         && supports(file, 'edit')
         && hasPermission('write');
     const EDITOR_MODES = { php: 'php', phtml: 'php', js: 'javascript', mjs: 'javascript', ts: 'javascript', vue: 'html', html: 'html', htm: 'html', twig: 'html', tpl: 'html', css: 'css', scss: 'css', less: 'css', json: 'json', xml: 'xml', svg: 'xml', md: 'markdown', markdown: 'markdown', sql: 'sql' };
-    const opensAsText = (file) => TEXT_OPEN_EXTENSIONS.includes(file.extension?.toLowerCase());
+    // A drawing is shown as a picture; its text can be edited on request.
+    const opensAsText = (file) => { const extension = file.extension?.toLowerCase(); return extension !== 'svg' && EDITABLE_EXTENSIONS.includes(extension); };
     const editorMode = (file) => EDITOR_MODES[file.extension?.toLowerCase()] || 'text';
     return {
         supports, friendlyTypeLabel, friendlyPermissions, trashExpiryLabel, isImage, isArchive, getThumbUrl,

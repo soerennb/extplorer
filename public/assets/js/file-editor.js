@@ -7,6 +7,7 @@ function useFileEditor(reload) {
     const editorDirty = ref(false);
     const editorReadOnly = ref(false);
     const editorSaveStatus = ref('');
+    const editorWrap = ref(false);
     let aceEditor = null;
     let editorModal = null;
     let editorAllowClose = false;
@@ -18,6 +19,27 @@ function useFileEditor(reload) {
         const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
         if (aceEditor) aceEditor.setTheme(dark ? 'ace/theme/monokai' : 'ace/theme/chrome');
     };
+    /** Long lines of prose break, lines of code do not, unless the user chose otherwise. */
+    const applyEditorWrap = () => {
+        const saved = localStorage.getItem('extplorer_editor_wrap');
+        editorWrap.value = saved === null ? ['text', 'markdown'].includes(FileTypes.editorMode(editorFile.value)) : saved === '1';
+        aceEditor.session.setUseWrapMode(editorWrap.value);
+    };
+    const toggleEditorWrap = () => {
+        localStorage.setItem('extplorer_editor_wrap', editorWrap.value ? '0' : '1');
+        applyEditorWrap();
+        aceEditor.focus();
+    };
+    const findInEditor = () => aceEditor?.execCommand('find');
+    /** The search bar of the editor in the language of the interface */
+    const translateEditorSearch = () => ace.config.setMessages({
+        'search-box.find.placeholder': i18n.t('editor_find'), 'search-box.find-all.text': i18n.t('editor_find_all'),
+        'search-box.replace.placeholder': i18n.t('editor_replace'), 'search-box.replace-next.text': i18n.t('editor_replace_one'),
+        'search-box.replace-all.text': i18n.t('editor_replace_all'), 'search-box.toggle-replace.title': i18n.t('editor_replace'),
+        'search-box.toggle-regexp.title': i18n.t('editor_find_pattern'), 'search-box.toggle-case.title': i18n.t('editor_find_case'),
+        'search-box.toggle-whole-word.title': i18n.t('editor_find_word'), 'search-box.toggle-in-selection.title': i18n.t('editor_find_selection'),
+        'search-box.search-counter': '$0 / $1'
+    });
     const openEditor = async (file) => {
         try {
             editorLoading.value = true;
@@ -36,6 +58,7 @@ function useFileEditor(reload) {
                 editorLoadedValue = res.content;
                 aceEditor.setValue(res.content, -1);
                 aceEditor.session.setMode("ace/mode/" + FileTypes.editorMode(file));
+                applyEditorWrap();
                 aceEditor.setReadOnly(editorReadOnly.value);
                 editorSuppressChange = false;
                 editorDirty.value = false;
@@ -46,7 +69,11 @@ function useFileEditor(reload) {
             };
             // The dialog takes the focus when it is shown, so the text gets it afterwards.
             document.getElementById('editorModal').addEventListener('shown.bs.modal', setContent, { once: true });
-        } catch(e) { editorLoading.value = false; showError(e); }
+        } catch(e) {
+            editorLoading.value = false;
+            if (['error_file_missing', 'error_not_found'].includes(e.key)) store.removeRecent(file.path);
+            showError(e);
+        }
     };
 
     const applyEditorAccessibility = (fileName) => {
@@ -125,6 +152,7 @@ function useFileEditor(reload) {
         const editorModalEl = document.getElementById('editorModal');
         editorModalEl.addEventListener('shown.bs.modal', () => {
             if (!aceEditor) {
+                translateEditorSearch();
                 aceEditor = ace.edit("aceEditor");
                 applyEditorTheme();
                 if (store.isMobile) aceEditor.setFontSize(14);
@@ -164,5 +192,5 @@ function useFileEditor(reload) {
             editorSaveStatus.value = '';
         });
     });
-    return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, openEditor, saveFile, saveChangedFile, applyEditorTheme };
+    return { editorFile, editorLoading, editorDirty, editorReadOnly, editorSaveStatus, editorWrap, toggleEditorWrap, findInEditor, openEditor, saveFile, saveChangedFile, applyEditorTheme };
 }

@@ -533,9 +533,8 @@
     .app-statusbar-pagesize > label { display: none; }
 }
 
-/* Messages stay above the status bar and the bar for the selection. */
-.swal2-container.swal2-bottom-end { padding-bottom: 4.25rem; }
-body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8rem; }
+/* Messages stay below the header and the toolbar. */
+.swal2-container.swal2-top-end { padding-top: 7.25rem; }
 
 /* --- Keyboard and target sizes --------------------------------------------------------- */
 .skip-link {
@@ -639,6 +638,7 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
     .swal2-container.swal2-bottom { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
     /* The buttons at the foot of a dialog stay free. */
     body.modal-open .swal2-container.swal2-bottom { padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)); }
+    body:has(.undo-bar) .swal2-container.swal2-bottom { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px)); }
     body:has(.selection-dock) .swal2-container.swal2-bottom { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
 }
 /* Very little height (phone on its side, strong zoom): the whole page scrolls instead of a small window in it. */
@@ -720,6 +720,18 @@ body:has(.selection-dock) .swal2-container.swal2-bottom-end { padding-bottom: 8r
 /* Seven labelled actions do not fit beside each other on smaller screens. */
 @media (min-width: 768px) and (max-width: 1199.98px) {
     .selection-dock-actions .btn:not(.btn-primary) .selection-dock-label { display: none; }
+}
+/* The details pane takes 320 px from the list. */
+@media (min-width: 992px) and (max-width: 1599.98px) {
+    .main-container:has(> .details-pane) + .app-footer .selection-dock-actions .btn:not(.btn-primary) .selection-dock-label { display: none; }
+}
+/* One line per entry in the recycle bin, as in other folders */
+@media (min-width: 768px) {
+    .list-view .file-name:has(> .trash-item-meta) { flex-wrap: nowrap; gap: 1rem; }
+    .list-view .file-name:has(> .trash-item-meta) .file-name-text { flex: 0 1 40%; }
+    .list-view .trash-item-meta { display: flex; flex: 1 1 60%; gap: 1rem; min-width: 0; }
+    .list-view .trash-item-meta > :first-child { order: 1; flex: none; margin-left: auto; font-weight: 400 !important; }
+    .list-view .trash-restore-btn { flex: none; }
 }
 
 /* List view: selection marks have their own place beside the icon. */

@@ -53,6 +53,12 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- The editor can search, replace and wrap long lines. CSV, log, YAML and similar text files open in it directly.
+- A new name that the server refuses can be corrected in the same dialog. Afterwards the renamed or created entry has the focus.
+- Archives that contain a name that is not allowed say which one.
+- Damaged pictures and media show a message with a download button.
+- Only failed sign-ins count against the limit of five per minute.
+- Public pages show the sender and the message of a transfer, and Back closes the preview. Administrators can show the account name on share pages.
 - Sending files uses the same queue as uploading. Folders, empty files and files with the same name arrive, addresses in the form `Name <address>` are understood, and the expiry follows the settings.
 - Emails about sent files list the files, use the time zone of the sender and have a readable text version. The test email uses the language of the interface.
 - Files dropped on a folder are no longer uploaded to the open folder as well.

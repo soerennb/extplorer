@@ -56,7 +56,7 @@
 
                 <div class="d-flex align-items-center gap-2 navbar-nav-tools">
                     <button class="btn btn-outline-light btn-sm btn-icon-label d-none d-sm-inline-flex" @click="goUp" :disabled="store.isLoading || (!store.cwd && !store.isTrashMode)" :aria-label="t('up')" :title="t('up')" data-testid="go-up">
-                        <i class="ri-arrow-up-line" aria-hidden="true"></i><span class="d-none d-lg-inline">{{ t('up') }}</span>
+                        <i class="ri-arrow-up-line" aria-hidden="true"></i><span class="d-none d-xl-inline">{{ t('up') }}</span>
                     </button>
                     <button v-if="!store.isTrashMode" class="btn btn-outline-light btn-sm d-inline-flex d-lg-none align-items-center" type="button" @click="openMobileSearch" :aria-label="t('search_files') || 'Search files'" :title="t('search_files') || 'Search files'">
                         <i class="ri-search-line" aria-hidden="true"></i>
@@ -596,11 +596,11 @@
                                     <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                 </button>
                                 <div v-if="store.viewMode === 'list' && !store.isTrashMode" class="file-meta-line d-md-none tabular-nums">{{ mobileMetaLine(file) }}</div>
-                                <button v-if="store.activeQuery && file.path" type="button" tabindex="-1" class="file-result-path text-muted text-truncate" :title="t('show_in_folder') + ': ' + displayPath(file.path)" @click.stop="showInFolder(file)" @dblclick.stop data-testid="show-in-folder">{{ displayPath(file.path) }}</button>
+                                <button v-if="store.activeQuery && file.path" type="button" tabindex="-1" class="file-result-path text-muted text-truncate" :title="t('show_in_folder') + ': ' + displayPath(file.path)" @click.stop="showInFolder(file)" @dblclick.stop data-testid="show-in-folder">{{ resultFolder(file) }}</button>
                                 <div v-if="store.isTrashMode" class="trash-item-meta small text-muted">
                                     <div class="fw-semibold">{{ trashExpiryLabel(file) }}</div>
                                     <div class="text-truncate" :title="displayPath(file.originalPath || file.name)">{{ displayPath(file.originalPath || file.name) }}</div>
-                                    <div v-if="file.deletedAt" :title="formatDateExact(file.deletedAt)">{{ formatDate(file.deletedAt) }}</div>
+                                    <div v-if="file.deletedAt && store.viewMode === 'grid'" :title="formatDateExact(file.deletedAt)">{{ formatDate(file.deletedAt) }}</div>
                                 </div>
                                 <button v-if="store.isTrashMode && !store.selectionMode && permitted('restore')" type="button" class="btn btn-link btn-sm p-0 text-success trash-restore-btn" @click.stop="restoreTrashItem(file)" :aria-label="(t('restore') || 'Restore') + ': ' + displayName(file)" :title="t('restore') || 'Restore'">
                                     <i class="ri-restart-line me-1" aria-hidden="true"></i><span class="trash-restore-label">{{ t('restore') || 'Restore' }}</span>
@@ -843,7 +843,13 @@
                 <div class="modal-content h-100">
                     <div class="modal-header py-2">
                         <h2 class="h5 modal-title fs-6" id="editorModalTitle"><i v-if="editorFile" :class="getIcon(editorFile)" aria-hidden="true"></i><span class="text-truncate">{{ t(editorReadOnly ? 'viewing' : 'editing', {name: editorFile?.name}) }}</span> <span v-if="editorDirty" class="badge text-bg-warning ms-2">{{ t('unsaved_changes') || 'Unsaved changes' }}</span><span v-else-if="editorSaveStatus" class="badge text-bg-success ms-2" data-testid="editor-saved">{{ editorSaveStatus }}</span></h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label ms-auto me-2" @click="findInEditor" :disabled="editorLoading" :aria-label="t('editor_search')" :title="t('editor_search') + ' (' + shortcutModifier + '+F)'" data-testid="editor-find">
+                            <i class="ri-search-line" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-icon-label" :class="{active: editorWrap}" :aria-pressed="editorWrap" @click="toggleEditorWrap" :disabled="editorLoading" :aria-label="t('editor_wrap')" :title="t('editor_wrap')" data-testid="editor-wrap">
+                            <i class="ri-text-wrap" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" :aria-label="t('close') || 'Close'"></button>
                     </div>
                     <div class="modal-body p-0 overflow-hidden position-relative">
                         <div v-if="editorLoading" class="d-flex position-absolute top-50 start-50 translate-middle align-items-center gap-2 bg-body px-3 py-2 rounded shadow-sm z-3" role="status">
@@ -896,25 +902,30 @@
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" :class="{ 'preview-stage': previewState.list.length > 1 }">
 
                         <!-- Image -->
-                        <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-90vh" :alt="previewState.filename">
+                        <div v-if="previewState.failed" class="preview-failed text-white p-5" role="alert" data-testid="preview-failed">
+                            <i class="ri-image-line fs-1 d-block mb-3" aria-hidden="true"></i>
+                            <p class="mb-3">{{ t('preview_failed') }}</p>
+                            <a v-if="previewState.download" :href="previewState.download" download class="btn btn-outline-light">{{ t('download') }}</a>
+                        </div>
+                        <img v-else-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-90vh" :alt="previewState.filename" @error="previewError">
 
                         <!-- Video -->
-                        <video v-if="previewState.type === 'video'" :src="previewState.src" controls autoplay class="w-100 max-h-90vh"></video>
+                        <video v-if="previewState.type === 'video' && !previewState.failed" :src="previewState.src" controls autoplay class="w-100 max-h-90vh" @error="previewError"></video>
 
                         <!-- Audio -->
-                        <div v-if="previewState.type === 'audio'" class="preview-audio py-5 w-100">
+                        <div v-if="previewState.type === 'audio' && !previewState.failed" class="preview-audio py-5 w-100">
                             <i class="ri-music-2-line fs-1 text-white-50 d-block mb-3"></i>
-                            <audio :src="previewState.src" controls autoplay class="w-100"></audio>
+                            <audio :src="previewState.src" controls autoplay class="w-100" @error="previewError"></audio>
                         </div>
 
                         <!-- PDF -->
                         <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" :title="previewState.filename" class="w-100 preview-pdf-frame"></iframe>
 
                         <!-- Controls -->
-                        <button v-if="previewState.list.length > 1" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click.stop="prevPreview" :disabled="previewState.index <= 0" :aria-label="t('prev') || 'Previous'">
+                        <button v-if="previewState.list.length > 1" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click.stop="prevPreview" :aria-disabled="previewState.index <= 0" :aria-label="t('prev') || 'Previous'">
                             <i class="ri-arrow-left-s-line fs-4" aria-hidden="true"></i>
                         </button>
-                        <button v-if="previewState.list.length > 1" class="btn btn-dark bg-opacity-50 position-absolute end-0 m-3 rounded-circle" @click.stop="nextPreview" :disabled="previewState.index >= previewState.list.length - 1" :aria-label="t('next') || 'Next'">
+                        <button v-if="previewState.list.length > 1" class="btn btn-dark bg-opacity-50 position-absolute end-0 m-3 rounded-circle" @click.stop="nextPreview" :aria-disabled="previewState.index >= previewState.list.length - 1" :aria-label="t('next') || 'Next'">
                             <i class="ri-arrow-right-s-line fs-4" aria-hidden="true"></i>
                         </button>
                     </div>

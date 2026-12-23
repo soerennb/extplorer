@@ -19,16 +19,14 @@
                     <span v-else class="badge shared-meta-pill">
                         <i class="ri-infinity-line me-1"></i>{{ t('shared_no_expiry', 'No expiry') }}
                     </span>
-                    <span v-if="shareSender" class="badge shared-meta-pill">
-                        <i class="ri-mail-line me-1"></i>{{ shareSender }}
-                    </span>
-                    <span v-else-if="shareCreatedBy" class="badge shared-meta-pill">
-                        <i class="ri-user-3-line me-1"></i>{{ shareCreatedBy }}
+                    <span v-if="shareSender" class="badge shared-meta-pill" data-testid="share-sender">
+                        <i class="ri-user-3-line me-1" aria-hidden="true"></i>{{ t('shared_from', 'From {name}', { name: shareSender }) }}
                     </span>
                     <span v-if="summaryText && !loading" class="badge shared-meta-pill">
                         <i class="ri-folders-line me-1"></i>{{ summaryText }}
                     </span>
                 </div>
+                <p v-if="shareMessage" class="shared-message" data-testid="share-message">{{ shareMessage }}</p>
             </div>
             <div class="shared-actions" v-if="!isFile">
                 <span v-if="uploadMode" class="badge bg-warning text-dark">{{ t('shared_upload_only', 'Upload Only') }}</span>
@@ -63,11 +61,13 @@
                         <i v-else class="ri-file-text-line preview-icon" aria-hidden="true"></i>
                     </template>
                     <i v-else class="ri-file-text-line preview-icon" aria-hidden="true"></i>
+                    <div class="file-preview-facts text-center">
                     <p class="fw-semibold fs-5 mt-3 mb-1 text-break">{{ filename }}</p>
                     <p class="text-muted mb-0">{{ formatSize(size) }} · {{ fileExtLabel(filename) }}</p>
                     <a :href="baseUrl + 's/' + hash + '/download'" class="btn btn-primary mt-3">
                         <i class="ri-download-2-line me-1" aria-hidden="true"></i>{{ t('shared_download_file', 'Download File') }}
                     </a>
+                    </div>
                 </div>
             <template v-else>
                 <div v-if="loading" class="text-center mt-5"><div class="spinner-border text-primary" role="status" :aria-label="t('loading', 'Loading')"></div></div>
@@ -181,7 +181,7 @@
                     <div class="shared-toolbar">
                         <div class="shared-toolbar-left">
                             <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-white"><i class="ri-search-line"></i></span>
+                                <span class="input-group-text"><i class="ri-search-line" aria-hidden="true"></i></span>
                                 <input
                                     v-model.trim="searchQuery"
                                     type="search"
@@ -266,17 +266,22 @@
                         <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
                     </div>
                     <div class="modal-body p-0 text-center position-relative d-flex align-items-center justify-content-center preview-modal-body" :class="{ 'preview-stage': previewState.list.length > 1 }">
-                        <img v-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh" :alt="previewState.filename">
-                        <video v-if="previewState.type === 'video'" :src="previewState.src" controls autoplay class="w-100 max-h-80vh"></video>
-                        <div v-if="previewState.type === 'audio'" class="preview-audio py-5 w-100">
+                        <div v-if="previewState.failed" class="preview-failed text-white p-5" role="alert">
+                            <i class="ri-image-line fs-1 d-block mb-3" aria-hidden="true"></i>
+                            <p class="mb-3">{{ t('preview_failed') }}</p>
+                            <a v-if="previewState.download" :href="previewState.download" download class="btn btn-outline-light">{{ t('download', 'Download') }}</a>
+                        </div>
+                        <img v-else-if="previewState.type === 'image'" :src="previewState.src" class="img-fluid rounded max-h-80vh" :alt="previewState.filename" @error="previewError">
+                        <video v-if="previewState.type === 'video' && !previewState.failed" :src="previewState.src" controls autoplay class="w-100 max-h-80vh" @error="previewError"></video>
+                        <div v-if="previewState.type === 'audio' && !previewState.failed" class="preview-audio py-5 w-100">
                             <i class="ri-music-2-line fs-1 text-white-50 d-block mb-3"></i>
-                            <audio :src="previewState.src" controls autoplay class="w-100"></audio>
+                            <audio :src="previewState.src" controls autoplay class="w-100" @error="previewError"></audio>
                         </div>
                         <iframe v-if="previewState.type === 'pdf'" :src="previewState.src" :title="previewState.filename" class="w-100 preview-pdf-frame"></iframe>
-                        <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click="prevPreview" :disabled="previewState.index <= 0" :aria-label="t('prev', 'Previous')">
+                        <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute start-0 m-3 rounded-circle" @click="prevPreview" :aria-disabled="previewState.index <= 0" :aria-label="t('prev', 'Previous')">
                             <i class="ri-arrow-left-s-line fs-4" aria-hidden="true"></i>
                         </button>
-                        <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute end-0 m-3 rounded-circle" @click="nextPreview" :disabled="previewState.index >= previewState.list.length - 1" :aria-label="t('next', 'Next')">
+                        <button v-if="previewState.list.length > 1" type="button" class="btn btn-dark bg-opacity-50 position-absolute end-0 m-3 rounded-circle" @click="nextPreview" :aria-disabled="previewState.index >= previewState.list.length - 1" :aria-label="t('next', 'Next')">
                             <i class="ri-arrow-right-s-line fs-4" aria-hidden="true"></i>
                         </button>
                     </div>

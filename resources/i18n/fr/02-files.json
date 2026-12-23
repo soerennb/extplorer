@@ -264,5 +264,17 @@
     "confirm_lock_out_text": "{target} : sans ces droits du propriétaire, eXtplorer ne pourra plus l’ouvrir. Vous pourrez modifier à nouveau les droits ici.",
     "confirm_lock_out_apply": "Modifier quand même",
     "search_skipped": "Non parcouru : {places}",
-    "copy_by_hand": "Le navigateur n’a pas autorisé la copie. Sélectionnez le texte et copiez-le vous-même."
+    "copy_by_hand": "Le navigateur n’a pas autorisé la copie. Sélectionnez le texte et copiez-le vous-même.",
+    "preview_failed": "Ce fichier ne peut pas être affiché. Il est peut-être endommagé ou n’existe plus.",
+    "editor_search": "Rechercher et remplacer",
+    "editor_wrap": "Renvoyer les longues lignes",
+    "editor_find": "Rechercher",
+    "editor_find_all": "Tout",
+    "editor_replace": "Remplacer par",
+    "editor_replace_one": "Remplacer",
+    "editor_replace_all": "Tout remplacer",
+    "editor_find_pattern": "Expression régulière",
+    "editor_find_case": "Respecter la casse",
+    "editor_find_word": "Mots entiers",
+    "editor_find_selection": "Dans la sélection seulement"
 }

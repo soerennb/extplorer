@@ -17,7 +17,7 @@ test('the preview pages through media files with the arrow keys and stops player
     });
     vm.runInContext(fs.readFileSync('public/assets/js/file-preview.js', 'utf8'), context);
     const files = ['a.jpg', 'notes.txt', 'song.mp3'].map((name) => ({ name, path: name, type: 'file' }));
-    const { previewState, openPreview, isPreviewable } = context.useFilePreview(() => files, { source: (file) => '/' + file.path });
+    const { previewState, openPreview, previewError, isPreviewable } = context.useFilePreview(() => files, { source: (file) => '/' + file.path });
     const press = (key, inPlayer = false) => listeners.keydown({ key, target: { closest: () => inPlayer }, preventDefault() {} });
 
     assert.equal(isPreviewable({ name: 'folder.jpg', type: 'dir' }), false);
@@ -30,6 +30,10 @@ test('the preview pages through media files with the arrow keys and stops player
     assert.equal(previewState.filename, 'song.mp3');
     press('ArrowLeft');
     assert.equal(previewState.type, 'image');
+    previewError();
+    assert.equal(previewState.failed, true);
+    press('ArrowRight');
+    assert.equal(previewState.failed, false, 'the next file gets its own attempt');
     paused = 0;
     listeners['hidden.bs.modal']();
     assert.equal(paused, 1);

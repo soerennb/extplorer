@@ -264,5 +264,17 @@
     "confirm_lock_out_text": "{target}: bez týchto práv vlastníka ho eXtplorer už nebude môcť otvoriť. Oprávnenia tu môžete znova zmeniť.",
     "confirm_lock_out_apply": "Napriek tomu zmeniť",
     "search_skipped": "Neprehľadané: {places}",
-    "copy_by_hand": "Prehliadač nepovolil kopírovanie. Označte text a skopírujte ho sami."
+    "copy_by_hand": "Prehliadač nepovolil kopírovanie. Označte text a skopírujte ho sami.",
+    "preview_failed": "Tento súbor sa nedá zobraziť. Možno je poškodený alebo už neexistuje.",
+    "editor_search": "Hľadať a nahradiť",
+    "editor_wrap": "Zalamovať dlhé riadky",
+    "editor_find": "Hľadať",
+    "editor_find_all": "Všetko",
+    "editor_replace": "Nahradiť za",
+    "editor_replace_one": "Nahradiť",
+    "editor_replace_all": "Nahradiť všetko",
+    "editor_find_pattern": "Regulárny výraz",
+    "editor_find_case": "Rozlišovať veľkosť písmen",
+    "editor_find_word": "Celé slová",
+    "editor_find_selection": "Len vo výbere"
 }

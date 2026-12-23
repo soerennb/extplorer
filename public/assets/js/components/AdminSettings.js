@@ -193,6 +193,13 @@ const AdminSettings = {
                                 <label class="form-check-label small fw-bold" for="adminShareRequirePassword">{{ t('admin_settings_sharing_require_password', 'Require Password') }}</label>
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" id="adminShareShowCreator" v-model="settings.share_show_creator" aria-describedby="adminShareShowCreatorHelp">
+                                <label class="form-check-label small fw-bold" for="adminShareShowCreator">{{ t('admin_settings_share_show_creator') }}</label>
+                                <div class="form-text" id="adminShareShowCreatorHelp">{{ t('admin_settings_share_show_creator_help') }}</div>
+                            </div>
+                        </div>
                     </div>
 
                     <h2 class="h6 border-bottom pb-2 mb-3 mt-4">{{ t('admin_settings_sharing_upload_heading', 'Upload-Mode Policy') }}</h2>
@@ -525,7 +532,7 @@ const AdminSettings = {
             const fields = ['email_protocol', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_crypto',
                 'email_from', 'email_from_name', 'default_transfer_expiry', 'transfer_max_expiry_days',
                 'transfer_default_notify_download', 'log_retention_count', 'session_idle_timeout_minutes',
-                'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password',
+                'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password', 'share_show_creator',
                 'upload_max_file_mb', 'share_upload_allowed_extensions_text', 'share_upload_quota_mb',
                 'share_upload_max_files', 'quota_per_user_mb', 'allow_public_uploads', 'webdav_enabled',
                 'mount_root_allowlist_text', 'remote_login_enabled', 'remote_endpoint_allowlist_text'];

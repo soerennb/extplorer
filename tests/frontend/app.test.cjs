@@ -138,7 +138,7 @@ function withServer(app, existing, answers) {
     app.Swal.getInput = () => ({ checked: app.applyToAll });
     app.Swal.fire = async (options) => {
         if (options.toast) return {};
-        if (options.input === 'text') return { isConfirmed: true, value: app.newName };
+        if (options.input === 'text') return { isConfirmed: await options.preConfirm?.(app.newName) !== false, value: app.newName };
         dialogs.push(options);
         options.willClose?.();
         return answers.shift();

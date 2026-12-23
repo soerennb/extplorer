@@ -178,5 +178,6 @@
     "shared_links_no_permission": "Váš účet nemôže vytvárať odkazy na zdieľanie.",
     "mail_more_files": "a ešte {count} {count|súbor|súbory|súborov}",
     "mail_test_subject": "Testovacia správa z eXtplorera",
-    "mail_test_text": "Ak čítate túto správu, odosielanie e-mailov funguje."
+    "mail_test_text": "Ak čítate túto správu, odosielanie e-mailov funguje.",
+    "shared_from": "Od: {name}"
 }

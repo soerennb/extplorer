@@ -80,6 +80,7 @@ class SettingsService
             'share_require_expiry' => false,
             'share_max_expiry_days' => 30,
             'share_require_password' => false,
+            'share_show_creator' => false,
             'upload_max_file_mb' => 100,
             'share_upload_allowed_extensions' => [],
             'share_upload_quota_mb' => 0,

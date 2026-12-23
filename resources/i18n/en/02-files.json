@@ -264,5 +264,17 @@
     "confirm_lock_out_text": "{target}: without these permissions for the owner, eXtplorer can no longer open it. You can change the permissions again here.",
     "confirm_lock_out_apply": "Change anyway",
     "search_skipped": "Not searched: {places}",
-    "copy_by_hand": "The browser did not allow copying. Select the text and copy it yourself."
+    "copy_by_hand": "The browser did not allow copying. Select the text and copy it yourself.",
+    "preview_failed": "This file cannot be shown. It may be damaged or no longer exist.",
+    "editor_search": "Find and replace",
+    "editor_wrap": "Wrap long lines",
+    "editor_find": "Find",
+    "editor_find_all": "All",
+    "editor_replace": "Replace with",
+    "editor_replace_one": "Replace",
+    "editor_replace_all": "Replace all",
+    "editor_find_pattern": "Regular expression",
+    "editor_find_case": "Match case",
+    "editor_find_word": "Whole words",
+    "editor_find_selection": "Only in the selection"
 }

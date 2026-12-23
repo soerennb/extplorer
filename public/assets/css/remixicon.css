@@ -52,7 +52,6 @@
 .ri-arrow-right-s-line:before { content: "\ea6e"; }
 .ri-arrow-up-line:before { content: "\ea76"; }
 .ri-arrow-up-s-fill:before { content: "\ea77"; }
-.ri-at-line:before { content: "\ea83"; }
 .ri-calculator-line:before { content: "\eb1f"; }
 .ri-calendar-line:before { content: "\eb27"; }
 .ri-check-double-line:before { content: "\eb79"; }
@@ -157,6 +156,7 @@
 .ri-sun-line:before { content: "\f1bf"; }
 .ri-team-line:before { content: "\f1ee"; }
 .ri-terminal-box-line:before { content: "\f1f6"; }
+.ri-text-wrap:before { content: "\f200"; }
 .ri-timer-line:before { content: "\f215"; }
 .ri-upload-2-line:before { content: "\f24a"; }
 .ri-upload-cloud-2-line:before { content: "\f24c"; }

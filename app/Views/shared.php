@@ -53,8 +53,8 @@
         ];
         $shareModeLabel = $shareModeLabels[$shareMode] ?? ucfirst($shareMode);
         $shareExpiresAt = $share['expires_at'] ?? null;
-        $shareCreatedBy = null;
-        $shareSender = null;
+        $shareSender = trim((string)($share['sender'] ?? ''));
+        $shareMessage = trim((string)($share['message'] ?? ''));
     ?>
     <style <?= csp_style_nonce() ?>>
         body, html { height: 100%; background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); }
@@ -209,6 +209,12 @@
         .file-submeta { color: var(--bs-secondary-color); }
         .shared-empty { color: var(--bs-secondary-color); }
         .file-preview-box { padding: 1.5rem 1rem; }
+        .shared-message { max-width: 70ch; margin: 0.75rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+        @media (max-width: 767.98px) {
+            /* The button comes before a tall preview. */
+            .file-preview-box { justify-content: flex-start; }
+            .file-preview-facts { order: -1; margin-bottom: 1rem; }
+        }
         .file-preview-media {
             max-width: 100%;
             max-height: 68vh;
@@ -288,7 +294,7 @@
             shareExpiresAt: <?= json_encode((bool)$shareExpiresAt) ?>,
             shareExpiresDate: <?= json_encode($shareExpiresAt ? (int)$shareExpiresAt : 0) ?>,
             shareSender: <?= json_encode($shareSender, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-            shareCreatedBy: <?= json_encode($shareCreatedBy, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            shareMessage: <?= json_encode($shareMessage, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             filename: <?= json_encode($filename ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
             size: <?= json_encode((int)($size ?? 0)) ?>,
         });

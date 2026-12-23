@@ -118,5 +118,7 @@
     "admin_settings_sendmail_switch_hint": "Use SMTP if you control a mail server; otherwise ask the server operator to enable a trusted Sendmail binary.",
     "admin_settings_transfers_notify_download": "Preselect download notifications",
     "admin_settings_transfers_notify_download_hint": "Senders can change this for each transfer. It needs an email address in their account.",
-    "admin_settings_email_host_invalid": "Enter only the server name or IP address, without \"https://\" or a path."
+    "admin_settings_email_host_invalid": "Enter only the server name or IP address, without \"https://\" or a path.",
+    "admin_settings_share_show_creator": "Show the account name on share pages",
+    "admin_settings_share_show_creator_help": "Visitors see which account shared the files."
 }

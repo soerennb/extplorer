@@ -32,7 +32,11 @@ function useFocusKeeper(summary) {
         // Confirmation dialogs give the focus back only after their closing animation.
         setTimeout(keep, 300);
     };
-    const announce = (text) => { note = text; announcement.value = text; };
+    const announce = (text) => {
+        announcement.value = text;
+        // While a folder is loading, its summary would replace the text. Later loads have nothing to do with it.
+        if (store.isLoading) note = text;
+    };
 
     watch(() => store.isLoading, (loading) => {
         if (loading) return;

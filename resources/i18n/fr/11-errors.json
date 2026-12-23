@@ -94,5 +94,6 @@
     "error_file_unreadable": "« {name} » ne peut pas être ouvert. Ses droits ne le permettent peut-être pas.",
     "error_transfer_incomplete": "Certains fichiers ne sont pas arrivés. Rien n’a été envoyé. Veuillez réessayer.",
     "error_recipient_invalid": "« {address} » n’est pas une adresse e-mail valide. Rien n’a été envoyé.",
-    "error_recipient_count": "Vous pouvez envoyer des fichiers à {count} destinataires au maximum à la fois."
+    "error_recipient_count": "Vous pouvez envoyer des fichiers à {count} destinataires au maximum à la fois.",
+    "error_archive_entry_name": "L’archive n’a pas été extraite, car elle contient « {name} ». De tels noms, par exemple de programmes ou de scripts serveur, ne sont pas autorisés ici."
 }

@@ -110,6 +110,8 @@ body, html { height: 100%; overflow: hidden; }
     bottom: calc(100% + 0.75rem);
     left: 50%;
     transform: translateX(-50%);
+    /* Larger text spacing needs a second line. */
+    flex-wrap: wrap;
     /* Below open menus (1000), which may reach down to it. */
     z-index: 990;
     display: flex;
@@ -609,8 +611,10 @@ body, html { height: 100%; overflow: hidden; }
 .desktop-path { flex: 0 1 auto; min-width: 0; }
 .path-breadcrumb { min-width: 0; }
 .path-breadcrumb .breadcrumb { flex-wrap: nowrap; }
-.path-breadcrumb .breadcrumb-item { display: flex; flex: none; max-width: 12rem; }
-.path-breadcrumb .breadcrumb-item.active { flex: 0 1 auto; min-width: 3rem; max-width: none; }
+.path-breadcrumb .breadcrumb-item { display: flex; flex: 0 100 auto; min-width: 2.5rem; max-width: 12rem; }
+.path-breadcrumb .breadcrumb-item:first-child:not(.active) { flex: none; min-width: 0; }
+/* The open folder keeps its name; the folders above it shrink first. */
+.path-breadcrumb .breadcrumb-item.active { flex: 0 1 auto; min-width: 7rem; max-width: none; }
 .app-navbar .navbar-brand { flex: none; }
 @media (max-width: 1199.98px) {
     .desktop-path > .text-white-50 { display: none; }

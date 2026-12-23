@@ -434,7 +434,7 @@ final class LocalArchiveService
             try {
                 (new FileNamePolicy())->assertSafe($part);
             } catch (\Throwable $exception) {
-                throw new Exception('Archive contains a dangerous filename.', 0, $exception);
+                throw new Exception('Archive contains a name that is not allowed: ' . $part, 0, $exception);
             }
         }
 

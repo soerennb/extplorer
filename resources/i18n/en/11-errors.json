@@ -94,5 +94,6 @@
     "error_file_unreadable": "“{name}” cannot be opened. Its permissions may not allow it.",
     "error_transfer_incomplete": "Some files have not arrived. Nothing was sent. Please try again.",
     "error_recipient_invalid": "“{address}” is not a valid email address. Nothing was sent.",
-    "error_recipient_count": "You can send files to at most {count} recipients at once."
+    "error_recipient_count": "You can send files to at most {count} recipients at once.",
+    "error_archive_entry_name": "The archive was not extracted because it contains “{name}”. Names like this, for example programs and server scripts, are not allowed here."
 }

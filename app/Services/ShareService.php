@@ -347,7 +347,11 @@ class ShareService
             'expires_at' => $share['expires_at'] ?? null,
             'source' => (string)($share['source'] ?? ''),
             'display_name' => basename((string)($share['path'] ?? '')),
-        ];
+        ] + (($share['source'] ?? '') === 'transfer' ? [
+            // The recipients already know both from the email.
+            'sender' => trim((string)($share['sender_name'] ?? '')) ?: (string)($share['sender_email'] ?? ''),
+            'message' => (string)($share['message'] ?? ''),
+        ] : (!empty((new SettingsService())->getSettings()['share_show_creator']) ? ['sender' => (string)($share['created_by'] ?? '')] : []));
     }
 
     /** @return list<array<string, mixed>> */

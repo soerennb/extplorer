@@ -1,6 +1,6 @@
 function createSharedApp(config) {
     const { createApp, ref, computed, nextTick, onMounted } = Vue;
-    const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareCreatedBy, filename, size } = config;
+    const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareMessage, filename, size } = config;
     window.routeBaseUrl = baseUrl;
     window.csrfTokenName = csrfTokenName;
     window.csrfHash = csrfHash;
@@ -415,7 +415,7 @@ function createSharedApp(config) {
                 window.location.href = downloadUrl(file);
             };
 
-            const { previewState, openPreview, nextPreview, prevPreview, isPreviewable } = useFilePreview(() => filteredFiles.value, {
+            const { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable } = useFilePreview(() => filteredFiles.value, {
                 source: (file) => downloadUrl(file) + '&inline=1',
                 download: downloadUrl
             });
@@ -597,7 +597,21 @@ function createSharedApp(config) {
             onMounted(() => {
                 if (!isFile) {
                     loadPath(pathInAddress(), false);
-                    window.addEventListener('popstate', () => loadPath(pathInAddress(), false));
+                    // Back closes the preview instead of leaving the page.
+                    const preview = document.getElementById('previewModal');
+                    let closing = false;
+                    preview?.addEventListener('shown.bs.modal', () => window.history.pushState({ preview: true }, ''));
+                    preview?.addEventListener('hidden.bs.modal', () => {
+                        if (!window.history.state?.preview) return;
+                        closing = true;
+                        window.history.back();
+                    });
+                    window.addEventListener('popstate', () => {
+                        if (closing) { closing = false; return; }
+                        const open = preview?.classList.contains('show') && window.bootstrap.Modal.getInstance(preview);
+                        if (open) open.hide();
+                        else loadPath(pathInAddress(), false);
+                    });
                 }
                 loadFilePreview();
             });
@@ -612,7 +626,7 @@ function createSharedApp(config) {
                 shareExpiresAt,
                 shareExpiresDate,
                 shareSender,
-                shareCreatedBy,
+                shareMessage,
                 filename,
                 size,
                 locale,
@@ -666,6 +680,7 @@ function createSharedApp(config) {
                 previewItem,
                 nextPreview,
                 prevPreview,
+                previewError,
                 formatSize,
                 formatDate,
                 formatRelativeDate,

@@ -16,7 +16,7 @@ final class SettingsInputPolicy
         'quota_per_user_mb' => [0, 102400, 'Per-user quota must be between 0 and 102400 MB'],
     ];
     private const BOOLEAN_FIELDS = ['remote_login_enabled', 'transfer_default_notify_download', 'share_require_expiry',
-        'share_require_password', 'allow_public_uploads', 'webdav_enabled'];
+        'share_require_password', 'share_show_creator', 'allow_public_uploads', 'webdav_enabled'];
 
     public function normalize(array $input, array $current): array
     {

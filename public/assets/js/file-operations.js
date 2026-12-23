@@ -83,7 +83,12 @@ function useFileOperations(reload, openEditor) {
         if (!file) return false;
         store.selectedItems = [file];
         await nextTick();
-        [...document.querySelectorAll('[data-file-path]')].find((element) => element.dataset.filePath === path)?.scrollIntoView({ block: 'nearest' });
+        const element = [...document.querySelectorAll('#contentArea [data-file-path]')].find((item) => item.dataset.filePath === path);
+        // Enter and Delete act on the entry with the focus. A dialog that is closing takes the focus once more.
+        const focus = () => { if (!document.querySelector('.modal.show, .swal2-container.swal2-backdrop-show')) element?.focus({ preventScroll: true }); };
+        element?.scrollIntoView({ block: 'nearest' });
+        focus();
+        setTimeout(focus, 250);
         return true;
     };
 
@@ -187,20 +192,30 @@ function useFileOperations(reload, openEditor) {
         const file = store.selectedItems[0];
         // Search results show files from other folders, so the open folder is not always the parent.
         const parent = file.path.split('/').slice(0, -1).join('/');
-        const newName = await promptName({
+        const move = (name, conflict) => Api.post('mv', { from: file.path, to: (parent ? parent + '/' : '') + name, conflict });
+        const answer = await promptName({
             title: i18n.t('rename'),
             label: i18n.t('input_rename'),
             inputValue: file.name,
             confirmText: i18n.t('rename'),
             keepExtension: file.type !== 'dir',
-            context: i18n.t('destination_folder', { path: StorageNames.path(parent) })
+            context: i18n.t('destination_folder', { path: StorageNames.path(parent) }),
+            // A name that the server refuses can be corrected in the same dialog.
+            submit: async (name) => {
+                try { return { name, result: name === file.name ? null : await move(name, 'fail') }; }
+                catch (error) {
+                    if (error.code !== 'target_exists') throw error;
+                    return { name, existing: error.details || {} };
+                }
+            }
         });
+        const newName = answer?.name;
         if (newName && newName !== file.name) {
             const targetPath = (parent ? parent + '/' : '') + newName;
             try {
-                const result = await conflictHandler({ single: true })(
+                const result = answer.result || await conflictHandler({ single: true })(
                     { name: newName, path: parent, permanent: !keepsReplaced(file.capabilities || store.capabilities), incoming: file },
-                    (conflict) => Api.post('mv', { from: file.path, to: targetPath, conflict })
+                    (conflict) => move(newName, conflict), answer.existing
                 );
                 if (result.status === 'canceled') return;
                 const renamedPath = result.path || targetPath;
