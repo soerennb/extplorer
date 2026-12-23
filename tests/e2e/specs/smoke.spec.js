@@ -565,3 +565,84 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
   await assertCleanBrowser();
 });
+
+test("editor tabs keep unsaved text, also when the session ends", async ({ page, context }) => {
+  const assertCleanBrowser = await monitorPage(page);
+  const folder = "Home/e2e-editor-tabs";
+  await login(page);
+  await page.evaluate(async (path) => {
+    await Api.post("mkdir", { path });
+    await Api.post("mkdir", { path: `${path}/deep` });
+    await Api.post("save", { path: `${path}/one.txt`, content: "one" });
+    await Api.post("save", { path: `${path}/two.txt`, content: "two" });
+    await Api.post("save", { path: `${path}/deep/e2e-tab-target.txt`, content: "three" });
+  }, folder);
+  await page.goto(`/?path=${folder}`);
+
+  const tabs = page.getByTestId("editor-tab");
+  const text = page.locator("#aceEditor .ace_text-input");
+  const value = () => page.evaluate(() => window.ace.edit("aceEditor").getValue());
+  const activeTab = page.locator('[data-testid="editor-tab"].active');
+
+  // Two selected files open together.
+  await fileItem(page, "one.txt").click();
+  await fileItem(page, "two.txt").click({ modifiers: ["Control"] });
+  await page.keyboard.press("e");
+  await expect(tabs).toHaveCount(2);
+  await expect(page.locator("#aceEditor")).toContainText("one");
+  await expect(text).toBeFocused();
+  await page.keyboard.type("A");
+
+  // A file in another folder, found by its name
+  await page.getByTestId("editor-tab-add").click();
+  await page.getByTestId("editor-files-search").fill("e2e-tab-target");
+  await page.getByTestId("editor-files-item").filter({ hasText: "e2e-tab-target.txt" }).click();
+  await expect(page.locator("#aceEditor")).toContainText("three");
+  await page.getByTestId("editor-files-close").click();
+  await expect(tabs).toHaveCount(3);
+
+  // Every tab keeps its text and its own history.
+  await page.keyboard.press("Alt+PageDown");
+  await expect(activeTab).toContainText("one.txt");
+  expect(await value()).toBe("Aone");
+  await page.keyboard.type("B");
+  await page.keyboard.press("Control+z");
+  expect(await value()).toBe("Aone");
+
+  // Escape closes only the active file.
+  await page.keyboard.press("Alt+PageDown");
+  await expect(activeTab).toContainText("two.txt");
+  await page.keyboard.press("Escape");
+  await expect(tabs).toHaveCount(2);
+  await expect(page.locator("#editorModal")).toBeVisible();
+  await assertCleanBrowser();
+
+  // The session ends while the text is unsaved.
+  await page.locator('[data-testid="editor-tab"] .editor-tab', { hasText: "one.txt" }).click();
+  await expect(activeTab).toContainText("one.txt");
+  await context.clearCookies();
+  await page.keyboard.press("Control+s");
+  await expect(page.locator(".swal2-title")).toHaveText("Session expired");
+  const signInPage = context.waitForEvent("page");
+  await page.getByRole("button", { name: "Sign in again" }).click();
+  const signIn = await signInPage;
+  await signIn.locator("#login_username").fill(username);
+  await signIn.locator("#login_password").fill(password);
+  await signIn.getByTestId("login-submit").click();
+  await expect(signIn.getByTestId("app-shell")).toBeVisible();
+  await signIn.close();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(".swal2-title")).toContainText("signed in again");
+  expect(await value()).toBe("Aone");
+  await text.press("Control+s");
+  await expect(page.getByTestId("editor-saved")).toBeVisible();
+  const saved = await page.evaluate((path) => Api.get("content", { path }), `${folder}/one.txt`);
+  expect(saved.content).toBe("Aone");
+
+  await page.locator("#editorModal .modal-header .btn-close").click();
+  await expect(page.locator("#editorModal")).toBeHidden();
+  await page.getByTestId("go-up").click();
+  await fileItem(page, "e2e-editor-tabs").click();
+  await page.getByTestId("selection-delete").click();
+  await expect(fileItem(page, "e2e-editor-tabs")).toHaveCount(0);
+});

@@ -236,7 +236,7 @@
     "back_to_folder": "Zurück zu {name}",
     "root_actions_hint": "Öffnen Sie einen Speicherort wie „Eigene Dateien“, um Dateien hochzuladen oder Ordner anzulegen.",
     "entry_is_cut": "ausgeschnitten",
-    "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt den Editor.",
+    "editor_keyboard_hint": "Tab rückt ein. {modifier}+S speichert, Esc schließt die Datei.",
     "preview_position": "{current} von {total}",
     "remove_recent": "Aus der Liste entfernen",
     "conflict_folder": "Ordner",

@@ -357,6 +357,16 @@ function useFileEditor(reload) {
             event.stopPropagation();
             stepTab(event.key === 'PageUp' ? -1 : 1);
         }, true);
+        // With several files, Escape closes only the active one. Search, menus and the file list use the key first.
+        const closeOne = (event) => {
+            if (event.key !== 'Escape' || editorTabs.value.length < 2) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) closeTab(activeTab.value);
+        };
+        element.querySelector('.modal-content').addEventListener('keydown', closeOne);
+        // A click beside the controls gives the focus to the dialog itself, where Bootstrap would close everything.
+        element.addEventListener('keydown', (event) => { if (event.target === element) closeOne(event); }, true);
         element.addEventListener('hide.bs.modal', async (event) => {
             if (!editorTabs.value.some((tab) => tab.dirty)) return;
             event.preventDefault();

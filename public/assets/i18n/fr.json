@@ -519,7 +519,7 @@
     "back_to_folder": "Retour à {name}",
     "root_actions_hint": "Ouvrez un espace de stockage comme « Mes fichiers » pour téléverser des fichiers ou créer des dossiers.",
     "entry_is_cut": "coupé",
-    "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme l’éditeur.",
+    "editor_keyboard_hint": "Tab indente. {modifier}+S enregistre, Échap ferme le fichier.",
     "preview_position": "{current} sur {total}",
     "remove_recent": "Retirer de la liste",
     "conflict_folder": "Dossier",

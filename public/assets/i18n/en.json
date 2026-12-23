@@ -519,7 +519,7 @@
     "back_to_folder": "Back to {name}",
     "root_actions_hint": "Open a storage such as Home to upload files or create folders.",
     "entry_is_cut": "cut",
-    "editor_keyboard_hint": "Tab indents. {modifier}+S saves, Esc closes the editor.",
+    "editor_keyboard_hint": "Tab indents. {modifier}+S saves, Esc closes the file.",
     "preview_position": "{current} of {total}",
     "remove_recent": "Remove from the list",
     "conflict_folder": "Folder",

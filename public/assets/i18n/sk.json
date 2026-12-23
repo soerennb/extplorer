@@ -519,7 +519,7 @@
     "back_to_folder": "Späť do {name}",
     "root_actions_hint": "Ak chcete nahrávať súbory alebo vytvárať priečinky, otvorte úložisko, napríklad „Moje súbory“.",
     "entry_is_cut": "vystrihnuté",
-    "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí editor.",
+    "editor_keyboard_hint": "Tab odsadí text. {modifier}+S uloží, Esc zatvorí súbor.",
     "preview_position": "{current} z {total}",
     "remove_recent": "Odstrániť zo zoznamu",
     "conflict_folder": "Priečinok",
