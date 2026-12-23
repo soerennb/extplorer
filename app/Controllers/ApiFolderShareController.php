@@ -6,6 +6,7 @@ use App\Services\AdminDelegationPolicy;
 use App\Services\FolderShareService;
 use App\Services\LogService;
 use App\Services\SessionAccount;
+use App\Services\SettingsService;
 
 /** Folders shared with other accounts and groups */
 final class ApiFolderShareController extends ApiBaseController
@@ -43,7 +44,10 @@ final class ApiFolderShareController extends ApiBaseController
         if (!can('share') || ($username = SessionAccount::localUsername()) === null) return $this->failForbidden();
         $query = $this->request->getGet('q');
         try {
-            return $this->respond(['items' => (new FolderShareService())->candidates(is_string($query) ? $query : '', $username)]);
+            return $this->respond([
+                'items' => (new FolderShareService())->candidates(is_string($query) ? $query : '', $username),
+                'exact' => !(new SettingsService())->get('share_find_accounts', true),
+            ]);
         } catch (\Throwable $e) {
             return $this->failWith($e);
         }
@@ -53,7 +57,7 @@ final class ApiFolderShareController extends ApiBaseController
     {
         if (!can('share') || ($username = SessionAccount::localUsername()) === null) return $this->failForbidden();
         $json = $this->request->getJSON();
-        if (($invalid = $this->invalidJsonInput($json, ['path'], ['recipients'])) !== null) return $invalid;
+        if (($invalid = $this->invalidJsonInput($json, ['path'])) !== null) return $invalid;
         $path = (string)($json->path ?? '');
         $recipients = $json->recipients ?? null;
         if ($path === '' || !is_array($recipients)) return $this->fail('Path and recipients required');

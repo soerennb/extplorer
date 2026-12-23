@@ -30,6 +30,17 @@ limited capability: its owner must remain active and authorized, its path must
 resolve inside its intended namespace, and its password, expiry, mode and
 revocation must remain effective on every public operation.
 
+A folder shared with accounts or groups is a storage of its own for each
+recipient. Every request, including each part of a running upload and the release
+of a quarantined file, checks again that the share exists, that the recipient is
+named directly or through a current group, and that the owner is active and still
+holds `share` (and `write` for editing). `SharedFolderAdapter` refuses changes to
+read-only folders, to the folder itself and to server permissions. Code that
+writes to a physical path without the adapter must ask `FileOwner::forChange()`
+first; it also names the account whose recycle bin and versions are used.
+Recipients can read earlier versions of files in the folder, including versions
+from before it was shared.
+
 Treat operating-system users with write access to application code, operator
 environment, private state or runtime configuration as trusted operators.
 Filesystem path validation alone cannot provide an OS sandbox against hostile

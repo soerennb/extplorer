@@ -67,6 +67,7 @@ class CreateUser extends BaseCommand
 
         if ($userModel->addUser($username, $password, $role, '/', $groups)) {
             (new \App\Services\ShareService())->deleteOwner((string)$username);
+            (new \App\Services\FolderShareService())->deleteUser((string)$username);
             CLI::write("User '{$username}' created successfully.", 'green');
             return EXIT_SUCCESS;
         } else {

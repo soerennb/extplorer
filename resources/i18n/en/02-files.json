@@ -333,5 +333,8 @@
     "editor_save_all": "Save all",
     "editor_files_search": "Search all folders …",
     "editor_files_close": "Close the file list",
-    "editor_files_empty": "There are no folders or text files here."
+    "editor_files_empty": "There are no folders or text files here.",
+    "moved_to_trash_of_one": "“{name}” moved to the recycle bin of {owner}.",
+    "moved_to_trash_of_count": "{count} items moved to the recycle bin of {owner}.",
+    "replaced_in_trash_of": "The replaced version is in the recycle bin of {name}."
 }

@@ -60,6 +60,27 @@ const _hoisted_28 = {
   colspan: "5",
   class: "text-center text-muted py-4"
 }
+const _hoisted_29 = {
+  key: 4,
+  class: "mt-4",
+  "aria-labelledby": "adminFolderSharesTitle"
+}
+const _hoisted_30 = {
+  class: "h6",
+  id: "adminFolderSharesTitle"
+}
+const _hoisted_31 = { class: "table-responsive admin-table-scroll" }
+const _hoisted_32 = {
+  class: "table table-striped table-hover small align-middle admin-stack-table",
+  "aria-labelledby": "adminFolderSharesTitle"
+}
+const _hoisted_33 = { class: "sticky-top bg-body" }
+const _hoisted_34 = { class: "text-end" }
+const _hoisted_35 = ["data-label"]
+const _hoisted_36 = ["data-label"]
+const _hoisted_37 = ["data-label"]
+const _hoisted_38 = ["data-label"]
+const _hoisted_39 = ["onClick", "aria-label"]
 
 return function render(_ctx, _cache) {
   with (_ctx) {
@@ -185,13 +206,62 @@ return function render(_ctx, _cache) {
                   ])
                 ])
               ], 64 /* STABLE_FRAGMENT */))
-            : _createCommentVNode("v-if", true)
+            : _createCommentVNode("v-if", true),
+      (folders.length)
+        ? (_openBlock(), _createElementBlock("section", _hoisted_29, [
+            _createElementVNode("h3", _hoisted_30, _toDisplayString(t('folder_share_owned')), 1 /* TEXT */),
+            _createElementVNode("div", _hoisted_31, [
+              _createElementVNode("table", _hoisted_32, [
+                _createElementVNode("thead", _hoisted_33, [
+                  _createElementVNode("tr", null, [
+                    _createElementVNode("th", null, _toDisplayString(t('admin_shares_col_owner', 'Account')), 1 /* TEXT */),
+                    _createElementVNode("th", null, _toDisplayString(t('admin_shares_col_target', 'Shared')), 1 /* TEXT */),
+                    _createElementVNode("th", null, _toDisplayString(t('admin_shares_col_access', 'Access')), 1 /* TEXT */),
+                    _createElementVNode("th", _hoisted_34, _toDisplayString(t('admin_actions', 'Actions')), 1 /* TEXT */)
+                  ])
+                ]),
+                _createElementVNode("tbody", null, [
+                  (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(folders, (folder) => {
+                    return (_openBlock(), _createElementBlock("tr", {
+                      key: folder.id,
+                      "data-testid": "admin-folder-share"
+                    }, [
+                      _createElementVNode("td", {
+                        class: "fw-semibold",
+                        "data-label": t('admin_shares_col_owner', 'Account')
+                      }, _toDisplayString(folder.owner), 9 /* TEXT, PROPS */, _hoisted_35),
+                      _createElementVNode("td", {
+                        class: "text-break",
+                        "data-label": t('admin_shares_col_target', 'Shared')
+                      }, _toDisplayString(targetName(folder)), 9 /* TEXT, PROPS */, _hoisted_36),
+                      _createElementVNode("td", {
+                        class: "text-break",
+                        "data-label": t('admin_shares_col_access', 'Access')
+                      }, _toDisplayString(recipientList(folder)), 9 /* TEXT, PROPS */, _hoisted_37),
+                      _createElementVNode("td", {
+                        class: "text-end text-nowrap",
+                        "data-label": t('admin_actions', 'Actions')
+                      }, [
+                        _createElementVNode("button", {
+                          type: "button",
+                          class: "btn btn-sm btn-outline-danger",
+                          onClick: $event => (endFolder(folder)),
+                          "aria-label": t('stop_sharing', 'Stop sharing') + ': ' + targetName(folder)
+                        }, _toDisplayString(t('stop_sharing', 'Stop sharing')), 9 /* TEXT, PROPS */, _hoisted_39)
+                      ], 8 /* PROPS */, _hoisted_38)
+                    ]))
+                  }), 128 /* KEYED_FRAGMENT */))
+                ])
+              ])
+            ])
+          ]))
+        : _createCommentVNode("v-if", true)
     ]))
   }
 }
 })(Vue),
     data() {
-        return { shares: [], loading: false, error: null, searchQuery: '', onlyReachable: false };
+        return { shares: [], folders: [], loading: false, error: null, searchQuery: '', onlyReachable: false };
     },
     computed: {
         filteredShares() {
@@ -207,7 +277,11 @@ return function render(_ctx, _cache) {
         async load() {
             this.loading = true;
             this.error = null;
-            try { this.shares = (await Api.get('share/all')).items; }
+            try {
+                const [links, folders] = await Promise.all([Api.get('share/all'), Api.get('folder-shares/all')]);
+                this.shares = links.items;
+                this.folders = folders.items;
+            }
             catch (e) { this.error = e.message; }
             finally { this.loading = false; }
         },
@@ -221,6 +295,23 @@ return function render(_ctx, _cache) {
         },
         modeName(mode) {
             return mode === 'upload' ? this.t('share_mode_upload_short', 'Upload only') : mode === 'write' ? this.t('share_mode_write', 'Write') : this.t('share_mode_read_short', 'View and download');
+        },
+        recipientList(folder) {
+            return folder.recipients.map(({ name, level }) => name + ' (' + this.t(level === 'write' ? 'folder_share_write' : 'folder_share_read') + ')').join(', ');
+        },
+        async endFolder(folder) {
+            const confirmed = await this.confirmDanger(this.t('share_stop_confirm_title', 'Stop sharing?'),
+                this.t('folder_share_end_text', '', { target: folder.owner + ': ' + this.targetName(folder) }), this.t('stop_sharing', 'Stop sharing'));
+            if (!confirmed) return;
+            this.error = null;
+            try {
+                await Api.post('folder-shares/end', { id: folder.id });
+                this.folders = this.folders.filter((other) => other !== folder);
+                this.toastSuccess(this.t('share_stopped', 'Sharing stopped.'));
+                this.restoreFocus();
+            } catch (e) {
+                this.reportFailure(e, this.t('error', 'Error'));
+            }
         },
         async stop(share) {
             const confirmed = await this.confirmDanger(

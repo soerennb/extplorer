@@ -126,5 +126,7 @@
     "admin_settings_files_heading": "Dateitypen",
     "admin_settings_program_files": "Programmdateien erlauben",
     "admin_settings_program_files_hint": "PHP-, Python- und Shell-Dateien, .exe und Ähnliches lassen sich dann hochladen, anlegen, umbenennen und entpacken. Die Endungslisten eines Benutzers können das einschränken. Über Upload-Links für Besucher bleiben sie immer gesperrt, ebenso Dateien wie .htaccess, die den Webserver konfigurieren.",
-    "admin_settings_program_files_warning": "Stellen Sie sicher, dass kein Webserver Dateien aus Ihren Speicherorten ausführt. Sonst kann jeder, der hochladen darf, den Server übernehmen."
+    "admin_settings_program_files_warning": "Stellen Sie sicher, dass kein Webserver Dateien aus Ihren Speicherorten ausführt. Sonst kann jeder, der hochladen darf, den Server übernehmen.",
+    "admin_settings_share_find_accounts": "Konten über einen Teil des Namens finden",
+    "admin_settings_share_find_accounts_help": "Wer Ordner teilen darf, sieht passende Konten und Gruppen. Ist dies ausgeschaltet, muss der genaue Name bekannt sein."
 }

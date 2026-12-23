@@ -63,6 +63,8 @@ const store = Vue.reactive({
     navigationGeneration: 0,
     isDraggingOver: false,
     treeVersion: 0,
+    /** Folders that others share with this account, by the name of their storage */
+    sharedFolders: {},
     /** State of the upload queue for the bar outside of its dialog. */
     uploadQueue: { active: false, dialogOpen: false, name: '', done: 0, failed: 0, summary: '', total: 0, progress: 0 },
     error: null,
@@ -70,6 +72,20 @@ const store = Vue.reactive({
     // Trash State
     isTrashMode: false,
     trashItems: [],
+
+    /** The overview of the storages names the shared folders. */
+    rememberSharedFolders(entries) {
+        this.sharedFolders = Object.fromEntries(entries.filter((entry) => entry.share_id).map((entry) => [entry.path,
+            { id: entry.share_id, name: entry.display_name, owner: entry.shared_by, isNew: entry.share_new && this.sharedFolders[entry.path]?.isNew !== false }]));
+    },
+    /** Opening a shared folder takes away its mark. */
+    async noticeSharedFolder(path) {
+        const folder = this.sharedFolders[String(path || '').split('/')[0]];
+        if (!folder?.isNew) return;
+        folder.isNew = false;
+        // The mark comes back with the next visit if this fails.
+        await Api.post('folder-shares/seen', { id: folder.id }).catch(() => {});
+    },
 
     refreshTree() {
         this.treeVersion++;
@@ -385,6 +401,7 @@ const store = Vue.reactive({
             const lastPage = Math.max(1, Math.ceil(res.total / this.pagination.pageSize));
             if (page > lastPage) return this.loadPath(path, lastPage);
             this.files = items;
+            if (!path && res.total === items.length) this.rememberSharedFolders(items);
             this.listedPath = path;
             
             // Persist Last Path

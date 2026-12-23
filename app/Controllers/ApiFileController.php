@@ -70,7 +70,7 @@ final class ApiFileController extends ApiBaseController
                 $valA = $a[$sortBy] ?? 0;
                 $valB = $b[$sortBy] ?? 0;
                 if ($sortBy === 'name') {
-                    $cmp = strnatcasecmp((string) $valA, (string) $valB);
+                    $cmp = strnatcasecmp((string) ($a['display_name'] ?? $valA), (string) ($b['display_name'] ?? $valB));
                 } elseif ($sortBy === 'type') {
                     // Folders and files are already apart; files are grouped by their extension.
                     $extension = static fn(array $entry): string => ($entry['type'] ?? '') === 'dir' ? '' : pathinfo((string)($entry['name'] ?? ''), PATHINFO_EXTENSION);

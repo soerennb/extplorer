@@ -61,6 +61,15 @@ in listings so clients can hide unavailable trash, version, thumbnail and share 
 Local archive handling lives in `LocalArchiveService`; cross-adapter copies stream
 bytes through the VFS rather than loading entire files into memory.
 
+Folders shared between accounts are kept in `folder_shares.php` by
+`FolderShareService` and mounted under opaque names, `shared-<id>`, because folder
+names may contain characters that storage names cannot. Listings carry
+`display_name`, `shared_by`, `share_level` and `share_new` for them, and the audit
+log names owner and path instead. The API is `GET folder-shares`,
+`folder-shares/candidates` and `folder-shares/all` (administrators) and
+`POST folder-shares/save|end|leave|seen`. Deleting an entry there answers with
+`trash_owner`, replacing one with `replaced_trash_owner`, instead of an ID.
+
 Upload HTTP endpoints share `FileUploadPolicy` and `FileUploadService`. Resumable
 sessions retain chunks after activation failure, and consume them after successful
 activation or acceptance into quarantine. Frozen `UploadTarget` references bind the

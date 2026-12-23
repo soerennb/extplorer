@@ -201,6 +201,11 @@ const AdminSettings = {
                                 <label class="form-check-label small fw-bold" for="adminShareShowCreator">{{ t('admin_settings_share_show_creator') }}</label>
                                 <div class="form-text" id="adminShareShowCreatorHelp">{{ t('admin_settings_share_show_creator_help') }}</div>
                             </div>
+                            <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" id="adminShareFindAccounts" v-model="settings.share_find_accounts" aria-describedby="adminShareFindAccountsHelp">
+                                <label class="form-check-label small fw-bold" for="adminShareFindAccounts">{{ t('admin_settings_share_find_accounts') }}</label>
+                                <div class="form-text" id="adminShareFindAccountsHelp">{{ t('admin_settings_share_find_accounts_help') }}</div>
+                            </div>
                         </div>
                     </div>
 
@@ -548,7 +553,7 @@ const AdminSettings = {
             const fields = ['email_protocol', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_crypto',
                 'email_from', 'email_from_name', 'default_transfer_expiry', 'transfer_max_expiry_days',
                 'transfer_default_notify_download', 'log_retention_count', 'session_idle_timeout_minutes',
-                'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password', 'share_show_creator',
+                'share_default_expiry_days', 'share_require_expiry', 'share_max_expiry_days', 'share_require_password', 'share_show_creator', 'share_find_accounts',
                 'upload_max_file_mb', 'share_upload_allowed_extensions_text', 'share_upload_quota_mb',
                 'share_upload_max_files', 'quota_per_user_mb', 'allow_public_uploads', 'allow_program_files', 'webdav_enabled',
                 'mount_root_allowlist_text', 'remote_login_enabled', 'remote_endpoint_allowlist_text'];

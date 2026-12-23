@@ -333,5 +333,8 @@
     "editor_save_all": "Tout enregistrer",
     "editor_files_search": "Rechercher dans tous les dossiers…",
     "editor_files_close": "Fermer la liste des fichiers",
-    "editor_files_empty": "Il n’y a ici ni dossier ni fichier texte."
+    "editor_files_empty": "Il n’y a ici ni dossier ni fichier texte.",
+    "moved_to_trash_of_one": "« {name} » déplacé dans la corbeille de {owner}.",
+    "moved_to_trash_of_count": "{count} éléments déplacés dans la corbeille de {owner}.",
+    "replaced_in_trash_of": "La version remplacée se trouve dans la corbeille de {name}."
 }

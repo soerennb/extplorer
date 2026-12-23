@@ -333,5 +333,8 @@
     "editor_save_all": "Uložiť všetko",
     "editor_files_search": "Hľadať vo všetkých priečinkoch…",
     "editor_files_close": "Zavrieť zoznam súborov",
-    "editor_files_empty": "Nie sú tu žiadne priečinky ani textové súbory."
+    "editor_files_empty": "Nie sú tu žiadne priečinky ani textové súbory.",
+    "moved_to_trash_of_one": "„{name}“ presunuté do koša používateľa {owner}.",
+    "moved_to_trash_of_count": "Počet položiek presunutých do koša používateľa {owner}: {count}.",
+    "replaced_in_trash_of": "Nahradená verzia je v koši používateľa {name}."
 }

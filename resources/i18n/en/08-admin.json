@@ -347,7 +347,7 @@
     "admin_users_delete_own": "You cannot delete your own account.",
     "admin_groups_users_count": "{count} {count|user|users}",
     "admin_groups_roles_count": "{count} {count|role|roles}",
-    "admin_desc_shares": "See what accounts have made public with links, and stop links.",
+    "admin_desc_shares": "See what accounts share through links and with other accounts, and end it.",
     "admin_shares_empty": "There are no links.",
     "admin_shares_search": "Search links",
     "admin_shares_search_placeholder": "Account, file or folder",

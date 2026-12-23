@@ -112,8 +112,12 @@ final class FolderShareTest extends CIUnitTestCase
             $this->assertGreaterThanOrEqual(400, $this->request('ben', $controller, $method, $body)[0], $method . json_encode($body));
         }
         $this->assertSame($before, $this->tree());
+        // Neither inside the folder nor in its place
         symlink($this->files . '/anna/privat', $this->files . '/anna/Pläne 2027/link');
         $this->assertGreaterThanOrEqual(400, $this->request('ben', ApiFileController::class, 'content', [], ['path' => $alias . '/link/geheim.txt'])[0]);
+        rename($this->files . '/anna/Pläne 2027', $this->files . '/anna/alt');
+        symlink($this->files . '/dora', $this->files . '/anna/Pläne 2027');
+        $this->assertSame([], $this->shares->incoming('ben'));
     }
 
     public function testDeletedReplacedAndEarlierFilesBelongToTheOwner(): void
@@ -234,9 +238,14 @@ final class FolderShareTest extends CIUnitTestCase
         foreach (['Home', 'Home/Pläne 2027/a.txt', 'Home/fehlt', 'Shared', 'Shared/x', 'Home/../ben'] as $path) $this->assertGreaterThanOrEqual(400, $save('anna', $path, [$ben]), $path);
         $this->assertSame(422, $save('ben', $alias . '/tief', [['type' => 'user', 'name' => 'dora', 'level' => 'read']]), 'Recipients do not pass a folder on.');
         foreach ([['name' => 'anna'] + $ben, ['name' => 'niemand'] + $ben, ['level' => 'admin'] + $ben, ['type' => 'role'] + $ben, ['name' => ['x']] + $ben, 'ben'] as $entry) {
-            $this->assertSame(422, $save('anna', 'Home/privat', [$entry]), json_encode($entry));
+            [$status, $answer] = $this->request('anna', ApiFolderShareController::class, 'save', ['path' => 'Home/privat', 'recipients' => [$entry]]);
+            $this->assertSame([422, 'folder_share_recipient'], [$status, $answer['error'] ?? null], json_encode($entry));
         }
+        $this->assertSame(200, $save('anna', 'Home/privat', [$ben]));
+        $this->assertCount(2, $this->shares->incoming('ben'));
+        $this->assertSame(200, $save('anna', 'Home/privat', []));
         $this->assertSame(403, $this->request('anna', ApiFolderShareController::class, 'save', ['path' => 'Home/privat', 'recipients' => [$ben]], [], ['read', 'write'])[0]);
+        $this->assertSame(403, $this->request('anna', ApiFolderShareController::class, 'save', ['path' => 'Home/privat', 'recipients' => [['level' => 'write'] + $ben]], [], ['read', 'share'])[0]);
         $this->assertSame(403, $this->request('dora', ApiFolderShareController::class, 'end', ['id' => substr($alias, 7)])[0]);
         $this->assertSame(200, $this->request('anna', ApiFolderShareController::class, 'end', ['id' => substr($alias, 7)])[0]);
         $this->assertSame([], $this->shares->incoming('ben'));

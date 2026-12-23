@@ -978,3 +978,13 @@ body.is-framing { user-select: none; }
     /* Below the answers, where people look for it */
     .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) > .swal2-cancel { order: 1; }
 }
+
+/* Folders that others share */
+.tree-heading { padding: 0.75rem 0.5rem 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--bs-secondary-color); }
+.tree-share-owner { opacity: 0.8; }
+.shared-pill:has(.shared-owner-label) { max-width: 100%; }
+.shared-owner-label { overflow: hidden; font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+.folder-recipient-option { cursor: pointer; }
+.has-news { position: relative; }
+.has-news::after { content: ''; position: absolute; top: -0.25rem; right: -0.25rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--bs-warning); }
+.folder-recipient-option.active { background: var(--bs-primary); border-color: var(--bs-primary); }

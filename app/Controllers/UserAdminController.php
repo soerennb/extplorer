@@ -358,6 +358,7 @@ class UserAdminController extends BaseController
         if ($created) {
             // Links that an earlier version left behind when it deleted an account with this name
             (new ShareService())->deleteOwner($username);
+            (new \App\Services\FolderShareService())->deleteUser($username);
             LogService::log('Create User', $username);
             return $this->respondCreated(['status' => 'success']);
         } else {

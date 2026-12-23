@@ -347,7 +347,7 @@
     "admin_users_delete_own": "Vous ne pouvez pas supprimer votre propre compte.",
     "admin_groups_users_count": "{count} {count|utilisateur|utilisateurs}",
     "admin_groups_roles_count": "{count} {count|rôle|rôles}",
-    "admin_desc_shares": "Voir ce que les comptes ont rendu public par des liens, et arrêter des liens.",
+    "admin_desc_shares": "Voir ce que les comptes partagent par des liens et avec d’autres comptes, et y mettre fin.",
     "admin_shares_empty": "Il n’y a aucun lien.",
     "admin_shares_search": "Rechercher des liens",
     "admin_shares_search_placeholder": "Compte, fichier ou dossier",

@@ -333,5 +333,8 @@
     "editor_save_all": "Alle speichern",
     "editor_files_search": "Alle Ordner durchsuchen …",
     "editor_files_close": "Dateiliste schließen",
-    "editor_files_empty": "Hier gibt es keine Ordner oder Textdateien."
+    "editor_files_empty": "Hier gibt es keine Ordner oder Textdateien.",
+    "moved_to_trash_of_one": "„{name}“ in den Papierkorb von {owner} verschoben.",
+    "moved_to_trash_of_count": "{count} Elemente in den Papierkorb von {owner} verschoben.",
+    "replaced_in_trash_of": "Der ersetzte Stand liegt im Papierkorb von {name}."
 }

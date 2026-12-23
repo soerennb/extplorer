@@ -11,7 +11,7 @@
 /* Reduced to the icons in use by scripts/build-icon-font.js. Do not edit. */
 @font-face {
   font-family: "remixicon";
-  src: url("../fonts/remixicon.woff2?v=412812ca") format("woff2");
+  src: url("../fonts/remixicon.woff2?v=9485f2ab") format("woff2");
   font-display: swap;
 }
 
@@ -101,6 +101,7 @@
 .ri-folder-line:before { content: "\ed6a"; }
 .ri-folder-open-fill:before { content: "\ed6f"; }
 .ri-folder-open-line:before { content: "\ed70"; }
+.ri-folder-shared-fill:before { content: "\ed77"; }
 .ri-folder-transfer-line:before { content: "\ed7e"; }
 .ri-folder-upload-line:before { content: "\ed82"; }
 .ri-folder-zip-line:before { content: "\ed88"; }

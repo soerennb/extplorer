@@ -81,7 +81,14 @@ const AppDialogs = (() => {
     };
     /** Offer to take a change back. The bar belongs to the page, so dialogs do not remove it; Ctrl+Z uses the same offer. */
     /** @param trashIds Entries of the recycle bin that the way back needs */
-    const showUndoToast = (message, undo, trashIds = []) => { store.undoOffer = { message, visible: true, run: undo, trashIds: trashIds.filter(Boolean) }; };
+    const showUndoToast = (message, undo, trashIds = []) => {
+        // What was replaced in a folder of someone else is in the recycle bin of its owner.
+        const owner = trashIds.find((id) => id?.owner)?.owner;
+        if (owner) return showToast(message + ' ' + i18n.t('replaced_in_trash_of', { name: owner }), 'success', 6000);
+        store.undoOffer = { message, visible: true, run: undo, trashIds: trashIds.filter(Boolean) };
+    };
+    /** The entry of the recycle bin that an answer names, or whose recycle bin it is in. */
+    const replacedEntry = (result) => (result.replaced_trash_owner ? { owner: result.replaced_trash_owner } : result.replaced_trash_id || null);
     /** The recycle bin no longer holds these entries (or any, without a list), so what depends on them cannot be undone. */
     const forgetUndo = (ids = null) => {
         if (store.undoOffer?.trashIds?.some((id) => !ids || ids.includes(id))) store.undoOffer = null;
@@ -294,5 +301,5 @@ const AppDialogs = (() => {
         });
         return false;
     };
-    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, trackProgress, confirmDialog, showUndoToast, forgetUndo, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
+    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, trackProgress, confirmDialog, showUndoToast, replacedEntry, forgetUndo, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
 })();
