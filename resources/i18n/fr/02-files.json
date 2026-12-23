@@ -263,5 +263,6 @@
     "confirm_lock_out_title": "Vous bloquer l’accès ?",
     "confirm_lock_out_text": "{target} : sans ces droits du propriétaire, eXtplorer ne pourra plus l’ouvrir. Vous pourrez modifier à nouveau les droits ici.",
     "confirm_lock_out_apply": "Modifier quand même",
-    "search_skipped": "Non parcouru : {places}"
+    "search_skipped": "Non parcouru : {places}",
+    "copy_by_hand": "Le navigateur n’a pas autorisé la copie. Sélectionnez le texte et copiez-le vous-même."
 }

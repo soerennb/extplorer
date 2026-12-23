@@ -175,5 +175,8 @@
     "mail_reminder_subject": "Vaše súbory ešte neboli stiahnuté",
     "mail_reminder_text": "Súbory, ktoré ste odoslali s predmetom „{subject}“, ešte nikto nestiahol.",
     "share_password_length_hint": "Aspoň 8 znakov.",
-    "shared_links_no_permission": "Váš účet nemôže vytvárať odkazy na zdieľanie."
+    "shared_links_no_permission": "Váš účet nemôže vytvárať odkazy na zdieľanie.",
+    "mail_more_files": "a ešte {count} {count|súbor|súbory|súborov}",
+    "mail_test_subject": "Testovacia správa z eXtplorera",
+    "mail_test_text": "Ak čítate túto správu, odosielanie e-mailov funguje."
 }

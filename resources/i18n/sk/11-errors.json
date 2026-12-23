@@ -91,5 +91,8 @@
     "error_storage_full": "Na serveri už nie je voľné miesto. Odstráňte súbory, vyprázdnite kôš alebo informujte správcu.",
     "error_storage_root_locked": "Server musí môcť otvoriť samotné úložisko. Ponechajte vlastníkovi práva „Čítanie“ a „Spustenie“.",
     "error_folder_unavailable": "Server nemôže otvoriť tento priečinok. Možno bol presunutý alebo to nepovoľujú jeho oprávnenia.",
-    "error_file_unreadable": "„{name}“ sa nedá otvoriť. Možno to nepovoľujú oprávnenia."
+    "error_file_unreadable": "„{name}“ sa nedá otvoriť. Možno to nepovoľujú oprávnenia.",
+    "error_transfer_incomplete": "Niektoré súbory nedorazili. Nič sa neodoslalo. Skúste to znova.",
+    "error_recipient_invalid": "„{address}“ nie je platná e-mailová adresa. Nič sa neodoslalo.",
+    "error_recipient_count": "Súbory môžete naraz odoslať najviac {count} príjemcom."
 }

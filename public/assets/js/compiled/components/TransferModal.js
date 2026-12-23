@@ -1,12 +1,79 @@
+/** Finds email addresses in text as people type or paste it, such as "Erika Muster <erika@example.org>; max@example.org". */
+const MailAddresses = {
+    isValid: (text) => /^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\.]+(?:\.[^\s@<>()[\]",;:\\.]+)+$/.test(text),
+    /** @returns {{ valid: string[], invalid: string[] }} */
+    parse(text) {
+        const found = [];
+        // Mail programs write the name before the address: "Muster, Erika" <erika@example.org>
+        const rest = text.replace(/("[^"]*"|[^<>"])*<([^<>]*)>/g, (match, _, address) => {
+            const before = match.slice(0, match.lastIndexOf('<')).replace(/"[^"]*"/g, ' ');
+            found.push(...before.split(/[,;\s]+/).filter((part) => part.includes('@')), address.trim());
+            return ' ';
+        });
+        found.push(...rest.split(/[,;\s]+/).filter(Boolean));
+        const unique = [...new Set(found.map((address) => address.toLowerCase()))].filter(Boolean);
+        return { valid: unique.filter(this.isValid), invalid: unique.filter((address) => !this.isValid(address)) };
+    }
+};
+
+/** Brings the files of a transfer to the server. An interrupted file continues where it stopped. */
+const TransferUploads = {
+    chunkSize: 1024 * 1024,
+    async status(sessionId, name) {
+        return Api.get(`transfer/status?sessionId=${encodeURIComponent(sessionId)}&fileName=${encodeURIComponent(name)}`);
+    },
+    /** Position from which the file still has to be sent, or null if all of it has arrived */
+    async position(sessionId, item) {
+        const { status, uploaded } = await this.status(sessionId, item.name);
+        if (status === 'complete') return uploaded === item.file.size ? null : 0;
+        return status === 'partial' && uploaded < item.file.size ? uploaded : 0;
+    },
+    async upload(sessionId, item, { signal, onProgress }) {
+        let offset = item.resume ? await this.position(sessionId, item) : 0;
+        item.resume = true;
+        if (offset === null) return { status: 'success' };
+        if (item.source) {
+            await Api.post('transfer/stage', { sessionId, files: [{ path: item.source, name: item.name }] }, { signal });
+            return { status: 'success' };
+        }
+        const size = item.file.size;
+        const totalChunks = Math.max(1, Math.ceil(size / this.chunkSize));
+        // An empty file is sent as one empty part.
+        for (let failures = 0, complete = false; !complete;) {
+            const index = Math.floor(offset / this.chunkSize);
+            const end = Math.min((index + 1) * this.chunkSize, size);
+            const form = new FormData();
+            form.append('file', item.file.slice(offset, end), 'part');
+            for (const [key, value] of Object.entries({ sessionId, fileName: item.name, chunkIndex: index, totalChunks, fileOffset: offset, fileSize: size })) form.append(key, value);
+            try {
+                await Api.upload('api/transfer/upload', form, { signal });
+                offset = end;
+                failures = 0;
+                complete = offset >= size;
+            } catch (error) {
+                if (['AbortError', 'SessionExpiredError'].includes(error.name) || ++failures === 3) throw error;
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+                // The part may have arrived although the answer was lost.
+                offset = await this.position(sessionId, item);
+                complete = offset === null;
+            }
+            onProgress(complete || !size ? 1 : offset / size);
+        }
+        return { status: 'success' };
+    }
+};
+
 const TransferModal = {
+    components: { UploadDropzone, UploadFileList },
     render: ((Vue) => {
 const _Vue = Vue
-const { createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = _Vue
+const { createVNode: _createVNode, createElementVNode: _createElementVNode, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = _Vue
 
 const _hoisted_1 = {
   class: "modal fade",
   id: "transferModal",
   tabindex: "-1",
+  "data-bs-backdrop": "static",
   "aria-labelledby": "transferModalTitle"
 }
 const _hoisted_2 = { class: "modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" }
@@ -17,1128 +84,886 @@ const _hoisted_5 = {
   id: "transferModalTitle"
 }
 const _hoisted_6 = ["aria-label"]
-const _hoisted_7 = { class: "modal-body" }
+const _hoisted_7 = {
+  class: "modal-body",
+  ref: "body"
+}
 const _hoisted_8 = { class: "nav nav-tabs mb-3" }
 const _hoisted_9 = { class: "nav-item" }
-const _hoisted_10 = ["onClick"]
+const _hoisted_10 = ["aria-current", "onClick"]
 const _hoisted_11 = { class: "nav-item" }
-const _hoisted_12 = ["onClick"]
-const _hoisted_13 = { key: 0 }
-const _hoisted_14 = {
+const _hoisted_12 = ["aria-current", "onClick"]
+const _hoisted_13 = {
   key: 0,
-  class: "text-center py-5"
+  class: "text-center py-4",
+  "data-testid": "transfer-result"
 }
-const _hoisted_15 = { class: "text-muted" }
-const _hoisted_16 = {
+const _hoisted_14 = { class: "text-muted" }
+const _hoisted_15 = {
   key: 0,
-  class: "alert alert-light border text-start small mx-auto mb-3",
+  class: "alert alert-warning text-start small",
   role: "alert"
 }
-const _hoisted_17 = { class: "d-flex flex-wrap gap-3 justify-content-between" }
-const _hoisted_18 = { class: "input-group mb-3 w-75 mx-auto" }
-const _hoisted_19 = ["value", "aria-label"]
+const _hoisted_16 = { class: "transfer-summary border rounded p-3 mb-3 small text-start" }
+const _hoisted_17 = { class: "text-break" }
+const _hoisted_18 = ["value", "aria-label", "onFocus"]
+const _hoisted_19 = { class: "d-flex flex-wrap justify-content-center gap-2" }
 const _hoisted_20 = ["onClick"]
-const _hoisted_21 = { class: "d-flex flex-wrap justify-content-center gap-2" }
+const _hoisted_21 = ["href"]
 const _hoisted_22 = ["onClick"]
-const _hoisted_23 = ["onClick"]
-const _hoisted_24 = ["onClick"]
-const _hoisted_25 = ["onClick"]
-const _hoisted_26 = { key: 1 }
-const _hoisted_27 = {
+const _hoisted_23 = { key: 1 }
+const _hoisted_24 = {
   key: 0,
-  class: "alert alert-info d-flex align-items-center justify-content-between mb-3"
+  class: "alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2"
 }
-const _hoisted_28 = { class: "d-flex gap-2" }
-const _hoisted_29 = ["onClick"]
-const _hoisted_30 = ["onClick"]
-const _hoisted_31 = { class: "row" }
-const _hoisted_32 = { class: "col-md-6 border-end" }
-const _hoisted_33 = ["onDragover", "onDragleave", "onDrop"]
-const _hoisted_34 = { key: 0 }
-const _hoisted_35 = { class: "mb-2" }
-const _hoisted_36 = { class: "btn btn-sm btn-outline-primary position-relative overflow-hidden" }
-const _hoisted_37 = ["onChange", "aria-label"]
-const _hoisted_38 = { class: "mt-2 text-muted small" }
-const _hoisted_39 = { class: "btn btn-sm btn-link position-relative overflow-hidden text-decoration-none" }
-const _hoisted_40 = ["onChange", "aria-label"]
-const _hoisted_41 = {
+const _hoisted_25 = { class: "d-flex gap-2" }
+const _hoisted_26 = ["onClick"]
+const _hoisted_27 = ["onClick"]
+const _hoisted_28 = {
   key: 1,
-  class: "text-start w-100"
+  class: "alert alert-danger small",
+  role: "alert",
+  "data-testid": "transfer-problem"
 }
-const _hoisted_42 = { class: "d-flex justify-content-between align-items-center mb-2" }
-const _hoisted_43 = { class: "fw-bold" }
-const _hoisted_44 = { class: "badge bg-secondary" }
-const _hoisted_45 = { class: "list-group list-group-flush overflow-auto transfer-files-list" }
-const _hoisted_46 = ["title"]
-const _hoisted_47 = ["title"]
-const _hoisted_48 = ["onClick", "aria-label"]
-const _hoisted_49 = ["onClick"]
-const _hoisted_50 = { class: "col-md-6" }
-const _hoisted_51 = { class: "mb-3" }
-const _hoisted_52 = {
+const _hoisted_29 = {
+  key: 2,
+  class: "alert alert-info small"
+}
+const _hoisted_30 = {
+  key: 3,
+  class: "alert alert-warning small"
+}
+const _hoisted_31 = { class: "row g-4" }
+const _hoisted_32 = { class: "col-md-6" }
+const _hoisted_33 = { class: "d-flex justify-content-between align-items-center" }
+const _hoisted_34 = { class: "small" }
+const _hoisted_35 = ["onClick"]
+const _hoisted_36 = {
+  key: 1,
+  class: "small text-muted mb-0"
+}
+const _hoisted_37 = ["onSubmit"]
+const _hoisted_38 = ["disabled"]
+const _hoisted_39 = { class: "mb-3" }
+const _hoisted_40 = {
   class: "form-label small fw-bold",
   for: "transferRecipientInput"
 }
-const _hoisted_53 = { class: "border rounded p-2 bg-light-subtle" }
-const _hoisted_54 = {
+const _hoisted_41 = {
   key: 0,
-  class: "d-flex flex-wrap gap-1 mb-2"
+  class: "list-unstyled d-flex flex-wrap gap-1 mb-2"
 }
-const _hoisted_55 = { class: "me-1" }
-const _hoisted_56 = ["onClick", "aria-label"]
-const _hoisted_57 = { class: "input-group input-group-sm" }
-const _hoisted_58 = ["onUpdate:modelValue", "placeholder", "onKeydown", "onBlur"]
-const _hoisted_59 = ["onClick"]
-const _hoisted_60 = {
-  key: 0,
-  class: "text-danger small mt-1"
+const _hoisted_42 = ["title"]
+const _hoisted_43 = ["onClick", "aria-label"]
+const _hoisted_44 = { class: "input-group input-group-sm" }
+const _hoisted_45 = ["onUpdate:modelValue", "placeholder", "aria-invalid", "onKeydown", "onBlur"]
+const _hoisted_46 = ["onClick"]
+const _hoisted_47 = ["role"]
+const _hoisted_48 = { class: "mb-3" }
+const _hoisted_49 = {
+  class: "form-label small fw-bold",
+  for: "transferSenderInput"
 }
-const _hoisted_61 = {
-  key: 1,
-  class: "text-muted small mt-1"
+const _hoisted_50 = ["onUpdate:modelValue"]
+const _hoisted_51 = {
+  class: "form-text",
+  id: "transferSenderHint"
 }
-const _hoisted_62 = { class: "mb-3" }
-const _hoisted_63 = {
+const _hoisted_52 = { class: "mb-3" }
+const _hoisted_53 = {
   class: "form-label small fw-bold",
   for: "transferSubjectInput"
 }
-const _hoisted_64 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_65 = { class: "mb-3" }
-const _hoisted_66 = {
+const _hoisted_54 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_55 = { class: "mb-3" }
+const _hoisted_56 = {
   class: "form-label small fw-bold",
   for: "transferMessageInput"
 }
-const _hoisted_67 = ["onUpdate:modelValue", "placeholder"]
-const _hoisted_68 = { class: "row g-2 mb-3" }
-const _hoisted_69 = { class: "col-6" }
-const _hoisted_70 = {
+const _hoisted_57 = ["onUpdate:modelValue", "placeholder"]
+const _hoisted_58 = { class: "mb-3" }
+const _hoisted_59 = {
   class: "form-label small fw-bold",
   for: "transferExpiresSelect"
 }
-const _hoisted_71 = ["onUpdate:modelValue"]
-const _hoisted_72 = { value: "1" }
-const _hoisted_73 = { value: "3" }
-const _hoisted_74 = { value: "7" }
-const _hoisted_75 = { value: "14" }
-const _hoisted_76 = { value: "30" }
-const _hoisted_77 = {
+const _hoisted_60 = ["onUpdate:modelValue"]
+const _hoisted_61 = ["value"]
+const _hoisted_62 = {
   key: 0,
   class: "form-check mb-3"
 }
-const _hoisted_78 = ["onUpdate:modelValue"]
-const _hoisted_79 = {
+const _hoisted_63 = ["onUpdate:modelValue"]
+const _hoisted_64 = {
   class: "form-check-label small",
   for: "transferNotifyDownload"
 }
-const _hoisted_80 = {
+const _hoisted_65 = {
   class: "form-text",
   id: "transferNotifyDownloadHint"
 }
-const _hoisted_81 = {
+const _hoisted_66 = {
   key: 1,
-  class: "small text-muted mb-3"
+  class: "small text-muted mb-0"
 }
-const _hoisted_82 = ["onClick", "disabled"]
-const _hoisted_83 = { key: 0 }
-const _hoisted_84 = { key: 1 }
-const _hoisted_85 = { key: 1 }
-const _hoisted_86 = { class: "d-flex flex-wrap gap-2 mb-3" }
-const _hoisted_87 = ["onClick"]
-const _hoisted_88 = ["onClick"]
-const _hoisted_89 = ["onClick"]
-const _hoisted_90 = ["onClick"]
-const _hoisted_91 = {
+const _hoisted_67 = { key: 2 }
+const _hoisted_68 = ["aria-label"]
+const _hoisted_69 = ["aria-pressed", "onClick"]
+const _hoisted_70 = {
   key: 0,
   class: "text-center p-3"
 }
-const _hoisted_92 = {
+const _hoisted_71 = ["aria-label"]
+const _hoisted_72 = {
   key: 1,
+  class: "alert alert-danger",
+  role: "alert"
+}
+const _hoisted_73 = { class: "mb-2" }
+const _hoisted_74 = ["onClick"]
+const _hoisted_75 = {
+  key: 2,
   class: "text-center text-muted p-5"
 }
-const _hoisted_93 = { class: "mt-2" }
-const _hoisted_94 = {
-  key: 2,
-  class: "table-responsive"
+const _hoisted_76 = { class: "mt-2 mb-0" }
+const _hoisted_77 = {
+  key: 3,
+  class: "list-group list-group-flush"
 }
-const _hoisted_95 = { class: "table table-hover table-sm small align-middle" }
-const _hoisted_96 = { class: "table-light" }
-const _hoisted_97 = { class: "text-end" }
-const _hoisted_98 = { class: "fw-bold" }
-const _hoisted_99 = {
+const _hoisted_78 = { class: "transfer-entry-text small" }
+const _hoisted_79 = { class: "d-flex flex-wrap align-items-center gap-2 fs-6" }
+const _hoisted_80 = { class: "text-break" }
+const _hoisted_81 = { class: "text-break" }
+const _hoisted_82 = { class: "text-muted" }
+const _hoisted_83 = { class: "d-flex flex-wrap gap-2" }
+const _hoisted_84 = ["onClick"]
+const _hoisted_85 = ["onClick"]
+const _hoisted_86 = {
   key: 0,
-  class: "text-muted small"
+  class: "modal-footer"
 }
-const _hoisted_100 = { class: "text-end" }
-const _hoisted_101 = { class: "small text-muted mb-1" }
-const _hoisted_102 = ["href"]
-const _hoisted_103 = ["onClick", "title", "aria-label"]
-const _hoisted_104 = ["onClick", "title", "aria-label"]
+const _hoisted_87 = {
+  class: "small text-muted me-auto",
+  role: "status"
+}
+const _hoisted_88 = ["onClick"]
+const _hoisted_89 = ["disabled"]
+const _hoisted_90 = {
+  key: 0,
+  class: "spinner-border spinner-border-sm me-1",
+  "aria-hidden": "true"
+}
 
 return function render(_ctx, _cache) {
   with (_ctx) {
-    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, createTextVNode: _createTextVNode, withModifiers: _withModifiers, normalizeClass: _normalizeClass, createCommentVNode: _createCommentVNode, openBlock: _openBlock, createElementBlock: _createElementBlock, renderList: _renderList, Fragment: _Fragment, vModelText: _vModelText, withKeys: _withKeys, withDirectives: _withDirectives, vModelSelect: _vModelSelect, vModelCheckbox: _vModelCheckbox } = _Vue
+    const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, createTextVNode: _createTextVNode, normalizeClass: _normalizeClass, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, resolveComponent: _resolveComponent, createVNode: _createVNode, Fragment: _Fragment, renderList: _renderList, vModelText: _vModelText, withModifiers: _withModifiers, withKeys: _withKeys, withDirectives: _withDirectives, vModelSelect: _vModelSelect, vModelCheckbox: _vModelCheckbox } = _Vue
+
+    const _component_upload_dropzone = _resolveComponent("upload-dropzone")
+    const _component_upload_file_list = _resolveComponent("upload-file-list")
 
     return (_openBlock(), _createElementBlock("div", _hoisted_1, [
       _createElementVNode("div", _hoisted_2, [
         _createElementVNode("div", _hoisted_3, [
           _createElementVNode("div", _hoisted_4, [
             _createElementVNode("h2", _hoisted_5, [
-              _cache[0] || (_cache[0] = _createElementVNode("i", { class: "ri-send-plane-fill me-2" }, null, -1 /* CACHED */)),
-              _createTextVNode(_toDisplayString(t('transfer_title', 'Send Files')), 1 /* TEXT */)
+              _cache[0] || (_cache[0] = _createElementVNode("i", {
+                class: "ri-send-plane-fill me-2",
+                "aria-hidden": "true"
+              }, null, -1 /* CACHED */)),
+              _createTextVNode(_toDisplayString(t('transfer_title')), 1 /* TEXT */)
             ]),
             _createElementVNode("button", {
               type: "button",
               class: "btn-close",
               "data-bs-dismiss": "modal",
-              "aria-label": t('close', 'Close')
+              "aria-label": t('close')
             }, null, 8 /* PROPS */, _hoisted_6)
           ]),
           _createElementVNode("div", _hoisted_7, [
             _createElementVNode("ul", _hoisted_8, [
               _createElementVNode("li", _hoisted_9, [
-                _createElementVNode("a", {
+                _createElementVNode("button", {
+                  type: "button",
                   class: _normalizeClass(["nav-link", {active: tab === 'new'}]),
-                  href: "#",
-                  onClick: _withModifiers($event => (tab = 'new'), ["prevent"])
-                }, _toDisplayString(t('transfer_new', 'New Transfer')), 11 /* TEXT, CLASS, PROPS */, _hoisted_10)
+                  "aria-current": tab === 'new',
+                  onClick: $event => (tab = 'new')
+                }, _toDisplayString(t('transfer_new')), 11 /* TEXT, CLASS, PROPS */, _hoisted_10)
               ]),
               _createElementVNode("li", _hoisted_11, [
-                _createElementVNode("a", {
+                _createElementVNode("button", {
+                  type: "button",
                   class: _normalizeClass(["nav-link", {active: tab === 'history'}]),
-                  href: "#",
-                  onClick: _withModifiers(loadHistory, ["prevent"])
-                }, _toDisplayString(t('transfer_history', 'History')), 11 /* TEXT, CLASS, PROPS */, _hoisted_12)
+                  "aria-current": tab === 'history',
+                  onClick: showHistory,
+                  "data-testid": "transfer-history"
+                }, _toDisplayString(t('transfer_history')), 11 /* TEXT, CLASS, PROPS */, _hoisted_12)
               ])
             ]),
-            _createCommentVNode(" New Transfer Tab "),
-            (tab === 'new')
+            (tab === 'new' && result)
               ? (_openBlock(), _createElementBlock("div", _hoisted_13, [
-                  successLink
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_14, [
-                        _cache[4] || (_cache[4] = _createElementVNode("div", { class: "mb-4 text-success display-1" }, [
-                          _createElementVNode("i", { class: "ri-checkbox-circle-line" })
-                        ], -1 /* CACHED */)),
-                        _createElementVNode("h3", null, _toDisplayString(t('transfer_sent', 'Transfer Sent!')), 1 /* TEXT */),
-                        _createElementVNode("p", _hoisted_15, _toDisplayString(t('transfer_sent_desc', 'Your files have been uploaded and the link is ready.')), 1 /* TEXT */),
-                        lastTransfer
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_16, [
-                              _createElementVNode("div", _hoisted_17, [
-                                _createElementVNode("div", null, [
-                                  _createElementVNode("strong", null, _toDisplayString(t('transfer_files', 'Files:')), 1 /* TEXT */),
-                                  _createTextVNode(" " + _toDisplayString(lastTransfer.fileCount), 1 /* TEXT */)
-                                ]),
-                                _createElementVNode("div", null, [
-                                  _createElementVNode("strong", null, _toDisplayString(t('transfer_total_size', 'Total size:')), 1 /* TEXT */),
-                                  _createTextVNode(" " + _toDisplayString(formatSize(lastTransfer.totalSize)), 1 /* TEXT */)
-                                ]),
-                                _createElementVNode("div", null, [
-                                  _createElementVNode("strong", null, _toDisplayString(t('transfer_recipients', 'Recipients:')), 1 /* TEXT */),
-                                  _createTextVNode(" " + _toDisplayString(lastTransfer.recipients.length), 1 /* TEXT */)
-                                ]),
-                                _createElementVNode("div", null, [
-                                  _createElementVNode("strong", null, _toDisplayString(t('transfer_expires', 'Expires:')), 1 /* TEXT */),
-                                  _createTextVNode(" " + _toDisplayString(formatDate(lastTransfer.expiresAt)), 1 /* TEXT */)
-                                ])
-                              ])
-                            ]))
-                          : _createCommentVNode("v-if", true),
-                        _createElementVNode("div", _hoisted_18, [
-                          _createElementVNode("input", {
-                            type: "text",
-                            class: "form-control",
-                            value: successLink,
-                            readonly: "",
-                            id: "transferLink",
-                            "aria-label": t('transfer_copy_link', 'Transfer link')
-                          }, null, 8 /* PROPS */, _hoisted_19),
-                          _createElementVNode("button", {
-                            class: "btn btn-outline-primary",
-                            onClick: copyLink
-                          }, _toDisplayString(t('transfer_copy', 'Copy')), 9 /* TEXT, PROPS */, _hoisted_20)
-                        ]),
-                        _createElementVNode("div", _hoisted_21, [
-                          _createElementVNode("button", {
-                            class: "btn btn-primary",
-                            onClick: copyLink
-                          }, [
-                            _cache[1] || (_cache[1] = _createElementVNode("i", { class: "ri-file-copy-line me-1" }, null, -1 /* CACHED */)),
-                            _createTextVNode(_toDisplayString(t('transfer_copy_link', 'Copy Link')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_22),
-                          _createElementVNode("button", {
-                            class: "btn btn-outline-primary",
-                            onClick: openLink
-                          }, [
-                            _cache[2] || (_cache[2] = _createElementVNode("i", { class: "ri-external-link-line me-1" }, null, -1 /* CACHED */)),
-                            _createTextVNode(_toDisplayString(t('transfer_open_link', 'Open Link')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_23),
-                          _createElementVNode("button", {
-                            class: "btn btn-outline-secondary",
-                            onClick: goHistory
-                          }, [
-                            _cache[3] || (_cache[3] = _createElementVNode("i", { class: "ri-history-line me-1" }, null, -1 /* CACHED */)),
-                            _createTextVNode(_toDisplayString(t('transfer_view_history', 'View History')), 1 /* TEXT */)
-                          ], 8 /* PROPS */, _hoisted_24),
-                          _createElementVNode("button", {
-                            class: "btn btn-light border",
-                            onClick: resetForm
-                          }, _toDisplayString(t('transfer_send_another', 'Send Another')), 9 /* TEXT, PROPS */, _hoisted_25)
-                        ])
-                      ]))
-                    : (_openBlock(), _createElementBlock("div", _hoisted_26, [
-                        resumeState
-                          ? (_openBlock(), _createElementBlock("div", _hoisted_27, [
-                              _createElementVNode("div", null, [
-                                _cache[5] || (_cache[5] = _createElementVNode("i", { class: "ri-history-line me-2" }, null, -1 /* CACHED */)),
-                                _createTextVNode(" " + _toDisplayString(t('transfer_resume_found_prefix', 'Unfinished transfer found')) + " (" + _toDisplayString(resumeState.fileNames.length) + " " + _toDisplayString(t('transfer_files_lower', 'files')) + "). ", 1 /* TEXT */)
-                              ]),
-                              _createElementVNode("div", _hoisted_28, [
-                                _createElementVNode("button", {
-                                  class: "btn btn-sm btn-outline-danger",
-                                  onClick: resetForm
-                                }, _toDisplayString(t('transfer_discard', 'Discard')), 9 /* TEXT, PROPS */, _hoisted_29),
-                                _createElementVNode("button", {
-                                  class: "btn btn-sm btn-primary",
-                                  onClick: resumeUpload
-                                }, _toDisplayString(t('transfer_resume', 'Resume')), 9 /* TEXT, PROPS */, _hoisted_30)
-                              ])
-                            ]))
-                          : _createCommentVNode("v-if", true),
-                        _createElementVNode("div", _hoisted_31, [
-                          _createCommentVNode(" Left: File Drop "),
-                          _createElementVNode("div", _hoisted_32, [
-                            _createElementVNode("div", {
-                              class: _normalizeClass(["dropzone p-4 mb-3 border border-2 border-dashed rounded text-center bg-light transfer-dropzone", {'bg-primary-subtle border-primary': isDragOver}]),
-                              onDragover: _withModifiers($event => (isDragOver = true), ["prevent"]),
-                              onDragleave: $event => (isDragOver = false),
-                              onDrop: _withModifiers(handleDrop, ["prevent"])
-                            }, [
-                              (allFiles.length === 0)
-                                ? (_openBlock(), _createElementBlock("div", _hoisted_34, [
-                                    _cache[6] || (_cache[6] = _createElementVNode("i", { class: "ri-upload-cloud-2-line display-4 text-muted mb-2" }, null, -1 /* CACHED */)),
-                                    _createElementVNode("p", _hoisted_35, _toDisplayString(t('transfer_drop_hint', 'Drag & Drop files or folders here')), 1 /* TEXT */),
-                                    _createElementVNode("button", _hoisted_36, [
-                                      _createTextVNode(_toDisplayString(t('transfer_browse_files', 'Browse Files')) + " ", 1 /* TEXT */),
-                                      _createElementVNode("input", {
-                                        id: "transferFileInput",
-                                        name: "transfer_files",
-                                        type: "file",
-                                        multiple: "",
-                                        class: "position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer",
-                                        onChange: handleFileSelect,
-                                        "aria-label": t('transfer_browse_files', 'Browse Files')
-                                      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_37)
-                                    ]),
-                                    _createElementVNode("div", _hoisted_38, _toDisplayString(t('transfer_or', 'or')), 1 /* TEXT */),
-                                    _createElementVNode("button", _hoisted_39, [
-                                      _createTextVNode(_toDisplayString(t('transfer_browse_folder', 'Browse Folder')) + " ", 1 /* TEXT */),
-                                      _createElementVNode("input", {
-                                        id: "transferFolderInput",
-                                        name: "transfer_folder_files",
-                                        type: "file",
-                                        multiple: "",
-                                        webkitdirectory: "",
-                                        class: "position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer",
-                                        onChange: handleFileSelect,
-                                        "aria-label": t('transfer_browse_folder', 'Browse Folder')
-                                      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_40)
-                                    ])
-                                  ]))
-                                : (_openBlock(), _createElementBlock("div", _hoisted_41, [
-                                    _createElementVNode("div", _hoisted_42, [
-                                      _createElementVNode("span", _hoisted_43, _toDisplayString(t('shared_links_transfer_files', '', { count: allFiles.length })), 1 /* TEXT */),
-                                      _createElementVNode("span", _hoisted_44, _toDisplayString(formatSize(totalSize)), 1 /* TEXT */)
-                                    ]),
-                                    _createElementVNode("div", _hoisted_45, [
-                                      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(allFiles, (f, idx) => {
-                                        return (_openBlock(), _createElementBlock("div", {
-                                          key: idx,
-                                          class: "list-group-item d-flex justify-content-between align-items-center p-2 small"
-                                        }, [
-                                          _createElementVNode("div", {
-                                            class: "text-truncate me-2",
-                                            title: f.name
-                                          }, [
-                                            _createElementVNode("i", {
-                                              class: _normalizeClass([getIcon(f.name), "me-1"])
-                                            }, null, 2 /* CLASS */),
-                                            (f.path)
-                                              ? (_openBlock(), _createElementBlock("span", {
-                                                  key: 0,
-                                                  class: "badge bg-primary-subtle text-primary-emphasis me-1",
-                                                  title: t('transfer_from_server', 'From server')
-                                                }, _toDisplayString(t('transfer_internal_file', 'Internal')), 9 /* TEXT, PROPS */, _hoisted_47))
-                                              : _createCommentVNode("v-if", true),
-                                            _createTextVNode(" " + _toDisplayString(f.name), 1 /* TEXT */)
-                                          ], 8 /* PROPS */, _hoisted_46),
-                                          _createElementVNode("button", {
-                                            type: "button",
-                                            class: "btn btn-link btn-sm p-0 text-danger",
-                                            onClick: $event => (removeFile(idx)),
-                                            "aria-label": t('transfer_remove_file', 'Remove file: {name}', { name: f.name })
-                                          }, [...(_cache[7] || (_cache[7] = [
-                                            _createElementVNode("i", {
-                                              class: "ri-close-line",
-                                              "aria-hidden": "true"
-                                            }, null, -1 /* CACHED */)
-                                          ]))], 8 /* PROPS */, _hoisted_48)
-                                        ]))
-                                      }), 128 /* KEYED_FRAGMENT */))
-                                    ]),
-                                    _createElementVNode("button", {
-                                      class: "btn btn-sm btn-outline-danger w-100 mt-2",
-                                      onClick: resetForm
-                                    }, _toDisplayString(t('transfer_clear_all', 'Clear All')), 9 /* TEXT, PROPS */, _hoisted_49)
-                                  ]))
-                            ], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_33)
-                          ]),
-                          _createCommentVNode(" Right: Form "),
-                          _createElementVNode("div", _hoisted_50, [
-                            _createElementVNode("div", _hoisted_51, [
-                              _createElementVNode("label", _hoisted_52, _toDisplayString(t('transfer_send_to', 'Send To (Email)')), 1 /* TEXT */),
-                              _createElementVNode("div", _hoisted_53, [
-                                (recipients.length)
-                                  ? (_openBlock(), _createElementBlock("div", _hoisted_54, [
-                                      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(recipients, (email) => {
-                                        return (_openBlock(), _createElementBlock("span", {
-                                          key: email,
-                                          class: "badge text-bg-primary d-inline-flex align-items-center"
-                                        }, [
-                                          _createElementVNode("span", _hoisted_55, _toDisplayString(email), 1 /* TEXT */),
-                                          _createElementVNode("button", {
-                                            type: "button",
-                                            class: "btn btn-sm btn-link text-white text-decoration-none p-0",
-                                            onClick: $event => (removeRecipient(email)),
-                                            "aria-label": t('transfer_remove_recipient', 'Remove recipient')
-                                          }, [...(_cache[8] || (_cache[8] = [
-                                            _createElementVNode("i", { class: "ri-close-line" }, null, -1 /* CACHED */)
-                                          ]))], 8 /* PROPS */, _hoisted_56)
-                                        ]))
-                                      }), 128 /* KEYED_FRAGMENT */))
-                                    ]))
-                                  : _createCommentVNode("v-if", true),
-                                _createElementVNode("div", _hoisted_57, [
-                                  _cache[9] || (_cache[9] = _createElementVNode("span", { class: "input-group-text bg-white" }, [
-                                    _createElementVNode("i", { class: "ri-at-line" })
-                                  ], -1 /* CACHED */)),
-                                  _withDirectives(_createElementVNode("input", {
-                                    type: "email",
-                                    id: "transferRecipientInput",
-                                    class: "form-control",
-                                    "onUpdate:modelValue": $event => ((recipientInput) = $event),
-                                    placeholder: t('transfer_recipient_placeholder', 'Type email and press Enter'),
-                                    onKeydown: [
-                                      _withKeys(_withModifiers(addRecipientFromInput, ["prevent"]), ["enter"]),
-                                      handleRecipientKeydown
-                                    ],
-                                    onBlur: addRecipientFromInput,
-                                    list: "transferRecipientHints"
-                                  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_58), [
-                                    [
-                                      _vModelText,
-                                      recipientInput,
-                                      void 0,
-                                      { trim: true }
-                                    ]
-                                  ]),
-                                  _createElementVNode("button", {
-                                    class: "btn btn-outline-primary",
-                                    type: "button",
-                                    onClick: addRecipientFromInput
-                                  }, _toDisplayString(t('transfer_add_recipient', 'Add')), 9 /* TEXT, PROPS */, _hoisted_59)
-                                ])
-                              ]),
-                              _cache[10] || (_cache[10] = _createElementVNode("datalist", { id: "transferRecipientHints" }, [
-                                _createElementVNode("option", { value: "user@example.com" })
-                              ], -1 /* CACHED */)),
-                              recipientError
-                                ? (_openBlock(), _createElementBlock("div", _hoisted_60, _toDisplayString(recipientError), 1 /* TEXT */))
-                                : (_openBlock(), _createElementBlock("div", _hoisted_61, _toDisplayString(t('transfer_recipient_hint', 'Press Enter or click Add to create recipient chips.')), 1 /* TEXT */))
-                            ]),
-                            _createElementVNode("div", _hoisted_62, [
-                              _createElementVNode("label", _hoisted_63, _toDisplayString(t('transfer_subject', 'Subject')), 1 /* TEXT */),
-                              _withDirectives(_createElementVNode("input", {
-                                id: "transferSubjectInput",
-                                type: "text",
-                                class: "form-control form-control-sm",
-                                "onUpdate:modelValue": $event => ((form.subject) = $event),
-                                placeholder: t('transfer_subject_placeholder', 'Files for you')
-                              }, null, 8 /* PROPS */, _hoisted_64), [
-                                [_vModelText, form.subject]
-                              ])
-                            ]),
-                            _createElementVNode("div", _hoisted_65, [
-                              _createElementVNode("label", _hoisted_66, _toDisplayString(t('transfer_message', 'Message')), 1 /* TEXT */),
-                              _withDirectives(_createElementVNode("textarea", {
-                                id: "transferMessageInput",
-                                class: "form-control form-control-sm",
-                                rows: "3",
-                                "onUpdate:modelValue": $event => ((form.message) = $event),
-                                placeholder: t('transfer_message_placeholder', 'Here are the files...')
-                              }, null, 8 /* PROPS */, _hoisted_67), [
-                                [_vModelText, form.message]
-                              ])
-                            ]),
-                            _createElementVNode("div", _hoisted_68, [
-                              _createElementVNode("div", _hoisted_69, [
-                                _createElementVNode("label", _hoisted_70, _toDisplayString(t('transfer_expires_in', 'Expires In')), 1 /* TEXT */),
-                                _withDirectives(_createElementVNode("select", {
-                                  id: "transferExpiresSelect",
-                                  class: "form-select form-select-sm",
-                                  "onUpdate:modelValue": $event => ((form.expiresIn) = $event)
-                                }, [
-                                  _createElementVNode("option", _hoisted_72, _toDisplayString(t('transfer_expires_1', '1 Day')), 1 /* TEXT */),
-                                  _createElementVNode("option", _hoisted_73, _toDisplayString(t('transfer_expires_3', '3 Days')), 1 /* TEXT */),
-                                  _createElementVNode("option", _hoisted_74, _toDisplayString(t('transfer_expires_7', '7 Days')), 1 /* TEXT */),
-                                  _createElementVNode("option", _hoisted_75, _toDisplayString(t('transfer_expires_14', '14 Days')), 1 /* TEXT */),
-                                  _createElementVNode("option", _hoisted_76, _toDisplayString(t('transfer_expires_30', '30 Days')), 1 /* TEXT */)
-                                ], 8 /* PROPS */, _hoisted_71), [
-                                  [_vModelSelect, form.expiresIn]
-                                ])
-                              ])
-                            ]),
-                            (capability.sender_email)
-                              ? (_openBlock(), _createElementBlock("div", _hoisted_77, [
-                                  _withDirectives(_createElementVNode("input", {
-                                    class: "form-check-input",
-                                    type: "checkbox",
-                                    id: "transferNotifyDownload",
-                                    "onUpdate:modelValue": $event => ((form.notifyDownload) = $event),
-                                    "aria-describedby": "transferNotifyDownloadHint"
-                                  }, null, 8 /* PROPS */, _hoisted_78), [
-                                    [_vModelCheckbox, form.notifyDownload]
-                                  ]),
-                                  _createElementVNode("label", _hoisted_79, _toDisplayString(t('transfer_notify_download')), 1 /* TEXT */),
-                                  _createElementVNode("div", _hoisted_80, _toDisplayString(t('transfer_sender_hint', '', { email: capability.sender_email })), 1 /* TEXT */)
-                                ]))
-                              : (_openBlock(), _createElementBlock("p", _hoisted_81, _toDisplayString(t('transfer_no_sender_email')), 1 /* TEXT */)),
-                            _createElementVNode("button", {
-                              class: "btn btn-primary w-100",
-                              onClick: $event => (sendTransfer()),
-                              disabled: isUploading || allFiles.length === 0
-                            }, [
-                              isUploading
-                                ? (_openBlock(), _createElementBlock("span", _hoisted_83, [
-                                    _cache[11] || (_cache[11] = _createElementVNode("span", { class: "spinner-border spinner-border-sm me-1" }, null, -1 /* CACHED */)),
-                                    _createTextVNode(" " + _toDisplayString(t('transfer_sending', 'Sending...')) + " " + _toDisplayString(uploadProgress) + "% ", 1 /* TEXT */)
-                                  ]))
-                                : (_openBlock(), _createElementBlock("span", _hoisted_84, _toDisplayString(t('transfer_button', 'Transfer')), 1 /* TEXT */))
-                            ], 8 /* PROPS */, _hoisted_82)
-                          ])
-                        ])
-                      ]))
-                ]))
-              : _createCommentVNode("v-if", true),
-            _createCommentVNode(" History Tab "),
-            (tab === 'history')
-              ? (_openBlock(), _createElementBlock("div", _hoisted_85, [
-                  _createElementVNode("div", _hoisted_86, [
-                    _createElementVNode("button", {
-                      class: _normalizeClass(["btn btn-sm", historyFilter === 'all' ? 'btn-primary' : 'btn-outline-primary']),
-                      onClick: $event => (setHistoryFilter('all'))
-                    }, _toDisplayString(t('transfer_filter_all', 'All')), 11 /* TEXT, CLASS, PROPS */, _hoisted_87),
-                    _createElementVNode("button", {
-                      class: _normalizeClass(["btn btn-sm", historyFilter === 'active' ? 'btn-primary' : 'btn-outline-primary']),
-                      onClick: $event => (setHistoryFilter('active'))
-                    }, _toDisplayString(t('transfer_filter_active', 'Active')), 11 /* TEXT, CLASS, PROPS */, _hoisted_88),
-                    _createElementVNode("button", {
-                      class: _normalizeClass(["btn btn-sm", historyFilter === 'downloaded' ? 'btn-primary' : 'btn-outline-primary']),
-                      onClick: $event => (setHistoryFilter('downloaded'))
-                    }, _toDisplayString(t('transfer_filter_downloaded', 'Downloaded')), 11 /* TEXT, CLASS, PROPS */, _hoisted_89),
-                    _createElementVNode("button", {
-                      class: _normalizeClass(["btn btn-sm", historyFilter === 'expired' ? 'btn-primary' : 'btn-outline-primary']),
-                      onClick: $event => (setHistoryFilter('expired'))
-                    }, _toDisplayString(t('transfer_filter_expired', 'Expired')), 11 /* TEXT, CLASS, PROPS */, _hoisted_90)
+                  _cache[3] || (_cache[3] = _createElementVNode("div", { class: "mb-3 text-success display-3" }, [
+                    _createElementVNode("i", {
+                      class: "ri-checkbox-circle-line",
+                      "aria-hidden": "true"
+                    })
+                  ], -1 /* CACHED */)),
+                  _createElementVNode("h3", {
+                    class: "h4",
+                    tabindex: "-1",
+                    ref: "resultTitle"
+                  }, _toDisplayString(t('transfer_sent')), 513 /* TEXT, NEED_PATCH */),
+                  _createElementVNode("p", _hoisted_14, _toDisplayString(t('transfer_sent_desc')), 1 /* TEXT */),
+                  (result.email_failures.length)
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_15, _toDisplayString(t('transfer_email_failures', { addresses: result.email_failures.join(', ') })), 1 /* TEXT */))
+                    : _createCommentVNode("v-if", true),
+                  _createElementVNode("dl", _hoisted_16, [
+                    _createElementVNode("div", null, [
+                      _createElementVNode("dt", null, _toDisplayString(t('transfer_files')), 1 /* TEXT */),
+                      _createElementVNode("dd", null, _toDisplayString(t('shared_links_transfer_files', { count: result.file_count })) + ", " + _toDisplayString(formatSize(result.total_size)), 1 /* TEXT */)
+                    ]),
+                    _createElementVNode("div", null, [
+                      _createElementVNode("dt", null, _toDisplayString(t('transfer_recipients')), 1 /* TEXT */),
+                      _createElementVNode("dd", _hoisted_17, _toDisplayString(delivered.join(', ')), 1 /* TEXT */)
+                    ]),
+                    _createElementVNode("div", null, [
+                      _createElementVNode("dt", null, _toDisplayString(t('transfer_expires')), 1 /* TEXT */),
+                      _createElementVNode("dd", null, _toDisplayString(formatDate(result.expires_at)), 1 /* TEXT */)
+                    ])
                   ]),
-                  loadingHistory
-                    ? (_openBlock(), _createElementBlock("div", _hoisted_91, [...(_cache[12] || (_cache[12] = [
-                        _createElementVNode("div", { class: "spinner-border text-primary" }, null, -1 /* CACHED */)
-                      ]))]))
-                    : (filteredHistory.length === 0)
-                      ? (_openBlock(), _createElementBlock("div", _hoisted_92, [
-                          _cache[13] || (_cache[13] = _createElementVNode("i", { class: "ri-history-line display-4 opacity-50" }, null, -1 /* CACHED */)),
-                          _createElementVNode("p", _hoisted_93, _toDisplayString(t('transfer_no_history', 'No transfers sent yet.')), 1 /* TEXT */)
+                  _createElementVNode("input", {
+                    type: "text",
+                    class: "form-control mb-3",
+                    value: result.link,
+                    readonly: "",
+                    id: "transferLink",
+                    "aria-label": t('transfer_link'),
+                    onFocus: $event => ($event.target.select())
+                  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_18),
+                  _createElementVNode("div", _hoisted_19, [
+                    _createElementVNode("button", {
+                      type: "button",
+                      class: "btn btn-primary",
+                      onClick: $event => (copyLink(result.link))
+                    }, [
+                      _cache[1] || (_cache[1] = _createElementVNode("i", {
+                        class: "ri-file-copy-line me-1",
+                        "aria-hidden": "true"
+                      }, null, -1 /* CACHED */)),
+                      _createTextVNode(_toDisplayString(t('transfer_copy_link')), 1 /* TEXT */)
+                    ], 8 /* PROPS */, _hoisted_20),
+                    _createElementVNode("a", {
+                      class: "btn btn-outline-primary",
+                      href: result.link,
+                      target: "_blank",
+                      rel: "noopener"
+                    }, [
+                      _cache[2] || (_cache[2] = _createElementVNode("i", {
+                        class: "ri-external-link-line me-1",
+                        "aria-hidden": "true"
+                      }, null, -1 /* CACHED */)),
+                      _createTextVNode(_toDisplayString(t('transfer_open_link')), 1 /* TEXT */)
+                    ], 8 /* PROPS */, _hoisted_21),
+                    _createElementVNode("button", {
+                      type: "button",
+                      class: "btn btn-outline-secondary",
+                      onClick: reset
+                    }, _toDisplayString(t('transfer_send_another')), 9 /* TEXT, PROPS */, _hoisted_22)
+                  ])
+                ]))
+              : (tab === 'new')
+                ? (_openBlock(), _createElementBlock("div", _hoisted_23, [
+                    draft
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_24, [
+                          _createElementVNode("div", null, [
+                            _cache[4] || (_cache[4] = _createElementVNode("i", {
+                              class: "ri-history-line me-2",
+                              "aria-hidden": "true"
+                            }, null, -1 /* CACHED */)),
+                            _createTextVNode(_toDisplayString(t('transfer_draft_found', { count: draft.items.length })), 1 /* TEXT */)
+                          ]),
+                          _createElementVNode("div", _hoisted_25, [
+                            _createElementVNode("button", {
+                              type: "button",
+                              class: "btn btn-sm btn-outline-secondary",
+                              onClick: reset
+                            }, _toDisplayString(t('transfer_discard')), 9 /* TEXT, PROPS */, _hoisted_26),
+                            _createElementVNode("button", {
+                              type: "button",
+                              class: "btn btn-sm btn-primary",
+                              onClick: resumeDraft
+                            }, _toDisplayString(t('transfer_resume')), 9 /* TEXT, PROPS */, _hoisted_27)
+                          ])
                         ]))
-                      : (_openBlock(), _createElementBlock("div", _hoisted_94, [
-                          _createElementVNode("table", _hoisted_95, [
-                            _createElementVNode("thead", _hoisted_96, [
-                              _createElementVNode("tr", null, [
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_col_status', 'Status')), 1 /* TEXT */),
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_col_subject', 'Subject')), 1 /* TEXT */),
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_recipients', 'Recipients')), 1 /* TEXT */),
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_col_date', 'Date')), 1 /* TEXT */),
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_col_size', 'Size')), 1 /* TEXT */),
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_col_downloads', 'Downloads')), 1 /* TEXT */),
-                                _createElementVNode("th", null, _toDisplayString(t('transfer_col_expires', 'Expires')), 1 /* TEXT */),
-                                _createElementVNode("th", _hoisted_97, _toDisplayString(t('admin_actions', 'Actions')), 1 /* TEXT */)
-                              ])
+                      : _createCommentVNode("v-if", true),
+                    problem
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_28, _toDisplayString(problem), 1 /* TEXT */))
+                      : _createCommentVNode("v-if", true),
+                    (expected.length)
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_29, _toDisplayString(t('transfer_choose_again', { names: expected.map((item) => item.name).join(', ') })), 1 /* TEXT */))
+                      : _createCommentVNode("v-if", true),
+                    (skippedFolders.length)
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_30, _toDisplayString(t('transfer_empty_folders', { names: skippedFolders.join(', ') })), 1 /* TEXT */))
+                      : _createCommentVNode("v-if", true),
+                    _createElementVNode("div", _hoisted_31, [
+                      _createElementVNode("div", _hoisted_32, [
+                        _createVNode(_component_upload_dropzone, {
+                          "input-id": "transfer",
+                          disabled: busy || capability.upload === false,
+                          onAdd: addDropped
+                        }, null, 8 /* PROPS */, ["disabled", "onAdd"]),
+                        (files.length)
+                          ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                              _createElementVNode("div", _hoisted_33, [
+                                _createElementVNode("span", _hoisted_34, [
+                                  _createElementVNode("strong", null, _toDisplayString(t('shared_links_transfer_files', { count: files.length })), 1 /* TEXT */),
+                                  _createTextVNode(", " + _toDisplayString(formatSize(totalSize)), 1 /* TEXT */)
+                                ]),
+                                (!busy)
+                                  ? (_openBlock(), _createElementBlock("button", {
+                                      key: 0,
+                                      type: "button",
+                                      class: "btn btn-link btn-sm",
+                                      onClick: $event => (files = [])
+                                    }, _toDisplayString(t('transfer_clear_all')), 9 /* TEXT, PROPS */, _hoisted_35))
+                                  : _createCommentVNode("v-if", true)
+                              ]),
+                              _createVNode(_component_upload_file_list, {
+                                files: files,
+                                uploading: busy,
+                                detail: fileDetail,
+                                onCancel: cancel,
+                                onRetry: retry,
+                                onRemove: remove
+                              }, null, 8 /* PROPS */, ["files", "uploading", "detail", "onCancel", "onRetry", "onRemove"])
+                            ], 64 /* STABLE_FRAGMENT */))
+                          : _createCommentVNode("v-if", true),
+                        limitText
+                          ? (_openBlock(), _createElementBlock("p", _hoisted_36, _toDisplayString(limitText), 1 /* TEXT */))
+                          : _createCommentVNode("v-if", true)
+                      ]),
+                      _createElementVNode("form", {
+                        class: "col-md-6",
+                        id: "transferForm",
+                        novalidate: "",
+                        onSubmit: _withModifiers(send, ["prevent"])
+                      }, [
+                        _createElementVNode("fieldset", { disabled: busy }, [
+                          _createElementVNode("div", _hoisted_39, [
+                            _createElementVNode("label", _hoisted_40, _toDisplayString(t('transfer_send_to')), 1 /* TEXT */),
+                            (recipients.length)
+                              ? (_openBlock(), _createElementBlock("ul", _hoisted_41, [
+                                  (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(recipients, (email) => {
+                                    return (_openBlock(), _createElementBlock("li", {
+                                      key: email,
+                                      class: "transfer-recipient"
+                                    }, [
+                                      _createElementVNode("span", {
+                                        class: "text-truncate",
+                                        title: email
+                                      }, _toDisplayString(email), 9 /* TEXT, PROPS */, _hoisted_42),
+                                      _createElementVNode("button", {
+                                        type: "button",
+                                        class: "btn btn-link",
+                                        onClick: $event => (removeRecipient(email)),
+                                        "aria-label": t('transfer_remove_recipient') + ': ' + email
+                                      }, [...(_cache[5] || (_cache[5] = [
+                                        _createElementVNode("i", {
+                                          class: "ri-close-line",
+                                          "aria-hidden": "true"
+                                        }, null, -1 /* CACHED */)
+                                      ]))], 8 /* PROPS */, _hoisted_43)
+                                    ]))
+                                  }), 128 /* KEYED_FRAGMENT */))
+                                ]))
+                              : _createCommentVNode("v-if", true),
+                            _createElementVNode("div", _hoisted_44, [
+                              _withDirectives(_createElementVNode("input", {
+                                type: "text",
+                                inputmode: "email",
+                                autocomplete: "off",
+                                autocapitalize: "off",
+                                spellcheck: "false",
+                                id: "transferRecipientInput",
+                                ref: "recipientField",
+                                class: _normalizeClass(["form-control", {'is-invalid': recipientError}]),
+                                "onUpdate:modelValue": $event => ((recipientInput) = $event),
+                                placeholder: t('transfer_recipient_placeholder'),
+                                "aria-invalid": Boolean(recipientError),
+                                "aria-describedby": "transferRecipientHint",
+                                onKeydown: [
+                                  _withKeys(_withModifiers(addRecipients, ["prevent"]), ["enter"]),
+                                  handleRecipientKey
+                                ],
+                                onBlur: addRecipients
+                              }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_45), [
+                                [_vModelText, recipientInput]
+                              ]),
+                              _createElementVNode("button", {
+                                class: "btn btn-outline-primary",
+                                type: "button",
+                                onClick: addRecipients
+                              }, _toDisplayString(t('transfer_add_recipient')), 9 /* TEXT, PROPS */, _hoisted_46)
                             ]),
-                            _createElementVNode("tbody", null, [
-                              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(filteredHistory, (item) => {
-                                return (_openBlock(), _createElementBlock("tr", { key: item.hash }, [
-                                  _createElementVNode("td", null, [
-                                    _createElementVNode("span", {
-                                      class: _normalizeClass(["badge", statusBadgeClass(item.status)])
-                                    }, _toDisplayString(statusLabel(item.status)), 3 /* TEXT, CLASS */)
-                                  ]),
-                                  _createElementVNode("td", _hoisted_98, _toDisplayString(item.subject || t('transfer_no_subject', '(No Subject)')), 1 /* TEXT */),
-                                  _createElementVNode("td", null, _toDisplayString(item.recipient_count || 0), 1 /* TEXT */),
-                                  _createElementVNode("td", null, _toDisplayString(formatDate(item.created_at)), 1 /* TEXT */),
-                                  _createElementVNode("td", null, _toDisplayString(formatSize(item.total_size)), 1 /* TEXT */),
-                                  _createElementVNode("td", null, [
-                                    _createElementVNode("span", {
-                                      class: _normalizeClass(["badge", item.downloads > 0 ? 'bg-success' : 'bg-secondary'])
-                                    }, _toDisplayString(item.downloads), 3 /* TEXT, CLASS */)
-                                  ]),
-                                  _createElementVNode("td", null, [
-                                    _createElementVNode("span", {
-                                      class: _normalizeClass({'text-danger': item.is_expired})
-                                    }, _toDisplayString(item.is_expired ? t('transfer_filter_expired', 'Expired') : formatDate(item.expires_at)), 3 /* TEXT, CLASS */),
-                                    (item.expires_in && !item.is_expired)
-                                      ? (_openBlock(), _createElementBlock("div", _hoisted_99, _toDisplayString(expiryCountdown(item.expires_in)), 1 /* TEXT */))
-                                      : _createCommentVNode("v-if", true)
-                                  ]),
-                                  _createElementVNode("td", _hoisted_100, [
-                                    _createElementVNode("div", _hoisted_101, [
-                                      _createElementVNode("a", {
-                                        href: transferLink(item.hash),
-                                        target: "_blank",
-                                        rel: "noopener"
-                                      }, _toDisplayString(transferLink(item.hash)), 9 /* TEXT, PROPS */, _hoisted_102)
+                            _createElementVNode("div", {
+                              id: "transferRecipientHint",
+                              class: _normalizeClass(["small mt-1", recipientError ? 'text-danger' : 'text-muted']),
+                              role: recipientError ? 'alert' : null
+                            }, _toDisplayString(recipientError || t('transfer_recipient_hint')), 11 /* TEXT, CLASS, PROPS */, _hoisted_47)
+                          ]),
+                          _createElementVNode("div", _hoisted_48, [
+                            _createElementVNode("label", _hoisted_49, _toDisplayString(t('transfer_sender_name')), 1 /* TEXT */),
+                            _withDirectives(_createElementVNode("input", {
+                              id: "transferSenderInput",
+                              type: "text",
+                              class: "form-control form-control-sm",
+                              maxlength: "100",
+                              autocomplete: "name",
+                              "onUpdate:modelValue": $event => ((form.senderName) = $event),
+                              "aria-describedby": "transferSenderHint"
+                            }, null, 8 /* PROPS */, _hoisted_50), [
+                              [_vModelText, form.senderName]
+                            ]),
+                            _createElementVNode("div", _hoisted_51, _toDisplayString(t('transfer_sender_name_hint')), 1 /* TEXT */)
+                          ]),
+                          _createElementVNode("div", _hoisted_52, [
+                            _createElementVNode("label", _hoisted_53, _toDisplayString(t('transfer_subject')), 1 /* TEXT */),
+                            _withDirectives(_createElementVNode("input", {
+                              id: "transferSubjectInput",
+                              type: "text",
+                              class: "form-control form-control-sm",
+                              maxlength: "200",
+                              "onUpdate:modelValue": $event => ((form.subject) = $event),
+                              placeholder: t('transfer_subject_placeholder')
+                            }, null, 8 /* PROPS */, _hoisted_54), [
+                              [_vModelText, form.subject]
+                            ])
+                          ]),
+                          _createElementVNode("div", _hoisted_55, [
+                            _createElementVNode("label", _hoisted_56, _toDisplayString(t('transfer_message')), 1 /* TEXT */),
+                            _withDirectives(_createElementVNode("textarea", {
+                              id: "transferMessageInput",
+                              class: "form-control form-control-sm",
+                              rows: "3",
+                              maxlength: "20000",
+                              "onUpdate:modelValue": $event => ((form.message) = $event),
+                              placeholder: t('transfer_message_placeholder')
+                            }, null, 8 /* PROPS */, _hoisted_57), [
+                              [_vModelText, form.message]
+                            ])
+                          ]),
+                          _createElementVNode("div", _hoisted_58, [
+                            _createElementVNode("label", _hoisted_59, _toDisplayString(t('transfer_expires_in')), 1 /* TEXT */),
+                            _withDirectives(_createElementVNode("select", {
+                              id: "transferExpiresSelect",
+                              class: "form-select form-select-sm",
+                              "onUpdate:modelValue": $event => ((form.expiresIn) = $event)
+                            }, [
+                              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(expiryChoices, (days) => {
+                                return (_openBlock(), _createElementBlock("option", {
+                                  key: days,
+                                  value: days
+                                }, _toDisplayString(t('transfer_days', { days })), 9 /* TEXT, PROPS */, _hoisted_61))
+                              }), 128 /* KEYED_FRAGMENT */))
+                            ], 8 /* PROPS */, _hoisted_60), [
+                              [
+                                _vModelSelect,
+                                form.expiresIn,
+                                void 0,
+                                { number: true }
+                              ]
+                            ])
+                          ]),
+                          (capability.sender_email)
+                            ? (_openBlock(), _createElementBlock("div", _hoisted_62, [
+                                _withDirectives(_createElementVNode("input", {
+                                  class: "form-check-input",
+                                  type: "checkbox",
+                                  id: "transferNotifyDownload",
+                                  "onUpdate:modelValue": $event => ((form.notifyDownload) = $event),
+                                  "aria-describedby": "transferNotifyDownloadHint"
+                                }, null, 8 /* PROPS */, _hoisted_63), [
+                                  [_vModelCheckbox, form.notifyDownload]
+                                ]),
+                                _createElementVNode("label", _hoisted_64, _toDisplayString(t('transfer_notify_download')), 1 /* TEXT */),
+                                _createElementVNode("div", _hoisted_65, _toDisplayString(t('transfer_sender_hint', { email: capability.sender_email })), 1 /* TEXT */)
+                              ]))
+                            : (_openBlock(), _createElementBlock("p", _hoisted_66, _toDisplayString(t('transfer_no_sender_email')), 1 /* TEXT */))
+                        ], 8 /* PROPS */, _hoisted_38)
+                      ], 40 /* PROPS, NEED_HYDRATION */, _hoisted_37)
+                    ])
+                  ]))
+                : (_openBlock(), _createElementBlock("div", _hoisted_67, [
+                    _createElementVNode("div", {
+                      class: "d-flex flex-wrap gap-2 mb-3",
+                      role: "group",
+                      "aria-label": t('transfer_history')
+                    }, [
+                      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(filters, (filter) => {
+                        return (_openBlock(), _createElementBlock("button", {
+                          key: filter,
+                          type: "button",
+                          class: _normalizeClass(["btn btn-sm", historyFilter === filter ? 'btn-primary' : 'btn-outline-primary']),
+                          "aria-pressed": historyFilter === filter,
+                          onClick: $event => (historyFilter = filter)
+                        }, _toDisplayString(t('transfer_filter_' + filter)), 11 /* TEXT, CLASS, PROPS */, _hoisted_69))
+                      }), 128 /* KEYED_FRAGMENT */))
+                    ], 8 /* PROPS */, _hoisted_68),
+                    historyLoading
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_70, [
+                          _createElementVNode("div", {
+                            class: "spinner-border text-primary",
+                            role: "status",
+                            "aria-label": t('loading')
+                          }, null, 8 /* PROPS */, _hoisted_71)
+                        ]))
+                      : historyError
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_72, [
+                            _createElementVNode("p", _hoisted_73, _toDisplayString(historyError), 1 /* TEXT */),
+                            _createElementVNode("button", {
+                              type: "button",
+                              class: "btn btn-sm btn-outline-danger",
+                              onClick: showHistory
+                            }, _toDisplayString(t('try_again')), 9 /* TEXT, PROPS */, _hoisted_74)
+                          ]))
+                        : (!shownHistory.length)
+                          ? (_openBlock(), _createElementBlock("div", _hoisted_75, [
+                              _cache[6] || (_cache[6] = _createElementVNode("i", {
+                                class: "ri-history-line display-4 opacity-50",
+                                "aria-hidden": "true"
+                              }, null, -1 /* CACHED */)),
+                              _createElementVNode("p", _hoisted_76, _toDisplayString(t(history.length ? 'transfer_no_match' : 'transfer_no_history')), 1 /* TEXT */)
+                            ]))
+                          : (_openBlock(), _createElementBlock("ul", _hoisted_77, [
+                              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(shownHistory, (item) => {
+                                return (_openBlock(), _createElementBlock("li", {
+                                  key: item.hash,
+                                  class: "list-group-item px-0 py-3 d-flex flex-wrap gap-3 align-items-start",
+                                  "data-testid": "transfer-entry"
+                                }, [
+                                  _createElementVNode("div", _hoisted_78, [
+                                    _createElementVNode("div", _hoisted_79, [
+                                      _createElementVNode("strong", _hoisted_80, _toDisplayString(item.subject || t('transfer_no_subject')), 1 /* TEXT */),
+                                      _createElementVNode("span", {
+                                        class: _normalizeClass(["badge", statusClasses[item.status]])
+                                      }, _toDisplayString(t('transfer_filter_' + item.status)), 3 /* TEXT, CLASS */)
                                     ]),
+                                    _createElementVNode("div", _hoisted_81, _toDisplayString(t('transfer_to', { addresses: item.recipients.join(', ') })), 1 /* TEXT */),
+                                    _createElementVNode("div", _hoisted_82, [
+                                      _createTextVNode(_toDisplayString(formatDate(item.created_at)) + " · " + _toDisplayString(t('shared_links_transfer_files', { count: item.file_count })) + ", " + _toDisplayString(formatSize(item.total_size)) + " · " + _toDisplayString(t('transfer_downloads', { count: item.downloads })), 1 /* TEXT */),
+                                      (!item.is_expired)
+                                        ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                                            _createTextVNode(" · " + _toDisplayString(countdown(item.expires_in)), 1 /* TEXT */)
+                                          ], 64 /* STABLE_FRAGMENT */))
+                                        : _createCommentVNode("v-if", true)
+                                    ])
+                                  ]),
+                                  _createElementVNode("div", _hoisted_83, [
+                                    (!item.is_expired)
+                                      ? (_openBlock(), _createElementBlock("button", {
+                                          key: 0,
+                                          type: "button",
+                                          class: "btn btn-sm btn-outline-primary",
+                                          onClick: $event => (copyLink(linkOf(item)))
+                                        }, _toDisplayString(t('transfer_copy_link')), 9 /* TEXT, PROPS */, _hoisted_84))
+                                      : _createCommentVNode("v-if", true),
                                     _createElementVNode("button", {
-                                      class: "btn btn-link p-0 me-2",
-                                      onClick: $event => (copyItemLink(item.hash)),
-                                      title: t('transfer_copy_link', 'Copy Link'),
-                                      "aria-label": t('transfer_copy_link', 'Copy Link')
-                                    }, [...(_cache[14] || (_cache[14] = [
-                                      _createElementVNode("i", {
-                                        class: "ri-links-line",
-                                        "aria-hidden": "true"
-                                      }, null, -1 /* CACHED */)
-                                    ]))], 8 /* PROPS */, _hoisted_103),
-                                    _createElementVNode("button", {
-                                      class: "btn btn-link p-0 text-danger",
-                                      onClick: $event => (deleteItem(item.hash)),
-                                      title: t('delete', 'Delete'),
-                                      "aria-label": t('delete', 'Delete')
-                                    }, [...(_cache[15] || (_cache[15] = [
-                                      _createElementVNode("i", {
-                                        class: "ri-delete-bin-line",
-                                        "aria-hidden": "true"
-                                      }, null, -1 /* CACHED */)
-                                    ]))], 8 /* PROPS */, _hoisted_104)
+                                      type: "button",
+                                      class: "btn btn-sm btn-outline-danger",
+                                      onClick: $event => (endTransfer(item))
+                                    }, _toDisplayString(t(item.is_expired ? 'transfer_delete' : 'transfer_end')), 9 /* TEXT, PROPS */, _hoisted_85)
                                   ])
                                 ]))
                               }), 128 /* KEYED_FRAGMENT */))
-                            ])
-                          ])
-                        ]))
-                ]))
-              : _createCommentVNode("v-if", true)
-          ])
+                            ]))
+                  ]))
+          ], 512 /* NEED_PATCH */),
+          (tab === 'new' && !result)
+            ? (_openBlock(), _createElementBlock("div", _hoisted_86, [
+                _createElementVNode("span", _hoisted_87, _toDisplayString(busy ? (uploading ? t('transfer_uploading', { progress: totalProgress }) : t('transfer_sending')) : ''), 1 /* TEXT */),
+                uploading
+                  ? (_openBlock(), _createElementBlock("button", {
+                      key: 0,
+                      type: "button",
+                      class: "btn btn-outline-secondary",
+                      onClick: stop
+                    }, _toDisplayString(t('cancel')), 9 /* TEXT, PROPS */, _hoisted_88))
+                  : _createCommentVNode("v-if", true),
+                _createElementVNode("button", {
+                  type: "submit",
+                  form: "transferForm",
+                  class: "btn btn-primary",
+                  disabled: busy || !files.length,
+                  "data-testid": "transfer-submit"
+                }, [
+                  busy
+                    ? (_openBlock(), _createElementBlock("span", _hoisted_90))
+                    : _createCommentVNode("v-if", true),
+                  _createTextVNode(_toDisplayString(t('transfer_button')), 1 /* TEXT */)
+                ], 8 /* PROPS */, _hoisted_89)
+              ]))
+            : _createCommentVNode("v-if", true)
         ])
       ])
     ]))
   }
 }
 })(Vue),
-    data() {
-        return {
-            capability: {},
-            tab: 'new',
-            files: [], // Browser File objects
-            internalFiles: [], // Internal file objects {name, path, size}
-            recipients: [],
-            recipientInput: '',
-            recipientError: '',
-            form: {
-                subject: '',
-                message: '',
-                expiresIn: 7,
-                notifyDownload: null
-            },
-            isDragOver: false,
-            isUploading: false,
-            uploadProgress: 0,
-            successLink: null,
-            lastTransfer: null,
+    setup() {
+        const { ref, reactive, computed, nextTick, onMounted } = Vue;
+        const t = (key, params) => i18n.t(key, params);
+        const { files, uploading, totalProgress, isFailed, add, remove, cancel, retry, stop, run } = useUploadQueue();
+        const formatSize = (bytes) => formatBytes(bytes || 0, i18n.locale);
+        const formatDate = (timestamp) => timestamp ? i18n.formatDate(timestamp, { dateStyle: 'medium', timeStyle: 'short' }) : t('never');
 
-            resumeState: null,
+        const capability = ref({});
+        const tab = ref('new');
+        const recipients = ref([]);
+        const recipientInput = ref('');
+        const recipientError = ref('');
+        const recipientField = ref(null);
+        const body = ref(null);
+        const resultTitle = ref(null);
+        const finishing = ref(false);
+        const problem = ref('');
+        const result = ref(null);
+        const skippedFolders = ref([]);
+        const form = reactive({ subject: '', message: '', senderName: '', expiresIn: 0, notifyDownload: null });
+        let sessionId = '';
+        let modal = null;
+        let isOpen = false;
 
-            history: [],
-            loadingHistory: false,
-            historyFilter: 'all',
-            modal: null
-        };
-    },
-    computed: {
-        allFiles() {
-            return [...this.internalFiles, ...this.files];
-        },
-        totalSize() {
-            return this.allFiles.reduce((acc, f) => acc + f.size, 0);
-        },
-        filteredHistory() {
-            if (this.historyFilter === 'all') return this.history;
-            return this.history.filter(item => item.status === this.historyFilter);
-        }
-    },
-    mounted() {
-        this.modal = new bootstrap.Modal(document.getElementById('transferModal'));
-        document.getElementById('transferModal').addEventListener('show.bs.modal', () => {
-            this.checkResume();
-            this.loadCapability();
+        const busy = computed(() => uploading.value || finishing.value);
+        const totalSize = computed(() => files.value.reduce((sum, item) => sum + item.file.size, 0));
+        const limitText = computed(() => capability.value.max_file_bytes ? t('upload_max_size', { size: formatSize(capability.value.max_file_bytes) }) : '');
+        const fileDetail = (item) => item.source ? t('transfer_from_server') : '';
+        const expiryChoices = computed(() => {
+            const longest = capability.value.max_expiry_days || 30;
+            const choices = [1, 3, 7, 14, 30, 60, 90, 180, 365].filter((days) => days < longest);
+            return [...new Set([...choices, longest, form.expiresIn])].filter((days) => days > 0 && days <= longest).sort((a, b) => a - b);
         });
-    },
-    methods: {
-        t(key, fallback = '', params = {}) {
-            const value = i18n.t(key, params);
-            if (value === key) {
-                if (!fallback) return key;
-                let str = fallback;
-                Object.keys(params).forEach((k) => {
-                    str = str.replace(`{${k}}`, params[k]);
-                });
-                return str;
+
+        // --- Files ---
+        /** Names must differ inside of a transfer, also where upper and lower case are the same. */
+        const freeName = (path) => {
+            const names = new Set();
+            const folders = new Set();
+            for (const { name } of files.value) {
+                const parts = name.toLowerCase().split('/');
+                names.add(parts.join('/'));
+                for (let depth = 1; depth < parts.length; depth++) folders.add(parts.slice(0, depth).join('/'));
             }
-            return value;
-        },
-        /** The address of the account may have been added in the profile since the last time. */
-        async loadCapability() {
+            const isTaken = (name) => {
+                const parts = name.toLowerCase().split('/');
+                return names.has(parts.join('/')) || folders.has(parts.join('/'))
+                    || parts.some((_, depth) => depth > 0 && names.has(parts.slice(0, depth).join('/')));
+            };
+            if (!isTaken(path)) return path;
+            const [, folder, base, extension] = path.match(/^(.*\/)?(.+?)(\.[^./]+)?$/);
+            for (let number = 1; ; number++) {
+                const name = `${folder || ''}${base} (${number})${extension || ''}`;
+                if (!isTaken(name)) return name;
+                // A file has the name of a folder on the way.
+                if (number > files.value.length) return freeName(path.replace(/^[^/]+/, (first) => first + ' (1)'));
+            }
+        };
+        const addFile = (file, path, { source = '', unreadable = false } = {}) => {
+            const name = freeName(path);
+            const limit = capability.value.max_file_bytes;
+            const problem = unreadable ? t('upload_unreadable') : limit && file.size > limit ? t('upload_exceeds_limit', { size: formatSize(limit) }) : '';
+            const known = expected.value.findIndex((item) => item.name === name && item.size === file.size && item.modified === file.lastModified);
+            if (known >= 0) expected.value.splice(known, 1);
+            add({ file, name, source, relativePath: name === file.name ? '' : name, resume: known >= 0 }, problem);
+        };
+        const addDropped = (dropped) => {
+            problem.value = '';
+            skippedFolders.value = dropped.emptyFolders;
+            for (const { file, relativePath } of dropped.files) addFile(file, relativePath || file.name);
+            for (const path of dropped.unreadable) addFile({ name: path.split('/').pop(), size: 0 }, path, { unreadable: true });
+        };
+
+        // --- Recipients ---
+        const addRecipients = () => {
+            const { valid, invalid } = MailAddresses.parse(recipientInput.value);
+            recipients.value = [...new Set([...recipients.value, ...valid])];
+            // What was not understood stays in the field.
+            recipientInput.value = invalid.join(', ');
+            const limit = capability.value.max_recipients;
+            if (invalid.length) recipientError.value = t('transfer_invalid_recipients', { addresses: invalid.join(', ') });
+            else if (limit && recipients.value.length > limit) recipientError.value = t('error_recipient_count', { count: limit });
+            else recipientError.value = '';
+            return !recipientError.value;
+        };
+        const handleRecipientKey = (event) => {
+            // A comma may also belong to a name: "Muster, Erika <erika@example.org>".
+            if (event.key === ';' || (event.key === ',' && recipientInput.value.includes('@'))) {
+                event.preventDefault();
+                addRecipients();
+            }
+        };
+        const removeRecipient = (email) => {
+            recipients.value = recipients.value.filter((other) => other !== email);
+            addRecipients();
+            recipientField.value?.focus();
+        };
+
+        // --- Interrupted transfers ---
+        const draft = ref(null);
+        const expected = ref([]);
+        const saveDraft = () => accountStorage.set('transfer_resume', JSON.stringify({
+            sessionId, recipients: recipients.value, form: { ...form }, timestamp: Date.now(),
+            items: files.value.map(({ name, source, file }) => ({ name, source, size: file.size, modified: file.lastModified }))
+        }));
+        const forgetDraft = () => {
+            draft.value = null;
+            accountStorage.set('transfer_resume', '');
+        };
+        const findDraft = () => {
+            draft.value = null;
+            if (files.value.length || result.value) return;
             try {
-                this.capability = await Api.get('transfer/capability');
-            } catch (error) {
-                console.warn('Transfer details unavailable', error);
+                const saved = JSON.parse(accountStorage.get('transfer_resume') || 'null');
+                if (saved?.sessionId && Array.isArray(saved.items) && Date.now() - saved.timestamp < 86400000) draft.value = saved;
+                else forgetDraft();
+            } catch (error) { forgetDraft(); }
+        };
+        /** Files on this computer have to be chosen again; the browser does not remember them. */
+        const resumeDraft = () => {
+            const saved = draft.value;
+            sessionId = saved.sessionId;
+            recipients.value = saved.recipients || [];
+            Object.assign(form, saved.form);
+            draft.value = null;
+            for (const item of saved.items) {
+                if (item.source) add({ file: { name: item.name.split('/').pop(), size: item.size }, name: item.name, source: item.source, resume: true });
             }
-            this.form.notifyDownload ??= this.capability.notify_default === true;
-        },
-        checkResume() {
-            const saved = localStorage.getItem('extplorer_transfer_resume');
-            if (saved) {
-                try {
-                    const state = JSON.parse(saved);
-                    // Basic expiry check (24h)
-                    if (Date.now() - state.timestamp < 86400000) {
-                        this.resumeState = state;
-                    } else {
-                        localStorage.removeItem('extplorer_transfer_resume');
-                    }
-                } catch(e) { localStorage.removeItem('extplorer_transfer_resume'); }
-            }
-        },
-        open() {
-            this.modal.show();
-            if (!this.allFiles.length && !this.successLink) {
-                 this.tab = 'new';
-            }
-        },
-        openWithFiles(files) {
-            this.resetForm();
-            // Filter for files only
-            this.internalFiles = files.filter(f => f.type !== 'dir').map(f => ({
-                name: f.name,
-                path: f.path,
-                size: f.size,
-                type: 'internal'
-            }));
-            this.tab = 'new';
-            this.modal.show();
-        },
-        resetForm() {
-            this.files = [];
-            this.internalFiles = [];
-            this.recipients = [];
-            this.recipientInput = '';
-            this.recipientError = '';
-            this.form = { subject: '', message: '', expiresIn: 7, notifyDownload: this.capability.notify_default === true };
-            this.successLink = null;
-            this.lastTransfer = null;
-            this.uploadProgress = 0;
-            this.isUploading = false;
-            this.resumeState = null;
-            localStorage.removeItem('extplorer_transfer_resume');
-        },
-        async resumeUpload() {
-            if (!this.resumeState) return;
+            expected.value = saved.items.filter((item) => !item.source);
+        };
 
-            const { sessionId, recipients, form, fileNames } = this.resumeState;
-
-            // Restore Form
-            this.recipients = recipients || [];
-            this.recipientInput = '';
-            this.recipientError = '';
-            this.form = form;
-            this.resumeState.isResuming = true;
-
-            // Ask user to re-select files (security restriction: can't restore File objects)
-            const { value: fileList } = await Swal.fire({
-                title: this.t('transfer_resume_title', 'Resume Upload'),
-                text: this.t('transfer_resume_text_prefix', 'Please re-select the following files to resume: ') + fileNames.join(', '),
-                input: 'file',
-                inputAttributes: { multiple: 'multiple' },
-                showCancelButton: true
+        const reset = () => {
+            files.value = [];
+            recipients.value = [];
+            expected.value = [];
+            skippedFolders.value = [];
+            recipientInput.value = recipientError.value = problem.value = '';
+            Object.assign(form, {
+                subject: '', message: '', senderName: accountStorage.get('sender_name') || '',
+                expiresIn: capability.value.default_expiry_days || 7, notifyDownload: capability.value.notify_default === true
             });
+            result.value = null;
+            sessionId = '';
+            forgetDraft();
+        };
 
-            if (fileList && fileList.length > 0) {
-                // Verify files match
-                const selectedNames = Array.from(fileList).map(f => f.name).sort();
-                const savedNames = fileNames.sort();
-
-                // Simple name check
-                if (JSON.stringify(selectedNames) !== JSON.stringify(savedNames)) {
-                    return Swal.fire(this.t('error', 'Error'), this.t('transfer_resume_mismatch', 'Selected files do not match the pending upload.'), 'error');
-                }
-
-                this.files = Array.from(fileList);
-                this.sendTransfer(sessionId); // Pass existing session ID
-            }
-        },
-        handleDrop(e) {
-            this.isDragOver = false;
-            const items = e.dataTransfer.items;
-            if (items) {
-                for (let i=0; i < items.length; i++) {
-                    const item = items[i];
-                    if (item.kind === 'file') {
-                        const entry = item.webkitGetAsEntry();
-                        if (entry.isFile) entry.file(f => this.files.push(f));
-                    }
-                }
-                if (this.files.length === 0) [...e.dataTransfer.files].forEach(f => this.files.push(f));
-            }
-        },
-        handleFileSelect(e) {
-            [...e.target.files].forEach(f => this.files.push(f));
-        },
-        removeFile(idx) {
-            // idx is index in allFiles (internalFiles + files)
-            if (idx < this.internalFiles.length) {
-                this.internalFiles.splice(idx, 1);
-            } else {
-                this.files.splice(idx - this.internalFiles.length, 1);
-            }
-        },
-        isValidEmail(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        },
-        normalizeEmail(email) {
-            return (email || '').trim().toLowerCase();
-        },
-        addRecipient(email) {
-            const normalized = this.normalizeEmail(email);
-            if (!normalized) return false;
-            if (!this.isValidEmail(normalized)) {
-                this.recipientError = this.t('transfer_invalid_email', 'Please enter a valid email address.');
-                return false;
-            }
-            if (this.recipients.includes(normalized)) {
-                this.recipientError = this.t('transfer_recipient_exists', 'Recipient already added.');
-                return false;
-            }
-            this.recipients.push(normalized);
-            this.recipientError = '';
-            return true;
-        },
-        addRecipientFromInput() {
-            const raw = this.recipientInput;
-            if (!raw) return;
-            const parts = raw.split(/[,\s;]+/).filter(Boolean);
-            let addedAny = false;
-            for (const part of parts) {
-                const added = this.addRecipient(part);
-                addedAny = addedAny || added;
-            }
-            if (addedAny) this.recipientInput = '';
-        },
-        removeRecipient(email) {
-            this.recipients = this.recipients.filter(e => e !== email);
-            if (!this.recipients.length) this.recipientError = '';
-        },
-        handleRecipientKeydown(e) {
-            if (e.key === ',' || e.key === ';') {
-                e.preventDefault();
-                this.addRecipientFromInput();
-            }
-        },
-        async sendTransfer(existingSessionId = null) {
-            // Try to commit any pending input before validation.
-            this.addRecipientFromInput();
-
-            const validRecipients = this.recipients.filter(e => this.isValidEmail(e));
-            if (validRecipients.length === 0) {
-                const message = this.t('transfer_require_recipient', 'Please enter at least one valid recipient email.');
-                if (window.Swal) {
-                    await Swal.fire(this.t('error', 'Error'), message, 'error');
-                } else {
-                    alert(message);
-                }
+        // --- Sending ---
+        const fail = (message) => {
+            problem.value = message;
+            body.value?.scrollTo({ top: 0 });
+            if (!isOpen) AppDialogs.showError(new Error(message));
+        };
+        const send = async () => {
+            if (busy.value || !files.value.length) return;
+            problem.value = '';
+            if (!addRecipients() || !recipients.value.length) {
+                recipientError.value ||= t('transfer_require_recipient');
+                recipientField.value?.focus();
                 return;
             }
-
-            this.isUploading = true;
-            this.resumeState = null; // Hide resume UI
-            this.uploadProgress = 0;
-
-            const sessionId = existingSessionId || (Date.now().toString(36) + Math.random().toString(36).substr(2));
-
-            // Save state for resume (only for browser files)
-            if (this.files.length > 0) {
-                localStorage.setItem('extplorer_transfer_resume', JSON.stringify({
-                    sessionId,
-                    recipients: validRecipients,
-                    form: this.form,
-                    fileNames: this.files.map(f => f.name),
-                    timestamp: Date.now()
-                }));
-            }
-
+            if (files.value.some((item) => !item.valid)) return fail(t('transfer_blocked_files'));
+            sessionId ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+            saveDraft();
+            files.value.filter(isFailed).forEach(retry);
+            await run((item, options) => TransferUploads.upload(sessionId, item, options));
+            // Files that were canceled or failed must be sent again or removed first.
+            if (files.value.some(isFailed)) return fail(t('transfer_upload_incomplete'));
+            if (files.value.some((item) => item.status === 'pending') || !files.value.length) return;
+            finishing.value = true;
             try {
-                // 1. Stage Internal Files
-                if (this.internalFiles.length > 0) {
-                     await Api.post('transfer/stage', {
-                         sessionId,
-                         paths: this.internalFiles.map(f => f.path)
-                     });
-                     // Assume partial progress for staging
-                     this.uploadProgress = 10;
-                }
-
-                // 2. Upload Files
-                const totalBytes = this.totalSize;
-                let uploadedBytes = 0; // Local counter for progress
-
-                // Adjust total bytes calculation to include internal files if we want weighted progress
-                // For simplicity, we just base progress on the "uploading" part of browser files,
-                // but if we have internal files, they are "instant", so we should count them as done.
-                const internalSize = this.internalFiles.reduce((acc, f) => acc + f.size, 0);
-                uploadedBytes += internalSize;
-
-                for (let file of this.files) {
-                    const CHUNK_SIZE = 1024 * 1024; // 1MB
-                    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-
-                    // Check status from server to skip chunks
-                    let startChunk = 0;
-                    let startOffset = 0;
-                    if (existingSessionId) {
-                        try {
-                            const status = await Api.get(`transfer/status?sessionId=${sessionId}&fileName=${encodeURIComponent(file.name)}`);
-                            if (status.status === 'complete') {
-                                uploadedBytes += file.size;
-                                continue; // Skip file
-                            }
-                            if (status.status === 'partial') {
-                                const uploaded = Math.min(status.uploaded || 0, file.size);
-                                startChunk = Math.floor(uploaded / CHUNK_SIZE);
-                                startOffset = uploaded % CHUNK_SIZE;
-                                uploadedBytes += uploaded;
-                            }
-                        } catch(e) { console.warn("Status check failed", e); }
-                    }
-
-                    for (let i = startChunk; i < totalChunks; i++) {
-                        let startByte = i * CHUNK_SIZE;
-                        if (i === startChunk && startOffset > 0) {
-                            startByte += startOffset;
-                        }
-                        const endByte = Math.min((i + 1) * CHUNK_SIZE, file.size);
-                        const chunk = file.slice(startByte, endByte);
-                        if (chunk.size === 0) continue;
-                        const fd = new FormData();
-                        fd.append('file', chunk);
-                        fd.append('sessionId', sessionId);
-                        fd.append('fileName', file.name);
-                        fd.append('chunkIndex', i);
-                        fd.append('totalChunks', totalChunks);
-                        fd.append('fileOffset', startByte);
-                        fd.append('fileSize', file.size);
-
-                        await this.uploadChunk(fd);
-
-                        uploadedBytes += chunk.size;
-                        // Avoid >100% due to chunk overhead/estimates
-                        this.uploadProgress = Math.min(95, Math.round((uploadedBytes / totalBytes) * 95));
-                    }
-                }
-
-                this.uploadProgress = 98;
-
-                // 3. Finalize Send
-                const res = await Api.post('transfer/send', {
-                    sessionId,
-                    recipients: validRecipients,
-                    subject: this.form.subject,
-                    message: this.form.message,
-                    expiresIn: this.form.expiresIn,
-                    notifyDownload: this.form.notifyDownload,
-                    locale: i18n.locale
+                result.value = await Api.post('transfer/send', {
+                    ...form, sessionId, recipients: recipients.value, files: files.value.map((item) => item.name),
+                    locale: i18n.locale, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
                 });
+                accountStorage.set('sender_name', form.senderName);
+                files.value = [];
+                expected.value = [];
+                forgetDraft();
+                if (isOpen) nextTick(() => resultTitle.value?.focus());
+                else AppDialogs.showToast(t('transfer_sent'));
+            } catch (error) {
+                // The next attempt checks what the server still has.
+                files.value.forEach(retry);
+                fail(error.message);
+            } finally { finishing.value = false; }
+        };
+        const delivered = computed(() => (result.value?.recipients || []).filter((email) => !result.value.email_failures.includes(email)));
 
-                this.uploadProgress = 100;
-                this.successLink = res.link;
-                this.lastTransfer = {
-                    fileCount: this.allFiles.length,
-                    totalSize: this.totalSize,
-                    recipients: [...validRecipients],
-                    expiresAt: (Number(this.form.expiresIn) || 0) > 0
-                        ? Math.floor(Date.now() / 1000) + (Number(this.form.expiresIn) * 86400)
-                        : null
-                };
-                this.isUploading = false;
-                localStorage.removeItem('extplorer_transfer_resume'); // Clear resume state
-
-                const failures = Array.isArray(res.email_failures) ? res.email_failures : [];
-                if (failures.length > 0) {
-                    const msg = this.t(
-                        'transfer_email_failures_prefix',
-                        'The transfer link was created, but some emails failed: '
-                    ) + failures.join(', ');
-                    if (window.Swal) {
-                        Swal.fire(this.t('warning', 'Warning'), msg, 'warning');
-                    } else {
-                        alert(msg);
-                    }
-                }
-
-            } catch (e) {
-                const message = this.t('transfer_failed_prefix', 'Transfer failed: ') + e.message;
-                if (window.Swal) {
-                    await Swal.fire(this.t('error', 'Error'), message, 'error');
-                } else {
-                    alert(message);
-                }
-                this.isUploading = false;
-            }
-        },
-        async uploadChunk(formData) {
-             // Retry logic
-             let retries = 3;
-             while (retries > 0) {
-                 try {
-                     await Api.upload('api/transfer/upload', formData);
-                     return;
-                 } catch(e) {
-                     if (e.name === 'SessionExpiredError') throw e;
-                     retries--;
-                     if (retries === 0) throw e;
-                     await new Promise(r => setTimeout(r, 1000));
-                 }
-             }
-        },
-        async copyText(text) {
-            if (!text) return false;
-
-            try {
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    await navigator.clipboard.writeText(text);
-                    return true;
-                }
-            } catch (e) {
-                console.warn('Clipboard API failed, falling back to execCommand.', e);
-            }
-
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.setAttribute('readonly', 'readonly');
-                ta.style.position = 'fixed';
-                ta.style.top = '-1000px';
-                ta.style.left = '-1000px';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                const ok = document.execCommand('copy');
-                document.body.removeChild(ta);
-                return !!ok;
-            } catch (e) {
-                console.error('Fallback clipboard copy failed.', e);
-                return false;
-            }
-        },
-        async copyLink() {
-            const el = document.getElementById('transferLink');
-            if (!el) return;
-            const value = el.value || this.successLink || '';
-            const ok = await this.copyText(value);
-            if (!ok) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire(this.t('error', 'Error'), this.t('copy_failed', 'Copy failed.'), 'error');
-                } else {
-                    alert(this.t('copy_failed', 'Copy failed.'));
-                }
-            }
-        },
-        openLink() {
-            if (!this.successLink) return;
-            window.open(this.successLink, '_blank', 'noopener');
-        },
-        goHistory() {
-            this.loadHistory();
-        },
-        setHistoryFilter(filter) {
-            this.historyFilter = filter;
-        },
-        statusBadgeClass(status) {
-            if (status === 'downloaded') return 'bg-success';
-            if (status === 'expired') return 'bg-danger';
-            return 'bg-primary';
-        },
-        statusLabel(status) {
-            if (status === 'downloaded') return this.t('transfer_filter_downloaded', 'Downloaded');
-            if (status === 'expired') return this.t('transfer_filter_expired', 'Expired');
-            return this.t('transfer_filter_active', 'Active');
-        },
-        transferLink(hash) {
-            return Api.route('s/' + hash);
-        },
-        async copyItemLink(hash) {
-            const link = this.transferLink(hash);
-            const ok = await this.copyText(link);
-            if (!ok) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire(this.t('error', 'Error'), this.t('copy_failed', 'Copy failed.'), 'error');
-                } else {
-                    alert(this.t('copy_failed', 'Copy failed.'));
-                }
-            }
-        },
-        async loadHistory() {
-            this.tab = 'history';
-            this.loadingHistory = true;
-            try {
-                this.history = await Api.get('transfer/history');
-                this.historyFilter = 'all';
-            } catch (e) { console.error(e); }
-            finally { this.loadingHistory = false; }
-        },
-        async deleteItem(hash) {
-            if (!confirm(this.t('confirm_title', 'Are you sure?'))) return;
-            try {
-                await Api.delete('transfer/' + hash);
-                this.loadHistory();
-            } catch (e) { alert(e.message); }
-        },
-
-        // Helpers
-        formatSize(bytes) {
-            return formatBytes(bytes, i18n.locale);
-        },
-        formatDate(ts) {
-            if (!ts) return this.t('never', 'Never');
-            return i18n.formatDate(ts, { dateStyle: 'medium' });
-        },
-        isExpired(ts) {
-            if (!ts) return false;
-            return Date.now() / 1000 > ts;
-        },
-        expiryCountdown(seconds) {
+        // --- History ---
+        const filters = ['all', 'active', 'downloaded', 'expired'];
+        const statusClasses = { active: 'bg-primary', downloaded: 'bg-success', expired: 'bg-secondary' };
+        const history = ref([]);
+        const historyFilter = ref('all');
+        const historyLoading = ref(false);
+        const historyError = ref('');
+        const shownHistory = computed(() => history.value.filter((item) => historyFilter.value === 'all' || item.status === historyFilter.value));
+        const showHistory = async () => {
+            tab.value = 'history';
+            historyLoading.value = true;
+            historyError.value = '';
+            try { history.value = await Api.get('transfer/history'); }
+            catch (error) { historyError.value = error.message; }
+            finally { historyLoading.value = false; }
+        };
+        const linkOf = (item) => Api.route('s/' + item.hash);
+        const countdown = (seconds) => {
             const days = Math.ceil(seconds / 86400);
-            if (days <= 1) return this.t('transfer_expires_within_day', 'expires within 1 day');
-            if (days < 7) return this.t('transfer_expires_in_days', 'expires in {days} days', { days });
-            const weeks = Math.ceil(days / 7);
-            if (weeks === 1) return this.t('transfer_expires_in_week', 'expires in 1 week');
-            return this.t('transfer_expires_in_weeks', 'expires in {weeks} weeks', { weeks });
-        },
-        getIcon(name) { return 'ri-file-line'; }
+            return days <= 1 ? t('transfer_expires_within_day') : t('transfer_expires_in_days', { days });
+        };
+        const endTransfer = async (item) => {
+            if (!item.is_expired && !await AppDialogs.confirmDialog(t('transfer_end_title'), t('transfer_end_text', { count: item.recipient_count }), t('transfer_end'), true)) return;
+            try {
+                await Api.delete('transfer/' + item.hash);
+                history.value = history.value.filter((other) => other.hash !== item.hash);
+                AppDialogs.showToast(t(item.is_expired ? 'transfer_deleted' : 'transfer_ended'));
+            } catch (error) { AppDialogs.showError(error); }
+        };
+
+        const show = () => {
+            tab.value = 'new';
+            modal.show();
+        };
+        const open = () => {
+            if (result.value && !busy.value) reset();
+            show();
+        };
+        const openWithFiles = (entries) => {
+            if (!busy.value) {
+                reset();
+                for (const entry of entries.filter((item) => item.type !== 'dir')) addFile({ name: entry.name, size: entry.size }, entry.name, { source: entry.path });
+            }
+            show();
+        };
+
+        onMounted(() => {
+            const element = document.getElementById('transferModal');
+            modal = new bootstrap.Modal(element);
+            window.addEventListener('beforeunload', (event) => { if (busy.value) event.preventDefault(); });
+            element.addEventListener('hidden.bs.modal', () => { isOpen = false; });
+            element.addEventListener('show.bs.modal', async () => {
+                isOpen = true;
+                findDraft();
+                form.senderName ||= accountStorage.get('sender_name') || '';
+                // Settings and the address of the account may have changed since the last time.
+                try { capability.value = await Api.get('transfer/capability'); }
+                catch (error) { console.warn('Transfer details unavailable', error); }
+                form.expiresIn = Math.min(form.expiresIn || capability.value.default_expiry_days || 7, capability.value.max_expiry_days || 30);
+                form.notifyDownload ??= capability.value.notify_default === true;
+            });
+        });
+
+        return {
+            t, body, resultTitle, recipientField, formatSize, formatDate, tab, capability, form, problem, result, delivered, busy, uploading, finishing,
+            files, totalSize, totalProgress, limitText, fileDetail, addDropped, remove, cancel, retry, stop, skippedFolders,
+            recipients, recipientInput, recipientError, addRecipients, handleRecipientKey, removeRecipient, expiryChoices,
+            draft, expected, resumeDraft, reset, send, copyLink: AppDialogs.copyText,
+            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, open, openWithFiles
+        };
     }
 };

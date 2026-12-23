@@ -50,9 +50,20 @@ final class BundleTranslations
         return count($forms) > 2 && $number >= 2 && $number <= 4 ? $forms[1] : $forms[count($forms) - 1];
     }
 
-    public function date(int $timestamp): string
+    /** Size as in formatBytes() of the browser */
+    public function bytes(int $bytes): string
     {
-        $zone = new \DateTimeZone(config('App')->appTimezone);
+        $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+        $step = $bytes > 0 ? min(count($units) - 1, (int)floor(log($bytes, 1024))) : 0;
+        $number = new \NumberFormatter($this->locale, \NumberFormatter::DECIMAL);
+        $number->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $step < 2 ? 0 : 1);
+        return $number->format($bytes / 1024 ** $step) . ' ' . $units[$step];
+    }
+
+    /** @param ?string $timezone Zone of the reader, or the zone of the installation */
+    public function date(int $timestamp, ?string $timezone = null): string
+    {
+        $zone = new \DateTimeZone($timezone ?? config('App')->appTimezone);
         $format = new \IntlDateFormatter($this->locale, \IntlDateFormatter::LONG, \IntlDateFormatter::SHORT, $zone);
         return $format->format($timestamp) . ' ' . (new \DateTimeImmutable('@' . $timestamp))->setTimezone($zone)->format('T');
     }

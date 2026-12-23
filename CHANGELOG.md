@@ -20,6 +20,8 @@ All notable changes to eXtplorer 3 are documented here.
 - Deleting a transfer from the list of shared links requires the delete permission, as it already did in the transfer history.
 - Creating an archive or downloading a folder temporarily needs free space for its uncompressed contents in the runtime directory. `EXTPLORER_ARCHIVE_MAX_EXPANDED_MB` limits that size.
 
+- `transfer/send` accepts the `files` of the transfer and refuses to send if one of them has not arrived. Invalid or too many recipients are an error instead of being left out. The answer states `file_count`, `total_size`, `recipients` and `expires_at`.
+- `transfer/upload` and `transfer/stage` keep folders. `search` returns `skipped` with places it could not look into, and matches single words, `*` and `?`, and letters without accents.
 - New share links preselect the default expiry from the settings instead of "No expiry". The settings explain that the maximum only applies to links with an expiry date.
 - API errors carry the additional fields `message_key` and `message_params`, which name a translation. The English message and the existing codes are unchanged.
 - `versions/content` returns the text of a stored version.
@@ -51,6 +53,13 @@ All notable changes to eXtplorer 3 are documented here.
 
 ### Fixed
 
+- Sending files uses the same queue as uploading. Folders, empty files and files with the same name arrive, addresses in the form `Name <address>` are understood, and the expiry follows the settings.
+- Emails about sent files list the files, use the time zone of the sender and have a readable text version. The test email uses the language of the interface.
+- Files dropped on a folder are no longer uploaded to the open folder as well.
+- Removing your own access to a folder asks for confirmation and can be undone. The permissions of a whole storage can no longer lock its owner out.
+- A single unreadable folder no longer leaves the search without results.
+- Recently opened files, bookmarks and the last folder belong to the account instead of the browser.
+- The Back button closes an open menu, sheet or dialog before it leaves the folder.
 - The offer to undo stays when a dialog opens. It was lost before.
 - Selecting everything in a folder with several pages offers to include the other pages.
 - The search ignores case for umlauts and all other letters and finds names written by macOS. It no longer reports "No results" before it has run.

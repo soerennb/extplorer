@@ -206,5 +206,39 @@ const AppDialogs = (() => {
         });
         return Boolean(result.isConfirmed);
     };
-    return { i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
+    /** Copy text, or show it for copying by hand if the browser refuses. */
+    const copyText = async (text) => {
+        let copied = false;
+        try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+        } catch (error) {
+            // Without HTTPS or permission only the older way may work.
+            const focused = document.activeElement;
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.readOnly = true;
+            area.className = 'position-fixed opacity-0';
+            (focused?.closest?.('.modal') || document.body).appendChild(area);
+            area.select();
+            try { copied = document.execCommand('copy'); } catch (failure) { copied = false; }
+            area.remove();
+            focused?.focus?.();
+        }
+        if (copied) {
+            showToast(i18n.t('copied'), 'success', 2000);
+            return true;
+        }
+        await Swal.fire({
+            icon: 'info',
+            title: i18n.t('copy_failed'),
+            text: i18n.t('copy_by_hand'),
+            input: 'text',
+            inputValue: text,
+            inputAttributes: { readonly: 'readonly', 'aria-label': i18n.t('copy_by_hand') },
+            didOpen: () => Swal.getInput()?.select()
+        });
+        return false;
+    };
+    return { copyText, i18nText, showToast, showError, escapeHtml, forEachEntry, confirmDialog, showUndoToast, runUndo, withNewNames, promptName, confirmRecursiveChange, conflictHandler };
 })();

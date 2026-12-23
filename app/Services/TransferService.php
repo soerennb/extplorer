@@ -25,9 +25,14 @@ final class TransferService
         if (!$this->email->isDeliveryReady()) throw new RuntimeException('Email delivery must be configured and tested before sending files.', 503);
         return $this->staging->withSession($owner, $request['session_id'], function (string $directory) use ($owner, $request): array {
             $files = $this->staging->completedFiles($directory);
+            if (($request['files'] ?? null) !== null) {
+                $wanted = array_intersect_key($files['files'], array_flip($request['files']));
+                if (count($wanted) !== count($request['files'])) throw new RuntimeException('Not all files of the transfer have arrived.');
+                $files = ['bytes' => array_sum($wanted), 'files' => $wanted];
+            }
             if ($files['files'] === []) throw new RuntimeException('No files uploaded');
             foreach ($files['files'] as $name => $size) {
-                $this->policy->filename($name);
+                $this->policy->path((string)$name);
                 if ($this->policy->maxFileBytes() > 0 && $size > $this->policy->maxFileBytes()) throw new RuntimeException('One or more files exceed the configured upload size limit.');
             }
             $relative = bin2hex(random_bytes(8));
@@ -40,6 +45,8 @@ final class TransferService
                 // Copy rather than consume the session: no failure below may
                 // destroy the only copy of an already uploaded file.
                 foreach ($files['files'] as $name => $size) {
+                    $folder = dirname($destination . '/' . $name);
+                    if (!is_dir($folder) && !mkdir($folder, 0700, true)) throw new RuntimeException('Unable to create transfer storage.', 500);
                     $input = fopen($directory . '/' . $name, 'rb');
                     $output = fopen($destination . '/' . $name, 'xb');
                     try {
@@ -55,6 +62,7 @@ final class TransferService
                     return $this->shares->createShare($relative, $owner, null, $request['expires_at'], 'read', [
                         'is_transfer' => true, 'source' => 'transfer', 'recipients' => $request['recipients'],
                         'sender_email' => $request['sender_email'], 'subject' => $request['subject'], 'message' => $request['message'], 'locale' => $request['locale'] ?? null,
+                        'sender_name' => $request['sender_name'] ?? '', 'timezone' => $request['timezone'] ?? null,
                         'notify_download' => $request['notify_download'], 'file_count' => count($files['files']), 'total_size' => $files['bytes'],
                     ]);
                 });
@@ -62,9 +70,10 @@ final class TransferService
                 foreach ($request['recipients'] as $recipient) {
                     try {
                         $delivered = $this->email->sendTransferNotification([
-                            'sender_email' => $request['sender_email'], 'sender_name' => $owner, 'recipient_email' => $recipient,
+                            'sender_email' => $request['sender_email'], 'sender_name' => ($request['sender_name'] ?? '') ?: $owner, 'recipient_email' => $recipient,
                             'subject' => $request['subject'], 'message' => $request['message'],
                             'locale' => $request['locale'] ?? null, 'expires_at' => $request['expires_at'],
+                            'timezone' => $request['timezone'] ?? null, 'files' => $files['files'],
                         ], $link);
                     } catch (\Throwable $exception) {
                         log_message('error', 'Transfer notification failed: {message}', ['message' => $exception->getMessage()]);
@@ -84,7 +93,8 @@ final class TransferService
             try { $this->staging->finish($owner, $request['session_id']); }
             catch (\Throwable $exception) { log_message('error', 'Unable to remove committed transfer staging: {message}', ['message' => $exception->getMessage()]); }
             LogService::log('Transfer Sent', 'Hash: ' . $share['hash'] . ', Files: ' . count($files['files']), '', $owner);
-            return ['status' => 'success', 'link' => $link, 'email_failures' => $emailFailures];
+            return ['status' => 'success', 'link' => $link, 'email_failures' => $emailFailures,
+                'file_count' => count($files['files']), 'total_size' => $files['bytes'], 'recipients' => $request['recipients'], 'expires_at' => $request['expires_at']];
         });
     }
 

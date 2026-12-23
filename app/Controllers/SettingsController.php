@@ -95,7 +95,7 @@ class SettingsController extends BaseController
         if (($check = $this->checkMailProbeLimit()) !== true) return $check;
 
         $payload = $this->request->getJSON(true) ?? [];
-        if (!is_array($payload) || array_diff(array_keys($payload), ['email']) !== []) {
+        if (!is_array($payload) || array_diff(array_keys($payload), ['email', 'locale']) !== []) {
             return $this->fail(lang('Mail.email_saved_settings_only'), 422, 'email_saved_settings_only');
         }
         $email = $payload['email'] ?? null;
@@ -105,7 +105,7 @@ class SettingsController extends BaseController
 
         $settings = $this->settingsService->getSettings();
         $svc = new EmailService();
-        $result = $svc->sendTestEmailWithConfig($email, $settings);
+        $result = $svc->sendTestEmailWithConfig($email, $settings, is_string($payload['locale'] ?? null) ? $payload['locale'] : null);
         LogService::event('Mail Test', $result['ok'] ? 'success' : 'failed', ['reason' => $result['error']]);
         if ($result['ok']) {
             $verifiedAt = $svc->markDeliveryVerified($settings);

@@ -90,6 +90,62 @@ final class TransferLifecycleTest extends CIUnitTestCase
         $this->assertSame('abcabc', file_get_contents($this->staging->directory('alice', $this->id) . '/other.txt'));
     }
 
+    public function testEveryListedFileIsSentOrNothing(): void
+    {
+        $empty = config('Storage')->runtime . '/empty';
+        touch($empty);
+        $full = config('Storage')->runtime . '/full';
+        file_put_contents($full, 'x');
+        $this->assertSame(['status' => 'complete', 'uploaded' => 0], $this->staging->upload('alice', $this->id, 'empty.txt', $empty, 0, 0, 0, 1, 1024));
+        // Names that earlier marked unfinished files
+        $this->staging->upload('alice', $this->id, 'docs/a/movie.part', $full, 0, 1, 0, 1, 1024);
+        $this->staging->upload('alice', $this->id, 'docs/list.txt', $full, 0, 1, 0, 1, 1024);
+        $this->staging->stage('alice', $this->id, new LocalAdapter(config('Storage')->fileManagerRoot), [['path' => 'source.txt', 'name' => 'source (1).txt']], 1024);
+        $this->staging->upload('alice', $this->id, 'removed.txt', $full, 0, 1, 0, 1, 1024);
+        $input = ['sessionId' => $this->id, 'recipients' => ['a@example.test'], 'senderName' => "Erika\r\nMuster", 'timezone' => 'Europe/Berlin'];
+        $service = new TransferService(new ShareService(), $this->email(true), $this->staging);
+        try {
+            $service->send('alice', (new TransferPolicy())->request($input + ['files' => ['empty.txt', 'missing.txt']], null));
+            $this->fail('A missing file must stop the transfer.');
+        } catch (\RuntimeException $exception) { $this->assertSame('error_transfer_incomplete', \App\Services\ApiErrorCatalog::identify($exception->getMessage())['key'] ?? null); }
+        $names = ['empty.txt', 'docs/a/movie.part', 'docs/list.txt', 'source.txt', 'source (1).txt'];
+        $request = (new TransferPolicy())->request($input + ['files' => $names], null);
+        $this->assertSame(['Erika Muster', 'Europe/Berlin'], [$request['sender_name'], $request['timezone']]);
+        $result = $service->send('alice', $request);
+        $this->assertSame([5, 8, ['a@example.test'], $request['expires_at']], [$result['file_count'], $result['total_size'], $result['recipients'], $result['expires_at']]);
+        $folder = (new ShareService())->resolveTransferDirectory(array_values((new ShareService())->getAllShares())[0]['path'], true);
+        foreach ($names as $name) $this->assertFileExists($folder . '/' . $name);
+        $this->assertFileDoesNotExist($folder . '/removed.txt');
+    }
+
+    public function testAFileCanBeStartedAgain(): void
+    {
+        $part = config('Storage')->runtime . '/part';
+        file_put_contents($part, 'abc');
+        $this->staging->upload('alice', $this->id, 'other.txt', $part, 0, 6, 0, 2, 1024);
+        file_put_contents($part, 'xy');
+        $this->assertSame(['status' => 'complete', 'uploaded' => 2], $this->staging->upload('alice', $this->id, 'other.txt', $part, 0, 2, 0, 1, 1024));
+        $this->assertSame('xy', file_get_contents($this->staging->directory('alice', $this->id) . '/other.txt'));
+        foreach (['../x', 'a/../b', '.extplorer-part-1', 'a//b', ''] as $name) {
+            try {
+                $this->staging->upload('alice', $this->id, $name, $part, 0, 2, 0, 1, 1024);
+                $this->fail('The name must be refused: ' . $name);
+            } catch (\RuntimeException $exception) { $this->assertSame('Invalid filename.', $exception->getMessage()); }
+        }
+    }
+
+    public function testInvalidRecipientsAreNamed(): void
+    {
+        $policy = new TransferPolicy();
+        foreach ([[['a@example.test', '<b@example.test>'], 'error_recipient_invalid'],
+            [array_map(static fn($number) => "user{$number}@example.test", range(1, 26)), 'error_recipient_count']] as [$recipients, $key]) {
+            try {
+                $policy->request(['sessionId' => $this->id, 'recipients' => $recipients], null);
+                $this->fail('The recipients must be refused.');
+            } catch (\RuntimeException $exception) { $this->assertSame($key, \App\Services\ApiErrorCatalog::identify($exception->getMessage())['key'] ?? null); }
+        }
+    }
+
     public function testPartialDeliveryKeepsLinksAlreadySentAndReportsFailedRecipients(): void
     {
         $email = new class extends EmailService {

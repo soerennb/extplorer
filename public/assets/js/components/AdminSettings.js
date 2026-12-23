@@ -568,7 +568,7 @@ const AdminSettings = {
             this.clearEmailValidation();
             this.isTestingEmail = true;
             try {
-                const response = await Api.post('settings/test-email', { email });
+                const response = await Api.post('settings/test-email', { email, locale: i18n.locale });
                 this.settings.email_delivery_ready = response.email_delivery_ready === true;
                 this.settings.email_delivery_verified_at = response.email_delivery_verified_at || null;
                 this.settingsOriginal = JSON.parse(JSON.stringify(this.settings));

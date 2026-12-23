@@ -192,6 +192,7 @@ test('a cancelled identity check is silent and other failures are reported', () 
 test('mail checks send only a recipient or an empty body', async () => {
     const requests = [];
     const component = load('components/AdminSettings.js', 'AdminSettings', {
+        i18n: { locale: 'en', t: (key) => key },
         Api: { post: async (route, payload) => { requests.push([route, payload]); return {}; } }
     });
     const context = { ...component.methods, settings: { smtp_host: 'unsaved.example.test', smtp_pass: '********' },
@@ -199,7 +200,7 @@ test('mail checks send only a recipient or an empty body', async () => {
     await context.testEmail();
     await context.validateEmailSettings();
     assert.equal(JSON.stringify(requests), JSON.stringify([
-        ['settings/test-email', { email: 'recipient@example.test' }], ['settings/validate-email', {}]
+        ['settings/test-email', { email: 'recipient@example.test', locale: 'en' }], ['settings/validate-email', {}]
     ]));
 });
 

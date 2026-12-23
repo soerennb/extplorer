@@ -7,6 +7,9 @@ use RuntimeException;
 /** Normalizes the existing transfer request and its configured limits. */
 final class TransferPolicy
 {
+    public const MAX_RECIPIENTS = 25;
+    private const MAX_FILES = 10000;
+
     private array $settings;
 
     public function __construct(?SettingsService $settings = null)
@@ -25,6 +28,18 @@ final class TransferPolicy
         return (new FileNamePolicy())->assertSafe(basename(str_replace('\\', '/', $filename)));
     }
 
+    /** Path of a file inside the transfer. Folders keep their structure. */
+    public function path(string $path): string
+    {
+        $names = explode('/', trim(str_replace('\\', '/', $path), '/'));
+        if (count($names) > 32) throw new RuntimeException('Invalid filename.');
+        $policy = new FileNamePolicy();
+        foreach ($names as $name) $policy->assertSafe($name);
+        // Names of files that are still being received
+        if (str_starts_with($names[0], '.extplorer-')) throw new RuntimeException('Invalid filename.');
+        return implode('/', $names);
+    }
+
     public function recipients(mixed $values): array
     {
         if (!is_array($values)) return [];
@@ -33,7 +48,7 @@ final class TransferPolicy
             if (!is_scalar($value)) continue;
             $email = strtolower(trim((string)$value));
             if (filter_var($email, FILTER_VALIDATE_EMAIL)) $result[$email] = true;
-            if (count($result) === 25) break;
+            if (count($result) === self::MAX_RECIPIENTS) break;
         }
         return array_keys($result);
     }
@@ -62,8 +77,21 @@ final class TransferPolicy
     public function request(array $input, ?string $sender): array
     {
         $id = $this->sessionId(is_scalar($input['sessionId'] ?? null) ? (string)$input['sessionId'] : '');
-        $recipients = $this->recipients($input['recipients'] ?? []);
+        $given = is_array($input['recipients'] ?? null) ? $input['recipients'] : [];
+        // Nobody may be left out without the sender noticing.
+        foreach ($given as $value) {
+            if ($this->recipients([$value]) === []) throw new RuntimeException('Invalid recipient address: ' . (is_scalar($value) ? mb_substr(trim((string)$value), 0, 200) : '?'));
+        }
+        if (count(array_unique(array_map(static fn($value) => strtolower(trim((string)$value)), $given))) > self::MAX_RECIPIENTS) {
+            throw new RuntimeException('A transfer can have at most ' . self::MAX_RECIPIENTS . ' recipients.');
+        }
+        $recipients = $this->recipients($given);
         if ($id === '' || $recipients === []) throw new RuntimeException('Missing parameters');
+        $files = null;
+        if (isset($input['files'])) {
+            if (!is_array($input['files']) || $input['files'] === [] || count($input['files']) > self::MAX_FILES) throw new RuntimeException('Missing parameters');
+            $files = array_values(array_unique(array_map(fn($name): string => $this->path(is_string($name) ? $name : ''), $input['files'])));
+        }
         if (!is_string($input['subject'] ?? '') || !is_string($input['message'] ?? '')) throw new RuntimeException('Invalid transfer message.');
         $subject = trim((string)preg_replace('/[\r\n\x00-\x1F\x7F]+/', ' ', $input['subject'] ?? ''));
         $message = trim($input['message'] ?? '');
@@ -71,13 +99,15 @@ final class TransferPolicy
         if (mb_strlen($message) > 20000) throw new RuntimeException('Email message is too long.');
         $sender = filter_var($sender, FILTER_VALIDATE_EMAIL) ? $sender : null;
         return [
-            'session_id' => $id, 'recipients' => $recipients, 'subject' => $subject, 'message' => $message,
+            'session_id' => $id, 'files' => $files, 'recipients' => $recipients, 'subject' => $subject, 'message' => $message,
             'expires_at' => time() + 86400 * $this->expiryDays((int)($input['expiresIn'] ?? 0)),
             // Without an address there is nobody to notify.
             'notify_download' => $sender !== null && (bool)($input['notifyDownload'] ?? $this->notifiesByDefault()),
             'sender_email' => $sender,
+            'sender_name' => mb_substr(trim((string)preg_replace('/[\p{C}\s]+/u', ' ', is_string($input['senderName'] ?? null) ? $input['senderName'] : '')), 0, 100),
             // Messages use the language in which the sender works.
             'locale' => is_string($input['locale'] ?? null) && in_array($input['locale'], config('I18n')->supportedLocales(), true) ? $input['locale'] : null,
+            'timezone' => is_string($input['timezone'] ?? null) && in_array($input['timezone'], \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true) ? $input['timezone'] : null,
         ];
     }
 }

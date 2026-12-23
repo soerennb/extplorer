@@ -35,7 +35,9 @@ class TransferController extends BaseController
         if (!can('share')) return $this->failForbidden();
         $status = $this->emailService->deliveryStatus();
         return $this->respond(['available' => $status['ready'], 'reason' => $status['reason'], 'settings_url' => null,
-            'sender_email' => $this->senderEmail(), 'notify_default' => $this->policy->notifiesByDefault()]);
+            'sender_email' => $this->senderEmail(), 'notify_default' => $this->policy->notifiesByDefault(),
+            'default_expiry_days' => $this->policy->expiryDays(0), 'max_expiry_days' => $this->policy->expiryDays(365),
+            'max_file_bytes' => $this->policy->maxFileBytes(), 'max_recipients' => TransferPolicy::MAX_RECIPIENTS]);
     }
 
     /** Address of the signed-in account; a direct FTP or SFTP sign-in has none. */
@@ -64,7 +66,7 @@ class TransferController extends BaseController
         if (($gate = $this->emailDeliveryGate()) !== null) return $gate;
         try {
             $input = $this->request->getJSON(true) ?? [];
-            $paths = $input['paths'] ?? [];
+            $paths = $input['files'] ?? $input['paths'] ?? [];
             if (!is_array($paths) || $paths === []) throw new RuntimeException('Missing parameters');
             $result = $this->staging->stage((string)session('username'),
                 $this->policy->sessionId((string)($input['sessionId'] ?? '')),
@@ -128,6 +130,8 @@ class TransferController extends BaseController
             $downloads = (int)($view['downloads'] ?? 0);
             $expired = $expiresAt > 0 && $now > $expiresAt;
             $status = $expired ? 'expired' : ($downloads > 0 ? 'downloaded' : 'active');
+            // Only the sender sees who received the files.
+            $view['recipients'] = array_values(array_filter((array)($t['recipients'] ?? []), 'is_string'));
             $view['status'] = $status;
             $view['is_expired'] = $expired;
             $view['expires_in'] = $expiresAt > 0 ? max(0, $expiresAt - $now) : null;

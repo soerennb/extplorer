@@ -263,5 +263,6 @@
     "confirm_lock_out_title": "Sich selbst aussperren?",
     "confirm_lock_out_text": "{target}: Ohne diese Rechte des Besitzers kann eXtplorer das Element nicht mehr öffnen. Die Berechtigungen lassen sich hier wieder ändern.",
     "confirm_lock_out_apply": "Trotzdem ändern",
-    "search_skipped": "Nicht durchsucht: {places}"
+    "search_skipped": "Nicht durchsucht: {places}",
+    "copy_by_hand": "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie den Text und kopieren Sie ihn selbst."
 }

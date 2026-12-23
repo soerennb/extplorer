@@ -91,5 +91,8 @@
     "error_storage_full": "Auf dem Server ist kein Speicherplatz mehr frei. Löschen Sie Dateien, leeren Sie den Papierkorb oder informieren Sie die Administration.",
     "error_storage_root_locked": "Der Server muss den Speicher selbst öffnen können. Lassen Sie dem Besitzer die Rechte „Lesen“ und „Ausführen“.",
     "error_folder_unavailable": "Der Server kann diesen Ordner nicht öffnen. Vielleicht wurde er verschoben, oder seine Berechtigungen lassen es nicht zu.",
-    "error_file_unreadable": "„{name}“ lässt sich nicht öffnen. Vielleicht lassen es die Berechtigungen nicht zu."
+    "error_file_unreadable": "„{name}“ lässt sich nicht öffnen. Vielleicht lassen es die Berechtigungen nicht zu.",
+    "error_transfer_incomplete": "Einige Dateien sind nicht angekommen. Es wurde nichts gesendet. Bitte versuchen Sie es erneut.",
+    "error_recipient_invalid": "„{address}“ ist keine gültige E-Mail-Adresse. Es wurde nichts gesendet.",
+    "error_recipient_count": "Sie können Dateien an höchstens {count} Empfänger auf einmal senden."
 }

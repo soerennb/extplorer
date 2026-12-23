@@ -91,5 +91,8 @@
     "error_storage_full": "Le serveur n'a plus d'espace de stockage libre. Supprimez des fichiers, videz la corbeille ou informez l'administrateur.",
     "error_storage_root_locked": "Le serveur doit pouvoir ouvrir le stockage lui-même. Conservez « Lecture » et « Exécution » pour le propriétaire.",
     "error_folder_unavailable": "Le serveur ne peut pas ouvrir ce dossier. Il a peut-être été déplacé ou ses droits ne le permettent pas.",
-    "error_file_unreadable": "« {name} » ne peut pas être ouvert. Ses droits ne le permettent peut-être pas."
+    "error_file_unreadable": "« {name} » ne peut pas être ouvert. Ses droits ne le permettent peut-être pas.",
+    "error_transfer_incomplete": "Certains fichiers ne sont pas arrivés. Rien n’a été envoyé. Veuillez réessayer.",
+    "error_recipient_invalid": "« {address} » n’est pas une adresse e-mail valide. Rien n’a été envoyé.",
+    "error_recipient_count": "Vous pouvez envoyer des fichiers à {count} destinataires au maximum à la fois."
 }

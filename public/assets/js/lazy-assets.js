@@ -27,6 +27,8 @@
     const loadScript = (path) => new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = versionedUrl(path);
+        // Dialogs use components of the files listed before them.
+        script.async = false;
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Unable to load ' + path));
         document.head.appendChild(script);
@@ -81,6 +83,7 @@
     // Classic scripts share one global scope, so each loaded file defines its
     // component constant there. The getters run only after loading.
     const components = 'assets/js/compiled/components/';
+    const uploads = ['assets/js/upload-queue.js', components + 'UploadDropzone.js', components + 'UploadFileList.js'];
     const dialogs = {
         userProfile: {
             scripts: ['assets/js/password-rules.js', 'assets/js/profile/mounts.js', 'assets/js/profile/webdav.js', 'assets/js/profile/sessions.js', 'assets/js/profile/security.js', components + 'UserProfile.js'],
@@ -88,9 +91,9 @@
         },
         shareModal: { scripts: [components + 'ShareModal.js'], component: () => ShareModal },
         sharedLinksModal: { scripts: [components + 'SharedLinks.js'], component: () => SharedLinksModal },
-        uploadModal: { scripts: [components + 'UploadModal.js'], component: () => UploadModal },
+        uploadModal: { scripts: [...uploads, components + 'UploadModal.js'], component: () => UploadModal },
         fileHistoryModal: { scripts: [components + 'FileHistoryModal.js'], component: () => FileHistoryModal },
-        transferModal: { scripts: [components + 'TransferModal.js'], component: () => TransferModal },
+        transferModal: { scripts: [...uploads, components + 'TransferModal.js'], component: () => TransferModal },
     };
 
     const loadDialog = async ({ scripts, component }) => {

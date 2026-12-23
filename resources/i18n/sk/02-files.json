@@ -263,5 +263,6 @@
     "confirm_lock_out_title": "Zablokovať si prístup?",
     "confirm_lock_out_text": "{target}: bez týchto práv vlastníka ho eXtplorer už nebude môcť otvoriť. Oprávnenia tu môžete znova zmeniť.",
     "confirm_lock_out_apply": "Napriek tomu zmeniť",
-    "search_skipped": "Neprehľadané: {places}"
+    "search_skipped": "Neprehľadané: {places}",
+    "copy_by_hand": "Prehliadač nepovolil kopírovanie. Označte text a skopírujte ho sami."
 }

@@ -175,5 +175,8 @@
     "mail_reminder_subject": "Your files have not been downloaded yet",
     "mail_reminder_text": "Nobody has downloaded the files you sent with the subject “{subject}” yet.",
     "share_password_length_hint": "At least 8 characters.",
-    "shared_links_no_permission": "Your account may not create share links."
+    "shared_links_no_permission": "Your account may not create share links.",
+    "mail_more_files": "and {count} more {count|file|files}",
+    "mail_test_subject": "Test message from eXtplorer",
+    "mail_test_text": "If you can read this message, sending email works."
 }

@@ -175,5 +175,8 @@
     "mail_reminder_subject": "Ihre Dateien wurden noch nicht heruntergeladen",
     "mail_reminder_text": "Die Dateien, die Sie mit dem Betreff „{subject}“ gesendet haben, wurden noch nicht heruntergeladen.",
     "share_password_length_hint": "Mindestens 8 Zeichen.",
-    "shared_links_no_permission": "Ihr Konto darf keine Freigabelinks erstellen."
+    "shared_links_no_permission": "Ihr Konto darf keine Freigabelinks erstellen.",
+    "mail_more_files": "und {count} weitere {count|Datei|Dateien}",
+    "mail_test_subject": "Testnachricht von eXtplorer",
+    "mail_test_text": "Wenn Sie diese Nachricht lesen können, funktioniert der E-Mail-Versand."
 }

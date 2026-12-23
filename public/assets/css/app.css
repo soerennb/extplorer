@@ -586,10 +586,15 @@ body, html { height: 100%; overflow: hidden; }
 .tree-toggle { transition: transform 0.2s; }
 .tree-folder { color: #ffc107; }
 .tree-folder-selected { color: #fff; }
-.transfer-dropzone { min-height: 200px; display: flex; flex-direction: column; justify-content: center; }
-.transfer-files-list { max-height: 250px; }
-.transfer-recipient { max-width: 150px; }
+.transfer-recipient { display: inline-flex; align-items: center; max-width: 100%; padding-left: 0.625rem; border-radius: var(--app-radius-xs); background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); font-size: 0.8125rem; }
+.transfer-recipient .btn { flex: 0 0 auto; padding: 0.25rem 0.5rem; color: inherit; line-height: 1; }
+.transfer-summary > div { display: flex; gap: 0.75rem; padding: 0.125rem 0; }
+.transfer-summary dt { flex: 0 0 7rem; }
+.transfer-summary dd { flex: 1; min-width: 0; margin: 0; }
+.transfer-entry-text { flex: 1 1 18rem; min-width: 0; }
 .upload-list { max-height: 300px; overflow-y: auto; }
+.upload-list .list-group-item > .d-flex:first-child { flex-wrap: wrap; row-gap: 0.5rem !important; }
+.upload-list .list-group-item > .d-flex:first-child > :first-child { flex: 1 1 12rem; }
 .upload-status { width: 150px; }
 .progress-compact { height: 6px; }
 .qr-image { width: 200px; height: 200px; }

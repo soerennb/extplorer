@@ -1,748 +1,487 @@
+/** Finds email addresses in text as people type or paste it, such as "Erika Muster <erika@example.org>; max@example.org". */
+const MailAddresses = {
+    isValid: (text) => /^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\.]+(?:\.[^\s@<>()[\]",;:\\.]+)+$/.test(text),
+    /** @returns {{ valid: string[], invalid: string[] }} */
+    parse(text) {
+        const found = [];
+        // Mail programs write the name before the address: "Muster, Erika" <erika@example.org>
+        const rest = text.replace(/("[^"]*"|[^<>"])*<([^<>]*)>/g, (match, _, address) => {
+            const before = match.slice(0, match.lastIndexOf('<')).replace(/"[^"]*"/g, ' ');
+            found.push(...before.split(/[,;\s]+/).filter((part) => part.includes('@')), address.trim());
+            return ' ';
+        });
+        found.push(...rest.split(/[,;\s]+/).filter(Boolean));
+        const unique = [...new Set(found.map((address) => address.toLowerCase()))].filter(Boolean);
+        return { valid: unique.filter(this.isValid), invalid: unique.filter((address) => !this.isValid(address)) };
+    }
+};
+
+/** Brings the files of a transfer to the server. An interrupted file continues where it stopped. */
+const TransferUploads = {
+    chunkSize: 1024 * 1024,
+    async status(sessionId, name) {
+        return Api.get(`transfer/status?sessionId=${encodeURIComponent(sessionId)}&fileName=${encodeURIComponent(name)}`);
+    },
+    /** Position from which the file still has to be sent, or null if all of it has arrived */
+    async position(sessionId, item) {
+        const { status, uploaded } = await this.status(sessionId, item.name);
+        if (status === 'complete') return uploaded === item.file.size ? null : 0;
+        return status === 'partial' && uploaded < item.file.size ? uploaded : 0;
+    },
+    async upload(sessionId, item, { signal, onProgress }) {
+        let offset = item.resume ? await this.position(sessionId, item) : 0;
+        item.resume = true;
+        if (offset === null) return { status: 'success' };
+        if (item.source) {
+            await Api.post('transfer/stage', { sessionId, files: [{ path: item.source, name: item.name }] }, { signal });
+            return { status: 'success' };
+        }
+        const size = item.file.size;
+        const totalChunks = Math.max(1, Math.ceil(size / this.chunkSize));
+        // An empty file is sent as one empty part.
+        for (let failures = 0, complete = false; !complete;) {
+            const index = Math.floor(offset / this.chunkSize);
+            const end = Math.min((index + 1) * this.chunkSize, size);
+            const form = new FormData();
+            form.append('file', item.file.slice(offset, end), 'part');
+            for (const [key, value] of Object.entries({ sessionId, fileName: item.name, chunkIndex: index, totalChunks, fileOffset: offset, fileSize: size })) form.append(key, value);
+            try {
+                await Api.upload('api/transfer/upload', form, { signal });
+                offset = end;
+                failures = 0;
+                complete = offset >= size;
+            } catch (error) {
+                if (['AbortError', 'SessionExpiredError'].includes(error.name) || ++failures === 3) throw error;
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+                // The part may have arrived although the answer was lost.
+                offset = await this.position(sessionId, item);
+                complete = offset === null;
+            }
+            onProgress(complete || !size ? 1 : offset / size);
+        }
+        return { status: 'success' };
+    }
+};
+
 const TransferModal = {
+    components: { UploadDropzone, UploadFileList },
     template: `
-    <div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalTitle">
+    <div class="modal fade" id="transferModal" tabindex="-1" data-bs-backdrop="static" aria-labelledby="transferModalTitle">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="h5 modal-title" id="transferModalTitle"><i class="ri-send-plane-fill me-2"></i>{{ t('transfer_title', 'Send Files') }}</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close', 'Close')"></button>
+                    <h2 class="h5 modal-title" id="transferModalTitle"><i class="ri-send-plane-fill me-2" aria-hidden="true"></i>{{ t('transfer_title') }}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="t('close')"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" ref="body">
                     <ul class="nav nav-tabs mb-3">
                         <li class="nav-item">
-                            <a class="nav-link" :class="{active: tab === 'new'}" href="#" @click.prevent="tab = 'new'">{{ t('transfer_new', 'New Transfer') }}</a>
+                            <button type="button" class="nav-link" :class="{active: tab === 'new'}" :aria-current="tab === 'new'" @click="tab = 'new'">{{ t('transfer_new') }}</button>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" :class="{active: tab === 'history'}" href="#" @click.prevent="loadHistory">{{ t('transfer_history', 'History') }}</a>
+                            <button type="button" class="nav-link" :class="{active: tab === 'history'}" :aria-current="tab === 'history'" @click="showHistory" data-testid="transfer-history">{{ t('transfer_history') }}</button>
                         </li>
                     </ul>
 
-                    <!-- New Transfer Tab -->
-                    <div v-if="tab === 'new'">
-                        <div v-if="successLink" class="text-center py-5">
-                            <div class="mb-4 text-success display-1"><i class="ri-checkbox-circle-line"></i></div>
-                            <h3>{{ t('transfer_sent', 'Transfer Sent!') }}</h3>
-                            <p class="text-muted">{{ t('transfer_sent_desc', 'Your files have been uploaded and the link is ready.') }}</p>
+                    <div v-if="tab === 'new' && result" class="text-center py-4" data-testid="transfer-result">
+                        <div class="mb-3 text-success display-3"><i class="ri-checkbox-circle-line" aria-hidden="true"></i></div>
+                        <h3 class="h4" tabindex="-1" ref="resultTitle">{{ t('transfer_sent') }}</h3>
+                        <p class="text-muted">{{ t('transfer_sent_desc') }}</p>
+                        <div v-if="result.email_failures.length" class="alert alert-warning text-start small" role="alert">
+                            {{ t('transfer_email_failures', { addresses: result.email_failures.join(', ') }) }}
+                        </div>
+                        <dl class="transfer-summary border rounded p-3 mb-3 small text-start">
+                            <div><dt>{{ t('transfer_files') }}</dt><dd>{{ t('shared_links_transfer_files', { count: result.file_count }) }}, {{ formatSize(result.total_size) }}</dd></div>
+                            <div><dt>{{ t('transfer_recipients') }}</dt><dd class="text-break">{{ delivered.join(', ') }}</dd></div>
+                            <div><dt>{{ t('transfer_expires') }}</dt><dd>{{ formatDate(result.expires_at) }}</dd></div>
+                        </dl>
+                        <input type="text" class="form-control mb-3" :value="result.link" readonly id="transferLink" :aria-label="t('transfer_link')" @focus="$event.target.select()">
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <button type="button" class="btn btn-primary" @click="copyLink(result.link)"><i class="ri-file-copy-line me-1" aria-hidden="true"></i>{{ t('transfer_copy_link') }}</button>
+                            <a class="btn btn-outline-primary" :href="result.link" target="_blank" rel="noopener"><i class="ri-external-link-line me-1" aria-hidden="true"></i>{{ t('transfer_open_link') }}</a>
+                            <button type="button" class="btn btn-outline-secondary" @click="reset">{{ t('transfer_send_another') }}</button>
+                        </div>
+                    </div>
 
-                            <div v-if="lastTransfer" class="alert alert-light border text-start small mx-auto mb-3" role="alert">
-                                <div class="d-flex flex-wrap gap-3 justify-content-between">
-                                    <div><strong>{{ t('transfer_files', 'Files:') }}</strong> {{ lastTransfer.fileCount }}</div>
-                                    <div><strong>{{ t('transfer_total_size', 'Total size:') }}</strong> {{ formatSize(lastTransfer.totalSize) }}</div>
-                                    <div><strong>{{ t('transfer_recipients', 'Recipients:') }}</strong> {{ lastTransfer.recipients.length }}</div>
-                                    <div><strong>{{ t('transfer_expires', 'Expires:') }}</strong> {{ formatDate(lastTransfer.expiresAt) }}</div>
-                                </div>
-                            </div>
-
-                            <div class="input-group mb-3 w-75 mx-auto">
-                                <input type="text" class="form-control" :value="successLink" readonly id="transferLink" :aria-label="t('transfer_copy_link', 'Transfer link')">
-                                <button class="btn btn-outline-primary" @click="copyLink">{{ t('transfer_copy', 'Copy') }}</button>
-                            </div>
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <button class="btn btn-primary" @click="copyLink"><i class="ri-file-copy-line me-1"></i>{{ t('transfer_copy_link', 'Copy Link') }}</button>
-                                <button class="btn btn-outline-primary" @click="openLink"><i class="ri-external-link-line me-1"></i>{{ t('transfer_open_link', 'Open Link') }}</button>
-                                <button class="btn btn-outline-secondary" @click="goHistory"><i class="ri-history-line me-1"></i>{{ t('transfer_view_history', 'View History') }}</button>
-                                <button class="btn btn-light border" @click="resetForm">{{ t('transfer_send_another', 'Send Another') }}</button>
+                    <div v-else-if="tab === 'new'">
+                        <div v-if="draft" class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div><i class="ri-history-line me-2" aria-hidden="true"></i>{{ t('transfer_draft_found', { count: draft.items.length }) }}</div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @click="reset">{{ t('transfer_discard') }}</button>
+                                <button type="button" class="btn btn-sm btn-primary" @click="resumeDraft">{{ t('transfer_resume') }}</button>
                             </div>
                         </div>
+                        <div v-if="problem" class="alert alert-danger small" role="alert" data-testid="transfer-problem">{{ problem }}</div>
+                        <div v-if="expected.length" class="alert alert-info small">{{ t('transfer_choose_again', { names: expected.map((item) => item.name).join(', ') }) }}</div>
+                        <div v-if="skippedFolders.length" class="alert alert-warning small">{{ t('transfer_empty_folders', { names: skippedFolders.join(', ') }) }}</div>
 
-                        <div v-else>
-                            <div v-if="resumeState" class="alert alert-info d-flex align-items-center justify-content-between mb-3">
-                                <div>
-                                    <i class="ri-history-line me-2"></i> {{ t('transfer_resume_found_prefix', 'Unfinished transfer found') }} ({{ resumeState.fileNames.length }} {{ t('transfer_files_lower', 'files') }}).
-                                </div>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-sm btn-outline-danger" @click="resetForm">{{ t('transfer_discard', 'Discard') }}</button>
-                                    <button class="btn btn-sm btn-primary" @click="resumeUpload">{{ t('transfer_resume', 'Resume') }}</button>
-                                </div>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <upload-dropzone input-id="transfer" :disabled="busy || capability.upload === false" @add="addDropped"></upload-dropzone>
+                                <template v-if="files.length">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small"><strong>{{ t('shared_links_transfer_files', { count: files.length }) }}</strong>, {{ formatSize(totalSize) }}</span>
+                                        <button v-if="!busy" type="button" class="btn btn-link btn-sm" @click="files = []">{{ t('transfer_clear_all') }}</button>
+                                    </div>
+                                    <upload-file-list :files="files" :uploading="busy" :detail="fileDetail" @cancel="cancel" @retry="retry" @remove="remove"></upload-file-list>
+                                </template>
+                                <p v-if="limitText" class="small text-muted mb-0">{{ limitText }}</p>
                             </div>
 
-                            <div class="row">
-                                <!-- Left: File Drop -->
-                                <div class="col-md-6 border-end">
-                                    <div class="dropzone p-4 mb-3 border border-2 border-dashed rounded text-center bg-light transfer-dropzone"
-                                         @dragover.prevent="isDragOver = true"
-                                         @dragleave="isDragOver = false"
-                                         @drop.prevent="handleDrop"
-                                         :class="{'bg-primary-subtle border-primary': isDragOver}"
-                                    >
-
-                                        <div v-if="allFiles.length === 0">
-                                            <i class="ri-upload-cloud-2-line display-4 text-muted mb-2"></i>
-                                            <p class="mb-2">{{ t('transfer_drop_hint', 'Drag & Drop files or folders here') }}</p>
-                                            <button class="btn btn-sm btn-outline-primary position-relative overflow-hidden">
-                                                {{ t('transfer_browse_files', 'Browse Files') }}
-                                                <input id="transferFileInput" name="transfer_files" type="file" multiple class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer" @change="handleFileSelect" :aria-label="t('transfer_browse_files', 'Browse Files')">
-                                            </button>
-                                            <div class="mt-2 text-muted small">{{ t('transfer_or', 'or') }}</div>
-                                            <button class="btn btn-sm btn-link position-relative overflow-hidden text-decoration-none">
-                                                {{ t('transfer_browse_folder', 'Browse Folder') }}
-                                                <input id="transferFolderInput" name="transfer_folder_files" type="file" multiple webkitdirectory class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer" @change="handleFileSelect" :aria-label="t('transfer_browse_folder', 'Browse Folder')">
-                                            </button>
-                                        </div>
-
-                                        <div v-else class="text-start w-100">
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <span class="fw-bold">{{ t('shared_links_transfer_files', '', { count: allFiles.length }) }}</span>
-                                                <span class="badge bg-secondary">{{ formatSize(totalSize) }}</span>
-                                            </div>
-                                            <div class="list-group list-group-flush overflow-auto transfer-files-list">
-                                                <div v-for="(f, idx) in allFiles" :key="idx" class="list-group-item d-flex justify-content-between align-items-center p-2 small">
-                                                    <div class="text-truncate me-2" :title="f.name">
-                                                        <i :class="getIcon(f.name)" class="me-1"></i>
-                                                        <span v-if="f.path" class="badge bg-primary-subtle text-primary-emphasis me-1" :title="t('transfer_from_server', 'From server')">{{ t('transfer_internal_file', 'Internal') }}</span>
-                                                        {{ f.name }}
-                                                    </div>
-                                                    <button type="button" class="btn btn-link btn-sm p-0 text-danger" @click="removeFile(idx)" :aria-label="t('transfer_remove_file', 'Remove file: {name}', { name: f.name })">
-                                                        <i class="ri-close-line" aria-hidden="true"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <button class="btn btn-sm btn-outline-danger w-100 mt-2" @click="resetForm">{{ t('transfer_clear_all', 'Clear All') }}</button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Right: Form -->
-                                <div class="col-md-6">
+                            <form class="col-md-6" id="transferForm" novalidate @submit.prevent="send">
+                                <fieldset :disabled="busy">
                                     <div class="mb-3">
-                                        <label class="form-label small fw-bold" for="transferRecipientInput">{{ t('transfer_send_to', 'Send To (Email)') }}</label>
-                                        <div class="border rounded p-2 bg-light-subtle">
-                                            <div v-if="recipients.length" class="d-flex flex-wrap gap-1 mb-2">
-                                                <span v-for="email in recipients" :key="email" class="badge text-bg-primary d-inline-flex align-items-center">
-                                                    <span class="me-1">{{ email }}</span>
-                                                    <button type="button" class="btn btn-sm btn-link text-white text-decoration-none p-0" @click="removeRecipient(email)" :aria-label="t('transfer_remove_recipient', 'Remove recipient')">
-                                                        <i class="ri-close-line"></i>
-                                                    </button>
-                                                </span>
-                                            </div>
-                                            <div class="input-group input-group-sm">
-                                                <span class="input-group-text bg-white"><i class="ri-at-line"></i></span>
-                                                <input
-                                                    type="email"
-                                                    id="transferRecipientInput"
-                                                    class="form-control"
-                                                    v-model.trim="recipientInput"
-                                                    :placeholder="t('transfer_recipient_placeholder', 'Type email and press Enter')"
-                                                    @keydown.enter.prevent="addRecipientFromInput"
-                                                    @keydown="handleRecipientKeydown"
-                                                    @blur="addRecipientFromInput"
-                                                    list="transferRecipientHints"
-                                                >
-                                                <button class="btn btn-outline-primary" type="button" @click="addRecipientFromInput">{{ t('transfer_add_recipient', 'Add') }}</button>
-                                            </div>
+                                        <label class="form-label small fw-bold" for="transferRecipientInput">{{ t('transfer_send_to') }}</label>
+                                        <ul v-if="recipients.length" class="list-unstyled d-flex flex-wrap gap-1 mb-2">
+                                            <li v-for="email in recipients" :key="email" class="transfer-recipient">
+                                                <span class="text-truncate" :title="email">{{ email }}</span>
+                                                <button type="button" class="btn btn-link" @click="removeRecipient(email)" :aria-label="t('transfer_remove_recipient') + ': ' + email"><i class="ri-close-line" aria-hidden="true"></i></button>
+                                            </li>
+                                        </ul>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" id="transferRecipientInput" ref="recipientField"
+                                                class="form-control" :class="{'is-invalid': recipientError}" v-model="recipientInput"
+                                                :placeholder="t('transfer_recipient_placeholder')" :aria-invalid="Boolean(recipientError)" aria-describedby="transferRecipientHint"
+                                                @keydown.enter.prevent="addRecipients" @keydown="handleRecipientKey" @blur="addRecipients">
+                                            <button class="btn btn-outline-primary" type="button" @click="addRecipients">{{ t('transfer_add_recipient') }}</button>
                                         </div>
-                                        <datalist id="transferRecipientHints">
-                                            <option value="user@example.com"></option>
-                                        </datalist>
-                                        <div v-if="recipientError" class="text-danger small mt-1">{{ recipientError }}</div>
-                                        <div v-else class="text-muted small mt-1">{{ t('transfer_recipient_hint', 'Press Enter or click Add to create recipient chips.') }}</div>
+                                        <div id="transferRecipientHint" class="small mt-1" :class="recipientError ? 'text-danger' : 'text-muted'" :role="recipientError ? 'alert' : null">{{ recipientError || t('transfer_recipient_hint') }}</div>
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label small fw-bold" for="transferSubjectInput">{{ t('transfer_subject', 'Subject') }}</label>
-                                        <input id="transferSubjectInput" type="text" class="form-control form-control-sm" v-model="form.subject" :placeholder="t('transfer_subject_placeholder', 'Files for you')">
+                                        <label class="form-label small fw-bold" for="transferSenderInput">{{ t('transfer_sender_name') }}</label>
+                                        <input id="transferSenderInput" type="text" class="form-control form-control-sm" maxlength="100" autocomplete="name" v-model="form.senderName" aria-describedby="transferSenderHint">
+                                        <div class="form-text" id="transferSenderHint">{{ t('transfer_sender_name_hint') }}</div>
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label small fw-bold" for="transferMessageInput">{{ t('transfer_message', 'Message') }}</label>
-                                        <textarea id="transferMessageInput" class="form-control form-control-sm" rows="3" v-model="form.message" :placeholder="t('transfer_message_placeholder', 'Here are the files...')"></textarea>
+                                        <label class="form-label small fw-bold" for="transferSubjectInput">{{ t('transfer_subject') }}</label>
+                                        <input id="transferSubjectInput" type="text" class="form-control form-control-sm" maxlength="200" v-model="form.subject" :placeholder="t('transfer_subject_placeholder')">
                                     </div>
 
-                                    <div class="row g-2 mb-3">
-                                        <div class="col-6">
-                                            <label class="form-label small fw-bold" for="transferExpiresSelect">{{ t('transfer_expires_in', 'Expires In') }}</label>
-                                            <select id="transferExpiresSelect" class="form-select form-select-sm" v-model="form.expiresIn">
-                                                <option value="1">{{ t('transfer_expires_1', '1 Day') }}</option>
-                                                <option value="3">{{ t('transfer_expires_3', '3 Days') }}</option>
-                                                <option value="7">{{ t('transfer_expires_7', '7 Days') }}</option>
-                                                <option value="14">{{ t('transfer_expires_14', '14 Days') }}</option>
-                                                <option value="30">{{ t('transfer_expires_30', '30 Days') }}</option>
-                                            </select>
-                                        </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" for="transferMessageInput">{{ t('transfer_message') }}</label>
+                                        <textarea id="transferMessageInput" class="form-control form-control-sm" rows="3" maxlength="20000" v-model="form.message" :placeholder="t('transfer_message_placeholder')"></textarea>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" for="transferExpiresSelect">{{ t('transfer_expires_in') }}</label>
+                                        <select id="transferExpiresSelect" class="form-select form-select-sm" v-model.number="form.expiresIn">
+                                            <option v-for="days in expiryChoices" :key="days" :value="days">{{ t('transfer_days', { days }) }}</option>
+                                        </select>
                                     </div>
 
                                     <div v-if="capability.sender_email" class="form-check mb-3">
                                         <input class="form-check-input" type="checkbox" id="transferNotifyDownload" v-model="form.notifyDownload" aria-describedby="transferNotifyDownloadHint">
                                         <label class="form-check-label small" for="transferNotifyDownload">{{ t('transfer_notify_download') }}</label>
-                                        <div class="form-text" id="transferNotifyDownloadHint">{{ t('transfer_sender_hint', '', { email: capability.sender_email }) }}</div>
+                                        <div class="form-text" id="transferNotifyDownloadHint">{{ t('transfer_sender_hint', { email: capability.sender_email }) }}</div>
                                     </div>
-                                    <p v-else class="small text-muted mb-3">{{ t('transfer_no_sender_email') }}</p>
+                                    <p v-else class="small text-muted mb-0">{{ t('transfer_no_sender_email') }}</p>
+                                </fieldset>
+                            </form>
+                        </div>
+                    </div>
 
-                                    <button class="btn btn-primary w-100" @click="sendTransfer()" :disabled="isUploading || allFiles.length === 0">
-                                        <span v-if="isUploading">
-                                            <span class="spinner-border spinner-border-sm me-1"></span> {{ t('transfer_sending', 'Sending...') }} {{ uploadProgress }}%
-                                        </span>
-                                        <span v-else>{{ t('transfer_button', 'Transfer') }}</span>
-                                    </button>
+                    <div v-else>
+                        <div class="d-flex flex-wrap gap-2 mb-3" role="group" :aria-label="t('transfer_history')">
+                            <button v-for="filter in filters" :key="filter" type="button" class="btn btn-sm" :class="historyFilter === filter ? 'btn-primary' : 'btn-outline-primary'"
+                                :aria-pressed="historyFilter === filter" @click="historyFilter = filter">{{ t('transfer_filter_' + filter) }}</button>
+                        </div>
+                        <div v-if="historyLoading" class="text-center p-3"><div class="spinner-border text-primary" role="status" :aria-label="t('loading')"></div></div>
+                        <div v-else-if="historyError" class="alert alert-danger" role="alert">
+                            <p class="mb-2">{{ historyError }}</p>
+                            <button type="button" class="btn btn-sm btn-outline-danger" @click="showHistory">{{ t('try_again') }}</button>
+                        </div>
+                        <div v-else-if="!shownHistory.length" class="text-center text-muted p-5">
+                            <i class="ri-history-line display-4 opacity-50" aria-hidden="true"></i>
+                            <p class="mt-2 mb-0">{{ t(history.length ? 'transfer_no_match' : 'transfer_no_history') }}</p>
+                        </div>
+                        <ul v-else class="list-group list-group-flush">
+                            <li v-for="item in shownHistory" :key="item.hash" class="list-group-item px-0 py-3 d-flex flex-wrap gap-3 align-items-start" data-testid="transfer-entry">
+                                <div class="transfer-entry-text small">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 fs-6">
+                                        <strong class="text-break">{{ item.subject || t('transfer_no_subject') }}</strong>
+                                        <span class="badge" :class="statusClasses[item.status]">{{ t('transfer_filter_' + item.status) }}</span>
+                                    </div>
+                                    <div class="text-break">{{ t('transfer_to', { addresses: item.recipients.join(', ') }) }}</div>
+                                    <div class="text-muted">{{ formatDate(item.created_at) }} · {{ t('shared_links_transfer_files', { count: item.file_count }) }}, {{ formatSize(item.total_size) }} · {{ t('transfer_downloads', { count: item.downloads }) }}<template v-if="!item.is_expired"> · {{ countdown(item.expires_in) }}</template></div>
                                 </div>
-                            </div>
-                        </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button v-if="!item.is_expired" type="button" class="btn btn-sm btn-outline-primary" @click="copyLink(linkOf(item))">{{ t('transfer_copy_link') }}</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" @click="endTransfer(item)">{{ t(item.is_expired ? 'transfer_delete' : 'transfer_end') }}</button>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
-
-                    <!-- History Tab -->
-                    <div v-if="tab === 'history'">
-                        <div class="d-flex flex-wrap gap-2 mb-3">
-                            <button class="btn btn-sm" :class="historyFilter === 'all' ? 'btn-primary' : 'btn-outline-primary'" @click="setHistoryFilter('all')">{{ t('transfer_filter_all', 'All') }}</button>
-                            <button class="btn btn-sm" :class="historyFilter === 'active' ? 'btn-primary' : 'btn-outline-primary'" @click="setHistoryFilter('active')">{{ t('transfer_filter_active', 'Active') }}</button>
-                            <button class="btn btn-sm" :class="historyFilter === 'downloaded' ? 'btn-primary' : 'btn-outline-primary'" @click="setHistoryFilter('downloaded')">{{ t('transfer_filter_downloaded', 'Downloaded') }}</button>
-                            <button class="btn btn-sm" :class="historyFilter === 'expired' ? 'btn-primary' : 'btn-outline-primary'" @click="setHistoryFilter('expired')">{{ t('transfer_filter_expired', 'Expired') }}</button>
-                        </div>
-                        <div v-if="loadingHistory" class="text-center p-3"><div class="spinner-border text-primary"></div></div>
-                        <div v-else-if="filteredHistory.length === 0" class="text-center text-muted p-5">
-                            <i class="ri-history-line display-4 opacity-50"></i>
-                            <p class="mt-2">{{ t('transfer_no_history', 'No transfers sent yet.') }}</p>
-                        </div>
-                        <div v-else class="table-responsive">
-                            <table class="table table-hover table-sm small align-middle">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>{{ t('transfer_col_status', 'Status') }}</th>
-                                        <th>{{ t('transfer_col_subject', 'Subject') }}</th>
-                                        <th>{{ t('transfer_recipients', 'Recipients') }}</th>
-                                        <th>{{ t('transfer_col_date', 'Date') }}</th>
-                                        <th>{{ t('transfer_col_size', 'Size') }}</th>
-                                        <th>{{ t('transfer_col_downloads', 'Downloads') }}</th>
-                                        <th>{{ t('transfer_col_expires', 'Expires') }}</th>
-                                        <th class="text-end">{{ t('admin_actions', 'Actions') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="item in filteredHistory" :key="item.hash">
-                                        <td>
-                                            <span class="badge" :class="statusBadgeClass(item.status)">{{ statusLabel(item.status) }}</span>
-                                        </td>
-                                        <td class="fw-bold">{{ item.subject || t('transfer_no_subject', '(No Subject)') }}</td>
-                                        <td>
-                                            {{ item.recipient_count || 0 }}
-                                        </td>
-                                        <td>{{ formatDate(item.created_at) }}</td>
-                                        <td>{{ formatSize(item.total_size) }}</td>
-                                        <td>
-                                            <span class="badge" :class="item.downloads > 0 ? 'bg-success' : 'bg-secondary'">{{ item.downloads }}</span>
-                                        </td>
-                                        <td>
-                                            <span :class="{'text-danger': item.is_expired}">
-                                                {{ item.is_expired ? t('transfer_filter_expired', 'Expired') : formatDate(item.expires_at) }}
-                                            </span>
-                                            <div v-if="item.expires_in && !item.is_expired" class="text-muted small">
-                                                {{ expiryCountdown(item.expires_in) }}
-                                            </div>
-                                        </td>
-                                        <td class="text-end">
-                                            <div class="small text-muted mb-1">
-                                                <a :href="transferLink(item.hash)" target="_blank" rel="noopener">{{ transferLink(item.hash) }}</a>
-                                            </div>
-                                            <button class="btn btn-link p-0 me-2" @click="copyItemLink(item.hash)" :title="t('transfer_copy_link', 'Copy Link')" :aria-label="t('transfer_copy_link', 'Copy Link')"><i class="ri-links-line" aria-hidden="true"></i></button>
-                                            <button class="btn btn-link p-0 text-danger" @click="deleteItem(item.hash)" :title="t('delete', 'Delete')" :aria-label="t('delete', 'Delete')"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
+                </div>
+                <div v-if="tab === 'new' && !result" class="modal-footer">
+                    <span class="small text-muted me-auto" role="status">{{ busy ? (uploading ? t('transfer_uploading', { progress: totalProgress }) : t('transfer_sending')) : '' }}</span>
+                    <button v-if="uploading" type="button" class="btn btn-outline-secondary" @click="stop">{{ t('cancel') }}</button>
+                    <button type="submit" form="transferForm" class="btn btn-primary" :disabled="busy || !files.length" data-testid="transfer-submit">
+                        <span v-if="busy" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ t('transfer_button') }}
+                    </button>
                 </div>
             </div>
         </div>
     </div>
     `,
-    data() {
-        return {
-            capability: {},
-            tab: 'new',
-            files: [], // Browser File objects
-            internalFiles: [], // Internal file objects {name, path, size}
-            recipients: [],
-            recipientInput: '',
-            recipientError: '',
-            form: {
-                subject: '',
-                message: '',
-                expiresIn: 7,
-                notifyDownload: null
-            },
-            isDragOver: false,
-            isUploading: false,
-            uploadProgress: 0,
-            successLink: null,
-            lastTransfer: null,
+    setup() {
+        const { ref, reactive, computed, nextTick, onMounted } = Vue;
+        const t = (key, params) => i18n.t(key, params);
+        const { files, uploading, totalProgress, isFailed, add, remove, cancel, retry, stop, run } = useUploadQueue();
+        const formatSize = (bytes) => formatBytes(bytes || 0, i18n.locale);
+        const formatDate = (timestamp) => timestamp ? i18n.formatDate(timestamp, { dateStyle: 'medium', timeStyle: 'short' }) : t('never');
 
-            resumeState: null,
+        const capability = ref({});
+        const tab = ref('new');
+        const recipients = ref([]);
+        const recipientInput = ref('');
+        const recipientError = ref('');
+        const recipientField = ref(null);
+        const body = ref(null);
+        const resultTitle = ref(null);
+        const finishing = ref(false);
+        const problem = ref('');
+        const result = ref(null);
+        const skippedFolders = ref([]);
+        const form = reactive({ subject: '', message: '', senderName: '', expiresIn: 0, notifyDownload: null });
+        let sessionId = '';
+        let modal = null;
+        let isOpen = false;
 
-            history: [],
-            loadingHistory: false,
-            historyFilter: 'all',
-            modal: null
-        };
-    },
-    computed: {
-        allFiles() {
-            return [...this.internalFiles, ...this.files];
-        },
-        totalSize() {
-            return this.allFiles.reduce((acc, f) => acc + f.size, 0);
-        },
-        filteredHistory() {
-            if (this.historyFilter === 'all') return this.history;
-            return this.history.filter(item => item.status === this.historyFilter);
-        }
-    },
-    mounted() {
-        this.modal = new bootstrap.Modal(document.getElementById('transferModal'));
-        document.getElementById('transferModal').addEventListener('show.bs.modal', () => {
-            this.checkResume();
-            this.loadCapability();
+        const busy = computed(() => uploading.value || finishing.value);
+        const totalSize = computed(() => files.value.reduce((sum, item) => sum + item.file.size, 0));
+        const limitText = computed(() => capability.value.max_file_bytes ? t('upload_max_size', { size: formatSize(capability.value.max_file_bytes) }) : '');
+        const fileDetail = (item) => item.source ? t('transfer_from_server') : '';
+        const expiryChoices = computed(() => {
+            const longest = capability.value.max_expiry_days || 30;
+            const choices = [1, 3, 7, 14, 30, 60, 90, 180, 365].filter((days) => days < longest);
+            return [...new Set([...choices, longest, form.expiresIn])].filter((days) => days > 0 && days <= longest).sort((a, b) => a - b);
         });
-    },
-    methods: {
-        t(key, fallback = '', params = {}) {
-            const value = i18n.t(key, params);
-            if (value === key) {
-                if (!fallback) return key;
-                let str = fallback;
-                Object.keys(params).forEach((k) => {
-                    str = str.replace(`{${k}}`, params[k]);
-                });
-                return str;
+
+        // --- Files ---
+        /** Names must differ inside of a transfer, also where upper and lower case are the same. */
+        const freeName = (path) => {
+            const names = new Set();
+            const folders = new Set();
+            for (const { name } of files.value) {
+                const parts = name.toLowerCase().split('/');
+                names.add(parts.join('/'));
+                for (let depth = 1; depth < parts.length; depth++) folders.add(parts.slice(0, depth).join('/'));
             }
-            return value;
-        },
-        /** The address of the account may have been added in the profile since the last time. */
-        async loadCapability() {
+            const isTaken = (name) => {
+                const parts = name.toLowerCase().split('/');
+                return names.has(parts.join('/')) || folders.has(parts.join('/'))
+                    || parts.some((_, depth) => depth > 0 && names.has(parts.slice(0, depth).join('/')));
+            };
+            if (!isTaken(path)) return path;
+            const [, folder, base, extension] = path.match(/^(.*\/)?(.+?)(\.[^./]+)?$/);
+            for (let number = 1; ; number++) {
+                const name = `${folder || ''}${base} (${number})${extension || ''}`;
+                if (!isTaken(name)) return name;
+                // A file has the name of a folder on the way.
+                if (number > files.value.length) return freeName(path.replace(/^[^/]+/, (first) => first + ' (1)'));
+            }
+        };
+        const addFile = (file, path, { source = '', unreadable = false } = {}) => {
+            const name = freeName(path);
+            const limit = capability.value.max_file_bytes;
+            const problem = unreadable ? t('upload_unreadable') : limit && file.size > limit ? t('upload_exceeds_limit', { size: formatSize(limit) }) : '';
+            const known = expected.value.findIndex((item) => item.name === name && item.size === file.size && item.modified === file.lastModified);
+            if (known >= 0) expected.value.splice(known, 1);
+            add({ file, name, source, relativePath: name === file.name ? '' : name, resume: known >= 0 }, problem);
+        };
+        const addDropped = (dropped) => {
+            problem.value = '';
+            skippedFolders.value = dropped.emptyFolders;
+            for (const { file, relativePath } of dropped.files) addFile(file, relativePath || file.name);
+            for (const path of dropped.unreadable) addFile({ name: path.split('/').pop(), size: 0 }, path, { unreadable: true });
+        };
+
+        // --- Recipients ---
+        const addRecipients = () => {
+            const { valid, invalid } = MailAddresses.parse(recipientInput.value);
+            recipients.value = [...new Set([...recipients.value, ...valid])];
+            // What was not understood stays in the field.
+            recipientInput.value = invalid.join(', ');
+            const limit = capability.value.max_recipients;
+            if (invalid.length) recipientError.value = t('transfer_invalid_recipients', { addresses: invalid.join(', ') });
+            else if (limit && recipients.value.length > limit) recipientError.value = t('error_recipient_count', { count: limit });
+            else recipientError.value = '';
+            return !recipientError.value;
+        };
+        const handleRecipientKey = (event) => {
+            // A comma may also belong to a name: "Muster, Erika <erika@example.org>".
+            if (event.key === ';' || (event.key === ',' && recipientInput.value.includes('@'))) {
+                event.preventDefault();
+                addRecipients();
+            }
+        };
+        const removeRecipient = (email) => {
+            recipients.value = recipients.value.filter((other) => other !== email);
+            addRecipients();
+            recipientField.value?.focus();
+        };
+
+        // --- Interrupted transfers ---
+        const draft = ref(null);
+        const expected = ref([]);
+        const saveDraft = () => accountStorage.set('transfer_resume', JSON.stringify({
+            sessionId, recipients: recipients.value, form: { ...form }, timestamp: Date.now(),
+            items: files.value.map(({ name, source, file }) => ({ name, source, size: file.size, modified: file.lastModified }))
+        }));
+        const forgetDraft = () => {
+            draft.value = null;
+            accountStorage.set('transfer_resume', '');
+        };
+        const findDraft = () => {
+            draft.value = null;
+            if (files.value.length || result.value) return;
             try {
-                this.capability = await Api.get('transfer/capability');
-            } catch (error) {
-                console.warn('Transfer details unavailable', error);
+                const saved = JSON.parse(accountStorage.get('transfer_resume') || 'null');
+                if (saved?.sessionId && Array.isArray(saved.items) && Date.now() - saved.timestamp < 86400000) draft.value = saved;
+                else forgetDraft();
+            } catch (error) { forgetDraft(); }
+        };
+        /** Files on this computer have to be chosen again; the browser does not remember them. */
+        const resumeDraft = () => {
+            const saved = draft.value;
+            sessionId = saved.sessionId;
+            recipients.value = saved.recipients || [];
+            Object.assign(form, saved.form);
+            draft.value = null;
+            for (const item of saved.items) {
+                if (item.source) add({ file: { name: item.name.split('/').pop(), size: item.size }, name: item.name, source: item.source, resume: true });
             }
-            this.form.notifyDownload ??= this.capability.notify_default === true;
-        },
-        checkResume() {
-            const saved = localStorage.getItem('extplorer_transfer_resume');
-            if (saved) {
-                try {
-                    const state = JSON.parse(saved);
-                    // Basic expiry check (24h)
-                    if (Date.now() - state.timestamp < 86400000) {
-                        this.resumeState = state;
-                    } else {
-                        localStorage.removeItem('extplorer_transfer_resume');
-                    }
-                } catch(e) { localStorage.removeItem('extplorer_transfer_resume'); }
-            }
-        },
-        open() {
-            this.modal.show();
-            if (!this.allFiles.length && !this.successLink) {
-                 this.tab = 'new';
-            }
-        },
-        openWithFiles(files) {
-            this.resetForm();
-            // Filter for files only
-            this.internalFiles = files.filter(f => f.type !== 'dir').map(f => ({
-                name: f.name,
-                path: f.path,
-                size: f.size,
-                type: 'internal'
-            }));
-            this.tab = 'new';
-            this.modal.show();
-        },
-        resetForm() {
-            this.files = [];
-            this.internalFiles = [];
-            this.recipients = [];
-            this.recipientInput = '';
-            this.recipientError = '';
-            this.form = { subject: '', message: '', expiresIn: 7, notifyDownload: this.capability.notify_default === true };
-            this.successLink = null;
-            this.lastTransfer = null;
-            this.uploadProgress = 0;
-            this.isUploading = false;
-            this.resumeState = null;
-            localStorage.removeItem('extplorer_transfer_resume');
-        },
-        async resumeUpload() {
-            if (!this.resumeState) return;
+            expected.value = saved.items.filter((item) => !item.source);
+        };
 
-            const { sessionId, recipients, form, fileNames } = this.resumeState;
-
-            // Restore Form
-            this.recipients = recipients || [];
-            this.recipientInput = '';
-            this.recipientError = '';
-            this.form = form;
-            this.resumeState.isResuming = true;
-
-            // Ask user to re-select files (security restriction: can't restore File objects)
-            const { value: fileList } = await Swal.fire({
-                title: this.t('transfer_resume_title', 'Resume Upload'),
-                text: this.t('transfer_resume_text_prefix', 'Please re-select the following files to resume: ') + fileNames.join(', '),
-                input: 'file',
-                inputAttributes: { multiple: 'multiple' },
-                showCancelButton: true
+        const reset = () => {
+            files.value = [];
+            recipients.value = [];
+            expected.value = [];
+            skippedFolders.value = [];
+            recipientInput.value = recipientError.value = problem.value = '';
+            Object.assign(form, {
+                subject: '', message: '', senderName: accountStorage.get('sender_name') || '',
+                expiresIn: capability.value.default_expiry_days || 7, notifyDownload: capability.value.notify_default === true
             });
+            result.value = null;
+            sessionId = '';
+            forgetDraft();
+        };
 
-            if (fileList && fileList.length > 0) {
-                // Verify files match
-                const selectedNames = Array.from(fileList).map(f => f.name).sort();
-                const savedNames = fileNames.sort();
-
-                // Simple name check
-                if (JSON.stringify(selectedNames) !== JSON.stringify(savedNames)) {
-                    return Swal.fire(this.t('error', 'Error'), this.t('transfer_resume_mismatch', 'Selected files do not match the pending upload.'), 'error');
-                }
-
-                this.files = Array.from(fileList);
-                this.sendTransfer(sessionId); // Pass existing session ID
-            }
-        },
-        handleDrop(e) {
-            this.isDragOver = false;
-            const items = e.dataTransfer.items;
-            if (items) {
-                for (let i=0; i < items.length; i++) {
-                    const item = items[i];
-                    if (item.kind === 'file') {
-                        const entry = item.webkitGetAsEntry();
-                        if (entry.isFile) entry.file(f => this.files.push(f));
-                    }
-                }
-                if (this.files.length === 0) [...e.dataTransfer.files].forEach(f => this.files.push(f));
-            }
-        },
-        handleFileSelect(e) {
-            [...e.target.files].forEach(f => this.files.push(f));
-        },
-        removeFile(idx) {
-            // idx is index in allFiles (internalFiles + files)
-            if (idx < this.internalFiles.length) {
-                this.internalFiles.splice(idx, 1);
-            } else {
-                this.files.splice(idx - this.internalFiles.length, 1);
-            }
-        },
-        isValidEmail(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        },
-        normalizeEmail(email) {
-            return (email || '').trim().toLowerCase();
-        },
-        addRecipient(email) {
-            const normalized = this.normalizeEmail(email);
-            if (!normalized) return false;
-            if (!this.isValidEmail(normalized)) {
-                this.recipientError = this.t('transfer_invalid_email', 'Please enter a valid email address.');
-                return false;
-            }
-            if (this.recipients.includes(normalized)) {
-                this.recipientError = this.t('transfer_recipient_exists', 'Recipient already added.');
-                return false;
-            }
-            this.recipients.push(normalized);
-            this.recipientError = '';
-            return true;
-        },
-        addRecipientFromInput() {
-            const raw = this.recipientInput;
-            if (!raw) return;
-            const parts = raw.split(/[,\s;]+/).filter(Boolean);
-            let addedAny = false;
-            for (const part of parts) {
-                const added = this.addRecipient(part);
-                addedAny = addedAny || added;
-            }
-            if (addedAny) this.recipientInput = '';
-        },
-        removeRecipient(email) {
-            this.recipients = this.recipients.filter(e => e !== email);
-            if (!this.recipients.length) this.recipientError = '';
-        },
-        handleRecipientKeydown(e) {
-            if (e.key === ',' || e.key === ';') {
-                e.preventDefault();
-                this.addRecipientFromInput();
-            }
-        },
-        async sendTransfer(existingSessionId = null) {
-            // Try to commit any pending input before validation.
-            this.addRecipientFromInput();
-
-            const validRecipients = this.recipients.filter(e => this.isValidEmail(e));
-            if (validRecipients.length === 0) {
-                const message = this.t('transfer_require_recipient', 'Please enter at least one valid recipient email.');
-                if (window.Swal) {
-                    await Swal.fire(this.t('error', 'Error'), message, 'error');
-                } else {
-                    alert(message);
-                }
+        // --- Sending ---
+        const fail = (message) => {
+            problem.value = message;
+            body.value?.scrollTo({ top: 0 });
+            if (!isOpen) AppDialogs.showError(new Error(message));
+        };
+        const send = async () => {
+            if (busy.value || !files.value.length) return;
+            problem.value = '';
+            if (!addRecipients() || !recipients.value.length) {
+                recipientError.value ||= t('transfer_require_recipient');
+                recipientField.value?.focus();
                 return;
             }
-
-            this.isUploading = true;
-            this.resumeState = null; // Hide resume UI
-            this.uploadProgress = 0;
-
-            const sessionId = existingSessionId || (Date.now().toString(36) + Math.random().toString(36).substr(2));
-
-            // Save state for resume (only for browser files)
-            if (this.files.length > 0) {
-                localStorage.setItem('extplorer_transfer_resume', JSON.stringify({
-                    sessionId,
-                    recipients: validRecipients,
-                    form: this.form,
-                    fileNames: this.files.map(f => f.name),
-                    timestamp: Date.now()
-                }));
-            }
-
+            if (files.value.some((item) => !item.valid)) return fail(t('transfer_blocked_files'));
+            sessionId ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+            saveDraft();
+            files.value.filter(isFailed).forEach(retry);
+            await run((item, options) => TransferUploads.upload(sessionId, item, options));
+            // Files that were canceled or failed must be sent again or removed first.
+            if (files.value.some(isFailed)) return fail(t('transfer_upload_incomplete'));
+            if (files.value.some((item) => item.status === 'pending') || !files.value.length) return;
+            finishing.value = true;
             try {
-                // 1. Stage Internal Files
-                if (this.internalFiles.length > 0) {
-                     await Api.post('transfer/stage', {
-                         sessionId,
-                         paths: this.internalFiles.map(f => f.path)
-                     });
-                     // Assume partial progress for staging
-                     this.uploadProgress = 10;
-                }
-
-                // 2. Upload Files
-                const totalBytes = this.totalSize;
-                let uploadedBytes = 0; // Local counter for progress
-
-                // Adjust total bytes calculation to include internal files if we want weighted progress
-                // For simplicity, we just base progress on the "uploading" part of browser files,
-                // but if we have internal files, they are "instant", so we should count them as done.
-                const internalSize = this.internalFiles.reduce((acc, f) => acc + f.size, 0);
-                uploadedBytes += internalSize;
-
-                for (let file of this.files) {
-                    const CHUNK_SIZE = 1024 * 1024; // 1MB
-                    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-
-                    // Check status from server to skip chunks
-                    let startChunk = 0;
-                    let startOffset = 0;
-                    if (existingSessionId) {
-                        try {
-                            const status = await Api.get(`transfer/status?sessionId=${sessionId}&fileName=${encodeURIComponent(file.name)}`);
-                            if (status.status === 'complete') {
-                                uploadedBytes += file.size;
-                                continue; // Skip file
-                            }
-                            if (status.status === 'partial') {
-                                const uploaded = Math.min(status.uploaded || 0, file.size);
-                                startChunk = Math.floor(uploaded / CHUNK_SIZE);
-                                startOffset = uploaded % CHUNK_SIZE;
-                                uploadedBytes += uploaded;
-                            }
-                        } catch(e) { console.warn("Status check failed", e); }
-                    }
-
-                    for (let i = startChunk; i < totalChunks; i++) {
-                        let startByte = i * CHUNK_SIZE;
-                        if (i === startChunk && startOffset > 0) {
-                            startByte += startOffset;
-                        }
-                        const endByte = Math.min((i + 1) * CHUNK_SIZE, file.size);
-                        const chunk = file.slice(startByte, endByte);
-                        if (chunk.size === 0) continue;
-                        const fd = new FormData();
-                        fd.append('file', chunk);
-                        fd.append('sessionId', sessionId);
-                        fd.append('fileName', file.name);
-                        fd.append('chunkIndex', i);
-                        fd.append('totalChunks', totalChunks);
-                        fd.append('fileOffset', startByte);
-                        fd.append('fileSize', file.size);
-
-                        await this.uploadChunk(fd);
-
-                        uploadedBytes += chunk.size;
-                        // Avoid >100% due to chunk overhead/estimates
-                        this.uploadProgress = Math.min(95, Math.round((uploadedBytes / totalBytes) * 95));
-                    }
-                }
-
-                this.uploadProgress = 98;
-
-                // 3. Finalize Send
-                const res = await Api.post('transfer/send', {
-                    sessionId,
-                    recipients: validRecipients,
-                    subject: this.form.subject,
-                    message: this.form.message,
-                    expiresIn: this.form.expiresIn,
-                    notifyDownload: this.form.notifyDownload,
-                    locale: i18n.locale
+                result.value = await Api.post('transfer/send', {
+                    ...form, sessionId, recipients: recipients.value, files: files.value.map((item) => item.name),
+                    locale: i18n.locale, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
                 });
+                accountStorage.set('sender_name', form.senderName);
+                files.value = [];
+                expected.value = [];
+                forgetDraft();
+                if (isOpen) nextTick(() => resultTitle.value?.focus());
+                else AppDialogs.showToast(t('transfer_sent'));
+            } catch (error) {
+                // The next attempt checks what the server still has.
+                files.value.forEach(retry);
+                fail(error.message);
+            } finally { finishing.value = false; }
+        };
+        const delivered = computed(() => (result.value?.recipients || []).filter((email) => !result.value.email_failures.includes(email)));
 
-                this.uploadProgress = 100;
-                this.successLink = res.link;
-                this.lastTransfer = {
-                    fileCount: this.allFiles.length,
-                    totalSize: this.totalSize,
-                    recipients: [...validRecipients],
-                    expiresAt: (Number(this.form.expiresIn) || 0) > 0
-                        ? Math.floor(Date.now() / 1000) + (Number(this.form.expiresIn) * 86400)
-                        : null
-                };
-                this.isUploading = false;
-                localStorage.removeItem('extplorer_transfer_resume'); // Clear resume state
-
-                const failures = Array.isArray(res.email_failures) ? res.email_failures : [];
-                if (failures.length > 0) {
-                    const msg = this.t(
-                        'transfer_email_failures_prefix',
-                        'The transfer link was created, but some emails failed: '
-                    ) + failures.join(', ');
-                    if (window.Swal) {
-                        Swal.fire(this.t('warning', 'Warning'), msg, 'warning');
-                    } else {
-                        alert(msg);
-                    }
-                }
-
-            } catch (e) {
-                const message = this.t('transfer_failed_prefix', 'Transfer failed: ') + e.message;
-                if (window.Swal) {
-                    await Swal.fire(this.t('error', 'Error'), message, 'error');
-                } else {
-                    alert(message);
-                }
-                this.isUploading = false;
-            }
-        },
-        async uploadChunk(formData) {
-             // Retry logic
-             let retries = 3;
-             while (retries > 0) {
-                 try {
-                     await Api.upload('api/transfer/upload', formData);
-                     return;
-                 } catch(e) {
-                     if (e.name === 'SessionExpiredError') throw e;
-                     retries--;
-                     if (retries === 0) throw e;
-                     await new Promise(r => setTimeout(r, 1000));
-                 }
-             }
-        },
-        async copyText(text) {
-            if (!text) return false;
-
-            try {
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    await navigator.clipboard.writeText(text);
-                    return true;
-                }
-            } catch (e) {
-                console.warn('Clipboard API failed, falling back to execCommand.', e);
-            }
-
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.setAttribute('readonly', 'readonly');
-                ta.style.position = 'fixed';
-                ta.style.top = '-1000px';
-                ta.style.left = '-1000px';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                const ok = document.execCommand('copy');
-                document.body.removeChild(ta);
-                return !!ok;
-            } catch (e) {
-                console.error('Fallback clipboard copy failed.', e);
-                return false;
-            }
-        },
-        async copyLink() {
-            const el = document.getElementById('transferLink');
-            if (!el) return;
-            const value = el.value || this.successLink || '';
-            const ok = await this.copyText(value);
-            if (!ok) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire(this.t('error', 'Error'), this.t('copy_failed', 'Copy failed.'), 'error');
-                } else {
-                    alert(this.t('copy_failed', 'Copy failed.'));
-                }
-            }
-        },
-        openLink() {
-            if (!this.successLink) return;
-            window.open(this.successLink, '_blank', 'noopener');
-        },
-        goHistory() {
-            this.loadHistory();
-        },
-        setHistoryFilter(filter) {
-            this.historyFilter = filter;
-        },
-        statusBadgeClass(status) {
-            if (status === 'downloaded') return 'bg-success';
-            if (status === 'expired') return 'bg-danger';
-            return 'bg-primary';
-        },
-        statusLabel(status) {
-            if (status === 'downloaded') return this.t('transfer_filter_downloaded', 'Downloaded');
-            if (status === 'expired') return this.t('transfer_filter_expired', 'Expired');
-            return this.t('transfer_filter_active', 'Active');
-        },
-        transferLink(hash) {
-            return Api.route('s/' + hash);
-        },
-        async copyItemLink(hash) {
-            const link = this.transferLink(hash);
-            const ok = await this.copyText(link);
-            if (!ok) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire(this.t('error', 'Error'), this.t('copy_failed', 'Copy failed.'), 'error');
-                } else {
-                    alert(this.t('copy_failed', 'Copy failed.'));
-                }
-            }
-        },
-        async loadHistory() {
-            this.tab = 'history';
-            this.loadingHistory = true;
-            try {
-                this.history = await Api.get('transfer/history');
-                this.historyFilter = 'all';
-            } catch (e) { console.error(e); }
-            finally { this.loadingHistory = false; }
-        },
-        async deleteItem(hash) {
-            if (!confirm(this.t('confirm_title', 'Are you sure?'))) return;
-            try {
-                await Api.delete('transfer/' + hash);
-                this.loadHistory();
-            } catch (e) { alert(e.message); }
-        },
-
-        // Helpers
-        formatSize(bytes) {
-            return formatBytes(bytes, i18n.locale);
-        },
-        formatDate(ts) {
-            if (!ts) return this.t('never', 'Never');
-            return i18n.formatDate(ts, { dateStyle: 'medium' });
-        },
-        isExpired(ts) {
-            if (!ts) return false;
-            return Date.now() / 1000 > ts;
-        },
-        expiryCountdown(seconds) {
+        // --- History ---
+        const filters = ['all', 'active', 'downloaded', 'expired'];
+        const statusClasses = { active: 'bg-primary', downloaded: 'bg-success', expired: 'bg-secondary' };
+        const history = ref([]);
+        const historyFilter = ref('all');
+        const historyLoading = ref(false);
+        const historyError = ref('');
+        const shownHistory = computed(() => history.value.filter((item) => historyFilter.value === 'all' || item.status === historyFilter.value));
+        const showHistory = async () => {
+            tab.value = 'history';
+            historyLoading.value = true;
+            historyError.value = '';
+            try { history.value = await Api.get('transfer/history'); }
+            catch (error) { historyError.value = error.message; }
+            finally { historyLoading.value = false; }
+        };
+        const linkOf = (item) => Api.route('s/' + item.hash);
+        const countdown = (seconds) => {
             const days = Math.ceil(seconds / 86400);
-            if (days <= 1) return this.t('transfer_expires_within_day', 'expires within 1 day');
-            if (days < 7) return this.t('transfer_expires_in_days', 'expires in {days} days', { days });
-            const weeks = Math.ceil(days / 7);
-            if (weeks === 1) return this.t('transfer_expires_in_week', 'expires in 1 week');
-            return this.t('transfer_expires_in_weeks', 'expires in {weeks} weeks', { weeks });
-        },
-        getIcon(name) { return 'ri-file-line'; }
+            return days <= 1 ? t('transfer_expires_within_day') : t('transfer_expires_in_days', { days });
+        };
+        const endTransfer = async (item) => {
+            if (!item.is_expired && !await AppDialogs.confirmDialog(t('transfer_end_title'), t('transfer_end_text', { count: item.recipient_count }), t('transfer_end'), true)) return;
+            try {
+                await Api.delete('transfer/' + item.hash);
+                history.value = history.value.filter((other) => other.hash !== item.hash);
+                AppDialogs.showToast(t(item.is_expired ? 'transfer_deleted' : 'transfer_ended'));
+            } catch (error) { AppDialogs.showError(error); }
+        };
+
+        const show = () => {
+            tab.value = 'new';
+            modal.show();
+        };
+        const open = () => {
+            if (result.value && !busy.value) reset();
+            show();
+        };
+        const openWithFiles = (entries) => {
+            if (!busy.value) {
+                reset();
+                for (const entry of entries.filter((item) => item.type !== 'dir')) addFile({ name: entry.name, size: entry.size }, entry.name, { source: entry.path });
+            }
+            show();
+        };
+
+        onMounted(() => {
+            const element = document.getElementById('transferModal');
+            modal = new bootstrap.Modal(element);
+            window.addEventListener('beforeunload', (event) => { if (busy.value) event.preventDefault(); });
+            element.addEventListener('hidden.bs.modal', () => { isOpen = false; });
+            element.addEventListener('show.bs.modal', async () => {
+                isOpen = true;
+                findDraft();
+                form.senderName ||= accountStorage.get('sender_name') || '';
+                // Settings and the address of the account may have changed since the last time.
+                try { capability.value = await Api.get('transfer/capability'); }
+                catch (error) { console.warn('Transfer details unavailable', error); }
+                form.expiresIn = Math.min(form.expiresIn || capability.value.default_expiry_days || 7, capability.value.max_expiry_days || 30);
+                form.notifyDownload ??= capability.value.notify_default === true;
+            });
+        });
+
+        return {
+            t, body, resultTitle, recipientField, formatSize, formatDate, tab, capability, form, problem, result, delivered, busy, uploading, finishing,
+            files, totalSize, totalProgress, limitText, fileDetail, addDropped, remove, cancel, retry, stop, skippedFolders,
+            recipients, recipientInput, recipientError, addRecipients, handleRecipientKey, removeRecipient, expiryChoices,
+            draft, expected, resumeDraft, reset, send, copyLink: AppDialogs.copyText,
+            filters, statusClasses, history, historyFilter, historyLoading, historyError, shownHistory, showHistory, linkOf, countdown, endTransfer, open, openWithFiles
+        };
     }
 };

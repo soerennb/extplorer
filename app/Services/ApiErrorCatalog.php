@@ -108,6 +108,7 @@ final class ApiErrorCatalog
         'error_mount_changed' => ['The mount was changed concurrently. Reload and try again.'],
         'error_extension_list' => ['Invalid upload extension list.'],
         'error_mail_not_ready' => ['Email delivery must be configured and tested before sending files.'],
+        'error_transfer_incomplete' => ['Not all files of the transfer have arrived.'],
         'error_transfer_mail_failed' => ['Unable to send the transfer notification. Email delivery must be tested again.'],
         'error_transfer_recipient_limit' => ['Too many transfer recipients this hour. Please try again later.'],
         'error_webdav_label' => ['Credential label must contain 1 to 64 characters.'],
@@ -119,6 +120,8 @@ final class ApiErrorCatalog
     private const BY_PATTERN = [
         'error_file_missing' => '/\A(?:File|Path|Directory|Source path|Destination path) not found: (?<name>.+)\z/s',
         'error_file_unreadable' => '/\AUnable to open file: (?<name>.+)\z/s',
+        'error_recipient_invalid' => '/\AInvalid recipient address: (?<address>.+)\z/s',
+        'error_recipient_count' => '/\AA transfer can have at most (?<count>\d+) recipients\.\z/',
         'error_archive_unreadable' => '/\A(?:Failed to open archive|Failed to open or unsupported archive|Failed to read archive entry): /',
         'error_mount_path_unreadable' => '/\ALocal path does not exist or is not readable: /',
         'error_upload_too_large_mb' => '/\AFile exceeds the maximum allowed upload size of (?<size>\d+) MB\.\z/',

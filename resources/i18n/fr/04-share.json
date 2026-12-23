@@ -175,5 +175,8 @@
     "mail_reminder_subject": "Vos fichiers n’ont pas encore été téléchargés",
     "mail_reminder_text": "Personne n’a encore téléchargé les fichiers que vous avez envoyés avec l’objet « {subject} ».",
     "share_password_length_hint": "Au moins 8 caractères.",
-    "shared_links_no_permission": "Votre compte n’est pas autorisé à créer des liens de partage."
+    "shared_links_no_permission": "Votre compte n’est pas autorisé à créer des liens de partage.",
+    "mail_more_files": "et {count} {count|autre fichier|autres fichiers}",
+    "mail_test_subject": "Message de test d’eXtplorer",
+    "mail_test_text": "Si vous pouvez lire ce message, l’envoi d’e-mails fonctionne."
 }

@@ -6,6 +6,8 @@ use Config\Services;
 
 class EmailService
 {
+    private const LISTED_FILES = 10;
+
     private $email;
     private SettingsService $settingsService;
     private ?string $lastError = null;
@@ -38,11 +40,7 @@ class EmailService
             return false;
         }
 
-        $this->email->setTo($recipient);
-        $this->email->setSubject('eXtplorer Test Email');
-        $this->email->setMessage('<h1>Test Email</h1><p>If you are reading this, your email settings are correct.</p>');
-
-        if ($this->email->send()) {
+        if ($this->deliverTest($recipient, null)) {
             return true;
         } else {
             // Log error
@@ -61,20 +59,27 @@ class EmailService
 
         $texts = new BundleTranslations($transfer['locale'] ?? null);
         $address = filter_var($transfer['sender_email'] ?? '', FILTER_VALIDATE_EMAIL) ?: null;
+        $name = trim((string)($transfer['sender_name'] ?? ''));
+        $sender = $address === null ? $name : ($name !== '' ? $name . ' (' . $address . ')' : $address);
         $message = trim((string)($transfer['message'] ?? ''));
         $subject = trim((string)preg_replace('/[\r\n]+/', ' ', (string)($transfer['subject'] ?? '')));
-        $link = esc($link);
-        $body = '<h2>' . esc($texts->get('mail_transfer_heading')) . '</h2>'
-            . '<p>' . esc($texts->get('mail_transfer_intro', ['sender' => $address ?? (string)($transfer['sender_name'] ?? '')])) . '</p>';
-        if ($message !== '') $body .= '<p><strong>' . esc($texts->get('mail_message')) . '</strong><br>' . nl2br(esc($message)) . '</p>';
-        $body .= "<p><a href='{$link}' style='padding: 10px 20px; background: #0b5ed7; color: white; text-decoration: none; border-radius: 5px;'>"
-            . esc($texts->get('mail_download')) . "</a></p><p><small>{$link}</small></p>";
+        $parts = [['heading', $texts->get('mail_transfer_heading')], ['text', $texts->get('mail_transfer_intro', ['sender' => $sender])]];
+        if ($message !== '') $parts[] = ['quote', $texts->get('mail_message'), $message];
+        // The names show what the link is about before it is opened.
+        $files = (array)($transfer['files'] ?? []);
+        if ($files !== []) {
+            $lines = [];
+            foreach (array_slice($files, 0, self::LISTED_FILES, true) as $file => $size) $lines[] = $file . ' (' . $texts->bytes((int)$size) . ')';
+            if (count($files) > self::LISTED_FILES) $lines[] = $texts->get('mail_more_files', ['count' => count($files) - self::LISTED_FILES]);
+            $parts[] = ['list', $texts->get('shared_links_transfer_files', ['count' => count($files)]) . ', ' . $texts->bytes((int)array_sum($files)), $lines];
+        }
+        $parts[] = ['link', $texts->get('mail_download'), $link];
         if (!empty($transfer['expires_at'])) {
-            $body .= '<p><small>' . esc($texts->get('mail_expires', ['date' => $texts->date((int)$transfer['expires_at'])])) . '</small></p>';
+            $parts[] = ['note', $texts->get('mail_expires', ['date' => $texts->date((int)$transfer['expires_at'], $transfer['timezone'] ?? null)])];
         }
 
         if ($address !== null) $this->email->setReplyTo($address);
-        return $this->deliver($transfer['recipient_email'], $subject !== '' ? mb_substr($subject, 0, 200) : $texts->get('mail_transfer_subject'), $body, $texts);
+        return $this->deliver($transfer['recipient_email'], $subject !== '' ? mb_substr($subject, 0, 200) : $texts->get('mail_transfer_subject'), $parts, $texts);
     }
 
     public function sendDownloadNotification(array $share): bool
@@ -100,19 +105,50 @@ class EmailService
     {
         $texts = new BundleTranslations($share['locale'] ?? null);
         $subject = trim((string)($share['subject'] ?? '')) ?: $texts->get('mail_transfer_subject');
-        $body = '<h2>' . esc($texts->get($key . '_subject')) . '</h2><p>' . esc($texts->get($key . '_text', ['subject' => $subject])) . '</p>';
+        $parts = [['heading', $texts->get($key . '_subject')], ['text', $texts->get($key . '_text', ['subject' => $subject])]];
         if ($key === 'mail_reminder' && !empty($share['expires_at'])) {
-            $body .= '<p>' . esc($texts->get('mail_expires', ['date' => $texts->date((int)$share['expires_at'])])) . '</p>';
+            $parts[] = ['note', $texts->get('mail_expires', ['date' => $texts->date((int)$share['expires_at'], $share['timezone'] ?? null)])];
         }
-        return $this->deliver((string)$share['sender_email'], $texts->get($key . '_subject'), $body, $texts);
+        return $this->deliver((string)$share['sender_email'], $texts->get($key . '_subject'), $parts, $texts);
     }
 
-    private function deliver(string $recipient, string $subject, string $body, BundleTranslations $texts): bool
+    /** @param list<array{0: string, 1: string, 2?: string|list<string>}> $parts Kind of the part and its texts */
+    private function deliver(string $recipient, string $subject, array $parts, BundleTranslations $texts): bool
     {
+        $html = $plain = [];
+        foreach ($parts as $part) {
+            [$kind, $text] = $part;
+            $more = $part[2] ?? '';
+            $html[] = match ($kind) {
+                'heading' => '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">' . esc($text) . '</h1>',
+                'quote' => '<p style="margin:0 0 16px"><strong>' . esc($text) . '</strong><br>' . nl2br(esc((string)$more)) . '</p>',
+                'list' => '<p style="margin:0 0 4px"><strong>' . esc($text) . '</strong></p><ul style="margin:0 0 20px;padding-left:20px"><li>'
+                    . implode('</li><li>', array_map(static fn($line): string => esc((string)$line), (array)$more)) . '</li></ul>',
+                'link' => '<p style="margin:0 0 12px"><a href="' . esc((string)$more, 'attr') . '" style="display:inline-block;padding:10px 20px;background:#0b5ed7;color:#ffffff;text-decoration:none;border-radius:6px">'
+                    . esc($text) . '</a></p><p style="margin:0 0 16px;font-size:13px;word-break:break-all">' . esc((string)$more) . '</p>',
+                'note' => '<p style="margin:0 0 16px;font-size:13px;color:#4b5563">' . esc($text) . '</p>',
+                default => '<p style="margin:0 0 16px">' . esc($text) . '</p>',
+            };
+            $plain[] = match ($kind) {
+                'list' => $text . "\n- " . implode("\n- ", (array)$more),
+                'quote', 'link' => $text . ":\n" . $more,
+                default => $text,
+            };
+        }
         $this->email->setTo($recipient);
         $this->email->setSubject($subject);
-        $this->email->setMessage('<!DOCTYPE html><html lang="' . esc($texts->locale) . '"><head><meta charset="utf-8"></head><body>' . $body . '</body></html>');
+        $this->email->setMessage('<!DOCTYPE html><html lang="' . esc($texts->locale) . '"><head><meta charset="utf-8"></head>'
+            . '<body style="margin:0;padding:24px;background:#f3f6fb"><div style="max-width:560px;margin:0 auto;padding:24px;background:#ffffff;color:#1f2937;'
+            . 'border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5">'
+            . '<p style="margin:0 0 20px;font-weight:bold;color:#0b5ed7">eXtplorer</p>' . implode("\n", $html) . '</div></body></html>');
+        $this->email->setAltMessage(implode("\n\n", $plain));
         return $this->email->send();
+    }
+
+    private function deliverTest(string $recipient, ?string $locale): bool
+    {
+        $texts = new BundleTranslations($locale);
+        return $this->deliver($recipient, $texts->get('mail_test_subject'), [['heading', $texts->get('mail_test_subject')], ['text', $texts->get('mail_test_text')]], $texts);
     }
 
     /**
@@ -141,17 +177,14 @@ class EmailService
         return lang('Mail.email_delivery_failed');
     }
 
-    public function sendTestEmailWithConfig(string $recipient, array $settings): array
+    public function sendTestEmailWithConfig(string $recipient, array $settings, ?string $locale = null): array
     {
         if (filter_var($recipient, FILTER_VALIDATE_EMAIL) === false || !$this->prepare($settings)) {
             return ['ok' => false, 'error' => $this->lastError ?? $this->configurationError($settings) ?? 'invalid_email_settings'];
         }
-        $this->email->setTo($recipient);
-        $this->email->setSubject('eXtplorer Test Email');
-        $this->email->setMessage('<h1>Test Email</h1><p>If you are reading this, your email settings are correct.</p>');
         $exception = null;
         try {
-            $ok = $this->email->send();
+            $ok = $this->deliverTest($recipient, $locale);
         } catch (\Throwable $exception) {
             $ok = false;
         }

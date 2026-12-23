@@ -263,5 +263,6 @@
     "confirm_lock_out_title": "Lock yourself out?",
     "confirm_lock_out_text": "{target}: without these permissions for the owner, eXtplorer can no longer open it. You can change the permissions again here.",
     "confirm_lock_out_apply": "Change anyway",
-    "search_skipped": "Not searched: {places}"
+    "search_skipped": "Not searched: {places}",
+    "copy_by_hand": "The browser did not allow copying. Select the text and copy it yourself."
 }
