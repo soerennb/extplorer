@@ -24,7 +24,8 @@ final class ErrorViewsTest extends CIUnitTestCase
     {
         return [
             'web 400' => ['html/error_400.php', 400, ['outer problem']],
-            'web 404' => ['html/error_404.php', 404, ['outer problem']],
+            'web 404' => ['html/error_404.php', 404, ['outer problem', 'name="viewport"', '<main', 'Page not found', 'href=']],
+            'web production' => ['html/production.php', 500, ['name="viewport"', '<html lang="en">', 'Something went wrong']],
             'web exception' => ['html/error_exception.php', 500, ['outer problem', 'class="source"', 'ErrorViewsTest', 'array_map()', 'at line <b>', ' MB</td>']],
             'console 404' => ['cli/error_404.php', 404, ['ERROR: 404', 'outer problem']],
             'console exception' => ['cli/error_exception.php', 500, ['outer problem', 'Caused by:', 'inner problem', 'Backtrace:', '  1    ', 'array_map(']],

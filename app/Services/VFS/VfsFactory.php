@@ -3,14 +3,10 @@
 namespace App\Services\VFS;
 
 use App\Models\UserModel;
+use App\Services\RemoteConnection;
 
 class VfsFactory
 {
-    private static function revealConnectionSecret(string $secret): string
-    {
-        return (new \App\Services\RemoteCredentialService())->reveal($secret);
-    }
-
     public static function createFileSystem(?string $username = null, array $connection = []): IFileSystem
     {
         if ($username === null || trim($username) === '') {
@@ -50,17 +46,13 @@ class VfsFactory
 
                     $adapter = self::createMountAdapter($mount);
                     $vfs->mount($mountName, $adapter, ['is_external' => true, 'mount_id' => $mountId]);
-                } catch (\Throwable $e) {
-                    $message = "Mount " . ($mountName !== '' ? $mountName : ($mountId !== '' ? $mountId : '[unknown]'))
-                        . ' was disabled: ' . $e->getMessage();
-                    if ($mountId !== '') {
-                        try {
-                            $mountService->recordMountHealth($mountId, $username, false, $e->getMessage());
-                        } catch (\Throwable $healthException) {
-                            $message .= '; health record failed: ' . $healthException->getMessage();
-                        }
+                    if ($adapter instanceof RemoteFileSystem) {
+                        $adapter->onConnection(static fn(?\Throwable $error) => self::recordMountHealth($mountService, $mount, $username, $error));
+                    } else {
+                        self::recordMountHealth($mountService, $mount, $username, null);
                     }
-                    log_message('error', $message);
+                } catch (\Throwable $e) {
+                    self::recordMountHealth($mountService, $mount, $username, $e);
                 }
             }
         } catch (\Exception $e) {
@@ -75,6 +67,21 @@ class VfsFactory
 
         return $vfs;
     }
+
+    /** Remember the outcome for the mount overview. A healthy mount that stays healthy is not written again. */
+    private static function recordMountHealth(\App\Services\MountService $mounts, array $mount, string $username, ?\Throwable $error): void
+    {
+        $id = (string)($mount['id'] ?? '');
+        $label = (string)($mount['name'] ?? '') ?: ($id ?: '[unknown]');
+        if ($error !== null) log_message('error', 'Mount {mount} is unavailable: {error}', ['mount' => $label, 'error' => $error->getMessage()]);
+        if ($id === '' || ($error === null && ($mount['health']['status'] ?? '') === 'healthy')) return;
+        try {
+            $mounts->recordMountHealth($id, $username, $error === null, $error?->getMessage() ?? '');
+        } catch (\Throwable $exception) {
+            log_message('error', 'Health of mount {mount} was not recorded: {error}', ['mount' => $label, 'error' => $exception->getMessage()]);
+        }
+    }
+
     public static function publicMountEnabled(): bool
     {
         return filter_var(getenv('EXTPLORER_PUBLIC_MOUNT') ?: '0', FILTER_VALIDATE_BOOLEAN);
@@ -107,22 +114,8 @@ class VfsFactory
         return self::createAdapter($type, $config);
     }
 
-    public static function createAdapter(string $type, array $config): IFileSystem
+    public static function createAdapter(string $type, array $config): RemoteFileSystem
     {
-        if ($type === 'ftp' || $type === 'ftps') {
-            return new FtpAdapter((string)($config['host'] ?? ''), (string)($config['user'] ?? ''),
-                self::revealConnectionSecret((string)($config['pass'] ?? '')), (int)($config['port'] ?? 21),
-                (string)($config['root'] ?? '/'), $type === 'ftps', (string)($config['tls_spki_pin'] ?? ''));
-        }
-        if ($type === 'sftp' || $type === 'ssh2') {
-            return new Ssh2Adapter((string)($config['host'] ?? ''), (string)($config['user'] ?? ''),
-                self::revealConnectionSecret((string)($config['pass'] ?? '')), (int)($config['port'] ?? 22),
-                (string)($config['root'] ?? '/'), (string)($config['host_key_fingerprint'] ?? ''),
-                self::revealConnectionSecret((string)($config['private_key'] ?? '')),
-                self::revealConnectionSecret((string)($config['public_key'] ?? '')),
-                self::revealConnectionSecret((string)($config['private_key_passphrase'] ?? '')));
-        }
-        throw new \RuntimeException('Persisted mount type is invalid.');
+        return RemoteConnection::fromStored($type, $config)->fileSystem();
     }
-
 }

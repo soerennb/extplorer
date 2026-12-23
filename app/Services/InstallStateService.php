@@ -55,6 +55,24 @@ final class InstallStateService
         return $this->tokenPath;
     }
 
+    /** Where the operator finds the token. Before the installation anybody can see it, so it hides the folders of the server. */
+    public function publicTokenPath(): string
+    {
+        $file = basename($this->tokenPath);
+        return realpath($this->root) === realpath(ROOTPATH . 'writable') ? 'writable/' . $file : 'EXTPLORER_WRITE_PATH/' . $file;
+    }
+
+    /** The valid token if it has this SHA-256 value, otherwise an empty string. */
+    public function tokenWithHash(string $hash): string
+    {
+        try {
+            $token = $this->readClaimToken();
+        } catch (RuntimeException) {
+            return '';
+        }
+        return $token !== '' && hash_equals(hash('sha256', $token), $hash) ? $token : '';
+    }
+
     public function ensureClaimToken(): void
     {
         $this->withLock(function (): void {
@@ -229,8 +247,9 @@ final class InstallStateService
     {
         $roles = $model->getRoles();
         $roles['admin'] = ['*', 'admin_settings'];
-        $roles['user'] = ['read', 'write', 'upload', 'delete', 'rename', 'archive', 'extract', 'chmod'];
+        $roles['user'] = AuthorizationState::DEFAULT_ROLES['user'];
         $model->saveRoles($roles);
+        (new DataMigrationService())->recordNewInstallation();
 
         $groups = $model->getGroups();
         $groups['Administrators'] = ['admin'];

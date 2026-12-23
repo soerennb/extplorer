@@ -4,6 +4,7 @@ namespace App\Services\VFS;
 
 use App\Services\AccountFilePolicy;
 use App\Services\FileNamePolicy;
+use App\Services\PublicException;
 use App\Services\ResourcePolicy;
 use Exception;
 
@@ -11,6 +12,8 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
 {
     private string $rootPath;
     private ResourcePolicy $resourcePolicy;
+    /** @var list<string> */
+    private array $unsearched = [];
 
     public function __construct(string $rootPath, ?ResourcePolicy $resourcePolicy = null)
     {
@@ -166,6 +169,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         $this->assertWritableTarget($to);
         $fullFrom = $this->resolvePath($from);
         $fullTo = $this->resolvePath($to);
+        if (!file_exists($fullFrom)) throw new Exception("File not found: $from");
         $source = DirectoryAnchor::name($fullFrom);
         $target = DirectoryAnchor::name($fullTo);
         if (dirname($fullFrom) === dirname($fullTo)) {
@@ -265,9 +269,9 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         return (new LocalArchiveService($this, $this->resourcePolicy))->archive($sources, $destination);
     }
 
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool
     {
-        return (new LocalArchiveService($this, $this->resourcePolicy))->extract($archive, $destination, $policy);
+        return (new LocalArchiveService($this, $this->resourcePolicy))->extract($archive, $destination, $policy, $overwrite, $setAside);
     }
 
     public function getMetadata(string $path): ?array
@@ -284,6 +288,9 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         $fullPath = $this->resolvePath($path);
         if (!file_exists($fullPath)) {
             throw new Exception("File not found: $path");
+        }
+        if ($fullPath === $this->rootPath && ($mode & 0500) !== 0500) {
+            throw new PublicException('The storage itself must stay readable for the server.', 'storage_root_locked', null, 422);
         }
 
         return $this->changeEntry($fullPath, static fn(string $entry): bool => chmod($entry, $mode), $recursive);
@@ -326,15 +333,31 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
             });
             foreach ($folders as $folder) $this->changeEntry($fullPath . DIRECTORY_SEPARATOR . $folder, $change, true);
         }
+        // A folder without the right to enter it can only be reached through its parent, for example to give the right back.
+        if ($fullPath !== $this->rootPath && !is_executable($fullPath)) {
+            $name = DirectoryAnchor::name($fullPath);
+            return DirectoryAnchor::within(dirname($fullPath), static fn(): bool => !is_link('./' . $name) && is_dir('./' . $name) && $change('./' . $name));
+        }
         return DirectoryAnchor::within($fullPath, static fn(): bool => $change('.'));
     }
 
-    public function search(string $query): array
+    /** @return list<string> Folders the last search could not look into */
+    public function unsearched(): array
+    {
+        return $this->unsearched;
+    }
+
+    public function search(string $query, string $path = ''): array
     {
         $budget = $this->resourcePolicy->startOperation();
+        $names = new NameMatcher($query);
         $results = [];
-        $dir = new \RecursiveDirectoryIterator($this->rootPath, \RecursiveDirectoryIterator::SKIP_DOTS);
-        $iterator = new \RecursiveIteratorIterator($dir, \RecursiveIteratorIterator::SELF_FIRST);
+        $start = trim($path, '/\\') === '' ? $this->rootPath : $this->resolvePath($path);
+        if (!is_dir($start)) throw new Exception("Directory not found: $path");
+        $dir = new \RecursiveDirectoryIterator($start, \RecursiveDirectoryIterator::SKIP_DOTS);
+        // One folder that cannot be read must not end the search in all others.
+        $iterator = new \RecursiveIteratorIterator($dir, \RecursiveIteratorIterator::SELF_FIRST, \RecursiveIteratorIterator::CATCH_GET_CHILD);
+        $this->unsearched = [];
 
         $visited = 0;
         foreach ($iterator as $file) {
@@ -345,7 +368,10 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
             if ($file->isLink()) {
                 continue;
             }
-            if (stripos($file->getFilename(), $query) !== false) {
+            if ($file->isDir() && !($file->isReadable() && $file->isExecutable()) && count($this->unsearched) < 20) {
+                $this->unsearched[] = str_replace('\\', '/', substr($file->getPathname(), strlen($this->rootPath) + 1));
+            }
+            if ($names->matches($file->getFilename())) {
                 // Calculate relative path
                 $fullPath = $file->getPathname();
                 // Ensure it's within root (redundant given Iterator start, but good practice)

@@ -39,4 +39,16 @@ final class AssetVersioningTest extends CIUnitTestCase
             }
         }
     }
+
+    public function testMainViewLoadsExistingStylesheetsInsteadOfInlineRules(): void
+    {
+        $view = (string) file_get_contents(ROOTPATH . 'app/Views/app.php');
+        preg_match_all("~base_url\\('(assets/[^?']+)~", $view, $assets);
+        $this->assertContains('assets/css/app.css', $assets[1]);
+        foreach ($assets[1] as $asset) $this->assertFileExists(FCPATH . $asset);
+
+        // Only the empty element that positions the context menu stays inline.
+        preg_match_all('~<style .*?</style>~s', $view, $styles);
+        $this->assertSame(['<style <?= csp_style_nonce() ?> id="context-menu-style"></style>'], $styles[0]);
+    }
 }

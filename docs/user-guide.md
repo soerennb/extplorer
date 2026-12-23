@@ -3,25 +3,44 @@
 ## 1. Logging In
 *   **Local:** Use the username/password provided by your administrator.
 *   **FTP/SFTP:** Select "FTP" or "SFTP" from the dropdown. Enter the remote Host, Port, Username, and Password. This mode connects directly to the remote server; the local eXtplorer user database is bypassed.
+*   **Language:** Choose it under **Profile → General**. It is stored on your account and applies on every device. The sign-in page follows the language of the browser.
+*   **Signed-in devices:** **Profile → Security** lists where you are signed in and signs out single devices or all others. "Stay signed in" works on up to ten browsers at a time. WebDAV app passwords are not affected; revoke them in the same place. A change to the password, role, groups, home folder or extension lists of an account signs out its devices. If you change your own account in the admin console, the browser you use stays signed in.
 
 ## 2. File Operations
-*   **Navigation:** Click folders to enter. Use the breadcrumb bar to jump back.
+*   **Navigation:** Click folders to enter. Use the breadcrumb bar to jump back. The storages Home and Shared have translated names in other languages; addresses, links and the API keep `Home` and `Shared`.
 *   **Selection:**
-    *   Click to select a file.
+    *   Click to select a file, double-click to open it. On phones and tablets a tap opens; a long press or **Select** selects.
     *   `Ctrl+Click` (Cmd+Click) for multiple selection.
     *   `Shift+Click` for range selection.
+    *   Drag a frame with the mouse, starting beside the entries. With `Ctrl` it adds to the selection.
+    *   With the keyboard, the arrow keys move and `Shift` extends the selection. `Ctrl` with an arrow key moves without selecting and `Space` selects. Typing goes to a name.
+    *   `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste. `Ctrl+Z` takes the last change back. The help lists all shortcuts and can switch off the single keys `E`, `/` and `?`.
+    *   **Download** packs several selected files and folders into one ZIP.
 *   **Actions:** Right-click any file to see the context menu:
     *   **Open:** Opens files in the Editor or Viewer.
     *   **Rename:** Change file name.
     *   **Cut/Copy/Paste:** Standard clipboard operations.
     *   **Download:** Download file to your computer.
     *   **Archive:** Zip/Tar selected files.
+    *   **Extract archive:** Unpacks into a new folder with the name of the archive. A double click on an archive first shows what it contains.
     *   **Permissions:** Change chmod (e.g., 0755).
+    *   With several items, boxes with a dash mark permissions that differ. They stay as they are unless you change them.
+*   **New files and the folder menu:** Right-click an empty area for the menu of the open folder, for example to create a folder or a text file.
+*   **Undo:** After renaming, moving, copying, uploading, unpacking or deleting, a bar offers to undo the change.
+*   **Bookmarks:** Bookmarks belong to your account and appear on every device. Direct FTP and SFTP sign-ins keep them in the browser.
+*   **Search:** Results can be opened or shown in their folder. `*` stands for any characters and `?` for exactly one, for example `*.pdf`.
+*   **Existing names:** If a name is already taken, choose **Keep both** (the new item gets a number), **Replace** or **Skip**. **Replace** requires the delete permission. The question shows the size and date of both items. For two folders, **Merge** puts the content into the existing one and asks about files with the same name; **Replace** exchanges the whole folder. On local storage the replaced item moves to the Recycle Bin. On remote storage it cannot be restored.
+*   **Uploading:** Choose files in the upload dialog or drop files and folders on the file list. The upload starts at once. You can close the dialog during an upload; a bar above the list shows the progress and lets you cancel.
+*   **Shared items:** Links and the version history follow a file or folder that is renamed or moved. Links to deleted items stop working until the item is restored; **Shared links** marks them. Items that somebody else shares are marked, too. Choose a new expiry to renew an expired link with the same address. A link can end after a number of downloads; it then has no preview. Upload links show how many files arrived.
+*   **Sending files:** If your administrator has set up email, **Send files** mails a download link. Enter your address under **Profile → General** to receive replies and, if you choose so, a message when the files are downloaded. Recipients see this address. The history of sent files can keep them online for longer.
 
 ## 3. The Editor
 eXtplorer features a powerful code editor (Ace).
-*   **Syntax Highlighting:** Automatically detects file type.
-*   **Save:** `Ctrl+S` (Cmd+S).
+*   **Syntax Highlighting:** Automatically detects file type. **View** offers another language for the open file.
+*   **Tools:** Undo, redo, search, font size and line wrapping are above the text. **View** also contains the indentation, line numbers, visible spaces and a line at 80 characters. Size and view are kept in this browser. The indentation follows the opened file.
+*   **Go to line:** The button above the text, `Ctrl+L` (Cmd+L) or a click on the position below the text.
+*   **Save:** `Ctrl+S` (Cmd+S). The editor stays open and shows "Saved"; closing it with unsaved changes asks first.
+*   **Changed in the meantime:** If someone else changed the file after you opened it, you can save your text as a copy or overwrite the file.
 *   **Search:** `Ctrl+F` (Cmd+F).
 
 ## 4. User Management (Admin Only)
@@ -30,13 +49,16 @@ Navigate to **Admin > Users**.
 *   **Add User:**
     *   **Username/Password:** Credentials for login.
     *   **Role:**
-        *   `Admin`: Full access.
-        *   `User`: Standard access (defined by Role permissions).
-    *   **Home Directory:** Restrict the user to a specific subfolder (e.g., `/home/john`). The user CANNOT see outside this folder.
-*   **Roles:** Define sets of permissions (e.g., "ReadOnly" role with only `read` and `download` permissions).
+        *   `admin`: Full access.
+        *   `user`: Standard access (defined by the role's permissions).
+        *   Your own roles, for example a read-only role.
+    *   **Email address:** Optional, for replies to sent files and notifications. Users can change it in their profile.
+    *   **Home Directory:** The folder inside the storage root that the user sees as Home (e.g., `/john`). The user CANNOT see outside this folder.
+    *   **Groups:** Add the permissions of further roles. Groups never remove permissions.
+*   **Roles:** Define sets of permissions. For a read-only role, select only `read`; it includes downloading. `share` allows public links and sending files by email. Without it, users can still see and stop their existing links, which keep working until then. Actions an account may not use are hidden in the file manager, and text files open in a read-only view.
 
 ## 5. WebDAV Access
-You can mount your eXtplorer files as a network drive on your computer.
+You can mount your eXtplorer files as a network drive on your computer. **WebDAV** in the user menu shows the address.
 
 *   **URL:** `https://your-site.com/dav`
 *   **Username:** Your eXtplorer username.

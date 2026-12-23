@@ -1,4 +1,5 @@
 const AdminApp = {
+    mixins: [AdminShared],
     template: `
     <div class="admin-page">
         <aside class="admin-sidebar border-end offcanvas-lg offcanvas-start" id="adminSidebarOffcanvas" tabindex="-1" :aria-label="t('admin_console', 'Admin Console')">
@@ -43,7 +44,7 @@ const AdminApp = {
             </div>
             <div class="admin-main-header border-bottom">
                 <div class="min-w-0">
-                    <h1 class="h5 mb-1">{{ activeLabel }}</h1>
+                    <h1 class="h5 mb-1" id="adminSectionTitle">{{ activeLabel }}</h1>
                     <div class="small text-muted">{{ activeDescription }}</div>
                 </div>
                 <div class="d-flex gap-2 align-items-center">
@@ -51,16 +52,16 @@ const AdminApp = {
                         <i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{ t('admin_back_to_file_manager', 'Back to File Manager') }}</span>
                     </a>
                     <div class="dropdown">
-                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu', 'User menu')" data-testid="admin-user-menu">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" :aria-label="t('user_menu', 'User menu') + ': ' + currentUsername" data-testid="admin-user-menu">
                             <i class="ri-user-line" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">{{ currentUsername }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow">
                             <li><a class="dropdown-item" :href="baseUrl + '?open=profile'"><i class="ri-user-settings-line me-2" aria-hidden="true"></i>{{ t('profile_settings', 'Profile & Settings') }}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><div class="dropdown-header">{{ t('appearance', 'Appearance') }}</div></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'light'}" @click="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}</button></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'dark'}" @click="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}</button></li>
-                            <li><button type="button" class="dropdown-item" :class="{active: theme === 'auto'}" @click="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}</button></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'light'}" :aria-pressed="theme === 'light' ? 'true' : 'false'" @click="setTheme('light')"><i class="ri-sun-line me-2" aria-hidden="true"></i>{{ t('theme_light', 'Light') }}<i v-if="theme === 'light'" class="ri-check-line ms-auto" aria-hidden="true"></i></button></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'dark'}" :aria-pressed="theme === 'dark' ? 'true' : 'false'" @click="setTheme('dark')"><i class="ri-moon-line me-2" aria-hidden="true"></i>{{ t('theme_dark', 'Dark') }}<i v-if="theme === 'dark'" class="ri-check-line ms-auto" aria-hidden="true"></i></button></li>
+                            <li><button type="button" class="dropdown-item d-flex align-items-center" :class="{active: theme === 'auto'}" :aria-pressed="theme === 'auto' ? 'true' : 'false'" @click="setTheme('auto')"><i class="ri-computer-line me-2" aria-hidden="true"></i>{{ t('theme_auto', 'System Default') }}<i v-if="theme === 'auto'" class="ri-check-line ms-auto" aria-hidden="true"></i></button></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><button type="button" class="dropdown-item text-danger" @click="logout" data-testid="admin-logout"><i class="ri-logout-box-r-line me-2" aria-hidden="true"></i>{{ t('logout', 'Logout') }}</button></li>
                         </ul>
@@ -72,6 +73,7 @@ const AdminApp = {
                 <admin-users v-if="activeSection === 'users'" ref="users"></admin-users>
                 <admin-groups v-else-if="activeSection === 'groups'" ref="groups"></admin-groups>
                 <admin-roles v-else-if="activeSection === 'roles'" ref="roles"></admin-roles>
+                <admin-shares v-else-if="activeSection === 'shares'" ref="shares"></admin-shares>
                 <admin-logs v-else-if="activeSection === 'logs'" ref="logs"></admin-logs>
                 <admin-settings v-else-if="activeSection === 'settings'"
                                 ref="settings"
@@ -87,16 +89,20 @@ const AdminApp = {
         const permissions = window.userPermissions || [];
         const usersAllowed = permissions.includes('*') || permissions.includes('admin_users');
         const settingsAllowed = permissions.includes('*') || permissions.includes('admin_settings');
+        const [hashSection, hashTab] = window.location.hash.replace(/^#\/?/, '').split('/');
+        const allowedSection = (section) => (section === 'settings' ? settingsAllowed : usersAllowed && ['users', 'groups', 'roles', 'shares', 'logs', 'system'].includes(section));
         return {
             baseUrl: Api.route(''),
             currentUsername: window.username || '',
             theme: (() => { try { return localStorage.getItem('extplorer_theme') || 'auto'; } catch (e) { return 'auto'; } })(),
-            activeSection: usersAllowed ? 'users' : 'settings',
-            activeSettingsTab: 'email',
+            // The address may name the section; loading another one first would be wasted.
+            activeSection: allowedSection(hashSection) ? hashSection : (usersAllowed ? 'users' : 'settings'),
+            activeSettingsTab: hashSection === 'settings' && hashTab ? hashTab : 'email',
             navItems: [
                 { section: 'users', labelKey: 'admin_nav_users', labelFallback: 'Users', icon: 'ri-user-line' },
                 { section: 'groups', labelKey: 'admin_nav_groups', labelFallback: 'Groups', icon: 'ri-team-line' },
                 { section: 'roles', labelKey: 'admin_nav_roles', labelFallback: 'Roles', icon: 'ri-shield-user-line' },
+                { section: 'shares', labelKey: 'shared_links', labelFallback: 'Shared links', icon: 'ri-links-line' },
                 { section: 'logs', labelKey: 'admin_nav_logs', labelFallback: 'Logs', icon: 'ri-file-list-3-line' },
                 { section: 'settings', labelKey: 'admin_nav_settings', labelFallback: 'Settings', icon: 'ri-settings-3-line' },
                 { section: 'system', labelKey: 'admin_nav_system', labelFallback: 'System', icon: 'ri-information-line' }
@@ -119,6 +125,12 @@ const AdminApp = {
                     labelFallback: 'Roles',
                     descriptionKey: 'admin_desc_roles',
                     descriptionFallback: 'Define role permission sets used across the system.'
+                },
+                shares: {
+                    labelKey: 'shared_links',
+                    labelFallback: 'Shared links',
+                    descriptionKey: 'admin_desc_shares',
+                    descriptionFallback: 'See what accounts have made public, and stop links.'
                 },
                 logs: {
                     labelKey: 'admin_nav_logs',
@@ -153,25 +165,30 @@ const AdminApp = {
             return this.t(meta.descriptionKey, meta.descriptionFallback);
         }
     },
+    watch: {
+        activeLabel: { immediate: true, handler(label) { document.title = `${label} - eXtplorer`; } }
+    },
     mounted() {
         this.applyHash();
         window.addEventListener('hashchange', this.applyHash);
+        window.addEventListener('beforeunload', this.warnBeforeUnload);
+        // Back closes the open menu on phones instead of changing the section behind it.
+        const drawer = document.getElementById('adminSidebarOffcanvas');
+        drawer.addEventListener('show.bs.offcanvas', () => window.history.pushState({ drawer: true }, ''));
+        drawer.addEventListener('hidden.bs.offcanvas', () => { if (window.history.state?.drawer) window.history.back(); });
+        window.addEventListener('popstate', this.closeMobileNav);
     },
     beforeUnmount() {
         window.removeEventListener('hashchange', this.applyHash);
+        window.removeEventListener('popstate', this.closeMobileNav);
+        window.removeEventListener('beforeunload', this.warnBeforeUnload);
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async applyHash() {
             const raw = (window.location.hash || '').replace(/^#/, '');
             if (!raw) {
-                this.navigate(this.navItems[0].section);
+                // Without an own entry in the history, Back leaves the console.
+                this.navigate(this.navItems[0].section, null, true);
                 return;
             }
 
@@ -182,12 +199,9 @@ const AdminApp = {
             const validSections = this.navItems.map((i) => i.section);
             const nextSection = validSections.includes(section) ? section : this.navItems[0].section;
 
-            if (this.activeSection === 'settings' && nextSection !== 'settings' && this.hasUnsavedSettings()) {
-                const confirmed = await this.confirmDiscardSettings();
-                if (!confirmed) {
-                    this.updateHash();
-                    return;
-                }
+            if (nextSection !== this.activeSection && !(await this.confirmDiscard())) {
+                this.updateHash();
+                return;
             }
 
             if (nextSection === 'settings' && tab) {
@@ -196,23 +210,12 @@ const AdminApp = {
 
             this.activeSection = nextSection;
         },
-        hasUnsavedSettings() {
-            return Boolean(this.$refs.settings && this.$refs.settings.settingsDirty);
+        hasUnsavedChanges() {
+            const section = this.$refs[this.activeSection];
+            return Boolean(section && (section.settingsDirty || section.hasUnsavedChanges?.()));
         },
-        async confirmDiscardSettings() {
-            if (typeof window === 'undefined' || !window.Swal) return true;
-            const result = await window.Swal.fire({
-                icon: 'warning',
-                title: this.t('admin_settings_discard_title', 'Discard unsaved changes?'),
-                text: this.t('admin_settings_discard_text', 'Your settings changes have not been saved yet.'),
-                showCancelButton: true,
-                showCloseButton: true,
-                focusCancel: true,
-                confirmButtonText: this.t('admin_settings_discard_confirm', 'Discard changes'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#b4232f'
-            });
-            return Boolean(result.isConfirmed);
+        warnBeforeUnload(event) {
+            if (this.hasUnsavedChanges()) event.preventDefault();
         },
         closeMobileNav() {
             if (typeof window === 'undefined' || window.innerWidth >= 992) return;
@@ -220,30 +223,29 @@ const AdminApp = {
             const instance = el && window.bootstrap ? window.bootstrap.Offcanvas.getInstance(el) : null;
             if (instance) instance.hide();
         },
-        async navigate(section, tab = null) {
+        async navigate(section, tab = null, replace = false) {
             if (!this.navItems.some((item) => item.section === section)) return;
-            if (this.activeSection === 'settings' && section !== 'settings' && this.hasUnsavedSettings()) {
-                const confirmed = await this.confirmDiscardSettings();
-                if (!confirmed) return;
-            }
+            if (section !== this.activeSection && !(await this.confirmDiscard())) return;
             this.activeSection = section;
             if (section === 'settings' && tab) {
                 this.activeSettingsTab = tab;
             }
-            this.updateHash();
+            this.updateHash(replace);
             this.closeMobileNav();
         },
         handleSettingsTabChange(tab) {
             this.activeSettingsTab = tab || 'email';
             this.updateHash();
         },
-        updateHash() {
+        updateHash(replace = false) {
             let nextHash = `#${this.activeSection}`;
             if (this.activeSection === 'settings' && this.activeSettingsTab) {
                 nextHash += `/${this.activeSettingsTab}`;
             }
             if (window.location.hash !== nextHash) {
-                window.location.hash = nextHash;
+                // The entry of the open menu becomes the one of the chosen section.
+                if (replace || window.history.state?.drawer) window.history.replaceState(null, '', nextHash);
+                else window.location.hash = nextHash;
             }
         },
         setTheme(mode) {

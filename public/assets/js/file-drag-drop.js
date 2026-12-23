@@ -1,6 +1,11 @@
-function useFileDragDrop(performUpload, resetUploadProgress, reload) {
+/** Entries of the list travel under an own type, so text from elsewhere is never taken for them. */
+const ENTRY_DRAG_TYPE = 'application/x-extplorer-entries';
+
+function useFileDragDrop({ transferItems }, queueUpload) {
     const { ref } = Vue;
     const dragIndicatorMode = ref(null);
+    /** Name of the folder that takes the files */
+    const dropTarget = ref('');
 
     const getInternalDropOperation = (e) => (e.ctrlKey || e.metaKey ? 'copy' : 'move');
 
@@ -11,20 +16,42 @@ function useFileDragDrop(performUpload, resetUploadProgress, reload) {
 
     const onDragStart = (e, f) => {
         const items = store.isSelected(f) ? store.selectedItems : [f];
-        e.dataTransfer.setData('text/plain', JSON.stringify(items));
+        e.dataTransfer.setData(ENTRY_DRAG_TYPE, JSON.stringify(items));
         e.dataTransfer.effectAllowed = 'copyMove';
     };
 
     const onDragEnd = () => {
         dragIndicatorMode.value = null;
         store.isDraggingOver = false;
+        dropTarget.value = '';
+    };
+
+    /** Files from the computer need the upload right, moving also needs the rename right. */
+    const mayDrop = (e, target = null) => {
+        if (store.isTrashMode) return false;
+        // The top level only lists the storages, it cannot hold files itself.
+        if (!target && (!store.cwd || store.capabilities?.upload === false)) return false;
+        if (isExternalFileDrag(e)) return hasPermission('upload');
+        if (![...(e.dataTransfer?.types || [])].includes(ENTRY_DRAG_TYPE)) return false;
+        return getInternalDropOperation(e) === 'copy' ? hasPermission('write') : hasPermission('write', 'rename');
     };
 
     const onDragOver = (e, file = null) => {
         e.preventDefault();
+        if (file) {
+            // The folder is the target, not the list around it.
+            e.stopPropagation();
+            store.isDraggingOver = false;
+        }
+        if (!mayDrop(e, file)) {
+            e.dataTransfer.dropEffect = 'none';
+            dropTarget.value = '';
+            return;
+        }
         const operation = isExternalFileDrag(e) ? 'copy' : getInternalDropOperation(e);
         e.dataTransfer.dropEffect = operation === 'copy' ? 'copy' : 'move';
         dragIndicatorMode.value = isExternalFileDrag(e) ? null : operation;
+        dropTarget.value = StorageNames.path(file?.type === 'dir' ? file.path : store.cwd).split('/').pop();
         if (file && file.type === 'dir') {
             file.isDragOver = true;
         } else if (!file) {
@@ -38,99 +65,42 @@ function useFileDragDrop(performUpload, resetUploadProgress, reload) {
             store.isDraggingOver = false;
             dragIndicatorMode.value = null;
         }
-    };
-
-    const traverseFileTree = async (item, path) => {
-        if (item.isFile) {
-            const file = await new Promise((resolve, reject) => item.file(resolve, reject));
-            await performUpload([file], path, true);
-        } else if (item.isDirectory) {
-            const newPath = (path ? path + '/' : '') + item.name;
-            try { await Api.post('mkdir', { path: newPath }); } catch(e) {} // Ignore if exists
-            const dirReader = item.createReader();
-            const entries = await readAllEntries(dirReader);
-            for (let entry of entries) {
-                await traverseFileTree(entry, newPath);
-            }
-        }
-    };
-
-    const countEntries = async (item) => {
-        if (item.isFile) return 1;
-        if (item.isDirectory) {
-            let count = 0;
-            const dirReader = item.createReader();
-            const entries = await new Promise(resolve => dirReader.readEntries(resolve));
-            for (let entry of entries) count += await countEntries(entry);
-            return count;
-        }
-        return 0;
+        dropTarget.value = '';
     };
 
     const onDrop = async (e, target) => {
         e.preventDefault();
+        // The list around a folder would take the same files once more.
+        if (target) e.stopPropagation();
         store.isDraggingOver = false;
         dragIndicatorMode.value = null;
+        dropTarget.value = '';
         if (target) target.isDragOver = false;
+        if (!mayDrop(e, target)) return;
 
         // 1. External Files/Folders (Upload)
-        const items = e.dataTransfer.items;
-        if (items && items.length > 0 && items[0].kind === 'file') {
+        if (isExternalFileDrag(e)) {
             const targetPath = target ? target.path : store.cwd;
-            store.isLoading = true;
-            store.uploadProgress = 0;
-            store.uploadCurrent = 0;
-            store.uploadTotal = 0;
-
-            // Scan for total items first
-            try {
-                for (let i = 0; i < items.length; i++) {
-                    const entry = items[i].webkitGetAsEntry();
-                    if (entry) store.uploadTotal += await countEntries(entry);
-                }
-
-                for (let i = 0; i < items.length; i++) {
-                    const entry = items[i].webkitGetAsEntry();
-                    if (entry) await traverseFileTree(entry, targetPath);
-                }
-                Swal.fire(i18n.t('uploaded'), '', 'success');
-            } catch (e) {
-                Swal.fire(i18n.t('error'), e.message, 'error');
-            } finally {
-                store.isLoading = false;
-                resetUploadProgress();
-                reload();
-                store.refreshTree();
-            }
+            // Start reading before anything else; the drop data is gone after the first wait.
+            const dropped = DroppedFiles.collect(e.dataTransfer);
+            try { await queueUpload(await dropped, targetPath); }
+            catch (error) { AppDialogs.showError(error); }
             return;
         }
 
         // 2. Internal Transfer
         try {
-            const s = e.dataTransfer.getData('text/plain');
+            const s = e.dataTransfer.getData(ENTRY_DRAG_TYPE);
             if (!s) return;
             const items = JSON.parse(s);
             const list = Array.isArray(items) ? items : [items];
             if (!target) return;
             const operation = getInternalDropOperation(e);
 
-            for (let item of list) {
-                if (item.path === target.path) continue;
-                await Api.post(operation === 'copy' ? 'cp' : 'mv', { from: item.path, to: target.path + '/' + item.name });
-                if (operation !== 'copy') store.moveFolderColors(item.path, target.path + '/' + item.name);
-            }
-            reload();
-            store.refreshTree();
+            const moved = list.filter((item) => item.path !== target.path);
+            await transferItems(moved, target.path, operation === 'copy' ? 'copy' : 'cut', target.capabilities);
             store.selectedItems = [];
         } catch (e) { Swal.fire(i18n.t('error'), e.message, 'error'); }
     };
-    async function readAllEntries(reader) {
-        const entries = [];
-        while (true) {
-            const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
-            if (batch.length === 0) return entries;
-            entries.push(...batch);
-        }
-    }
-    return { dragIndicatorMode, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop };
+    return { dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop };
 }

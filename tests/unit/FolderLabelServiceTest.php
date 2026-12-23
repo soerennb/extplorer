@@ -78,6 +78,23 @@ final class FolderLabelServiceTest extends CIUnitTestCase
         $this->assertSame(['stored' => true, 'labels' => ['Home/New' => 'teal']], $body);
     }
 
+    public function testBookmarksBelongToTheAccountAndFollowAMove(): void
+    {
+        $home = $this->signIn();
+        mkdir($home . '/Old');
+        $empty = json_decode($this->call(new ProfileController(), 'bookmarks', [])->getBody(), true);
+        $this->assertSame(['stored' => false, 'items' => []], $empty);
+        $this->assertSame(200, $this->call(new ProfileController(), 'updateBookmarks', ['bookmarks' => ['Home/Old' => 'dir', 'Home/Old/a.txt' => 'file']])->getStatusCode());
+        $this->assertSame(200, $this->call(new ApiFileController(), 'mv', ['from' => 'Home/Old', 'to' => 'Home/New'])->getStatusCode());
+        $body = json_decode($this->call(new ProfileController(), 'bookmarks', [])->getBody(), true);
+        $this->assertSame([['path' => 'Home/New/a.txt', 'type' => 'file'], ['path' => 'Home/New', 'type' => 'dir']], $body['items']);
+        foreach (['Home/A', ['Home/A' => 'red'], ['Home/../../etc' => 'dir']] as $bookmarks) {
+            $this->assertSame(422, $this->call(new ProfileController(), 'updateBookmarks', ['bookmarks' => $bookmarks])->getStatusCode());
+        }
+        session()->set('connection', ['mode' => 'sftp']);
+        $this->assertSame(403, $this->call(new ProfileController(), 'bookmarks', [])->getStatusCode());
+    }
+
     public function testRemoteLoginsCannotReachLocalLabels(): void
     {
         $this->signIn();

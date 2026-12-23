@@ -11,7 +11,7 @@
 /* Reduced to the icons in use by scripts/build-icon-font.js. Do not edit. */
 @font-face {
   font-family: "remixicon";
-  src: url("../fonts/remixicon.woff2") format("woff2");
+  src: url("../fonts/remixicon.woff2?v=412812ca") format("woff2");
   font-display: swap;
 }
 
@@ -45,15 +45,17 @@
 .ri-apple-line:before { content: "\ea40"; }
 .ri-arrow-down-s-fill:before { content: "\ea4d"; }
 .ri-arrow-down-s-line:before { content: "\ea4e"; }
+.ri-arrow-go-back-line:before { content: "\ea58"; }
+.ri-arrow-go-forward-line:before { content: "\ea5a"; }
 .ri-arrow-left-line:before { content: "\ea60"; }
 .ri-arrow-left-s-line:before { content: "\ea64"; }
 .ri-arrow-right-line:before { content: "\ea6c"; }
 .ri-arrow-right-s-line:before { content: "\ea6e"; }
 .ri-arrow-up-line:before { content: "\ea76"; }
 .ri-arrow-up-s-fill:before { content: "\ea77"; }
-.ri-at-line:before { content: "\ea83"; }
 .ri-calculator-line:before { content: "\eb1f"; }
 .ri-calendar-line:before { content: "\eb27"; }
+.ri-check-double-line:before { content: "\eb79"; }
 .ri-check-line:before { content: "\eb7b"; }
 .ri-checkbox-blank-circle-line:before { content: "\eb7d"; }
 .ri-checkbox-circle-fill:before { content: "\eb80"; }
@@ -99,6 +101,7 @@
 .ri-folder-line:before { content: "\ed6a"; }
 .ri-folder-open-fill:before { content: "\ed6f"; }
 .ri-folder-open-line:before { content: "\ed70"; }
+.ri-folder-transfer-line:before { content: "\ed7e"; }
 .ri-folder-upload-line:before { content: "\ed82"; }
 .ri-folder-zip-line:before { content: "\ed88"; }
 .ri-folders-line:before { content: "\ed8a"; }
@@ -108,6 +111,7 @@
 .ri-group-line:before { content: "\ede3"; }
 .ri-hard-drive-2-fill:before { content: "\edf8"; }
 .ri-hard-drive-2-line:before { content: "\edf9"; }
+.ri-hashtag:before { content: "\edfc"; }
 .ri-history-line:before { content: "\ee17"; }
 .ri-home-4-line:before { content: "\ee1d"; }
 .ri-home-5-line:before { content: "\ee1f"; }
@@ -125,8 +129,6 @@
 .ri-lock-2-line:before { content: "\eecc"; }
 .ri-lock-line:before { content: "\eece"; }
 .ri-logout-box-r-line:before { content: "\eeda"; }
-.ri-mail-close-line:before { content: "\eef0"; }
-.ri-mail-line:before { content: "\eef6"; }
 .ri-menu-line:before { content: "\ef3e"; }
 .ri-moon-line:before { content: "\ef75"; }
 .ri-more-2-fill:before { content: "\ef76"; }
@@ -148,12 +150,16 @@
 .ri-shield-check-line:before { content: "\f100"; }
 .ri-shield-keyhole-line:before { content: "\f107"; }
 .ri-shield-user-line:before { content: "\f10c"; }
+.ri-sort-asc:before { content: "\f15f"; }
+.ri-sort-desc:before { content: "\f160"; }
 .ri-star-fill:before { content: "\f186"; }
 .ri-star-line:before { content: "\f18b"; }
 .ri-stop-circle-line:before { content: "\f19f"; }
+.ri-subtract-line:before { content: "\f1af"; }
 .ri-sun-line:before { content: "\f1bf"; }
 .ri-team-line:before { content: "\f1ee"; }
 .ri-terminal-box-line:before { content: "\f1f6"; }
+.ri-text-wrap:before { content: "\f200"; }
 .ri-timer-line:before { content: "\f215"; }
 .ri-upload-2-line:before { content: "\f24a"; }
 .ri-upload-cloud-2-line:before { content: "\f24c"; }

@@ -30,6 +30,7 @@ final class ApiErrorResponder
         };
     }
 
+    /** Messages with an explicit code are written for users; other text may come from any library. */
     public static function message(mixed $messages, int $status, ?string $code = null): string
     {
         if ($status < 500 && $code === 'current_password_incorrect') {
@@ -40,12 +41,14 @@ final class ApiErrorResponder
             return 'Invalid remote endpoint allowlist entry. Use protocol://server:port.';
         }
 
+        if ($code === StorageFullDetector::CODE) return StorageFullDetector::MESSAGE;
+
         $message = is_array($messages)
             ? (string)($messages['error'] ?? $messages['message'] ?? reset($messages) ?: '')
             : (string)$messages;
         $message = trim((string)preg_replace('/[\x00-\x1F\x7F]+/', ' ', $message));
 
-        if ($status >= 500 || $message === '' || self::containsSensitiveDetail($message)) {
+        if ($status >= 500 || $message === '' || ($code === null && self::containsSensitiveDetail($message))) {
             return 'An unexpected server error occurred. Please try again.';
         }
 

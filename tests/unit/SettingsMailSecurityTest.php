@@ -62,7 +62,9 @@ final class SettingsMailSecurityTest extends CIUnitTestCase
         foreach (['testEmail', 'validateEmail'] as $method) {
             $response = $this->call($method, [], $base, $index);
             $this->assertSame(428, $response->getStatusCode());
-            $this->assertSame('step_up_required', json_decode($response->getBody(), true)['error']);
+            $payload = json_decode($response->getBody(), true);
+            $this->assertSame('step_up_required', $payload['error']);
+            $this->assertFalse($payload['two_factor']);
         }
     }
 

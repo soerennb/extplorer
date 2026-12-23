@@ -1,90 +1,88 @@
 <?php
-/** @var array{php:array{current:string,status:bool},writable:array{status:bool},extensions:array<string,bool>} $checks */
+/**
+ * @var \App\Services\BundleTranslations $texts
+ * @var list<array{label: string, ok: bool, optional: bool, hint: string}> $checks
+ * @var string $claimTokenPath
+ * @var bool $tokenAccepted
+ * @var bool $formReady
+ * @var string $username
+ * @var string $error
+ * @var string|null $errorField
+ */
+$invalid = static fn(string $field): string => $errorField === $field ? ' aria-invalid="true"' : '';
+// The first field that still needs an answer.
+$focus = $errorField ?? ($tokenAccepted ? 'password' : 'claim_token');
+$focused = static fn(string $field): string => $focus === $field ? ' autofocus' : '';
+$class = static fn(string $field): string => 'form-control' . ($errorField === $field ? ' is-invalid' : '');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Install eXtplorer 3</title>
-    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
-    <style <?= csp_style_nonce() ?>>
-        body { background-color: #f8f9fa; padding-top: 50px; }
-        .install-card { max-width: 600px; margin: 0 auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .status-ok { color: green; font-weight: bold; }
-        .status-fail { color: red; font-weight: bold; }
-    </style>
-</head>
+<?= view('install/head', ['texts' => $texts, 'title' => $texts->get('install_title')]) ?>
 <body>
-    <div class="container">
-        <div class="install-card">
-            <h2 class="text-center mb-4">eXtplorer 3 Setup</h2>
-            
-            <?php if (!empty($error)): ?>
-                <div class="alert alert-danger"><?= esc($error) ?></div>
-            <?php elseif (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
-            <?php endif; ?>
+    <main class="install-card">
+        <h1 class="h3 mb-4"><?= esc($texts->get('install_title')) ?></h1>
 
-            <div class="mb-4">
-                <h4>System Checks</h4>
-                <ul class="list-group">
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        PHP Version (<?= $checks['php']['current'] ?>)
-                        <span class="<?= $checks['php']['status'] ? 'status-ok' : 'status-fail' ?>">
-                            <?= $checks['php']['status'] ? 'OK' : 'FAIL' ?>
-                        </span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Writable Directory
-                        <span class="<?= $checks['writable']['status'] ? 'status-ok' : 'status-fail' ?>">
-                            <?= $checks['writable']['status'] ? 'OK' : 'FAIL' ?>
-                        </span>
-                    </li>
-                    <?php foreach ($checks['extensions'] as $ext => $loaded): ?>
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Extension: <?= $ext ?>
-                        <span class="<?= $loaded ? 'status-ok' : 'status-fail' ?>">
-                            <?= $loaded ? 'OK' : 'FAIL' ?>
-                        </span>
-                    </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
+        <?php if ($error !== ''): ?>
+            <div class="alert alert-danger" role="alert"><?= esc($error) ?></div>
+        <?php endif; ?>
 
-            <?php if (!empty($claimTokenPath)): ?>
-                <div class="alert alert-warning">
-                    Before continuing, read the one-time installation token from
-                    <code><?= esc($claimTokenPath) ?></code> on the server and enter it below.
-                    The token is not displayed in this browser and expires after 24 hours.
+        <h2 class="h5"><?= esc($texts->get('install_checks')) ?></h2>
+        <ul class="list-group mb-4">
+            <?php foreach ($checks as $check): ?>
+            <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                <span>
+                    <?= esc($check['label']) ?>
+                    <?php if (!$check['ok']): ?><span class="d-block small text-muted"><?= esc($check['hint']) ?></span><?php endif; ?>
+                </span>
+                <?php if ($check['ok']): ?>
+                    <span class="text-success-emphasis text-nowrap"><i class="ri-check-line me-1" aria-hidden="true"></i><?= esc($texts->get('install_check_ok')) ?></span>
+                <?php elseif ($check['optional']): ?>
+                    <span class="text-warning-emphasis text-nowrap"><i class="ri-alert-line me-1" aria-hidden="true"></i><?= esc($texts->get('install_check_optional')) ?></span>
+                <?php else: ?>
+                    <span class="text-danger-emphasis fw-semibold text-nowrap"><i class="ri-close-line me-1" aria-hidden="true"></i><?= esc($texts->get('install_check_failed')) ?></span>
+                <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+
+        <?php if ($formReady): ?>
+            <form action="<?= site_url('install/create') ?>" method="post">
+                <?= csrf_field() ?>
+                <h2 class="h5"><?= esc($texts->get('install_admin_heading')) ?></h2>
+                <?php if ($tokenAccepted): ?>
+                <p class="text-success-emphasis"><i class="ri-check-line me-1" aria-hidden="true"></i><?= esc($texts->get('install_token_accepted')) ?></p>
+                <?php else: ?>
+                <div class="mb-3">
+                    <label class="form-label" for="install-token"><?= esc($texts->get('install_token')) ?></label>
+                    <input type="password" id="install-token" name="claim_token" class="<?= $class('claim_token') ?>" required minlength="64" autocomplete="off" aria-describedby="install-token-hint"<?= $invalid('claim_token') . $focused('claim_token') ?>>
+                    <div class="form-text" id="install-token-hint">
+                        <?= esc($texts->get('install_token_hint')) ?>
+                        <code class="d-block text-break user-select-all"><?= esc($claimTokenPath) ?></code>
+                        <?php if (str_starts_with($claimTokenPath, 'EXTPLORER_WRITE_PATH')): ?>
+                        <?= esc($texts->get('install_token_hint_path')) ?>
+                        <code class="d-block text-break user-select-all">cat "$EXTPLORER_WRITE_PATH/<?= esc(basename($claimTokenPath)) ?>"</code>
+                        <?php endif; ?>
+                    </div>
                 </div>
-            <?php endif; ?>
-
-            <?php if (!empty($formReady)): ?>
-                <form action="<?= site_url('install/create') ?>" method="post">
-                    <?= csrf_field() ?>
-                    <h4 class="mb-3">Create Admin Account</h4>
-                    <div class="mb-3">
-                        <label class="form-label">Installation token</label>
-                        <input type="password" name="claim_token" class="form-control" required minlength="64" autocomplete="one-time-code">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Username</label>
-                        <input type="text" name="username" class="form-control" value="<?= esc($username ?? 'admin') ?>" required autocomplete="username">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required minlength="12" autocomplete="new-password">
-                        <div class="form-text">Must be at least 12 characters.</div>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Install & Create Admin</button>
-                </form>
-            <?php else: ?>
-                <div class="alert alert-warning">
-                    Please fix the issues above to proceed.
+                <?php endif; ?>
+                <div class="mb-3">
+                    <label class="form-label" for="install-username"><?= esc($texts->get('username')) ?></label>
+                    <input type="text" id="install-username" name="username" class="<?= $class('username') ?>" value="<?= esc($username) ?>" required maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{2,63}" title="<?= esc($texts->get('admin_users_username_hint')) ?>" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="install-username-hint"<?= $invalid('username') . $focused('username') ?>>
+                    <div class="form-text" id="install-username-hint"><?= esc($texts->get('admin_users_username_hint')) ?></div>
                 </div>
-            <?php endif; ?>
-        </div>
-    </div>
+                <div class="mb-4">
+                    <label class="form-label" for="install-password"><?= esc($texts->get('password')) ?></label>
+                    <div class="input-group">
+                        <input type="password" id="install-password" name="password" class="<?= $class('password') ?>" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="install-password-hint"<?= $invalid('password') . $focused('password') ?>>
+                        <?= view('password_toggle', ['for' => 'install-password', 'show' => $texts->get('show_password'), 'hide' => $texts->get('hide_password')]) ?>
+                    </div>
+                    <div class="form-text" id="install-password-hint"><?= esc($texts->get('install_password_hint')) ?></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><?= esc($texts->get('install_submit')) ?></button>
+            </form>
+        <?php else: ?>
+            <div class="alert alert-warning"><?= esc($texts->get('install_fix_checks')) ?></div>
+            <a href="<?= site_url('install') ?>" class="btn btn-primary"><?= esc($texts->get('install_check_again')) ?></a>
+        <?php endif; ?>
+    </main>
+    <script src="<?= base_url('assets/js/password-toggle.js?v=' . config('App')->version) ?>"></script>
 </body>
 </html>

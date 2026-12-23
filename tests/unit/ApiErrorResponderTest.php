@@ -3,11 +3,11 @@
 namespace Tests\Unit;
 
 use App\Services\ApiErrorResponder;
-use App\Controllers\ApiController;
+use App\Controllers\ApiBaseController;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 
-class ApiControllerErrorHarness extends ApiController
+class ApiControllerErrorHarness extends ApiBaseController
 {
     public function exposeFailure(string $message, int $status = 400, ?string $code = null)
     {
@@ -51,6 +51,26 @@ class ApiErrorResponderTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $payload['request_id']);
         $this->assertSame($payload['request_id'], $response->getHeaderLine('X-Request-ID'));
         $this->assertStringNotContainsString('/var/www/html', $response->getBody());
+    }
+
+    public function testKnownFailuresNameTheirTranslation(): void
+    {
+        $controller = new ApiControllerErrorHarness();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+
+        $missing = json_decode($controller->exposeFailure('File not found: /var/www/html/writable/private.txt')->getBody(), true);
+        $this->assertSame(['error_file_missing', ['name' => 'private.txt']], [$missing['message_key'], $missing['message_params']]);
+        $exists = json_decode($controller->exposeFailure('User already exists')->getBody(), true);
+        $this->assertSame(['error_user_exists', 'User already exists'], [$exists['message_key'], $exists['messages']['error']]);
+        $range = json_decode($controller->exposeFailure('Share max expiry must be between 1 and 365 days')->getBody(), true);
+        $this->assertSame(['min' => '1', 'max' => '365'], $range['message_params']);
+        $this->assertArrayNotHasKey('message_key', json_decode($controller->exposeFailure('Something else')->getBody(), true));
+    }
+
+    public function testEveryCataloguedFailureIsTranslated(): void
+    {
+        $messages = json_decode((string)file_get_contents(FCPATH . 'assets/i18n/en.json'), true);
+        $this->assertSame([], array_values(array_diff(\App\Services\ApiErrorCatalog::keys(), array_keys($messages))));
     }
 
     public function testKnownPasswordErrorCodeReturnsSafePublicMessage(): void

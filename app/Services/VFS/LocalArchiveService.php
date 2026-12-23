@@ -4,7 +4,9 @@ namespace App\Services\VFS;
 
 use App\Services\AccountFilePolicy;
 use App\Services\FileNamePolicy;
+use App\Services\PublicException;
 use App\Services\ResourcePolicy;
+use App\Services\TargetConflictService;
 use Exception;
 use ZipArchive;
 use PharData;
@@ -14,6 +16,10 @@ final class LocalArchiveService
 {
     private ?\App\Services\OperationBudget $operationBudget = null;
     private ?AccountFilePolicy $filePolicy = null;
+    private bool $overwrite = true;
+    /** Moves an existing file away before it is replaced; receives its path in this storage. */
+    private ?\Closure $setAside = null;
+    private string $destination = '';
     private int $archiveEntries = 0;
     private int $archiveBytes = 0;
 
@@ -38,7 +44,7 @@ final class LocalArchiveService
         }
 
         if (!in_array($ext, ['zip', 'tar', 'tar.gz'], true)) {
-            throw new Exception("Unsupported archive format: $ext");
+            throw new PublicException(lang('Files.archive_format'), 'archive_format_unsupported', null, 422);
         }
 
         // The archive libraries open files by name, so sources and result stay private until the end.
@@ -151,9 +157,12 @@ final class LocalArchiveService
         }
     }
 
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool
     {
         $this->filePolicy = $policy;
+        $this->overwrite = $overwrite;
+        $this->setAside = $setAside;
+        $this->destination = trim(str_replace('\\', '/', $destination), '/');
         $this->operationBudget = $this->resourcePolicy->startOperation();
         $fullArchive = $this->fs->resolvePath($archive);
         if (trim(str_replace('\\', '/', $destination), '/') !== '') {
@@ -237,7 +246,7 @@ final class LocalArchiveService
             if ($entryCount > $this->resourcePolicy->maxArchiveEntries() || $expanded > $this->resourcePolicy->maxArchiveBytes()) {
                 throw new Exception('Archive exceeds the configured safety limits.');
             }
-            $this->buildSafeExtractionPath($destination, $entryPath);
+            $this->assertTargetFree($this->buildSafeExtractionPath($destination, $entryPath), $entry->isDir());
 
             if ($entry->isDir()) {
                 continue;
@@ -284,7 +293,7 @@ final class LocalArchiveService
 
             $entryPath = $this->assertSafeArchiveEntryPath($rawName);
             $isDirectory = str_ends_with(str_replace('\\', '/', $rawName), '/');
-            $this->buildSafeExtractionPath($destination, $entryPath);
+            $this->assertTargetFree($this->buildSafeExtractionPath($destination, $entryPath), $isDirectory);
             $pathKey = strtolower($entryPath);
             if (isset($paths[$pathKey]) && $paths[$pathKey] !== $isDirectory) {
                 throw new Exception('Archive contains conflicting entry paths.');
@@ -346,6 +355,11 @@ final class LocalArchiveService
     private function writeEntry(string $targetPath, string $entryPath, callable $read, array &$created): void
     {
         $newFile = !file_exists($targetPath);
+        $mode = DirectoryAnchor::modeFor($targetPath);
+        if (!$newFile && $this->setAside !== null) {
+            ($this->setAside)(ltrim($this->destination . '/' . $entryPath, '/'));
+            $newFile = true;
+        }
         $written = DirectoryAnchor::replace($targetPath, function ($handle) use ($read, $entryPath): void {
             while (($chunk = $read()) !== null) {
                 $this->operationBudget?->tick();
@@ -356,9 +370,17 @@ final class LocalArchiveService
                     throw new Exception("Failed to write extracted file: {$entryPath}");
                 }
             }
-        }, DirectoryAnchor::modeFor($targetPath));
+        }, $mode);
         if (!$written) throw new Exception("Failed to write extracted file: {$entryPath}");
         if ($newFile) $created[] = $targetPath;
+    }
+
+    /** Runs for every entry before the first one is written. Existing folders are shared. */
+    private function assertTargetFree(string $target, bool $isDirectory): void
+    {
+        if (!$this->overwrite && file_exists($target) && !($isDirectory && is_dir($target))) {
+            throw TargetConflictService::exists($target);
+        }
     }
 
     private function assertEntryAllowed(string $entryPath): void
@@ -412,7 +434,7 @@ final class LocalArchiveService
             try {
                 (new FileNamePolicy())->assertSafe($part);
             } catch (\Throwable $exception) {
-                throw new Exception('Archive contains a dangerous filename.', 0, $exception);
+                throw new Exception('Archive contains a name that is not allowed: ' . $part, 0, $exception);
             }
         }
 

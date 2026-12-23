@@ -76,15 +76,26 @@ class FriendlyExceptionHandler implements ExceptionHandlerInterface
             $response->setStatusCode($statusCode);
         }
 
-        $message = $this->friendlyMessageFor($statusCode);
+        $storageFull = \App\Services\StorageFullDetector::caused($exception);
+        if ($storageFull) {
+            $statusCode = 507;
+            $response->setStatusCode($statusCode);
+        }
+
+        // Clients repeat the request with the new token instead of reporting a missing permission.
+        $outdated = $exception instanceof \App\Filters\CsrfMismatchException;
+        $message = $outdated ? 'This page was out of date. Please try again.'
+            : ($storageFull ? \App\Services\StorageFullDetector::MESSAGE : $this->friendlyMessageFor($statusCode));
         $payload = [
             'status' => $statusCode,
-            'error' => $response->getReasonPhrase(),
+            'error' => $outdated ? 'csrf_mismatch' : ($storageFull ? \App\Services\StorageFullDetector::CODE : $response->getReasonPhrase()),
             'message' => $message,
             'messages' => [
                 'error' => $message,
             ],
         ];
+        $translation = \App\Services\ApiErrorCatalog::identify($message, $storageFull ? \App\Services\StorageFullDetector::CODE : null);
+        if ($translation !== null) $payload['message_key'] = $translation['key'];
 
         if (ENVIRONMENT === 'development') {
             $payload['debug'] = [

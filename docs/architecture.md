@@ -13,7 +13,7 @@ independently:
 
 | Path | Purpose |
 | --- | --- |
-| `config/` | users, roles, groups, settings, mounts and remember-me tokens |
+| `config/` | users, roles, groups, settings, mounts, signed-in devices and remember-me tokens |
 | `logs/` | activity logs |
 | `file_manager_root/` | local file-manager data; it is not a local-mount allowlist by default |
 | `uploads/` | temporary, share and chunk upload data |
@@ -47,6 +47,10 @@ The VFS abstraction decouples the UI from physical storage.
   VFS adapters share one exact `protocol://host:port` allowlist. DNS results
   are pinned for the connection and reserved/private targets are denied by
   default.
+* **File actions in the browser:** `file-actions.js` decides when an action is
+  available. Menus, the command palette and shortcuts call `can(id)` and `run(id)`.
+* **Remote connections:** `RemoteFileSystem` adapters connect on first use and
+  report the outcome as mount health. Call `connect()` to test credentials.
 * **WebDAV:** The endpoint has an explicit method allowlist and rejects
   symlinks to keep filesystem operations inside the authenticated home.
 
@@ -80,7 +84,7 @@ transactions and use per-session or per-share operation locks.
   reusable for 10 minutes across the existing user, role, group, settings and
   mount actions; it is stored only in the session and is invalidated by logout,
   session replacement, password/2FA changes or an `auth_version` change.
-* **Mail execution:** Sendmail uses only the operator’s immutable executable, checked through every path/symlink component. Browser mail probes use saved, canonical configuration with step-up and account throttling. Strict remote security disables legacy FTPS because its actual login connection cannot be authenticated by PHP’s FTP extension.
+* **Mail execution:** Sendmail uses only the operator’s immutable executable, checked through every path/symlink component. Browser mail probes use saved, canonical configuration with step-up and account throttling. FTPS uses libcurl, which verifies the certificate and host name on every connection that carries credentials or files; strict remote security disables plain FTP.
 * **Secrets:** Encryption keys and bootstrap/SMTP passwords support secret files; legacy environment aliases remain available
   for compatibility.
 * **Initialization:** Migrations, settings synchronization and admin bootstrap are strict phases. A readiness marker is written

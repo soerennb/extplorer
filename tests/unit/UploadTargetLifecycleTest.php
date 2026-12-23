@@ -114,6 +114,24 @@ final class UploadTargetLifecycleTest extends CIUnitTestCase
         $this->assertSame([], glob($root . '/.extplorer-write-*'));
     }
 
+    public function testAReplacedFileCanBeRestoredFromTheRecycleBin(): void
+    {
+        putenv('EXTPLORER_UPLOAD_SCAN_MODE');
+        $file = config('Storage')->fileManagerRoot . '/result.txt';
+        file_put_contents($file, 'old');
+        chmod($file, 0640);
+        $target = (new UploadTargetResolver())->capture('alice', ['mode' => 'local'], 'Home/result.txt');
+        (new FileUploadService())->accept($this->source('new'), $target, 'replace', 'result.txt');
+        $this->assertSame('new', file_get_contents($file));
+        clearstatcache();
+        $this->assertSame(0640, fileperms($file) & 0777);
+        $trash = new \App\Services\TrashService('alice');
+        $this->assertSame(['Home/result.txt'], array_column($trash->listItems(), 'originalPath'));
+        unlink($file);
+        $trash->restore($trash->listItems()[0]['id'], \App\Services\VFS\VfsFactory::createFileSystem('alice'));
+        $this->assertSame('old', file_get_contents($file));
+    }
+
     private function source(string $payload): string
     {
         $path = config('Storage')->runtime . '/incoming-' . bin2hex(random_bytes(6));

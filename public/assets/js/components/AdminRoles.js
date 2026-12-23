@@ -1,16 +1,18 @@
 const AdminRoles = {
+    mixins: [AdminShared],
+    adminForm: 'editingRole',
     template: `
     <div>
+        <div v-if="error" class="alert alert-danger small" role="alert">{{ error }}</div>
+        <div v-show="!editingRole">
         <div class="d-flex align-items-end justify-content-end gap-2 mb-3">
             <button class="btn btn-primary btn-sm btn-icon-label" @click="showAddRoleForm">
                 <i class="ri-add-line" aria-hidden="true"></i><span>{{ t('admin_roles_add', 'Add Role') }}</span>
             </button>
         </div>
 
-        <div v-if="error" class="alert alert-danger small">{{ error }}</div>
-
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle admin-stack-table">
+            <table class="table table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminSectionTitle">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_roles_col_name', 'Role Name') }}</th>
@@ -21,7 +23,7 @@ const AdminRoles = {
                 </thead>
                 <tbody>
                     <tr v-for="(perms, name) in rolesList" :key="name">
-                        <td class="fw-semibold" :data-label="t('admin_roles_col_name', 'Role Name')">{{ name }}</td>
+                        <td class="fw-semibold" :data-label="t('admin_roles_col_name', 'Role Name')">{{ roleName(name) }}</td>
                         <td :data-label="t('admin_roles_col_usage', 'Usage')">
                             <div class="d-flex flex-wrap gap-2 align-items-center small">
                                 <span
@@ -55,7 +57,7 @@ const AdminRoles = {
                             </div>
                             <span v-else class="text-muted small">—</span>
                         </td>
-                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
+                        <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
                             <button class="btn btn-sm btn-outline-primary me-1" @click="editRole(name, perms)" :title="t('admin_roles_role_label', 'Role: ') + name" :aria-label="t('admin_roles_role_label', 'Role: ') + name">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
@@ -76,10 +78,11 @@ const AdminRoles = {
                 </tbody>
             </table>
         </div>
+        </div>
 
-        <div v-if="editingRole" class="card mt-3 bg-body-tertiary border">
+        <div v-if="editingRole" class="card admin-form bg-body-tertiary border">
             <div class="card-body">
-                <h2 class="h6">{{ editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + editingRole.name : t('admin_roles_new_role', 'New role') }}</h2>
+                <h2 class="h6">{{ editingRole.isEdit ? t('admin_roles_role_label', 'Role: ') + roleName(editingRole.name) : t('admin_roles_new_role', 'New role') }}</h2>
                 <div v-if="!editingRole.isEdit" class="mb-2">
                     <label class="form-label small fw-bold" for="adminRoleName">{{ t('admin_roles_col_name', 'Role Name') }}</label>
                     <input
@@ -88,23 +91,27 @@ const AdminRoles = {
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': formError }"
                         :aria-invalid="formError ? 'true' : 'false'"
-                        :aria-describedby="formError ? 'adminRoleNameError' : null"
+                        :aria-describedby="formError ? 'adminRoleNameError' : 'adminRoleNameHint'"
                         :placeholder="t('admin_roles_col_name', 'Role Name')"
                         v-model="editingRole.name"
                         @input="formError = null"
                     >
                     <div v-if="formError" id="adminRoleNameError" class="invalid-feedback d-block" role="alert">{{ formError }}</div>
+                    <div v-else id="adminRoleNameHint" class="form-text">{{ t('admin_roles_name_hint') }}</div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="small fw-bold">{{ t('admin_roles_permissions_label', 'Permissions') }}</span>
-                    <span class="small text-muted">{{ t('admin_roles_presets_label', 'Presets') }}:</span>
+                    <span v-if="editingRole.name !== 'admin'" class="small text-muted">{{ t('admin_roles_presets_label', 'Presets') }}:</span>
                     <button
-                        v-for="preset in rolePresets"
+                        v-for="preset in (editingRole.name === 'admin' ? [] : rolePresets)"
                         :key="preset.key"
                         type="button"
                         class="btn btn-outline-secondary btn-sm py-0 px-2"
                         @click="applyRolePreset(preset.perms)"
                     >{{ t(preset.labelKey, preset.labelFallback) }}</button>
+                </div>
+                <div v-if="editingRole.unknown && editingRole.unknown.length" class="alert alert-info small py-2">
+                    {{ t('admin_roles_unknown_removed', 'Unknown permissions without effect are removed when you save: {names}', { names: editingRole.unknown.join(', ') }) }}
                 </div>
                 <div v-if="editingRole.name === 'admin'" class="row g-2 mb-2">
                     <div class="col-md-6">
@@ -122,7 +129,7 @@ const AdminRoles = {
                     <div class="row g-2">
                         <div v-for="perm in group.perms" :key="perm" class="col-md-6">
                             <div class="form-check" :title="perm">
-                                <input class="form-check-input" type="checkbox" :id="'adminRolePerm_' + perm" :value="perm" v-model="editingRole.perms">
+                                <input class="form-check-input" type="checkbox" :id="'adminRolePerm_' + perm" :value="perm" :checked="editingRole.perms.includes('*') || editingRole.perms.includes(perm)" :disabled="editingRole.perms.includes('*')" @change="togglePermission(perm, $event.target.checked)">
                                 <label class="form-check-label small" :for="'adminRolePerm_' + perm">
                                     <span class="fw-semibold">{{ permissionLabel(perm) }}</span>
                                     <span class="d-block text-muted">{{ permissionDescription(perm) }}</span>
@@ -132,7 +139,7 @@ const AdminRoles = {
                     </div>
                 </div>
                 <div class="mt-3 text-end">
-                    <button class="btn btn-secondary btn-sm me-2" @click="editingRole = null" :disabled="isSavingRole">{{ t('cancel', 'Cancel') }}</button>
+                    <button class="btn btn-secondary btn-sm me-2" @click="closeForm" :disabled="isSavingRole">{{ t('cancel', 'Cancel') }}</button>
                     <button class="btn btn-primary btn-sm" @click="saveRole" :disabled="isSavingRole">
                         {{ isSavingRole ? t('admin_saving', 'Saving…') : t('save', 'Save') }}
                     </button>
@@ -153,8 +160,8 @@ const AdminRoles = {
             formError: null,
             rolePresets: [
                 { key: 'read', labelKey: 'admin_roles_preset_read', labelFallback: 'Read only', perms: ['read'] },
-                { key: 'contributor', labelKey: 'admin_roles_preset_contributor', labelFallback: 'Contributor', perms: ['read', 'write', 'upload', 'rename', 'delete'] },
-                { key: 'archivist', labelKey: 'admin_roles_preset_archivist', labelFallback: 'Files + archives', perms: ['read', 'write', 'upload', 'rename', 'delete', 'archive', 'extract'] },
+                { key: 'contributor', labelKey: 'admin_roles_preset_contributor', labelFallback: 'Contributor', perms: ['read', 'write', 'upload', 'rename', 'delete', 'share'] },
+                { key: 'archivist', labelKey: 'admin_roles_preset_archivist', labelFallback: 'Files + archives', perms: ['read', 'write', 'upload', 'rename', 'delete', 'archive', 'extract', 'share'] },
                 { key: 'clear', labelKey: 'admin_roles_preset_clear', labelFallback: 'Clear', perms: [] }
             ]
         };
@@ -164,7 +171,7 @@ const AdminRoles = {
             const catalog = Array.isArray(this.permissionCatalog) ? this.permissionCatalog : [];
             if (!catalog.length) return [];
             const definitions = [
-                { key: 'files', labelKey: 'admin_roles_perm_group_files', labelFallback: 'Files & folders', perms: ['read', 'write', 'upload', 'delete', 'rename'] },
+                { key: 'files', labelKey: 'admin_roles_perm_group_files', labelFallback: 'Files & folders', perms: ['read', 'write', 'upload', 'delete', 'rename', 'share'] },
                 { key: 'archives', labelKey: 'admin_roles_perm_group_archives', labelFallback: 'Archives', perms: ['archive', 'extract'] },
                 { key: 'access', labelKey: 'admin_roles_perm_group_access', labelFallback: 'Permissions & mounts', perms: ['chmod', 'mount_external'] },
                 { key: 'admin', labelKey: 'admin_roles_perm_group_administration', labelFallback: 'Administration', perms: ['admin_users', 'admin_settings'] }
@@ -186,13 +193,6 @@ const AdminRoles = {
         this.init();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async init() {
             await Promise.all([this.loadRoles(), this.loadPermissionsCatalog()]);
         },
@@ -279,21 +279,25 @@ const AdminRoles = {
                 ? this.t('admin_roles_via_groups_count_one', '1 via groups', { count })
                 : this.t('admin_roles_via_groups_count', '{count} via groups', { count });
         },
-        permissionLabel(permission) {
-            if (permission === '*') return this.t('admin_perm_all', 'All permissions (administrator)');
-            return this.t('admin_perm_' + permission, permission);
-        },
         permissionDescription(permission) {
             const key = permission === '*' ? 'admin_perm_all_desc' : 'admin_perm_' + permission + '_desc';
             return this.t(key, '');
         },
-        showAddRoleForm() {
-            this.editingRole = { name: '', perms: [], isEdit: false };
+        async showAddRoleForm() {
+            if (!(await this.confirmDiscard())) return;
+            this.openForm({ name: '', perms: [], isEdit: false });
             this.formError = null;
         },
-        editRole(name, perms) {
-            this.editingRole = { name, perms: [...perms], isEdit: true };
+        async editRole(name, perms) {
+            if (!(await this.confirmDiscard())) return;
+            // The server rejects permissions it does not know, such as `download` from older instructions.
+            const known = (perm) => perm === '*' || !this.permissionCatalog.length || this.permissionCatalog.includes(perm);
+            this.openForm({ name, perms: perms.filter(known), unknown: perms.filter((perm) => !known(perm)), isEdit: true });
             this.formError = null;
+        },
+        togglePermission(perm, granted) {
+            const others = this.editingRole.perms.filter((name) => name !== perm);
+            this.editingRole.perms = granted ? [...others, perm] : others;
         },
         async saveRole() {
             if (!this.editingRole) return;
@@ -303,23 +307,37 @@ const AdminRoles = {
                 this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
                 return;
             }
+            if (!this.editingRole.isEdit && !/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,31}$/u.test(name.normalize('NFC'))) {
+                this.formError = this.t('error_role_name_invalid');
+                this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
+                return;
+            }
+            if (!this.editingRole.perms.length && !(await this.confirmDanger(this.t('admin_roles_empty_title'), this.t('admin_roles_empty_text'), this.t('save', 'Save')))) return;
             this.formError = null;
+            this.error = null;
             this.isSavingRole = true;
             try {
                 const perms = [...this.editingRole.perms];
-                await Api.post('roles', { name, permissions: perms });
+                const response = await Api.post('roles', { name, permissions: perms, create: !this.editingRole.isEdit });
+                if (await this.followOwnChange(response, this.t('admin_roles_saved', 'Role saved.'))) return;
                 await this.loadRoles();
                 this.editingRole = null;
                 this.error = null;
                 this.toastSuccess(this.t('admin_roles_saved', 'Role saved.'));
+                await this.offerToStopLinks(response);
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_roles_save_failed', 'Failed to save role.'));
+                if (e.code === 'role_exists' || e.key === 'error_role_name_invalid') {
+                    this.formError = e.message;
+                    this.$nextTick(() => document.getElementById('adminRoleName')?.focus());
+                    return;
+                }
+                this.reportFailure(e, this.t('admin_roles_save_failed', 'Failed to save role.'));
             } finally {
                 this.isSavingRole = false;
             }
         },
         async deleteRole(name) {
+            this.error = null;
             try {
                 const usage = await Api.get(`roles/${encodeURIComponent(name)}/usage`);
                 this.usageByRole[name] = usage;
@@ -357,44 +375,18 @@ const AdminRoles = {
 
                 const confirmed = await this.confirmDanger(
                     this.t('admin_roles_delete_title', 'Delete role?'),
-                    this.t('admin_roles_delete_text_prefix', 'This will delete the role ') + name + '.'
+                    this.t('admin_roles_delete_text', 'The role {name} will be deleted.', { name }),
+                    this.t('admin_roles_delete', 'Delete role')
                 );
                 if (!confirmed) return;
 
-                await Api.delete('roles/' + name);
+                await Api.delete('roles/' + encodeURIComponent(name));
                 await this.loadRoles();
                 this.toastSuccess(this.t('admin_roles_deleted', 'Role deleted.'));
+                this.restoreFocus();
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_roles_delete_failed', 'Failed to delete role.'));
+                this.reportFailure(e, this.t('admin_roles_delete_failed', 'Failed to delete role.'));
             }
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
-        },
-        async confirmDanger(title, text) {
-            const result = await Swal.fire({
-                icon: 'warning',
-                title,
-                text,
-                showCancelButton: true,
-                confirmButtonText: this.t('admin_confirm_yes', 'Yes, continue'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#dc3545'
-            });
-            return Boolean(result.isConfirmed);
         }
     }
 };

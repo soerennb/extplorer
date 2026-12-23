@@ -124,6 +124,58 @@ class UserAdminGuardrailsTest extends CIUnitTestCase
         $this->assertSame('protected_role', $messages['details']['reason'] ?? null);
     }
 
+    public function testAnAccountKeepsItsSessionsWhenOnlyTheEmailAddressChanges(): void
+    {
+        $model = new UserModel();
+        $name = 'alice';
+        $version = $model->getUser($name)['auth_version'];
+        foreach (['wrong' => 400, 'someone@example.test' => 200] as $email => $status) {
+            Services::request()->setBody(json_encode(['email' => $email, 'role' => 'editor', 'groups' => [], 'disabled' => false, 'locked_until' => 0, 'failed_login_count' => 0]));
+            $this->authorizeStepUp('user.update');
+            $controller = new UserAdminController();
+            $this->initController($controller);
+            $this->assertSame($status, $controller->update($name)->getStatusCode());
+        }
+        $this->assertSame(['someone@example.test', $version], [$model->getUser($name)['email'], $model->getUser($name)['auth_version']]);
+
+        $model->updateUser($name, ['disabled' => true]);
+        $this->assertSame($version + 1, $model->getUser($name)['auth_version']);
+    }
+
+    public function testChangingTheOwnRoleKeepsTheSessionAndSaysWhatIsLeft(): void
+    {
+        $model = new UserModel();
+        $model->updateUser('alice', ['role' => 'editor']);
+        $model->saveRoles(['editor' => ['read', 'share', 'admin_users'], 'admin' => ['*', 'admin_settings'], 'user' => ['read']]);
+        session()->set(['username' => 'alice', 'permissions' => ['read', 'share', 'admin_users'], 'auth_version' => $model->getUser('alice')['auth_version']]);
+        foreach ([[['read', 'admin_users'], true], [['read'], false]] as [$permissions, $access]) {
+            Services::request()->setBody(json_encode(['name' => 'editor', 'permissions' => $permissions]));
+            $this->authorizeStepUp('role.save');
+            $controller = new UserAdminController();
+            $this->initController($controller);
+            $response = $controller->saveRole();
+            $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+            $payload = json_decode($response->getBody(), true);
+            $this->assertSame([false, true, $access], [$payload['sign_in_again'], $payload['own_rights_changed'], $payload['admin_access']]);
+            $this->assertSame($permissions, session('permissions'));
+            $this->assertSame($model->getUser('alice')['auth_version'], session('auth_version'));
+        }
+    }
+
+    public function testRoleNamesMayHaveLettersOfOtherLanguagesAndSpaces(): void
+    {
+        foreach (['Büro Süd' => 200, "Bu\u{308}ro Ost" => 200, '../x' => 400, ' ' => 400] as $name => $status) {
+            Services::request()->setBody(json_encode(['name' => $name, 'permissions' => ['read']]));
+            $this->authorizeStepUp('role.save');
+            $controller = new UserAdminController();
+            $this->initController($controller);
+            $this->assertSame($status, $controller->saveRole()->getStatusCode(), $name);
+        }
+        $roles = (new UserModel())->getRoles();
+        $this->assertArrayHasKey('Büro Süd', $roles);
+        $this->assertArrayHasKey('Büro Ost', $roles, 'stored in the composed form');
+    }
+
     private function seedRbacData(): void
     {
         $model = new UserModel();

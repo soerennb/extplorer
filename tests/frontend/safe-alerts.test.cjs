@@ -11,7 +11,7 @@ class FakeSwal {
 
 function load() {
     const Swal = class extends FakeSwal {};
-    const context = vm.createContext({ window: { Swal } });
+    const context = vm.createContext({ document: { addEventListener() {} },  window: { Swal } });
     vm.runInContext(fs.readFileSync('public/assets/js/safe-alerts.js', 'utf8'), context);
     return Swal;
 }

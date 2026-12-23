@@ -132,6 +132,13 @@ WebDAV request depth is limited to one level by default. Configure
 the value finite; `Depth: infinity` is always rejected to avoid unbounded
 recursive requests. Cross-origin `Destination` headers are rejected.
 
+Program files (PHP, Python, shell scripts, `.exe` and similar) are blocked by
+default. An administrator with all permissions can allow them under
+**Settings → Security**. Do so only if no web server runs files from the storage
+locations, including local mounts. The extension lists of an account can still
+limit it, visitors with an upload link can never send such files, and
+`.htaccess`, `.htpasswd`, `.user.ini` and `web.config` stay blocked.
+
 For public deployments, set `EXTPLORER_UPLOAD_SCAN_MODE=external` to keep both
 authenticated and public-share uploads out of the managed file tree until an
 external scanner approves them. Pending payloads and JSON manifests are stored
@@ -160,7 +167,8 @@ trash and version history remain unavailable on remote storage.
 Use `infected`, `error` or `expired` to reject a payload. Quarantine capacity
 and retention are bounded by `EXTPLORER_UPLOAD_QUARANTINE_MAX_MB`,
 `EXTPLORER_UPLOAD_QUARANTINE_MAX_FILES` and
-`EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS`. The default is `off` for backward
+`EXTPLORER_UPLOAD_QUARANTINE_TTL_SECONDS`. The result of a scan stays readable
+for the same period; then `shares:cleanup` removes it. The default is `off` for backward
 compatibility. A scanner must treat the payload as untrusted bytes and must
 not execute it. WebDAV and direct downloads never expose the quarantine path.
 
@@ -203,6 +211,14 @@ Set `EXTPLORER_ADMIN_RESET_PASSWORD=1` for one intentional reset, then remove th
 php spark admin:reset-password admin --password-file /run/secrets/extplorer-admin-password
 ```
 
+If someone loses their authenticator app and recovery codes, an administrator can turn off two-factor sign-in for the
+account under **Administration → Users**. If no administrator can sign in, use the CLI. Both end all sessions of the
+account and revoke its WebDAV app passwords:
+
+```bash
+php spark admin:reset-2fa admin
+```
+
 `EXTPLORER_UPLOAD_MAX_FILE_MB` defaults to 100 and is validated between 1 and 10240 MB. The same value configures Nginx,
 PHP-FPM and application-level upload/quota checks. Runtime resource controls are available in Compose through
 `EXTPLORER_APP_MEMORY_LIMIT`, `EXTPLORER_APP_CPUS`, `EXTPLORER_MEMORY_LIMIT`, `EXTPLORER_MAX_EXECUTION_TIME` and
@@ -215,7 +231,8 @@ Persistent state is stored under `writable/config`, logs under `writable/logs`, 
 Storage restores require `--force`, a compatible data schema and the same
 encryption key that created the backup. Run `php spark storage:verify
 BACKUP.zip` before a restore; the restore creates a pre-restore backup and
-rolls back staged files if activation fails.
+rolls back staged files if activation fails. Data from an earlier release with
+the same schema is migrated during the restore.
 
 ### Security Controls (Current Defaults)
 
@@ -281,7 +298,8 @@ The following controls are enabled in the application and should be considered p
   `auth_version` change. Enrolling two-factor authentication also requires it.
 - Password guessing is limited per IP (`5/minute`), per username (`5/5 minutes`)
   and per account: five failed passwords lock password sign-in for 15 minutes,
-  after which a new failure window starts. The lock only protects the
+  after which a new failure window starts. An administrator can end the lock in
+  the user form, and a new password ends it as well. The lock only protects the
   password. Existing sessions, remembered logins, WebDAV app passwords and
   public shares keep working, and a browser that has completed a sign-in for
   the account (device cookie `extplorer_device`, 180 days) is exempt from the
@@ -401,12 +419,12 @@ Nginx requires manual configuration as it does not read `.htaccess` files.
 
 #### 1. PHP-FPM Pool Configuration
 Ensure your PHP-FPM pool is configured correctly.
-*   **File:** `/etc/php/8.1/fpm/pool.d/www.conf` (path varies by OS/Version)
+*   **File:** `/etc/php/8.2/fpm/pool.d/www.conf` (path varies by OS/Version)
 *   **Settings:**
     ```ini
     user = www-data
     group = www-data
-    listen = /run/php/php8.1-fpm.sock
+    listen = /run/php/php8.2-fpm.sock
     listen.owner = www-data
     listen.group = www-data
     pm = dynamic
@@ -451,7 +469,7 @@ server {
         include snippets/fastcgi-php.conf;
         
         # Adjust socket path for your PHP version
-        fastcgi_pass unix:/run/php/php8.1-fpm.sock; 
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
         
         # FastCGI Params
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -501,7 +519,7 @@ For a File Manager, default PHP settings are often too restrictive.
 
 After changing these, restart PHP-FPM:
 ```bash
-sudo systemctl restart php8.1-fpm
+sudo systemctl restart php8.2-fpm
 ```
 
 ## External authentication

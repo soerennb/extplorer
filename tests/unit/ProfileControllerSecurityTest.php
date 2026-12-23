@@ -47,8 +47,13 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
     {
         $controller = new ProfileController();
         $controller->initController(Services::request(), Services::response(), Services::logger());
-        $controller->setup2fa();
-        $pending = session('pending_2fa');
+        // Confirmed before the code of the new device is shown, so that it cannot run out meanwhile.
+        $this->assertSame(428, $controller->setup2fa()->getStatusCode());
+        $this->assertNull(session('pending_2fa'));
+        Services::resetSingle('response');
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $pending = ['secret' => (new \App\Services\TwoFactorService())->generateSecret(), 'expires_at' => time() + 300];
+        session()->set('pending_2fa', $pending);
         Services::request()->setBody(json_encode(['code' => TOTP::create($pending['secret'])->now()]));
 
         $response = $controller->enable2fa();
@@ -82,6 +87,26 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
         $this->assertNull(session('pending_2fa'));
     }
 
+    public function testNewRecoveryCodesReplaceTheUnusedOnes(): void
+    {
+        $model = new UserModel();
+        $model->updateUser('alice', ['2fa_secret' => 'JBSWY3DPEHPK3PXP', '2fa_enabled' => true, 'recovery_codes' => ['old-code']]);
+        $controller = new ProfileController();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $this->assertSame(428, $controller->renewRecoveryCodes()->getStatusCode());
+        $this->assertSame(['old-code'], $model->getRecoveryCodes('alice'));
+
+        $this->grantStepUp();
+        $version = (int)$model->getUser('alice')['auth_version'];
+        session()->set(['auth_version' => $version, 'step_up_grant' => ['auth_version' => $version] + session('step_up_grant')]);
+        Services::resetSingle('response');
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $codes = json_decode($controller->renewRecoveryCodes()->getBody(), true)['recovery_codes'];
+        $this->assertSame($codes, $model->getRecoveryCodes('alice'));
+        $this->assertNotContains('old-code', $codes);
+        $this->assertSame((int)$model->getUser('alice')['auth_version'], session('auth_version'));
+    }
+
     public function testTwoFactorEnableFailsWithoutUnexpiredPendingSecret(): void
     {
         $this->grantStepUp();
@@ -110,6 +135,59 @@ class ProfileControllerSecurityTest extends CIUnitTestCase
         $this->assertSame('current_password_incorrect', $payload['error']);
         $this->assertSame('Current password is incorrect.', $payload['messages']['error']);
         $this->assertTrue(password_verify('correct-password', (new UserModel())->getUser('alice')['password_hash']));
+    }
+
+    public function testTheEmailAddressIsValidatedAndDoesNotEndSessions(): void
+    {
+        $save = static function (mixed $email): array {
+            $request = Services::request(null, false);
+            $request->setBody(json_encode(['email' => $email]));
+            $controller = new ProfileController();
+            $controller->initController($request, Services::response(null, false), Services::logger());
+            $response = $controller->updateEmail();
+            return [$response->getStatusCode(), json_decode($response->getBody(), true)];
+        };
+        $version = (new UserModel())->getUser('alice')['auth_version'];
+        $this->assertSame('alice@example.test', $save(' alice@example.test ')[1]['email']);
+        foreach (['not an address', "a@example.test\r\nBcc: b@example.test", ['a@example.test'], null] as $invalid) {
+            [$status, $body] = $save($invalid);
+            $this->assertSame([400, 'transfer_invalid_email'], [$status, $body['message_key']]);
+        }
+        $user = (new UserModel())->getUser('alice');
+        $this->assertSame(['alice@example.test', $version], [$user['email'], $user['auth_version']]);
+        $this->assertSame('', $save('')[1]['email']);
+        session()->set('connection', ['mode' => 'ftp']);
+        $this->assertSame(403, $save('other@example.test')[0]);
+    }
+
+    public function testTheLanguageIsStoredOnTheAccountWithoutEndingSessions(): void
+    {
+        $save = static function (mixed $locale): int {
+            $request = Services::request(null, false);
+            $request->setBody(json_encode(['locale' => $locale]));
+            $controller = new ProfileController();
+            $controller->initController($request, Services::response(null, false), Services::logger());
+            return $controller->updateLocale()->getStatusCode();
+        };
+        $version = (new UserModel())->getUser('alice')['auth_version'];
+        $this->assertSame('', \App\Services\SessionAccount::locale());
+        $this->assertSame(200, $save('sk'));
+        foreach (['xx', '', null, ['de'], '../en'] as $invalid) $this->assertSame(422, $save($invalid));
+        $this->assertSame(['sk', $version], [\App\Services\SessionAccount::locale(), (new UserModel())->getUser('alice')['auth_version']]);
+        session()->set('connection', ['mode' => 'ftp']);
+        $this->assertSame([403, ''], [$save('de'), \App\Services\SessionAccount::locale()]);
+    }
+
+    public function testTheCurrentPasswordIsNotAcceptedAsTheNewOne(): void
+    {
+        (new UserModel())->updateUser('alice', ['password' => 'Same-Password!2026', 'must_change_password' => true]);
+        session()->set('force_password_change', true);
+        Services::request()->setBody(json_encode(['password' => 'Same-Password!2026', 'old_password' => 'Same-Password!2026']));
+        $controller = new ProfileController();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        $response = $controller->updatePassword();
+        $this->assertSame([400, 'error_password_unchanged'], [$response->getStatusCode(), json_decode($response->getBody(), true)['message_key']]);
+        $this->assertTrue(session('force_password_change'));
     }
 
     public function testSuccessfulPasswordUpdateClearsForcedChangeState(): void

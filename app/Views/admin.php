@@ -47,10 +47,9 @@
         .admin-sidebar-kicker { color: #a9b9d6; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
         .admin-sidebar-nav { padding: 0.65rem 0.55rem; gap: 0.2rem; }
         .admin-sidebar-nav .nav-link {
-            border-radius: 0.6rem;
+            border-radius: var(--app-radius-sm);
             color: rgba(232, 239, 250, 0.82);
             padding: 0.55rem 0.75rem;
-            border-left: 3px solid transparent;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
         .admin-sidebar-nav .nav-link i { font-size: 1.05rem; color: #9dbbff; }
@@ -61,8 +60,8 @@
         .admin-sidebar-nav .nav-link.active {
             background: rgba(96, 165, 250, 0.17);
             color: #ffffff;
-            border-left-color: var(--ext-orange-500);
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+            font-weight: 600;
         }
         .admin-sidebar-nav .nav-link.active i { color: #ffffff; }
         .admin-sidebar-nav .nav-link:focus-visible { outline-color: #ffffff; }
@@ -127,6 +126,9 @@
         .admin-main-body .admin-log-filters { border-radius: var(--app-radius); }
         .admin-main-body .form-control, .admin-main-body .form-select { border-radius: var(--app-radius-sm); }
         .admin-main-body .btn { border-radius: var(--app-radius-sm); }
+        .admin-settings-select { display: none; margin-bottom: 1rem; }
+        .admin-ext-list { columns: 9rem; margin: 0; padding: 0; list-style: none; }
+        .admin-log-list { max-height: none; min-height: 24rem; height: max(24rem, calc(100dvh - 25rem)); }
         .admin-settings-tabs {
             display: flex;
             flex-wrap: wrap;
@@ -156,9 +158,16 @@
             margin: 0;
         }
         .admin-settings-tablist .nav-link {
-            border-radius: 0.45rem;
+            border-radius: var(--app-radius-xs);
             padding: 0.35rem 0.65rem;
-            font-size: 0.85rem;
+            font-size: 0.8125rem;
+        }
+        .admin-settings-tablist .nav-link:hover { background: var(--bs-tertiary-bg); }
+        .admin-settings-tablist .nav-link.active { background: var(--ext-blue-600); color: #fff; font-weight: 600; }
+        /* The head of a list stays below the head of the page. */
+        .admin-stack-table thead.sticky-top { z-index: 1; }
+        @media (min-width: 992px) {
+            .admin-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
         }
         .admin-settings-savebar {
             position: sticky;
@@ -167,11 +176,20 @@
             margin: 1rem -1.25rem -1.25rem;
             padding: 0.8rem 1.25rem;
             border-top: 1px solid var(--bs-border-color);
-            background: rgba(var(--bs-body-bg-rgb, 255, 255, 255), 0.96);
-            backdrop-filter: blur(10px);
+            background: var(--admin-page-bg, var(--ext-canvas));
         }
+        /* Bars that stay in place must not cover the field that has the focus. */
+        html { scroll-padding-top: 6rem; }
+        html:has(.admin-settings-savebar) { scroll-padding-block: 6rem 9rem; }
         .admin-settings-savebar .form-text { color: var(--bs-secondary-color); }
 
+        @media (max-width: 575.98px) {
+            /* Ten tabs would fill half of the screen. */
+            .admin-settings-tabs { display: none !important; }
+            .admin-settings-select { display: block; }
+            /* The buttons of the bar stand below each other here. */
+            html:has(.admin-settings-savebar) { scroll-padding-block: 1rem 13rem; }
+        }
         @media (max-width: 991.98px) {
             .admin-page { flex-direction: column; }
             .admin-sidebar { width: 280px !important; border-right: 1px solid var(--bs-border-color) !important; border-bottom: none !important; }
@@ -185,7 +203,8 @@
             .admin-main .form-control-sm,
             .admin-main .form-select,
             .admin-main .form-select-sm,
-            .admin-main .nav-pills .nav-link,
+            .admin-main .nav-pills .nav-link { min-height: 44px; }
+            .admin-log-list { height: auto; min-height: 0; }
             .admin-settings-tablist .nav-link { min-height: 44px; display: inline-flex; align-items: center; }
             .admin-main .btn,
             .admin-mobile-bar .btn,
@@ -209,7 +228,7 @@
             .admin-stack-table thead { display: none; }
             .admin-stack-table tr {
                 border: 1px solid var(--bs-border-color);
-                border-radius: 0.5rem;
+                border-radius: var(--app-radius-sm);
                 margin-bottom: 0.75rem;
                 padding: 0.5rem 0.75rem;
                 background: var(--bs-body-bg);
@@ -220,7 +239,7 @@
                 text-align: left !important;
                 display: flex;
                 gap: 0.75rem;
-                justify-content: space-between;
+                justify-content: flex-start;
                 align-items: flex-start;
                 white-space: normal;
                 max-width: none !important;
@@ -234,6 +253,7 @@
                 font-size: 0.75rem;
             }
             .admin-stack-table td > * { min-width: 0; }
+            .admin-stack-table > tbody > tr > * { --bs-table-bg-type: transparent !important; --bs-table-bg-state: transparent !important; }
             .admin-stack-table .badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
             .admin-stack-table .admin-stack-empty td { display: block; }
             .admin-stack-table .admin-stack-empty td::before { display: none; }
@@ -243,14 +263,15 @@
         .btn-close { box-sizing: border-box; }
         .admin-pw-bar { height: 6px; }
         .admin-pw-score-0 { width: 0%; }
-        .admin-pw-score-1 { width: 33%; }
-        .admin-pw-score-2 { width: 66%; }
-        .admin-pw-score-3 { width: 100%; }
-        .admin-pw-rules { padding-left: 1.1rem; font-size: 0.78rem; }
+        .admin-pw-score-1 { width: 25%; }
+        .admin-pw-score-2 { width: 50%; }
+        .admin-pw-score-3 { width: 75%; }
+        .admin-pw-score-4 { width: 100%; }
+        .admin-pw-rules { padding-left: 1.1rem; font-size: 0.75rem; }
         .admin-note { font-size: 0.75rem; }
         .admin-badge { font-size: 0.75rem; }
         .admin-main .table.small .badge { font-size: 0.75rem; }
-        .admin-log-filters .btn-outline-secondary {
+        [data-bs-theme="light"] .admin-log-filters .btn-outline-secondary {
             --bs-btn-color: #495057;
             --bs-btn-border-color: #495057;
             --bs-btn-hover-color: #fff;
@@ -260,11 +281,11 @@
             --bs-btn-active-bg: #343a40;
             --bs-btn-active-border-color: #343a40;
         }
-        .admin-table-scroll { max-height: 55vh; }
+        @media (min-width: 768px) { .admin-table-scroll { max-height: 55vh; } }
         .admin-table-scroll .table { border-collapse: separate; border-spacing: 0; }
         .admin-log-path { max-width: 240px; }
         .admin-meta-label { width: 220px; }
-        .admin-config-box { max-height: 200px; overflow-y: auto; }
+        .admin-config-box { max-width: 75ch; max-height: 200px; overflow-y: auto; }
         .select-auto-width { width: auto; }
     </style>
 </head>
@@ -281,6 +302,7 @@
         window.externalAuthentication = <?= json_encode(\App\Services\SessionAccount::isExternal()) ?>;
         window.externalLogoutEnabled = <?= json_encode(\App\Services\ExternalAuth\ExternalLogoutService::available()) ?>;
         window.userRole = <?= json_encode(session('role') ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        window.accountLocale = <?= json_encode(\App\Services\SessionAccount::locale(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         window.username = <?= json_encode(session('username') ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         window.userPermissions = <?= json_encode(session('permissions') ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         window.csrfTokenName = <?= json_encode(csrf_token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -322,11 +344,16 @@
             };
         })();
     </script>
+    <script src="<?= base_url('assets/js/format.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/storage-names.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/api.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/password-rules.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/admin-shared.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminUsers.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminGroups.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminRoles.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/compiled/components/AdminShares.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminLogs.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminSettings.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/AdminSystem.js?v=' . config('App')->version) ?>"></script>
@@ -341,6 +368,7 @@
             app.component('admin-users', AdminUsers);
             app.component('admin-groups', AdminGroups);
             app.component('admin-roles', AdminRoles);
+            app.component('admin-shares', AdminShares);
             app.component('admin-logs', AdminLogs);
             app.component('admin-settings', AdminSettings);
             app.component('admin-system', AdminSystem);

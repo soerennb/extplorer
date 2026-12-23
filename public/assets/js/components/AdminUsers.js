@@ -1,6 +1,20 @@
+const emptyUserErrors = () => ({ username: '', password: '', email: '', home_dir: '', allowed_extensions: '', blocked_extensions: '' });
+/** Form fields in the order of the page. */
+const USER_FIELDS = {
+    username: 'adminUserUsername', password: 'adminUserPassword', email: 'adminUserEmail', home_dir: 'adminUserHome',
+    allowed_extensions: 'adminUserAllowedExt', blocked_extensions: 'adminUserBlockedExt'
+};
+/** Where an answer of the server belongs. */
+const USER_ERROR_FIELDS = {
+    error_user_exists: 'username', error_username_invalid: 'username', error_password_policy: 'password',
+    transfer_invalid_email: 'email', error_home_invalid: 'home_dir'
+};
 const AdminUsers = {
+    mixins: [AdminShared],
+    adminForm: 'editingUser',
     template: `
     <div>
+        <div v-show="!editingUser">
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
             <div class="flex-grow-1">
                 <label class="form-label small fw-bold mb-1" for="adminUsersSearch">{{ t('admin_users_search_label', 'Search Users') }}</label>
@@ -9,7 +23,7 @@ const AdminUsers = {
                     id="adminUsersSearch"
                     class="form-control form-control-sm"
                     v-model.trim="searchQuery"
-                    :placeholder="t('admin_users_search_placeholder', 'Filter by username or home directory')"
+                    :placeholder="t('admin_users_search_placeholder', 'Filter by username, role or home directory')"
                 >
             </div>
             <div>
@@ -22,10 +36,11 @@ const AdminUsers = {
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
 
         <div class="table-responsive admin-table-scroll">
-            <table class="table table-striped table-hover small align-middle admin-stack-table">
+            <table class="table table-striped table-hover small align-middle admin-stack-table" aria-labelledby="adminSectionTitle">
                 <thead class="sticky-top bg-body">
                     <tr>
                         <th>{{ t('admin_users_col_username', 'Username') }}</th>
+                        <th>{{ t('admin_users_col_role', 'Role') }}</th>
                         <th>{{ t('admin_users_col_groups', 'Groups') }}</th>
                         <th>{{ t('admin_users_col_home', 'Home Dir') }}</th>
                         <th class="text-end">{{ t('admin_actions', 'Actions') }}</th>
@@ -33,34 +48,38 @@ const AdminUsers = {
                 </thead>
                 <tbody>
                     <tr v-for="user in filteredUsers" :key="user.username">
-                        <td class="fw-semibold" :data-label="t('admin_users_col_username', 'Username')">{{ user.display_name || user.username }}<span v-if="user.auth_source === 'external'" class="d-block small text-muted">{{ t('external_auth_managed') }}</span></td>
+                        <td class="fw-semibold" :data-label="t('admin_users_col_username', 'Username')">{{ user.display_name || user.username }}<span v-if="user.auth_source === 'external'" class="d-block small text-muted">{{ t('external_auth_managed') }}</span>
+                            <span v-if="userStatus(user)" class="badge text-bg-danger ms-1">{{ userStatus(user) }}</span>
+                            <div v-if="user.manageable === false" class="small fw-normal text-muted" :id="'adminUserLocked_' + user.username">{{ t('admin_users_not_manageable') }}</div>
+                        </td>
+                        <td :data-label="t('admin_users_col_role', 'Role')">{{ roleName(user.role) || '—' }}</td>
                         <td :data-label="t('admin_users_col_groups', 'Groups')">
-                            <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary me-1">{{ g }}</span>
+                            <span v-for="g in (user.groups || [])" :key="g" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1">{{ groupName(g) }}</span>
                         </td>
                         <td class="text-muted small" :data-label="t('admin_users_col_home', 'Home Dir')">{{ user.home_dir }}</td>
-                        <td class="text-end" :data-label="t('admin_actions', 'Actions')">
-                            <button class="btn btn-sm btn-outline-primary me-1" @click="editUser(user)" :title="t('admin_users_edit_prefix', 'Edit User: ') + user.username" :aria-label="t('admin_users_edit_prefix', 'Edit User: ') + user.username">
+                        <td class="text-end text-nowrap" :data-label="t('admin_actions', 'Actions')">
+                            <button class="btn btn-sm btn-outline-primary me-1" @click="editUser(user)" :disabled="user.manageable === false" :aria-describedby="user.manageable === false ? 'adminUserLocked_' + user.username : null" :title="t('admin_users_edit_prefix', 'Edit User: ') + user.username" :aria-label="t('admin_users_edit_prefix', 'Edit User: ') + user.username">
                                 <i class="ri-edit-line" aria-hidden="true"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" @click="deleteUser(user)" :disabled="user.username === currentUsername" :title="t('delete', 'Delete') + ': ' + user.username" :aria-label="t('delete', 'Delete') + ': ' + user.username">
+                            <button class="btn btn-sm btn-outline-danger" @click="deleteUser(user)" :disabled="user.username === currentUsername || user.manageable === false" :title="user.username === currentUsername ? t('admin_users_delete_own') : t('delete', 'Delete') + ': ' + user.username" :aria-label="t('delete', 'Delete') + ': ' + user.username">
                                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
                             </button>
                         </td>
                     </tr>
                     <tr v-if="filteredUsers.length === 0" class="admin-stack-empty">
-                        <td colspan="4" class="text-center text-muted py-4">{{ t('admin_users_empty', 'No users match your filter.') }}</td>
+                        <td colspan="5" class="text-center text-muted py-4">{{ t('admin_users_empty', 'No users match your filter.') }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
+        </div>
 
-        <div v-if="editingUser" class="card mt-3 bg-body-tertiary border">
+        <div v-if="editingUser" class="card admin-form bg-body-tertiary border">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <h2 class="h6 mb-0">{{ isNew ? t('admin_users_add', 'Add User') : t('admin_users_edit_prefix', 'Edit User: ') + editingUser.username }}</h2>
                     <div class="small text-muted">{{ t('admin_users_changes_apply', 'Changes apply immediately on save.') }}</div>
                 </div>
-                <div v-if="formError" class="alert alert-danger small py-2" role="alert">{{ formError }}</div>
                 <div class="row g-2">
                     <div class="col-md-6" v-if="isNew">
                         <label class="form-label small" for="adminUserUsername">
@@ -113,10 +132,10 @@ const AdminUsers = {
                             </button>
                         </div>
                         <div v-if="fieldErrors.password" id="adminUserPasswordError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.password }}</div>
-                        <div v-else id="adminUserPasswordHint" class="form-text">{{ t('admin_users_password_hint', 'At least 12 characters. Leave blank when editing to keep the current password.') }}</div>
+                        <div v-else id="adminUserPasswordHint" class="form-text">{{ t(isNew ? 'admin_users_password_new_hint' : 'admin_users_password_hint') }}</div>
                         <div v-if="editingUser.password && editingUser.auth_source !== 'external'" class="mt-2" aria-live="polite">
                             <div class="d-flex align-items-center gap-2">
-                                <div class="progress admin-pw-bar flex-grow-1" role="progressbar" :aria-valuenow="passwordStrength.score" aria-valuemin="0" aria-valuemax="3">
+                                <div class="progress admin-pw-bar flex-grow-1" role="progressbar" :aria-valuenow="passwordStrength.score" aria-valuemin="0" aria-valuemax="4">
                                     <div class="progress-bar" :class="'admin-pw-score-' + passwordStrength.score + ' ' + passwordStrength.colorClass"></div>
                                 </div>
                                 <span class="small fw-semibold" :class="passwordStrength.textClass">{{ passwordStrength.label }}</span>
@@ -127,6 +146,23 @@ const AdminUsers = {
                                 <li :class="passwordChecks.maxBytes ? 'text-success' : 'text-muted'">{{ t('admin_users_password_rule_max', 'At most 72 characters') }}</li>
                             </ul>
                         </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="adminUserEmail">{{ t('email_address') }}</label>
+                        <input
+                            id="adminUserEmail"
+                            type="email"
+                            maxlength="254"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': fieldErrors.email }"
+                            :aria-invalid="fieldErrors.email ? 'true' : 'false'"
+                            :aria-describedby="fieldErrors.email ? 'adminUserEmailError' : 'adminUserEmailHint'"
+                            v-model="editingUser.email"
+                            autocomplete="off"
+                            @input="clearFieldError('email')"
+                        >
+                        <div v-if="fieldErrors.email" id="adminUserEmailError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.email }}</div>
+                        <div v-else id="adminUserEmailHint" class="form-text">{{ t('admin_users_email_hint') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small" for="adminUserHome">
@@ -140,17 +176,27 @@ const AdminUsers = {
                             :aria-invalid="fieldErrors.home_dir ? 'true' : 'false'"
                             :aria-describedby="fieldErrors.home_dir ? 'adminUserHomeError' : 'adminUserHomeHint'"
                             v-model="editingUser.home_dir"
-                            :placeholder="t('admin_users_home_placeholder', 'e.g. /Home/alice')"
+                            :placeholder="t('admin_users_home_placeholder', 'e.g. /alice')"
                             required
                             @input="clearFieldError('home_dir')"
                         >
                         <div v-if="fieldErrors.home_dir" id="adminUserHomeError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.home_dir }}</div>
                         <template v-else>
-                            <div id="adminUserHomeHint" class="form-text">{{ t('admin_users_home_hint', 'Relative to the storage root. Pick a scoped folder such as /Home/alice unless this user needs the whole root.') }}</div>
+                            <div id="adminUserHomeHint" class="form-text">{{ t('admin_users_home_hint', 'Folder inside the storage root that the user sees as Home. Use a separate folder such as /alice unless this user needs the whole root.') }}</div>
                             <div v-if="String(editingUser.home_dir || '').trim() === '/'" class="form-text text-warning-emphasis">
                                 <i class="ri-alert-line me-1" aria-hidden="true"></i>{{ t('admin_users_home_root_warning', 'This grants access to the entire storage root. Use only when intended.') }}
                             </div>
                         </template>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="adminUserRole">
+                            {{ t('admin_users_col_role', 'Role') }} <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        <select id="adminUserRole" class="form-select form-select-sm" v-model="editingUser.role" :disabled="editingUser.auth_source === 'external'" required aria-describedby="adminUserRoleHint" data-testid="admin-user-role">
+                            <option v-for="name in roleNames" :key="name" :value="name" :disabled="!mayGrant([name])">{{ roleName(name) }}</option>
+                        </select>
+                        <div id="adminUserRoleHint" class="form-text">{{ t('admin_users_role_hint', 'The role sets the basic permissions. Groups can add more but never remove any.') }}</div>
+                        <div v-if="hasLimitedChoice" class="form-text" id="adminUserChoiceHint">{{ t('admin_users_choice_limited') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small" for="adminUserAllowedExt">{{ t('admin_users_field_allowed_ext', 'Allowed extensions (comma-separated)') }}</label>
@@ -158,9 +204,16 @@ const AdminUsers = {
                             type="text"
                             id="adminUserAllowedExt"
                             class="form-control form-control-sm"
+                            :class="{ 'is-invalid': fieldErrors.allowed_extensions }"
+                            :aria-invalid="fieldErrors.allowed_extensions ? 'true' : 'false'"
+                            :aria-describedby="fieldErrors.allowed_extensions ? 'adminUserAllowedExtError' : null"
+                            @input="clearFieldError('allowed_extensions')"
                             v-model="editingUser.allowed_extensions"
                             :placeholder="t('admin_users_allowed_ext_placeholder', 'e.g. jpg,png,pdf')"
                         >
+                        <div v-if="fieldErrors.allowed_extensions" id="adminUserAllowedExtError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.allowed_extensions }}</div>
+                        <div class="form-text">{{ t('admin_users_allowed_ext_hint') }}</div>
+                        <div v-if="ineffectiveExtensions.length" class="alert alert-warning small py-2 mt-1 mb-0" role="status" data-testid="ineffective-extensions">{{ t('admin_users_allowed_ext_ineffective', '', { names: ineffectiveExtensions.join(', ') }) }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small" for="adminUserBlockedExt">{{ t('admin_users_field_blocked_ext', 'Blocked extensions (comma-separated)') }}</label>
@@ -168,9 +221,14 @@ const AdminUsers = {
                             type="text"
                             id="adminUserBlockedExt"
                             class="form-control form-control-sm"
+                            :class="{ 'is-invalid': fieldErrors.blocked_extensions }"
+                            :aria-invalid="fieldErrors.blocked_extensions ? 'true' : 'false'"
+                            :aria-describedby="fieldErrors.blocked_extensions ? 'adminUserBlockedExtError' : null"
+                            @input="clearFieldError('blocked_extensions')"
                             v-model="editingUser.blocked_extensions"
                             :placeholder="t('admin_users_blocked_ext_placeholder', 'e.g. php,exe')"
                         >
+                        <div v-if="fieldErrors.blocked_extensions" id="adminUserBlockedExtError" class="invalid-feedback d-block" role="alert">{{ fieldErrors.blocked_extensions }}</div>
                         <div v-if="systemBlocklist.length" class="mt-1">
                             <span class="small text-muted d-block admin-note">{{ t('admin_users_system_blocklist', 'System Blocklist (Always Applied):') }}</span>
                             <span v-for="ext in systemBlocklist" :key="ext" class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle me-1 admin-badge">{{ ext }}</span>
@@ -184,31 +242,34 @@ const AdminUsers = {
                         </div>
                         <div v-else class="d-flex flex-wrap gap-2">
                             <div v-for="(roles, gname) in groupsList" :key="gname" class="form-check small">
-                                <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external'">
-                                <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ gname }}</label>
+                                <input class="form-check-input" type="checkbox" :id="'admin_chk_g_'+gname" :value="gname" v-model="editingUser.groups" :disabled="editingUser.auth_source === 'external' || !mayGrant(roles)" :aria-describedby="mayGrant(roles) ? null : 'adminUserChoiceHint'">
+                                <label class="form-check-label" :for="'admin_chk_g_'+gname">{{ groupName(gname) }}</label>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-12" v-if="!isNew">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <label class="form-label small fw-bold mb-1">{{ t('admin_users_effective_perms', 'Effective Permissions') }}</label>
-                            <button class="btn btn-outline-secondary btn-sm py-0 px-2" @click="loadEffectivePermissions(editingUser.username)" :disabled="effectivePermissions.loading">
-                                {{ effectivePermissions.loading ? '…' : t('admin_users_refresh', 'Refresh') }}
-                            </button>
-                        </div>
-                        <div class="form-text mb-1">{{ t('admin_users_effective_hint', 'Permissions inherited from the user’s role and groups.') }}</div>
-                        <div v-if="effectivePermissions.loading" class="text-muted small">{{ t('admin_users_loading_perms', 'Loading permissions…') }}</div>
-                        <div v-else-if="effectivePermissions.perms.length === 0" class="text-muted small">{{ t('admin_users_no_perms', 'No permissions resolved.') }}</div>
-                        <div v-else class="d-flex flex-wrap gap-1">
-                            <span v-for="perm in effectivePermissions.perms" :key="perm" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
+                    <div class="col-md-12">
+                        <h3 class="small fw-bold mb-1">{{ t('admin_users_effective_perms', 'Effective permissions') }}</h3>
+                        <div class="form-text mb-1">{{ t('admin_users_effective_hint') }}</div>
+                        <div v-if="selectedPermissions.length === 0" class="text-muted small">{{ t('admin_users_no_perms', 'No permissions resolved.') }}</div>
+                        <div v-else class="d-flex flex-wrap gap-1" data-testid="admin-user-permissions">
+                            <span v-for="perm in selectedPermissions" :key="perm" class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle admin-badge">{{ permissionLabel(perm) }}</span>
                         </div>
                     </div>
+                </div>
+                <div v-if="!isNew && isLocked(editingUser)" class="alert alert-warning small mt-3 mb-0" data-testid="admin-user-locked">
+                    <p class="mb-2">{{ t('admin_users_locked_text') }}</p>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" @click="unlock" :disabled="isSavingUser" data-testid="admin-user-unlock">{{ t('admin_users_unlock') }}</button>
                 </div>
                 <div v-if="!isNew" class="form-check mt-3">
                     <input id="adminUserDisabled" type="checkbox" class="form-check-input" v-model="editingUser.disabled" :disabled="editingUser.username === currentUsername" :aria-describedby="editingUser.username === currentUsername ? 'adminUserDisabledHint' : null">
                     <label class="form-check-label small" for="adminUserDisabled">{{ t('external_auth_block_account') }}</label>
                     <div v-if="editingUser.username === currentUsername" id="adminUserDisabledHint" class="form-text">{{ t('admin_users_block_self', 'You cannot block your own account.') }}</div>
                 </div>
+                <div v-if="!isNew && editingUser['2fa_enabled'] && editingUser.username !== currentUsername" class="mt-3">
+                    <button type="button" class="btn btn-outline-danger btn-sm" @click="resetTwoFactor" :disabled="isSavingUser" aria-describedby="adminUserReset2faHint" data-testid="admin-user-reset-2fa">{{ t('admin_users_reset_2fa', 'Turn off two-factor sign-in') }}</button>
+                    <div id="adminUserReset2faHint" class="form-text">{{ t('admin_users_reset_2fa_hint', 'For users who lost their authenticator app and recovery codes.') }}</div>
+                </div>
+                <div v-if="formError" class="alert alert-danger small py-2 mt-3 mb-0" role="alert">{{ formError }}</div>
                 <div class="mt-3 text-end">
                     <button class="btn btn-secondary btn-sm me-2" @click="cancelEdit" :disabled="isSavingUser">{{ t('cancel', 'Cancel') }}</button>
                     <button class="btn btn-primary btn-sm" @click="saveUser" :disabled="isSavingUser">
@@ -223,6 +284,7 @@ const AdminUsers = {
         return {
             users: [],
             groupsList: {},
+            rolesList: {},
             permissionCatalog: [],
             systemBlocklist: [],
             searchQuery: '',
@@ -231,36 +293,39 @@ const AdminUsers = {
             isNew: false,
             isSavingUser: false,
             formError: null,
-            fieldErrors: { username: '', password: '', home_dir: '' },
+            fieldErrors: emptyUserErrors(),
             passwordVisible: false,
-            effectivePermissions: { username: null, perms: [], loading: false },
             currentUsername: window.username
         };
     },
     computed: {
+        /** Extensions in the list of allowed ones that the installation blocks all the same */
+        ineffectiveExtensions() {
+            const wanted = String(this.editingUser?.allowed_extensions || '').toLowerCase().split(/[\s,;/|]+/).map((entry) => entry.replace(/^[*.]+/, ''));
+            return this.systemBlocklist.filter((name) => wanted.includes(name));
+        },
         passwordChecks() {
-            const password = String((this.editingUser && this.editingUser.password) || '');
-            return {
-                length: password.length >= 12,
-                nonWhitespace: password.trim().length > 0,
-                maxBytes: password.length <= 72
-            };
+            return PasswordRules.check(this.editingUser && this.editingUser.password);
         },
         passwordStrength() {
-            const p = String((this.editingUser && this.editingUser.password) || '');
-            let score = 0;
-            if (p.length >= 12) score += 1;
-            if (p.length >= 16 || /[^A-Za-z0-9]/.test(p)) score += 1;
-            if (/[A-Za-z]/.test(p) && /[0-9]/.test(p)) score += 1;
-            const labels = [
-                this.t('admin_users_password_strength_weak', 'Weak'),
-                this.t('admin_users_password_strength_fair', 'Fair'),
-                this.t('admin_users_password_strength_good', 'Good'),
-                this.t('admin_users_password_strength_strong', 'Strong')
-            ];
-            const classes = ['bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
-            const textClasses = ['text-danger', 'text-warning-emphasis', 'text-info-emphasis', 'text-success'];
-            return { score, label: labels[score] || labels[0], colorClass: classes[score] || classes[0], textClass: textClasses[score] || textClasses[0] };
+            const score = PasswordRules.strength(this.editingUser && this.editingUser.password);
+            const tones = [['bg-danger', 'text-danger'], ['bg-danger', 'text-danger'], ['bg-warning', 'text-warning-emphasis'], ['bg-primary', 'text-primary-emphasis'], ['bg-success', 'text-success']];
+            return { score, label: this.t('password_strength_' + score), colorClass: tones[score][0], textClass: tones[score][1] };
+        },
+        /** What the chosen role and groups allow, also before saving. */
+        selectedPermissions() {
+            const { role, groups = [] } = this.editingUser || {};
+            const roles = [role, ...groups.flatMap((group) => this.groupsList[group] || [])];
+            const permissions = [...new Set(roles.flatMap((name) => this.rolesList[name] || []))];
+            return permissions.includes('*') ? ['*'] : permissions;
+        },
+        hasLimitedChoice() {
+            return this.roleNames.some((name) => !this.mayGrant([name])) || Object.values(this.groupsList).some((roles) => !this.mayGrant(roles));
+        },
+        roleNames() {
+            const names = Object.keys(this.rolesList);
+            const current = this.editingUser && this.editingUser.role;
+            return current && !names.includes(current) ? [...names, current] : names;
         },
         filteredUsers() {
             const q = this.searchQuery.toLowerCase();
@@ -268,7 +333,7 @@ const AdminUsers = {
             return this.users.filter((u) => {
                 const username = String(u.username || '').toLowerCase();
                 const home = String(u.home_dir || '').toLowerCase();
-                return username.includes(q) || home.includes(q);
+                return username.includes(q) || home.includes(q) || String(u.role || '').toLowerCase().includes(q);
             });
         }
     },
@@ -276,15 +341,8 @@ const AdminUsers = {
         this.init();
     },
     methods: {
-        t(key, fallback = '') {
-            const value = i18n.t(key);
-            if (value === key) {
-                return fallback || key;
-            }
-            return value;
-        },
         async init() {
-            await Promise.all([this.loadUsers(), this.loadGroups(), this.loadSystemInfo(), this.loadPermissionsCatalog()]);
+            await Promise.all([this.loadUsers(), this.loadGroups(), this.loadRoles(), this.loadSystemInfo(), this.loadPermissionsCatalog()]);
         },
         async loadUsers() {
             this.error = null;
@@ -300,6 +358,39 @@ const AdminUsers = {
             } catch (e) {
                 // Non-blocking
             }
+        },
+        async loadRoles() {
+            try {
+                this.rolesList = await Api.get('roles');
+            } catch (e) {
+                // Non-blocking
+            }
+        },
+        userStatus(user) {
+            if (user.disabled) return this.t('admin_users_status_blocked', 'Blocked');
+            return this.isLocked(user) ? this.t('admin_users_status_locked', 'Temporarily locked') : '';
+        },
+        isLocked(user) {
+            return Number(user.locked_until || 0) > Date.now() / 1000;
+        },
+        /** The server refuses to give anybody rights that the own account lacks. */
+        mayGrant(roles) {
+            const own = window.userPermissions || [];
+            return own.includes('*') || roles.every((name) => (this.rolesList[name] || []).every((permission) => own.includes(permission)));
+        },
+        async unlock() {
+            const user = this.editingUser;
+            this.isSavingUser = true;
+            this.formError = null;
+            const open = { locked_until: 0, failed_login_count: 0 };
+            try {
+                await Api.put('users/' + user.username, open);
+                Object.assign(user, open);
+                this.savedForm = JSON.stringify({ ...JSON.parse(this.savedForm), ...open });
+                await this.loadUsers();
+                this.toastSuccess(this.t('admin_users_unlocked', '', { name: user.username }));
+            } catch (e) { if (!e.cancelled) this.formError = e.message; }
+            finally { this.isSavingUser = false; }
         },
         async loadSystemInfo() {
             try {
@@ -322,13 +413,21 @@ const AdminUsers = {
         goToGroups() {
             window.location.hash = '#groups';
         },
-        permissionLabel(permission) {
-            return permission === '*' ? this.t('admin_users_effective_all', 'All permissions (administrator)') : permission;
-        },
         clearFieldError(field) {
             if (!this.fieldErrors) return;
             this.fieldErrors = { ...this.fieldErrors, [field]: '' };
             if (this.formError) this.formError = null;
+        },
+        focusInvalid() {
+            const field = Object.keys(USER_FIELDS).find((name) => this.fieldErrors[name]);
+            // The form is locked while saving.
+            this.$nextTick(() => document.getElementById(USER_FIELDS[field])?.focus());
+        },
+        /** "jpg, png", "*.jpg; *.png" and one per line mean the same. */
+        extensionList(text) {
+            const entries = String(text || '').split(/[\s,;/|]+/).filter(Boolean).map((entry) => [entry, entry.replace(/^[*.]+/, '').toLowerCase()]);
+            const valid = ([, extension]) => /^[a-z0-9]+$/.test(extension);
+            return { extensions: [...new Set(entries.filter(valid).map(([, extension]) => extension))], invalid: entries.filter((entry) => !valid(entry)).map(([entry]) => entry) };
         },
         onPasswordInput() {
             if (this.editingUser && this.editingUser.passwordTouched !== undefined) {
@@ -336,71 +435,80 @@ const AdminUsers = {
             }
             this.clearFieldError('password');
         },
-        showAddForm() {
+        async showAddForm() {
+            if (!(await this.confirmDiscard())) return;
             this.isNew = true;
             this.formError = null;
-            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.fieldErrors = emptyUserErrors();
             this.passwordVisible = false;
-            this.editingUser = {
+            this.openForm({
                 username: '',
                 password: '',
-                role: 'user',
+                email: '',
+                role: this.mayGrant(['user']) ? 'user' : (Object.keys(this.rolesList).find((name) => this.mayGrant([name])) || 'user'),
                 home_dir: '',
                 groups: [],
                 allowed_extensions: '',
                 blocked_extensions: ''
-            };
-            this.effectivePermissions = { username: null, perms: [], loading: false };
+            });
         },
-        editUser(user) {
+        async editUser(user) {
+            if (!(await this.confirmDiscard())) return;
             this.isNew = false;
             this.formError = null;
-            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.fieldErrors = emptyUserErrors();
             this.passwordVisible = false;
-            this.editingUser = {
+            this.openForm({
                 ...user,
                 password: '',
-                groups: user.groups || [],
+                email: user.email || '',
+                groups: [...(user.groups || [])],
                 allowed_extensions: user.allowed_extensions || '',
                 blocked_extensions: user.blocked_extensions || ''
-            };
-            this.loadEffectivePermissions(user.username);
+            });
         },
-        cancelEdit() {
-            this.editingUser = null;
+        async cancelEdit() {
+            await this.closeForm();
+            if (this.editingUser) return;
             this.formError = null;
-            this.fieldErrors = { username: '', password: '', home_dir: '' };
+            this.fieldErrors = emptyUserErrors();
             this.passwordVisible = false;
-            this.effectivePermissions = { username: null, perms: [], loading: false };
         },
         async saveUser() {
             if (!this.editingUser) return;
             this.formError = null;
-            const errors = { username: '', password: '', home_dir: '' };
+            const errors = emptyUserErrors();
             const username = String(this.editingUser.username || '').trim();
             const password = String(this.editingUser.password || '');
             const homeDir = String(this.editingUser.home_dir ?? '').trim();
             if (this.isNew && !username) {
                 errors.username = this.t('admin_users_username_required', 'Username is required.');
+            } else if (this.isNew && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,63}$/.test(username)) {
+                errors.username = this.t('error_username_invalid');
             }
             if (this.isNew && !password.trim()) {
                 errors.password = this.t('admin_users_password_required', 'Password is required for a new user.');
-            } else if (password !== '' && password.length < 12) {
+            } else if (password !== '' && !PasswordRules.check(password).length) {
                 errors.password = this.t('admin_users_password_too_short', 'Password must be at least 12 characters long.');
-            } else if (password.length > 72) {
+            } else if (!PasswordRules.check(password).maxBytes) {
                 errors.password = this.t('admin_users_password_too_long', 'Password must not be longer than 72 characters.');
             }
             if ((this.isNew || this.editingUser.home_dir !== undefined) && !homeDir) {
                 errors.home_dir = this.t('admin_users_home_required', 'Home directory is required.');
             }
+            this.editingUser.email = String(this.editingUser.email || '').trim();
+            if (this.editingUser.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.editingUser.email)) {
+                errors.email = this.t('transfer_invalid_email');
+            }
+            for (const field of ['allowed_extensions', 'blocked_extensions']) {
+                const list = this.extensionList(this.editingUser[field]);
+                if (list.invalid.length) errors[field] = this.t('error_extension_invalid', '', { name: list.invalid[0] });
+                else this.editingUser[field] = list.extensions.join(',');
+            }
             this.fieldErrors = errors;
-            if (errors.username || errors.password || errors.home_dir) {
+            if (Object.values(errors).some(Boolean)) {
                 this.formError = null;
-                const firstInvalid = errors.username ? 'adminUserUsername' : (errors.password ? 'adminUserPassword' : 'adminUserHome');
-                this.$nextTick(() => {
-                    const el = document.getElementById(firstInvalid);
-                    if (el && typeof el.focus === 'function') el.focus();
-                });
+                this.focusInvalid();
                 return;
             }
             if (this.isNew) this.editingUser.username = username;
@@ -408,6 +516,7 @@ const AdminUsers = {
                 this.editingUser.home_dir = homeDir;
             }
             this.isSavingUser = true;
+            let response = null;
             try {
                 if (this.isNew) {
                     await Api.post('users', this.editingUser);
@@ -419,88 +528,56 @@ const AdminUsers = {
                         delete payload.role;
                         delete payload.groups;
                     }
-                    await Api.put('users/' + this.editingUser.username, payload);
+                    response = await Api.put('users/' + this.editingUser.username, payload);
+                    if (await this.followOwnChange(response, this.t('admin_users_saved', 'User saved.'))) return;
                 }
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_saved', 'User saved.'));
                 this.editingUser = null;
                 this.formError = null;
-                this.fieldErrors = { username: '', password: '', home_dir: '' };
+                this.fieldErrors = emptyUserErrors();
+                await this.offerToStopLinks(response);
             } catch (e) {
-                this.formError = e.message;
-                this.error = e.message;
-                this.toastError(this.t('admin_users_save_failed', 'Failed to save user.'));
+                const field = USER_ERROR_FIELDS[e.key];
+                if (field) {
+                    this.fieldErrors = { ...this.fieldErrors, [field]: e.message };
+                    this.focusInvalid();
+                } else if (!e.cancelled) this.formError = e.message;
             } finally {
                 this.isSavingUser = false;
             }
         },
+        async resetTwoFactor() {
+            const name = this.editingUser.username;
+            const confirmed = await this.confirmDanger(
+                this.t('admin_users_reset_2fa_title', 'Turn off two-factor sign-in?'),
+                this.t('admin_users_reset_2fa_text', 'Afterwards the password alone is enough to sign in as {name}. Open sessions end and WebDAV app passwords are revoked. First make sure that the request really comes from this person.', { name }),
+                this.t('admin_users_reset_2fa_confirm', 'Turn off')
+            );
+            if (!confirmed) return;
+            try {
+                await Api.post('users/' + name + '/reset-2fa');
+                if (this.editingUser?.username === name) this.editingUser['2fa_enabled'] = false;
+                await this.loadUsers();
+                this.toastSuccess(this.t('admin_users_reset_2fa_done', 'Two-factor sign-in is off for {name}.', { name }));
+            } catch (e) { if (!e.cancelled) this.formError = e.message; }
+        },
         async deleteUser(user) {
             const confirmed = await this.confirmDanger(
                 this.t('admin_users_delete_title', 'Delete user?'),
-                this.t('admin_users_delete_text_prefix', 'This will delete ') + user.username + '.'
+                this.t('admin_users_delete_text', 'The account {name} will be deleted and its shared links stop working. The files in {home} stay on the server.', { name: user.username, home: user.home_dir || '/' }),
+                this.t('admin_users_delete_confirm', 'Delete account')
             );
             if (!confirmed) return;
+            this.error = null;
             try {
                 await Api.delete('users/' + user.username);
                 await this.loadUsers();
                 this.toastSuccess(this.t('admin_users_deleted', 'User deleted.'));
+                this.restoreFocus();
             } catch (e) {
-                this.error = e.message;
-                this.toastError(this.t('admin_users_delete_failed', 'Failed to delete user.'));
+                this.reportFailure(e, this.t('admin_users_delete_failed', 'Failed to delete user.'));
             }
-        },
-        async loadEffectivePermissions(username) {
-            if (!username) return;
-            const targetUsername = username;
-            this.effectivePermissions = { username: targetUsername, perms: [], loading: true };
-            try {
-                const res = await Api.get(`users/${targetUsername}/permissions`);
-                if (res && Array.isArray(res.permissions)) {
-                    const isStillEditingSameUser = this.editingUser && this.editingUser.username === targetUsername;
-                    if (isStillEditingSameUser) {
-                        this.effectivePermissions = {
-                            username: targetUsername,
-                            perms: res.permissions,
-                            loading: false
-                        };
-                    }
-                    if (Array.isArray(res.catalog) && res.catalog.length) {
-                        this.permissionCatalog = res.catalog;
-                    }
-                } else {
-                    this.effectivePermissions = { username: targetUsername, perms: [], loading: false };
-                }
-            } catch (e) {
-                this.effectivePermissions = { username: targetUsername, perms: [], loading: false };
-                this.error = e.message;
-            }
-        },
-        toastBase() {
-            return Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2500,
-                timerProgressBar: true
-            });
-        },
-        toastSuccess(message) {
-            this.toastBase().fire({ icon: 'success', title: message });
-        },
-        toastError(message) {
-            this.toastBase().fire({ icon: 'error', title: message });
-        },
-        async confirmDanger(title, text) {
-            const result = await Swal.fire({
-                icon: 'warning',
-                title,
-                text,
-                showCancelButton: true,
-                confirmButtonText: this.t('admin_confirm_yes', 'Yes, continue'),
-                cancelButtonText: this.t('cancel', 'Cancel'),
-                confirmButtonColor: '#dc3545'
-            });
-            return Boolean(result.isConfirmed);
         }
     }
 };

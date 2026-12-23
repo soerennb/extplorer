@@ -55,6 +55,7 @@ final class RemoteCredentialService
         try {
             return (string) $this->encrypter->decrypt($payload);
         } catch (\Throwable) {
+            log_message('error', 'A stored remote credential could not be decrypted. Check the encryption key.');
             return '';
         }
     }

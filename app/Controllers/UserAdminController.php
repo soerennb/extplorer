@@ -4,16 +4,21 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Services\LogService;
+use App\Services\PublicException;
 use App\Services\AuthenticationService;
+use App\Services\AuthorizationState;
+use App\Services\ShareService;
 use App\Services\AdminDelegationException;
+use App\Services\FileNamePolicy;
+use App\Services\AdminDelegationPolicy;
 use App\Services\PasswordPolicy;
-use App\Services\StepUpAuthenticationService;
 use App\Services\WebDavCredentialService;
 use App\Services\VFS\PathPolicy;
 
 class UserAdminController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
 
     private UserModel $userModel;
     /**
@@ -40,16 +45,58 @@ class UserAdminController extends BaseController
         return $this->fail(lang('Admin.delegation_denied'), 403, 'admin_delegation_denied');
     }
 
-    private function requireStepUp(string $action)
+    /**
+     * After a change to the own account this session goes on with the new rights. Where that is not possible
+     * it ends with the next request, and the client says so.
+     */
+    private function saved(int $linksBefore = PHP_INT_MAX)
     {
-        if ((new StepUpAuthenticationService($this->userModel))->consume($this->request, $action)) {
-            return true;
-        }
+        $user = $this->userModel->getUser((string)session('username'));
+        $ended = $user !== null && (int)session('auth_version') > 0 && (int)($user['auth_version'] ?? 1) !== (int)session('auth_version');
+        $permissions = (array)session('permissions');
+        if ($ended && (new \App\Services\AuthenticationService($this->userModel))->continueAfterOwnChange($this->request)) $ended = false;
+        $changed = (array)session('permissions') !== $permissions;
+        $links = count($this->linksWithoutRight());
+        return $this->respond(['status' => 'success', 'sign_in_again' => $ended, 'own_rights_changed' => $changed,
+            'admin_access' => can('admin_users') || can('admin_settings'), 'links_left' => $links > $linksBefore ? $links : 0]);
+    }
 
-        return $this->fail([
-            'error' => 'Additional authentication is required.',
-            'action' => $action,
-        ], 428, 'step_up_required');
+    /**
+     * Links that still work although their owner may no longer share. Only owners the current account may manage count.
+     *
+     * @return list<string>
+     */
+    private function linksWithoutRight(): array
+    {
+        $owners = [];
+        foreach ((new ShareService())->getAllShares() as $hash => $share) {
+            if (!ShareService::isExpired($share) && !ShareService::isUsedUp($share)) $owners[(string)($share['created_by'] ?? '')][] = (string)$hash;
+        }
+        $state = (new AuthorizationState())->snapshot();
+        foreach ($state['users'] as $user) {
+            // Links of disabled accounts do not open anyway.
+            if (!empty($user['disabled']) || array_intersect(['*', 'share'], AuthorizationState::permissions($user, $state['roles'], $state['groups'])) !== []) {
+                unset($owners[$user['username']]);
+            }
+        }
+        $owners = array_intersect_key($owners, array_column($state['users'], null, 'username'));
+        $allowed = array_filter((new AdminDelegationPolicy())->mayActForEach((string)session('username'), array_map('strval', array_keys($owners))));
+        return array_merge(...array_values(array_intersect_key($owners, $allowed)));
+    }
+
+    public function stopLinksWithoutRight()
+    {
+        if (($check = $this->checkAdmin()) !== true) return $check;
+        if (($stepUp = $this->requireStepUp('share.stop')) !== true) return $stepUp;
+        $service = new ShareService();
+        $stopped = 0;
+        foreach ($this->linksWithoutRight() as $hash) {
+            $share = $service->getShareRaw($hash);
+            if ($share === null || !$service->deleteShare($hash)) continue;
+            $stopped++;
+            LogService::log('Delete Share', ShareService::auditName($share));
+        }
+        return $this->respond(['status' => 'success', 'stopped' => $stopped]);
     }
 
     // --- Roles ---
@@ -60,16 +107,22 @@ class UserAdminController extends BaseController
         return $this->respond($this->userModel->getRoles());
     }
 
+    /** Letters with accents are stored in one form, so that the same name cannot exist twice. */
+    private static function entryName(mixed $name): string
+    {
+        return is_string($name) ? trim(\Normalizer::normalize($name, \Normalizer::FORM_C) ?: '') : '';
+    }
+
     public function saveRole()
     {
         if (($check = $this->checkAdmin()) !== true) return $check;
         if (($stepUp = $this->requireStepUp('role.save')) !== true) return $stepUp;
         $json = $this->request->getJSON();
-        $name = $json->name ?? '';
+        $name = self::entryName($json->name ?? '');
         $permissions = $json->permissions ?? [];
 
-        if (!is_string($name) || $name === '') return $this->fail('Role name required');
-        if (preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}\z/', $name) !== 1) {
+        if ($name === '') return $this->fail('Role name required');
+        if (preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} _-]{0,31}\z/u', $name) !== 1) {
             return $this->fail('Invalid role name');
         }
         if (!is_array($permissions)) {
@@ -89,10 +142,12 @@ class UserAdminController extends BaseController
             return $this->fail('The admin role must retain wildcard permissions');
         }
 
-        try { $this->userModel->saveRole($name, $permissions, (string)session('username')); }
+        $links = count($this->linksWithoutRight());
+        try { $this->userModel->saveRole($name, $permissions, (string)session('username'), ($json->create ?? false) === true); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
+        catch (PublicException $exception) { return $this->failWith($exception); }
         LogService::log('Save Role', $name);
-        return $this->respond(['status' => 'success']);
+        return $this->saved($links);
     }
 
     public function deleteRole($name = null)
@@ -128,7 +183,7 @@ class UserAdminController extends BaseController
 
         try { $this->userModel->deleteRole($name, (string)session('username')); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
-        catch (\RuntimeException $exception) { return $this->fail($exception->getMessage(), 409); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Delete Role', $name);
         return $this->respond(['status' => 'success']);
     }
@@ -161,11 +216,11 @@ class UserAdminController extends BaseController
         if (($check = $this->checkAdmin()) !== true) return $check;
         if (($stepUp = $this->requireStepUp('group.save')) !== true) return $stepUp;
         $json = $this->request->getJSON();
-        $name = $json->name ?? '';
+        $name = self::entryName($json->name ?? '');
         $roles = $json->roles ?? [];
 
-        if (!is_string($name) || $name === '') return $this->fail('Group name required');
-        if (preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9 _-]{0,63}\z/', $name) !== 1) {
+        if ($name === '') return $this->fail('Group name required');
+        if (preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} _-]{0,63}\z/u', $name) !== 1) {
             return $this->fail('Invalid group name');
         }
         if (!is_array($roles) || array_filter($roles, 'is_string') !== $roles) {
@@ -179,11 +234,12 @@ class UserAdminController extends BaseController
         }
         $roles = array_values(array_unique($roles));
 
-        try { $this->userModel->saveGroup($name, $roles, (string)session('username')); }
+        $links = count($this->linksWithoutRight());
+        try { $this->userModel->saveGroup($name, $roles, (string)session('username'), ($json->create ?? false) === true); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
-        catch (\RuntimeException $exception) { return $this->fail($exception->getMessage(), 409); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Save Group', $name);
-        return $this->respond(['status' => 'success']);
+        return $this->saved($links);
     }
 
     public function deleteGroup($name = null)
@@ -208,7 +264,7 @@ class UserAdminController extends BaseController
 
         try { $this->userModel->deleteGroup($name, (string)session('username')); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
-        catch (\RuntimeException $exception) { return $this->fail($exception->getMessage(), 409); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
         LogService::log('Delete Group', $name);
         return $this->respond(['status' => 'success']);
     }
@@ -236,6 +292,10 @@ class UserAdminController extends BaseController
             unset($user['password_hash']);
             unset($user['2fa_secret'], $user['recovery_codes']);
         }
+        unset($user);
+        $manageable = (new AdminDelegationPolicy())->mayActForEach((string)session('username'), array_column($users, 'username'));
+        foreach ($users as &$user) $user['manageable'] = $manageable[$user['username']] ?? false;
+        unset($user);
         return $this->respond($users);
     }
 
@@ -251,9 +311,11 @@ class UserAdminController extends BaseController
         $homeDir = $json->home_dir ?? '/';
         $allowedExt = $json->allowed_extensions ?? '';
         $blockedExt = $json->blocked_extensions ?? '';
+        $groups = $json->groups ?? [];
+        $email = UserModel::normalizeEmail($json->email ?? '');
 
         if (!is_string($username) || !is_string($password) || $username === '' || $password === '') {
-            return $this->fail('Username and Password required');
+            return $this->fail('Username and Password required', 400, 'credentials_required');
         }
         if (!$this->userModel->isValidUsername($username)) {
             return $this->fail('Invalid username format');
@@ -261,8 +323,9 @@ class UserAdminController extends BaseController
 
         $passwordError = PasswordPolicy::validate((string)$password);
         if ($passwordError !== null) {
-            return $this->fail($passwordError);
+            return $this->fail($passwordError, 400, 'password_policy');
         }
+        if ($email === null) return $this->fail('Please enter a valid email address.', 400, 'email_invalid');
         $roles = $this->userModel->getRoles();
         if (!is_string($role) || !isset($roles[$role])) {
             return $this->fail('Invalid role');
@@ -270,6 +333,17 @@ class UserAdminController extends BaseController
         if (!is_string($homeDir) || !is_string($allowedExt) || !is_string($blockedExt)) {
             return $this->fail('Invalid user settings');
         }
+        foreach ([&$allowedExt, &$blockedExt] as &$extensions) {
+            $list = (new FileNamePolicy())->parseExtensionList($extensions);
+            if ($list['invalid'] !== []) return $this->fail('Invalid file extension: ' . $list['invalid'][0]);
+            $extensions = implode(',', $list['extensions']);
+        }
+        unset($extensions);
+        if (!is_array($groups) || array_filter($groups, 'is_string') !== $groups
+            || array_diff($groups, array_map('strval', array_keys($this->userModel->getGroups()))) !== []) {
+            return $this->fail('Invalid groups');
+        }
+        $groups = array_values(array_unique($groups));
         try {
             $homeDir = $this->normalizeHomeDir($homeDir);
         } catch (\Throwable $exception) {
@@ -277,14 +351,32 @@ class UserAdminController extends BaseController
         }
 
         try {
-            $created = $this->userModel->addUser($username, $password, $role, $homeDir, [], $allowedExt, $blockedExt, true, (string)session('username'));
+            $created = $this->userModel->addUser($username, $password, $role, $homeDir, $groups, $allowedExt, $blockedExt, true, (string)session('username'), $email);
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         if ($created) {
+            // Links that an earlier version left behind when it deleted an account with this name
+            (new ShareService())->deleteOwner($username);
             LogService::log('Create User', $username);
             return $this->respondCreated(['status' => 'success']);
         } else {
             return $this->fail('User already exists');
         }
+    }
+
+    /** For users who lost their authenticator and recovery codes. */
+    public function resetTwoFactor($username = null)
+    {
+        if (($check = $this->checkAdmin()) !== true) return $check;
+        if (($stepUp = $this->requireStepUp('user.reset_2fa')) !== true) return $stepUp;
+        if (!is_string($username) || $this->userModel->getUser($username) === null) return $this->failNotFound('User not found');
+        if ($username === session('username')) return $this->fail('Use your profile to turn off two-factor sign-in for your own account.', 409, 'reset_2fa_own_account');
+
+        try {
+            (new AuthenticationService($this->userModel))->resetTwoFactor($username, (string)session('username'));
+        } catch (AdminDelegationException) { return $this->delegationDenied(); }
+        catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
+        LogService::log('Reset 2FA', $username);
+        return $this->respond(['status' => 'success']);
     }
 
     public function update($username = null)
@@ -309,11 +401,15 @@ class UserAdminController extends BaseController
             'locked_until',
             'failed_login_count',
             'password',
+            'email',
         ];
         $data = array_intersect_key($data, array_flip($allowed));
         $existingUser = $this->userModel->getUser($username);
         if (!$existingUser) {
             return $this->failNotFound('User not found');
+        }
+        if (array_key_exists('email', $data) && UserModel::normalizeEmail($data['email']) === null) {
+            return $this->fail('Please enter a valid email address.', 400, 'email_invalid');
         }
         if (isset($data['role'])) {
             if (!is_string($data['role']) || !isset($this->userModel->getRoles()[$data['role']])) {
@@ -333,7 +429,11 @@ class UserAdminController extends BaseController
         // Same field types as account creation; loose casts would turn the
         // string "false" into a disabled account or break later sign-ins.
         foreach (['allowed_extensions', 'blocked_extensions'] as $field) {
-            if (array_key_exists($field, $data) && !is_string($data[$field])) return $this->fail('Invalid user settings');
+            if (!array_key_exists($field, $data)) continue;
+            if (!is_string($data[$field])) return $this->fail('Invalid user settings');
+            $list = (new FileNamePolicy())->parseExtensionList($data[$field]);
+            if ($list['invalid'] !== []) return $this->fail('Invalid file extension: ' . $list['invalid'][0]);
+            $data[$field] = implode(',', $list['extensions']);
         }
         if (array_key_exists('disabled', $data)) {
             if (!is_bool($data['disabled'])) return $this->fail('Invalid user settings');
@@ -349,40 +449,38 @@ class UserAdminController extends BaseController
         }
         if (isset($data['password'])) {
             if (!is_string($data['password'])) {
-                return $this->fail('Invalid password');
+                return $this->fail('Invalid password', 400, 'password_policy');
             }
             $passwordError = PasswordPolicy::validate($data['password']);
             if ($passwordError !== null) {
-                return $this->fail($passwordError);
+                return $this->fail($passwordError, 400, 'password_policy');
             }
             $data['must_change_password'] = true;
         }
 
-        $currentIsAdmin = ($existingUser['role'] ?? '') === 'admin' && empty($existingUser['disabled']);
-        $willRemainAdmin = ($data['role'] ?? ($existingUser['role'] ?? '')) === 'admin'
-            && !($data['disabled'] ?? false);
-        if ($currentIsAdmin && !$willRemainAdmin && $this->activeAdministratorCount() <= 1) {
-            return $this->fail('The last active administrator cannot be disabled or demoted', 409);
-        }
-
+        $links = count($this->linksWithoutRight());
         try {
             if ($this->userModel->updateUser($username, $data, (string)session('username'))) {
                 $credentialAffectingFields = [
                     'password', 'disabled', 'locked_until', 'role', 'home_dir',
                     'groups', 'allowed_extensions', 'blocked_extensions',
                 ];
-                if (array_intersect($credentialAffectingFields, array_keys($data)) !== []) {
-                    (new AuthenticationService($this->userModel))->revokeUserTokens($username);
+                $changed = array_filter($credentialAffectingFields, static fn(string $field): bool => array_key_exists($field, $data)
+                    && ($field === 'password' || ($existingUser[$field] ?? null) !== $data[$field]));
+                if ($changed !== []) {
+                    // The browser that makes a change to its own account stays signed in.
+                    if ($username === \App\Services\SessionAccount::localUsername()) (new \App\Services\DeviceSessionService())->endOthers($username);
+                    else (new AuthenticationService($this->userModel))->revokeUserTokens($username);
                 }
                 if (isset($data['password'])) {
                     (new WebDavCredentialService())->revokeUser($username);
                 }
                 LogService::log('Update User', $username);
-                return $this->respond(['status' => 'success']);
+                return $this->saved($links);
             }
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) {
-            return $this->fail($exception->getMessage(), 409);
+            return $this->failWith($exception, 409);
         }
 
         return $this->failNotFound('User not found');
@@ -400,15 +498,13 @@ class UserAdminController extends BaseController
             return $this->fail('Cannot delete yourself');
         }
 
-        $target = $this->userModel->getUser($username);
-        if ($target && ($target['role'] ?? '') === 'admin' && empty($target['disabled']) && $this->activeAdministratorCount() <= 1) {
-            return $this->fail('The last active administrator cannot be deleted', 409);
-        }
-
         try {
             if ($this->userModel->deleteUser($username, (string)session('username'))) {
-                // A later account with the same name must not inherit the labels.
+                // A later account with the same name must not inherit anything.
+                (new ShareService())->deleteOwner($username);
                 (new \App\Services\FolderLabelService())->deleteUser($username);
+                (new \App\Services\BookmarkService())->deleteUser($username);
+                (new \App\Services\DeviceSessionService())->endOthers($username);
                 (new AuthenticationService($this->userModel))->revokeUserTokens($username);
                 (new WebDavCredentialService())->revokeUser($username);
                 LogService::log('Delete User', $username);
@@ -416,7 +512,7 @@ class UserAdminController extends BaseController
             }
         } catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) {
-            return $this->fail($exception->getMessage(), 409);
+            return $this->failWith($exception, 409);
         }
 
         return $this->failNotFound('User not found');
@@ -437,7 +533,7 @@ class UserAdminController extends BaseController
             'extensions' => implode(', ', get_loaded_extensions()),
             'disk_free' => disk_free_space(config('Storage')->root),
             'disk_total' => disk_total_space(config('Storage')->root),
-            'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd']
+            'system_blocklist' => (new \App\Services\FileNamePolicy())->blockedNames()
         ]);
     }
 
@@ -457,6 +553,7 @@ class UserAdminController extends BaseController
         $filters = [
             'user' => $this->request->getGet('user'),
             'action' => $this->request->getGet('action'),
+            'action_is' => $this->request->getGet('action_is'),
             'path_contains' => $this->request->getGet('path_contains'),
             'date_from' => $this->request->getGet('date_from'),
             'date_to' => $this->request->getGet('date_to'),
@@ -500,18 +597,11 @@ class UserAdminController extends BaseController
             'archive',
             'extract',
             'chmod',
+            'share',
             'mount_external',
             'admin_users',
             'admin_settings',
         ];
-    }
-
-    private function activeAdministratorCount(): int
-    {
-        return count(array_filter(
-            $this->userModel->getUsers(),
-            static fn(array $user): bool => ($user['role'] ?? '') === 'admin' && empty($user['disabled'])
-        ));
     }
 
     private function normalizeHomeDir(string $homeDir): string

@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Services\BundleTranslations;
+use App\Services\SharePolicy;
 use App\Services\ShareService;
 use App\Services\LogService;
 use App\Services\StreamDownloadResponse;
@@ -10,7 +12,9 @@ use App\Services\VFS\LocalAdapter;
 use App\Services\VFS\PathPolicy;
 use App\Services\DownloadHeaders;
 use App\Services\FileNamePolicy;
+use App\Services\OperationLock;
 use App\Services\ResourcePolicy;
+use CodeIgniter\HTTP\ResponseInterface;
 
 class ShareController extends BaseController
 {
@@ -23,10 +27,8 @@ class ShareController extends BaseController
         $service = new ShareService();
         $supportedLocales = config('I18n')->supportedLocales();
         $locale = $this->detectLocale($supportedLocales);
-        $translations = $this->loadTranslations($locale);
-        $settingsService = new \App\Services\SettingsService();
-        $settings = $settingsService->getSettings();
-        $uploadMaxFileMb = (int)($settings['upload_max_file_mb'] ?? 0);
+        $translations = (new BundleTranslations($locale))->all();
+        $sharePolicy = SharePolicy::current();
 
         if (!$service->isValidHash($hash)) {
             return $this->renderShareUnavailable('invalid', $locale, $translations);
@@ -34,7 +36,7 @@ class ShareController extends BaseController
         $share = $service->getShare($hash);
         if (!$share) {
             $rawShare = $service->getShareRaw($hash);
-            $reason = $rawShare ? 'expired' : 'removed';
+            $reason = !$rawShare ? 'removed' : (ShareService::isExpired($rawShare) ? 'expired' : 'used_up');
             return $this->renderShareUnavailable($reason, $locale, $translations);
         }
 
@@ -50,17 +52,15 @@ class ShareController extends BaseController
         $publicShare = $service->publicView($share);
         $displayName = (string)($publicShare['display_name'] ?? '');
 
-        [, $basePath] = $this->resolveSharePaths($share);
-
-        // Serve Content
+        try {
+            [, $basePath] = $this->resolveSharePaths($share);
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException) {
+            return $this->renderShareUnavailable('missing', $locale, $translations);
+        }
         $root = $basePath;
 
-        if (!file_exists($root)) {
-             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Shared content missing.");
-        }
-
         $isUploadMode = ($share['mode'] ?? 'read') === 'upload';
-        $uploadPolicy = $isUploadMode ? $this->buildUploadPolicy($settings, $basePath, $share) : [];
+        $uploadPolicy = $isUploadMode ? $this->uploadLimits($sharePolicy, $basePath, $share) : [];
 
         if (is_file($root)) {
             // Direct download/preview for single file share?
@@ -73,7 +73,6 @@ class ShareController extends BaseController
                 'hash' => $hash,
                 'locale' => $locale,
                 'translations' => $translations,
-                'uploadMaxFileMb' => $uploadMaxFileMb,
                 'uploadPolicy' => $uploadPolicy,
             ]);
         }
@@ -89,7 +88,6 @@ class ShareController extends BaseController
             'hash' => $hash,
             'locale' => $locale,
             'translations' => $translations,
-            'uploadMaxFileMb' => $uploadMaxFileMb,
             'uploadPolicy' => $uploadPolicy,
         ]);
     }
@@ -126,40 +124,6 @@ class ShareController extends BaseController
         return 'en';
     }
 
-    /**
-     * Loads translations from the public i18n JSON files.
-     *
-     * @return array<string, string>
-     */
-    private function loadTranslations(string $locale): array
-    {
-        $fallbackLocale = config('I18n')->fallbackLocale;
-        $localesToTry = array_values(array_unique([$fallbackLocale, $locale]));
-        $translations = [];
-
-        foreach ($localesToTry as $loc) {
-            $path = FCPATH . 'assets/i18n/' . $loc . '.json';
-            if (!is_file($path)) {
-                continue;
-            }
-
-            $raw = file_get_contents($path);
-            if ($raw === false) {
-                continue;
-            }
-
-            $decoded = json_decode($raw, true);
-            if (!is_array($decoded)) {
-                continue;
-            }
-
-            // Later locales win, detected locale overrides English.
-            $translations = array_merge($translations, $decoded);
-        }
-
-        return $translations;
-    }
-
     public function auth(string $hash)
     {
         $service = new ShareService();
@@ -169,15 +133,15 @@ class ShareController extends BaseController
         $throttler = \Config\Services::throttler();
         $authThrottleKey = 'share-auth-' . $hash . '-' . hash('sha256', $this->request->getIPAddress());
         if ($throttler->check($authThrottleKey, 10, MINUTE) === false) {
-            LogService::log('Share Auth Throttled', $hash, 'Public share auth rate limit exceeded', 'Public');
-            return redirect()->back()->with('error', 'Too many requests. Please slow down.');
+            LogService::log('Share Auth Throttled', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Public share auth rate limit exceeded', 'Public');
+            return redirect()->back()->with('error', (new BundleTranslations($this->detectLocale(config('I18n')->supportedLocales())))->get('error_too_many_requests'));
         }
 
         $password = $this->request->getPost('password');
         $password = is_string($password) ? $password : '';
         $supportedLocales = config('I18n')->supportedLocales();
         $locale = $this->detectLocale($supportedLocales);
-        $translations = $this->loadTranslations($locale);
+        $translations = (new BundleTranslations($locale))->all();
         $invalidPasswordMessage = $translations['shared_invalid_password'] ?? 'Invalid Password';
 
         $share = $service->getShare($hash);
@@ -195,11 +159,24 @@ class ShareController extends BaseController
             return redirect()->to('/s/' . $hash);
         }
 
-        LogService::log('Share Auth Failed', $hash, 'Invalid password attempt', 'Public');
+        LogService::log('Share Auth Failed', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Invalid password attempt', 'Public');
         return redirect()->back()->with('error', $invalidPasswordMessage);
     }
 
+    /** Someone who opens an old or protected download address in the browser gets the page of the link, not JSON. */
     public function download(string $hash)
+    {
+        $browser = str_contains($this->request->getHeaderLine('Accept'), 'text/html');
+        try {
+            $response = $this->sendDownload($hash);
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException $exception) {
+            if (!$browser) throw $exception;
+            return redirect()->to('/s/' . $hash);
+        }
+        return $browser && in_array($response->getStatusCode(), [403, 404], true) ? redirect()->to('/s/' . $hash) : $response;
+    }
+
+    private function sendDownload(string $hash): ResponseInterface
     {
         $service = new ShareService();
         if (!$service->isValidHash($hash)) return $this->failNotFound();
@@ -217,6 +194,7 @@ class ShareController extends BaseController
 
         [$rootPath, $basePath] = $this->resolveSharePaths($share);
         $inline = $this->request->getGet('inline');
+        if ($inline && !empty($share['max_downloads'])) return $this->failForbidden();
 
         $subPath = $this->request->getGet('path');
         // Resolve from the owner's root, so that every folder up to the share is checked again.
@@ -250,7 +228,7 @@ class ShareController extends BaseController
         // If it is inline (preview), maybe we skip counting? 
         // WeTransfer counts downloads. Let's count unless inline image/video.
         if (!$inline) {
-             $service->incrementDownloads($hash);
+             if (!$service->claimDownload($hash)) return $this->failNotFound();
              
              // Send notification if requested, at most once per share and hour.
              if (!empty($share['notify_download']) && (new \App\Services\MailRatePolicy())->allowDownloadNotification($hash)) {
@@ -261,14 +239,21 @@ class ShareController extends BaseController
 
         if (is_dir($fullPath)) {
             // Zip directory outside the share root to avoid path resolution issues.
-            $zipName = basename($fullPath) . '.zip';
+            $name = basename($fullPath);
+            // The folder of a transfer has a random name.
+            if (($share['source'] ?? '') === 'transfer' && $subPath === '') {
+                $texts = new BundleTranslations($this->detectLocale(config('I18n')->supportedLocales()));
+                $name = trim((string)preg_replace('#[/\\\\:*?"<>|]+#', '-', (string)($share['subject'] ?? ''))) ?: $texts->get('shared_links_transfer');
+            }
+            $zipName = $name . '.zip';
             $tempZip = config('Storage')->cache . '/' . uniqid('share_', true) . '.zip';
             try {
                 $this->assertNoLinksBelow($fullPath);
                 (new \App\Services\VfsArchiveService())->createVisibleContentsZip($fs, $relPath, $tempZip, basename($fullPath));
             } catch (\Throwable $exception) {
                 @unlink($tempZip);
-                return $this->fail($exception->getMessage(), 422);
+                if (!$inline) $service->releaseDownload($hash);
+                return $this->failWith($exception, 422);
             }
 
             // Clean up after the response is sent.
@@ -287,6 +272,7 @@ class ShareController extends BaseController
         try {
             $stream = $fs->openReadStream($relPath);
         } catch (\Exception) {
+            if (!$inline) $service->releaseDownload($hash);
             return $this->failNotFound();
         }
         $mime = mime_content_type($stream) ?: 'application/octet-stream';
@@ -337,16 +323,14 @@ class ShareController extends BaseController
             }, $items);
             $policy = null;
             if ($isUploadMode) {
-                $settingsService = new \App\Services\SettingsService();
-                $settings = $settingsService->getSettings();
-                $policy = $this->buildUploadPolicy($settings, $basePath, $share);
+                $policy = $this->uploadLimits(SharePolicy::current(), $basePath, $share);
             }
             return $this->respond([
                 'items' => $items,
                 'upload_policy' => $policy,
             ]);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -360,7 +344,7 @@ class ShareController extends BaseController
         $throttler = \Config\Services::throttler();
         $uploadThrottleKey = 'share-upload-' . $hash . '-' . hash('sha256', $this->request->getIPAddress());
         if ($throttler->check($uploadThrottleKey, 30, MINUTE) === false) {
-            LogService::log('Share Upload Throttled', $hash, 'Public share upload rate limit exceeded', 'Public');
+            LogService::log('Share Upload Throttled', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Public share upload rate limit exceeded', 'Public');
             return $this->fail('Too many requests. Please slow down.', 429);
         }
 
@@ -371,17 +355,17 @@ class ShareController extends BaseController
 
         // Password check
         if (!$this->isShareVerified($hash, $share)) {
-            LogService::log('Share Upload Forbidden', $hash, 'Upload blocked: password not verified', 'Public');
+            LogService::log('Share Upload Forbidden', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Upload blocked: password not verified', 'Public');
             return $this->failForbidden();
         }
 
         if (($share['mode'] ?? 'read') !== 'upload') {
-            LogService::log('Share Upload Forbidden', $hash, 'Upload blocked: share is not upload mode', 'Public');
+            LogService::log('Share Upload Forbidden', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'Upload blocked: share is not upload mode', 'Public');
             return $this->failForbidden('Uploads are not allowed for this share.');
         }
 
-        $settings = (new \App\Services\SettingsService())->getSettings();
-        if (empty($settings['allow_public_uploads'])) {
+        $sharePolicy = SharePolicy::current();
+        if (!$sharePolicy->allowsUploads()) {
             return $this->failForbidden('Public uploads are disabled.');
         }
 
@@ -393,50 +377,36 @@ class ShareController extends BaseController
         $subPath = (string)($this->request->getPost('path') ?? '');
         $subPath = ltrim($subPath, '/');
         try {
-            (new FileNamePolicy())->assertSafePath($subPath, true);
+            FileNamePolicy::forVisitors()->assertSafePath($subPath, true);
         } catch (\Throwable $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
 
         $file = $this->request->getFile('file');
         if (!$file || !$file->isValid()) {
+            $tooLarge = $file && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
+            if ($tooLarge) return $this->fail('Upload exceeds the configured size limit.', 413);
             return $this->fail($file ? $file->getErrorString() : 'No file uploaded');
         }
 
         try {
-            $policy = $this->buildUploadPolicy($settings, $basePath, $share);
+            $policy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             $fileSize = (int)$file->getSize();
-            $maxMb = (int)($settings['upload_max_file_mb'] ?? 0);
-            if ($maxMb > 0) {
-                $maxBytes = $maxMb * 1024 * 1024;
-                if ($fileSize > $maxBytes) {
-                    return $this->fail("File exceeds the maximum allowed upload size of {$maxMb} MB.");
-                }
+            if ($policy['max_file_bytes'] > 0 && $fileSize > $policy['max_file_bytes']) {
+                return $this->fail("File exceeds the maximum allowed upload size of {$policy['max_file_mb']} MB.");
             }
 
             $name = $this->sanitizePublicUploadFilename((string)$file->getClientName());
-            if (!(new FileNamePolicy())->isAllowed($name, $policy['allowed_extensions'])) {
-                return $this->fail('File type not allowed.', 422);
+            if (!FileNamePolicy::forVisitors()->isAllowed($name, $policy['allowed_extensions'])) {
+                $label = $policy['allowed_extensions_label'];
+                return $this->fail('File type not allowed.' . ($label === '' ? '' : " Allowed types: {$label}."), 422);
             }
 
-            $allowedExts = $policy['allowed_extensions'];
-            if (!empty($allowedExts)) {
-                $ext = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-                if ($ext === '' || !in_array($ext, $allowedExts, true)) {
-                    $allowedLabel = $policy['allowed_extensions_label'];
-                    return $this->fail(
-                        $allowedLabel !== ''
-                            ? "File type not allowed. Allowed types: {$allowedLabel}."
-                            : 'File type not allowed.',
-                        400
-                    );
-                }
-            }
-
-            $lock = $this->openShareUploadLock($hash);
-            try {
-                $policy = $this->buildUploadPolicy($settings, $basePath, $share);
+            $pending = [];
+            $lock = config('Storage')->runtime . '/share-upload-' . $hash . '.lock';
+            $rejected = OperationLock::run($lock, function () use ($sharePolicy, $basePath, $share, $fileSize, $subPath, $name, $file, $hash, &$pending): ?ResponseInterface {
+                $policy = $this->uploadLimits($sharePolicy, $basePath, $share);
                 $quotaBytes = (int)$policy['quota_bytes'];
                 $quotaUsed = (int)$policy['quota_used_bytes'];
                 if ($quotaBytes > 0 && ($quotaUsed + $fileSize) > $quotaBytes) {
@@ -454,7 +424,7 @@ class ShareController extends BaseController
                 if (!is_dir($targetDir)) {
                     return $this->fail('Target directory does not exist.');
                 }
-                $this->assertNoSymlinkComponents($targetDir);
+                \App\Services\PrivateFileTree::assertNoSymlinks($targetDir, 'Upload path contains a symbolic link.');
                 if (is_link($targetDir . DIRECTORY_SEPARATOR . $name)) {
                     return $this->fail('Unable to store uploaded file.', 409);
                 }
@@ -485,13 +455,14 @@ class ShareController extends BaseController
                 } elseif (!$this->storeUpload($file, $targetDir . DIRECTORY_SEPARATOR . $name)) {
                     return $this->fail('Unable to store uploaded file.', 500);
                 }
-            } finally {
-                $this->closeShareUploadLock($lock);
-            }
-            $postPolicy = $this->buildUploadPolicy($settings, $basePath, $share);
+                return null;
+            });
+            if ($rejected !== null) return $rejected;
+            $service->countUpload($hash);
+            $postPolicy = $this->uploadLimits($sharePolicy, $basePath, $share);
 
             if (($pending['status'] ?? '') === 'pending') {
-                LogService::log('Share Upload Quarantined', $hash, 'File: ' . $subPath . '/' . $name, 'Public');
+                LogService::log('Share Upload Quarantined', ShareService::auditName($service->getShareRaw($hash) ?? ['hash' => $hash]), 'File: ' . $subPath . '/' . $name, 'Public');
                 return $this->respond([
                     'status' => 'pending_scan',
                     'quarantine_id' => $pending['id'],
@@ -508,7 +479,7 @@ class ShareController extends BaseController
                 'upload_policy' => $postPolicy,
             ]);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -522,7 +493,7 @@ class ShareController extends BaseController
         try {
             $paths = (new ShareService())->resolveSharePaths($share);
         } catch (\RuntimeException $exception) {
-            LogService::log('Share Access Denied', (string)($share['hash'] ?? ''), 'Share owner or namespace is no longer authorized', 'Public');
+            LogService::log('Share Access Denied', ShareService::auditName($share), 'Share owner or namespace is no longer authorized', 'Public');
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Link expired or invalid.');
         }
         // The owner may have deleted, renamed or replaced the shared item.
@@ -532,80 +503,10 @@ class ShareController extends BaseController
         return $paths;
     }
 
-    /**
-     * Build the upload policy/limits payload for the shared page.
-     *
-     * @param array<string, mixed> $settings
-     * @param array<string, mixed> $share
-     * @return array<string, mixed>
-     */
-    private function buildUploadPolicy(array $settings, string $basePath, array $share): array
+    /** @return array<string, mixed> */
+    private function uploadLimits(SharePolicy $policy, string $basePath, array $share): array
     {
-        $maxFileMb = (int)($settings['upload_max_file_mb'] ?? 0);
-        $maxFileBytes = $maxFileMb > 0 ? $maxFileMb * 1024 * 1024 : 0;
-
-        $allowedExtensions = $this->normalizeAllowedExtensions($settings['share_upload_allowed_extensions'] ?? []);
-        $allowedLabel = '';
-        if (!empty($allowedExtensions)) {
-            $allowedLabel = implode(', ', array_map(static fn (string $ext): string => '.' . $ext, $allowedExtensions));
-        }
-
-        $quotaMb = (int)($settings['share_upload_quota_mb'] ?? 0);
-        $quotaBytes = $quotaMb > 0 ? $quotaMb * 1024 * 1024 : 0;
-
-        $maxFiles = (int)($settings['share_upload_max_files'] ?? 0);
-
-        $usage = $this->collectUsageStats($basePath);
-        $quotaRemaining = $quotaBytes > 0 ? max(0, $quotaBytes - $usage['bytes']) : null;
-        $filesRemaining = $maxFiles > 0 ? max(0, $maxFiles - $usage['files']) : null;
-
-        return [
-            'mode' => $share['mode'] ?? 'read',
-            'max_file_mb' => $maxFileMb,
-            'max_file_bytes' => $maxFileBytes,
-            'allowed_extensions' => $allowedExtensions,
-            'allowed_extensions_label' => $allowedLabel,
-            'quota_mb' => $quotaMb,
-            'quota_bytes' => $quotaBytes,
-            'quota_used_bytes' => $usage['bytes'],
-            'quota_remaining_bytes' => $quotaRemaining,
-            'max_files' => $maxFiles,
-            'files_used' => $usage['files'],
-            'files_remaining' => $filesRemaining,
-        ];
-    }
-
-    /**
-     * Normalize allowed extension configuration from settings.
-     *
-     * @param mixed $raw
-     * @return array<int, string>
-     */
-    private function normalizeAllowedExtensions($raw): array
-    {
-        $extensions = [];
-
-        if (is_string($raw)) {
-            $parts = preg_split('/[\s,;]+/', $raw) ?: [];
-            $extensions = $parts;
-        } elseif (is_array($raw)) {
-            $extensions = $raw;
-        }
-
-        $normalized = [];
-        foreach ($extensions as $ext) {
-            $ext = strtolower((string)$ext);
-            $ext = ltrim($ext, '.');
-            if ($ext === '') {
-                continue;
-            }
-            $normalized[] = $ext;
-        }
-
-        $normalized = array_values(array_unique($normalized));
-        sort($normalized);
-
-        return $normalized;
+        return $policy->uploadLimits((string)($share['mode'] ?? 'read'), $this->collectUsageStats($basePath));
     }
 
     /**
@@ -747,39 +648,6 @@ class ShareController extends BaseController
             throw new \RuntimeException('Invalid filename.');
         }
 
-        return (new FileNamePolicy())->assertSafe($filename);
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new \RuntimeException('Upload path contains a symbolic link.');
-            }
-            $current = dirname($current);
-        }
-    }
-
-    /** @return resource */
-    private function openShareUploadLock(string $hash)
-    {
-        $lockPath = config('Storage')->runtime . DIRECTORY_SEPARATOR . 'share-upload-' . $hash . '.lock';
-        $lock = @fopen($lockPath, 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            if (is_resource($lock)) {
-                fclose($lock);
-            }
-            throw new \RuntimeException('Unable to reserve share upload quota.');
-        }
-
-        return $lock;
-    }
-
-    /** @param resource $lock */
-    private function closeShareUploadLock($lock): void
-    {
-        flock($lock, LOCK_UN);
-        fclose($lock);
+        return FileNamePolicy::forVisitors()->assertSafe($filename);
     }
 }

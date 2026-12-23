@@ -16,7 +16,7 @@ final class SettingsInputPolicy
         'quota_per_user_mb' => [0, 102400, 'Per-user quota must be between 0 and 102400 MB'],
     ];
     private const BOOLEAN_FIELDS = ['remote_login_enabled', 'transfer_default_notify_download', 'share_require_expiry',
-        'share_require_password', 'allow_public_uploads', 'webdav_enabled'];
+        'share_require_password', 'share_show_creator', 'allow_public_uploads', 'allow_program_files', 'webdav_enabled'];
 
     public function normalize(array $input, array $current): array
     {
@@ -32,6 +32,12 @@ final class SettingsInputPolicy
             if (isset($input[$key])) $input[$key] = $key === 'mount_root_allowlist'
                 ? (is_array($input[$key]) ? $input[$key] : $this->parseTextList($input[$key]))
                 : $this->parseExtensions($input[$key]);
+        }
+        // Entries that are already stored stay, for example a drive that is not connected right now.
+        foreach (array_diff($input['mount_root_allowlist'] ?? [], $current['mount_root_allowlist'] ?? []) as $root) {
+            if (!is_string($root) || preg_match('#\A(?:/|[A-Za-z]:[\\\\/])#', $root) !== 1 || !is_dir($root)) {
+                throw new SettingsValidationException('Allowed mount root is not an absolute path to an existing folder: ' . (is_string($root) ? $root : ''), 422);
+            }
         }
         $remoteKey = array_key_exists('remote_endpoint_allowlist_text', $input) ? 'remote_endpoint_allowlist_text' : 'remote_endpoint_allowlist';
         if (array_key_exists($remoteKey, $input)) {
@@ -102,10 +108,8 @@ final class SettingsInputPolicy
                 continue;
             }
 
-            // Keep extensions reasonably strict and predictable.
-            if (!preg_match('/^[a-z0-9]+$/', $ext)) {
-                continue;
-            }
+            // Dropping an entry could empty the list, and an empty list allows every type.
+            if (!preg_match('/^[a-z0-9]+$/', $ext)) throw new SettingsValidationException('Invalid upload extension list.');
 
             $normalized[] = $ext;
         }

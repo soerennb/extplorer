@@ -68,7 +68,8 @@ class LogService
      * Supported filters:
      * - user
      * - action
-     * - path_contains
+     * - action_is (exact name)
+     * - path_contains (path or details)
      * - date_from (timestamp or strtotime-compatible string)
      * - date_to (timestamp or strtotime-compatible string)
      */
@@ -78,11 +79,12 @@ class LogService
 
         $userFilter = isset($filters['user']) ? trim((string)$filters['user']) : '';
         $actionFilter = isset($filters['action']) ? trim((string)$filters['action']) : '';
+        $actionName = is_string($filters['action_is'] ?? null) ? trim($filters['action_is']) : '';
         $pathContains = isset($filters['path_contains']) ? trim((string)$filters['path_contains']) : '';
         $dateFrom = self::normalizeTimestamp($filters['date_from'] ?? null, false);
         $dateTo = self::normalizeTimestamp($filters['date_to'] ?? null, true);
 
-        $filtered = array_values(array_filter($logs, static function (array $log) use ($userFilter, $actionFilter, $pathContains, $dateFrom, $dateTo): bool {
+        $filtered = array_values(array_filter($logs, static function (array $log) use ($userFilter, $actionFilter, $actionName, $pathContains, $dateFrom, $dateTo): bool {
             $timestamp = (int)($log['timestamp'] ?? 0);
 
             if ($userFilter !== '' && strcasecmp((string)($log['user'] ?? ''), $userFilter) !== 0) {
@@ -93,7 +95,11 @@ class LogService
                 return false;
             }
 
-            if ($pathContains !== '' && stripos((string)($log['path'] ?? ''), $pathContains) === false) {
+            if ($actionName !== '' && (string)($log['action'] ?? '') !== $actionName) {
+                return false;
+            }
+
+            if ($pathContains !== '' && stripos(($log['path'] ?? '') . "\n" . ($log['details'] ?? ''), $pathContains) === false) {
                 return false;
             }
 

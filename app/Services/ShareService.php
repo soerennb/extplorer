@@ -12,6 +12,9 @@ class ShareService
     public const MIN_PASSWORD_LENGTH = 8;
 
     private string $sharesFile;
+    /** How long a stopped link can be brought back. */
+    private const RESTORE_SECONDS = 900;
+
     private object $storage;
 
     public function __construct(?string $sharesFile = null)
@@ -77,17 +80,40 @@ class ShareService
         });
     }
 
-    public function incrementDownloads(string $hash): void
+    /** Counts a download. False when the link has none left. */
+    public function claimDownload(string $hash): bool
     {
-        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): void {
-            if (isset($shares[$hash])) {
-                $shares[$hash]['downloads'] = ($shares[$hash]['downloads'] ?? 0) + 1;
-            }
+        return AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): bool {
+            if (!isset($shares[$hash]) || self::isUsedUp($shares[$hash])) return false;
+            $shares[$hash]['downloads'] = ($shares[$hash]['downloads'] ?? 0) + 1;
+            return true;
         });
     }
 
+    public function countUpload(string $hash): void
+    {
+        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): void {
+            if (isset($shares[$hash])) $shares[$hash]['uploads'] = ($shares[$hash]['uploads'] ?? 0) + 1;
+        });
+    }
+
+    /** Gives back a download that could not start. */
+    public function releaseDownload(string $hash): void
+    {
+        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash): void {
+            if (isset($shares[$hash])) $shares[$hash]['downloads'] = max(0, ($shares[$hash]['downloads'] ?? 0) - 1);
+        });
+    }
+
+    /** @param array<string, mixed> $share */
+    public static function isUsedUp(array $share): bool
+    {
+        return !empty($share['max_downloads']) && ($share['mode'] ?? 'read') === 'read'
+            && (int)($share['downloads'] ?? 0) >= (int)$share['max_downloads'];
+    }
+
     /**
-     * Retrieves a share by hash, validating expiration.
+     * Retrieves a share by hash that visitors can still use.
      */
     public function getShare(string $hash): ?array
     {
@@ -97,11 +123,17 @@ class ShareService
         }
 
         // Check Expiration
-        if (!empty($share['expires_at']) && time() >= (int)$share['expires_at']) {
-            return null; // Or return 'expired' status if logic demands
+        if (self::isExpired($share) || self::isUsedUp($share)) {
+            return null;
         }
 
         return $share;
+    }
+
+    /** @param array<string, mixed> $share */
+    public static function isExpired(array $share): bool
+    {
+        return !empty($share['expires_at']) && time() >= (int)$share['expires_at'];
     }
 
     /**
@@ -133,6 +165,73 @@ class ShareService
         });
     }
 
+    /** Removes a link but keeps its record for a while, so that the owner can bring back the same address. */
+    public function stopShare(string $hash): bool
+    {
+        $share = $this->getShareRaw($hash);
+        if ($share === null) return false;
+        AtomicFileStore::transaction($this->stoppedFile(), static function (array &$stopped) use ($hash, $share): void {
+            $stopped = array_filter($stopped, self::isRestorable(...));
+            $stopped[$hash] = ['stopped_at' => time(), 'share' => $share];
+        });
+        return $this->deleteShare($hash);
+    }
+
+    /** @return array<string, mixed>|null The record of a link that was stopped a short time ago */
+    public function getStoppedShare(string $hash): ?array
+    {
+        $entry = $this->isValidHash($hash) ? AtomicFileStore::read($this->stoppedFile())[$hash] ?? null : null;
+        return self::isRestorable($entry) ? $entry['share'] : null;
+    }
+
+    public function restoreShare(string $hash): ?array
+    {
+        $share = AtomicFileStore::transaction($this->stoppedFile(), static function (array &$stopped) use ($hash): ?array {
+            $entry = $stopped[$hash] ?? null;
+            unset($stopped[$hash]);
+            return self::isRestorable($entry) ? $entry['share'] : null;
+        });
+        if ($share === null) return null;
+        return AtomicFileStore::transaction($this->sharesFile, static fn(array &$shares): array => $shares[$hash] ??= $share);
+    }
+
+    /**
+     * Removes everything an account has published, including files sent by email. A later account with the
+     * same name must not bring the links back.
+     */
+    public function deleteOwner(string $username): int
+    {
+        $owned = static fn(array $share): bool => (string)($share['created_by'] ?? '') === $username;
+        if (AtomicFileStore::exists($this->stoppedFile())) {
+            AtomicFileStore::transaction($this->stoppedFile(), static function (array &$stopped) use ($owned): void {
+                $stopped = array_filter($stopped, static fn($entry): bool => self::isRestorable($entry) && !$owned($entry['share']));
+            });
+        }
+        if (array_filter($this->getShares(), $owned) === []) return 0;
+        // The links go first: files that cannot be removed must not stay reachable.
+        $removed = AtomicFileStore::transaction($this->sharesFile, static function (array &$shares) use ($owned): array {
+            $removed = array_filter($shares, $owned);
+            $shares = array_diff_key($shares, $removed);
+            return $removed;
+        });
+        foreach ($removed as $share) {
+            if (($share['source'] ?? '') !== 'transfer') continue;
+            try { PrivateFileTree::remove($this->resolveTransferDirectory((string)$share['path'], true)); }
+            catch (\Throwable $exception) { log_message('error', 'Unable to remove the files of a transfer: {message}', ['message' => $exception->getMessage()]); }
+        }
+        return count($removed);
+    }
+
+    private function stoppedFile(): string
+    {
+        return preg_replace('/\.php\z/', '', $this->sharesFile) . '_stopped.php';
+    }
+
+    private static function isRestorable(mixed $entry): bool
+    {
+        return is_array($entry) && is_array($entry['share'] ?? null) && (int)($entry['stopped_at'] ?? 0) > time() - self::RESTORE_SECONDS;
+    }
+
     public function updateShare(string $hash, array $data): void
     {
         AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($hash, $data): void {
@@ -140,6 +239,36 @@ class ShareService
                 $shares[$hash] = array_merge($shares[$hash], $data);
             }
         });
+    }
+
+    /**
+     * Update links after their target was moved.
+     * @param callable(string, string): ?string $newPath Gets the owner and the path of a link; null keeps the path
+     */
+    public function movePaths(callable $newPath): void
+    {
+        $changes = [];
+        foreach ($this->getShares() as $hash => $share) {
+            if (($share['source'] ?? '') === 'transfer') continue;
+            $path = $newPath((string)($share['created_by'] ?? ''), (string)($share['path'] ?? ''));
+            if ($path !== null && $path !== $share['path']) $changes[$hash] = [$share['path'], $path];
+        }
+        if ($changes === []) return;
+        AtomicFileStore::transaction($this->sharesFile, function (array &$shares) use ($changes): void {
+            foreach ($changes as $hash => [$old, $new]) {
+                if (($shares[$hash]['path'] ?? null) === $old) $shares[$hash]['path'] = $new;
+            }
+        });
+    }
+
+    /** The owner can still see the link, but its file or folder is gone. */
+    private function isTargetMissing(array $share): bool
+    {
+        try {
+            return !file_exists($this->resolveSharePaths($share)[1]);
+        } catch (\RuntimeException) {
+            return false;
+        }
     }
 
     public function getAllShares(): array
@@ -168,14 +297,14 @@ class ShareService
         }
 
         $root = rtrim($this->storage->uploads, '/\\') . DIRECTORY_SEPARATOR . 'shares';
-        $this->assertNoSymlinkComponents($root);
+        PrivateFileTree::assertNoSymlinks($root, 'Transfer storage uses a symbolic link.');
         if (is_link($root)) {
             throw new \RuntimeException('Transfer storage uses a symbolic link.');
         }
         if (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root)) {
             throw new \RuntimeException('Unable to create transfer storage.');
         }
-        $this->assertNoSymlinkComponents($root);
+        PrivateFileTree::assertNoSymlinks($root, 'Transfer storage uses a symbolic link.');
         $rootReal = realpath($root);
         if ($rootReal === false || !is_dir($rootReal)) {
             throw new \RuntimeException('Invalid transfer storage.');
@@ -261,17 +390,6 @@ class ShareService
         return $user;
     }
 
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new \RuntimeException('Transfer storage uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
-    }
-
     /**
      * Lists shares created by a specific user.
      */
@@ -279,6 +397,23 @@ class ShareService
     {
         $shares = $this->getShares();
         return array_values(array_filter($shares, fn($s) => $s['created_by'] === $user));
+    }
+
+    /**
+     * Files and folders on the server that others share by a working link. Says nothing about who or how.
+     *
+     * @return array<string, true> Absolute paths
+     */
+    public function pathsSharedByOthers(string $user): array
+    {
+        $paths = [];
+        foreach ($this->getShares() as $share) {
+            $owner = (string)($share['created_by'] ?? '');
+            if ($owner === $user || ($share['source'] ?? '') === 'transfer' || self::isExpired($share) || self::isUsedUp($share)) continue;
+            try { $paths[$this->resolveSharePaths($share)[1]] = true; }
+            catch (\Throwable) { continue; } // Visitors cannot open this one either.
+        }
+        return $paths;
     }
 
     /**
@@ -293,7 +428,7 @@ class ShareService
     {
         $fields = [
             'hash', 'path', 'type', 'created_at', 'expires_at', 'mode',
-            'downloads', 'source', 'is_transfer', 'file_count', 'total_size',
+            'downloads', 'uploads', 'max_downloads', 'source', 'is_transfer', 'subject', 'file_count', 'total_size',
         ];
         $view = [];
         foreach ($fields as $field) {
@@ -304,6 +439,23 @@ class ShareService
         $view['password_protected'] = !empty($share['password_hash']);
 
         return $view;
+    }
+
+    /**
+     * What an administrator needs to judge a link. `reachable` is false when visitors get an error page.
+     *
+     * @param array<string, mixed> $share
+     * @return array<string, mixed>
+     */
+    public function adminView(array $share): array
+    {
+        $reachable = !self::isExpired($share) && !self::isUsedUp($share);
+        if ($reachable) {
+            try { $reachable = file_exists($this->resolveSharePaths($share)[1]); }
+            catch (\Throwable) { $reachable = false; }
+        }
+        // The subject of an email is a matter between its sender and the recipients.
+        return array_diff_key($this->ownerView($share), ['subject' => true]) + ['reachable' => $reachable];
     }
 
     /**
@@ -321,14 +473,32 @@ class ShareService
             'mode' => (string)($share['mode'] ?? 'read'),
             'expires_at' => $share['expires_at'] ?? null,
             'source' => (string)($share['source'] ?? ''),
-            'display_name' => basename((string)($share['path'] ?? '')),
-        ];
+            // Previews would hand out the content without counting.
+            'preview' => empty($share['max_downloads']),
+            'downloads_left' => empty($share['max_downloads']) || ($share['mode'] ?? 'read') !== 'read' ? null
+                : max(0, (int)$share['max_downloads'] - (int)($share['downloads'] ?? 0)),
+            // A whole storage and a transfer have no name of their own that visitors would recognize.
+            'display_name' => ($share['source'] ?? '') === 'transfer' || in_array($share['path'] ?? '', ['Home', 'Shared'], true) ? '' : basename((string)($share['path'] ?? '')),
+        ] + (($share['source'] ?? '') === 'transfer' ? [
+            'file_count' => (int)($share['file_count'] ?? 0),
+            'total_size' => (int)($share['total_size'] ?? 0),
+            // The recipients already know both from the email.
+            'sender' => trim((string)($share['sender_name'] ?? '')) ?: (string)($share['sender_email'] ?? ''),
+            'message' => (string)($share['message'] ?? ''),
+        ] : (!empty((new SettingsService())->getSettings()['share_show_creator']) ? ['sender' => (string)($share['created_by'] ?? '')] : []));
+    }
+
+    /** What the audit log calls a link: its folder or file, for a transfer its subject. @param array<string, mixed> $share */
+    public static function auditName(array $share): string
+    {
+        $name = trim((string)($share[($share['source'] ?? '') === 'transfer' ? 'subject' : 'path'] ?? ''));
+        return $name !== '' ? $name : (string)($share['hash'] ?? '');
     }
 
     /** @return list<array<string, mixed>> */
     public function listUserShareViews(string $user): array
     {
-        return array_map(fn(array $share): array => $this->ownerView($share), $this->listUserShares($user));
+        return array_map(fn(array $share): array => $this->ownerView($share) + ['missing' => $this->isTargetMissing($share)], $this->listUserShares($user));
     }
 
     /**

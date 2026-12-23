@@ -130,8 +130,9 @@ class UserModel
         $this->saveData($this->usersFile, $users);
     }
 
-    public function addUser(string $username, string $password, string $role = 'user', string $homeDir = '/', array $groups = [], string $allowedExt = '', string $blockedExt = '', bool $mustChangePassword = false, ?string $actor = null): bool
+    public function addUser(string $username, string $password, string $role = 'user', string $homeDir = '/', array $groups = [], string $allowedExt = '', string $blockedExt = '', bool $mustChangePassword = false, ?string $actor = null, string $email = ''): bool
     {
+        $email = self::normalizeEmail($email) ?? throw new InvalidArgumentException('Please enter a valid email address.');
         $username = trim($username);
         if (!$this->isValidUsername($username)) {
             return false;
@@ -155,7 +156,8 @@ class UserModel
             $allowedExt,
             $blockedExt,
             $mustChangePassword,
-            $actor
+            $actor,
+            $email
         ): bool {
             foreach ($users as $user) {
                 if (($user['username'] ?? null) === $username) {
@@ -166,6 +168,7 @@ class UserModel
             $newUser = [
                 'username' => $username,
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                'email' => $email,
                 'role' => $role,
                 'home_dir' => $homeDir,
                 'groups' => $groups,
@@ -186,8 +189,19 @@ class UserModel
         });
     }
 
+    /** Trims an address. Empty means that the account has none; null means that it is not valid. */
+    public static function normalizeEmail(mixed $value): ?string
+    {
+        if (!is_string($value)) return null;
+        $value = trim($value);
+        return $value === '' || filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : null;
+    }
+
     public function updateUser(string $username, array $data, ?string $actor = null): bool
     {
+        if (array_key_exists('email', $data)) {
+            $data['email'] = self::normalizeEmail($data['email']) ?? throw new InvalidArgumentException('Please enter a valid email address.');
+        }
         if (array_key_exists('role', $data)) {
             if (!is_string($data['role']) || !array_key_exists($data['role'], $this->getRoles())) {
                 throw new InvalidArgumentException('Unknown user role.');
@@ -202,6 +216,10 @@ class UserModel
             if ($passwordError !== null) {
                 throw new InvalidArgumentException($passwordError);
             }
+        }
+
+        if (array_key_exists('locale', $data) && !in_array($data['locale'], config('I18n')->supportedLocales(), true)) {
+            throw new InvalidArgumentException('Unknown language.');
         }
 
         return AtomicFileStore::transaction($this->usersFile, function (array &$users) use ($username, $data, $actor): bool {
@@ -222,13 +240,7 @@ class UserModel
                 $nextRole = array_key_exists('role', $data) ? $data['role'] : $user['role'];
                 $nextDisabled = array_key_exists('disabled', $data) ? (bool)$data['disabled'] : $user['disabled'];
                 if ($currentlyActiveAdmin && ($nextRole !== 'admin' || $nextDisabled)) {
-                    $activeAdministrators = 0;
-                    foreach ($users as $candidate) {
-                        if (($candidate['role'] ?? '') === 'admin' && empty($candidate['disabled'])) {
-                            $activeAdministrators++;
-                        }
-                    }
-                    if ($activeAdministrators <= 1) {
+                    if ($this->activeAdministratorCount($users) <= 1) {
                         throw new \RuntimeException('The last active administrator cannot be disabled or demoted.');
                     }
                 }
@@ -240,6 +252,10 @@ class UserModel
                         $securityChanged = true;
                     }
                 }
+
+                // Only for replies and notifications, so sessions stay valid.
+                if (array_key_exists('email', $data)) $user['email'] = $data['email'];
+                if (array_key_exists('locale', $data)) $user['locale'] = $data['locale'];
 
                 // 2FA Fields
                 if (array_key_exists('2fa_secret', $data)) {
@@ -274,17 +290,22 @@ class UserModel
                 }
 
                 if (!empty($data['password'])) {
+                    // A new password ends the lock against guessing the old one.
+                    $data['locked_until'] = $data['failed_login_count'] = 0;
                     $user['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
                     $securityChanged = true;
                 }
 
                 if (array_key_exists('disabled', $data)) {
+                    // Forms send every field; only a real change ends the sessions.
+                    $securityChanged = $securityChanged || $user['disabled'] !== (bool)$data['disabled'];
                     $user['disabled'] = (bool)$data['disabled'];
-                    $securityChanged = true;
                 }
                 if (array_key_exists('locked_until', $data)) {
-                    $user['locked_until'] = max(0, (int)$data['locked_until']);
-                    $securityChanged = true;
+                    $lockedUntil = max(0, (int)$data['locked_until']);
+                    // Ending a lock gives nobody new rights, so open sessions stay.
+                    $securityChanged = $securityChanged || $lockedUntil > $user['locked_until'];
+                    $user['locked_until'] = $lockedUntil;
                 }
                 if (array_key_exists('failed_login_count', $data)) {
                     $user['failed_login_count'] = max(0, (int)$data['failed_login_count']);
@@ -348,17 +369,7 @@ class UserModel
                 return 0;
             }
 
-            $activeAdministrators = 0;
-            foreach ($users as $user) {
-                if (is_array($user)
-                    && ($user['role'] ?? '') === 'admin'
-                    && empty($user['disabled'])
-                ) {
-                    $activeAdministrators++;
-                }
-            }
-
-            if ($activeAdministrators !== 1) {
+            if ($this->activeAdministratorCount($users) !== 1) {
                 return 0;
             }
 
@@ -396,13 +407,9 @@ class UserModel
     {
         return AtomicFileStore::transaction($this->usersFile, function (array &$users) use ($username, $actor): bool {
             $target = null;
-            $activeAdministrators = 0;
             foreach ($users as $user) {
                 if (($user['username'] ?? null) === $username) {
                     $target = $user;
-                }
-                if (($user['role'] ?? '') === 'admin' && empty($user['disabled'])) {
-                    $activeAdministrators++;
                 }
             }
 
@@ -412,7 +419,7 @@ class UserModel
             if (is_array($target)
                 && ($target['role'] ?? '') === 'admin'
                 && empty($target['disabled'])
-                && $activeAdministrators <= 1
+                && $this->activeAdministratorCount($users) <= 1
             ) {
                 throw new \RuntimeException('The last active administrator cannot be deleted.');
             }
@@ -422,6 +429,11 @@ class UserModel
             $users = array_values($newUsers);
             return true;
         });
+    }
+
+    private function activeAdministratorCount(array $users): int
+    {
+        return count(array_filter($users, static fn($user): bool => is_array($user) && ($user['role'] ?? '') === 'admin' && empty($user['disabled'])));
     }
 
     public function bumpAuthVersion(string $username): bool
@@ -498,6 +510,8 @@ class UserModel
     private function withAuthDefaults(array $user): array
     {
         $user['auth_source'] = $user['auth_source'] ?? 'local';
+        $user['email'] = self::normalizeEmail($user['email'] ?? '') ?? '';
+        $user['locale'] = is_string($user['locale'] ?? null) ? $user['locale'] : '';
         $user['must_change_password'] = (bool)($user['must_change_password'] ?? false);
         $user['auth_version'] = max(1, (int)($user['auth_version'] ?? 1));
         $user['disabled'] = (bool)($user['disabled'] ?? false);
@@ -510,6 +524,11 @@ class UserModel
             $user[$field] = is_array($value)
                 ? implode(',', array_filter($value, static fn($item): bool => is_string($item) && $item !== ''))
                 : (is_string($value) ? $value : '');
+            if ($user[$field] !== '') {
+                // The browser splits at commas; older entries may use other separators.
+                $list = (new \App\Services\FileNamePolicy())->parseExtensionList($user[$field]);
+                $user[$field] = implode(',', [...$list['extensions'], ...$list['invalid']]);
+            }
         }
         return $user;
     }
@@ -569,12 +588,27 @@ class UserModel
     {
         $roles = $this->loadData($this->rolesFile);
         if (empty($roles)) {
-            $roles = [
-                'admin' => ['*', 'admin_settings'],
-                'user'  => ['read', 'write', 'upload', 'delete', 'rename', 'archive', 'extract', 'chmod']
-            ];
+            $roles = AuthorizationState::DEFAULT_ROLES;
         }
         return $roles;
+    }
+
+    /**
+     * Before the permission `share` existed, every role that could read could also share.
+     * The accounts keep their auth_version, so that sessions, app passwords and pending uploads stay valid.
+     */
+    public function grantShareToReadingRoles(): int
+    {
+        return AtomicFileStore::transaction($this->rolesFile, static function (array &$roles): int {
+            $changed = 0;
+            foreach ($roles as &$permissions) {
+                if (!is_array($permissions) || !in_array('read', $permissions, true) || array_intersect(['*', 'share'], $permissions) !== []) continue;
+                $permissions[] = 'share';
+                $changed++;
+            }
+            unset($permissions);
+            return $changed;
+        });
     }
 
     public function saveRoles(array $roles): void
@@ -582,9 +616,9 @@ class UserModel
         (new AuthorizationState())->replaceRoles($roles);
     }
 
-    public function saveRole(string $name, array $permissions, ?string $actor = null): void
+    public function saveRole(string $name, array $permissions, ?string $actor = null, bool $create = false): void
     {
-        (new AuthorizationState())->saveRole($name, $permissions, $actor);
+        (new AuthorizationState())->saveRole($name, $permissions, $actor, $create);
     }
 
     public function deleteRole(string $name, ?string $actor = null): void
@@ -651,9 +685,9 @@ class UserModel
         (new AuthorizationState())->replaceGroups($groups);
     }
 
-    public function saveGroup(string $name, array $roles, ?string $actor = null): void
+    public function saveGroup(string $name, array $roles, ?string $actor = null, bool $create = false): void
     {
-        (new AuthorizationState())->saveGroup($name, $roles, $actor);
+        (new AuthorizationState())->saveGroup($name, $roles, $actor, $create);
     }
 
     public function deleteGroup(string $name, ?string $actor = null): void

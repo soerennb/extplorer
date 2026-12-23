@@ -6,7 +6,9 @@ namespace App\Services\Dav;
 
 use App\Services\FileNamePolicy;
 use App\Services\DavWritePolicy;
+use App\Services\StorageFullDetector;
 use Sabre\DAV\Exception\Forbidden;
+use Sabre\DAV\Exception\InsufficientStorage;
 use Sabre\DAV\FS\File;
 
 final class SafeFile extends File
@@ -35,6 +37,7 @@ final class SafeFile extends File
                 return null;
             }
         } catch (\Throwable $exception) {
+            if (StorageFullDetector::caused($exception)) throw new InsufficientStorage(StorageFullDetector::MESSAGE);
             throw new Forbidden($exception->getMessage());
         }
         return parent::put($data);

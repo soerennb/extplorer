@@ -18,7 +18,15 @@ function useProfileMounts(t) {
 
     const mountTestResult = reactive({ type: '', text: '' });
 
-    const mountErrors = reactive({ name: '', path: '', host: '', user: '', pass: '' });
+    // Loaded from the server; until then nothing is ruled out.
+    const mountOptions = ref({ local_paths: null, endpoints: null, strict: false });
+    const needsFingerprint = () => mountForm.type === 'sftp' && mountOptions.value.strict && !mountForm.config.host_key_fingerprint.trim();
+    /** The paths or servers that are allowed for the chosen type, null while unknown. */
+    const allowedTargets = computed(() => (mountForm.type === 'local'
+        ? mountOptions.value.local_paths
+        : mountOptions.value.endpoints?.filter((endpoint) => endpoint.protocol === mountForm.type).map((endpoint) => `${endpoint.host}:${endpoint.port}`) ?? null));
+
+    const mountErrors = reactive({ fingerprint: '', name: '', path: '', host: '', user: '', pass: '' });
 
     const mountForm = reactive({
         id: '',
@@ -31,6 +39,7 @@ function useProfileMounts(t) {
     });
 
     const clearMountErrors = () => {
+        mountErrors.fingerprint = '';
         mountErrors.name = '';
         mountErrors.path = '';
         mountErrors.host = '';
@@ -74,7 +83,7 @@ function useProfileMounts(t) {
     const loadMounts = async () => {
         mountsLoading.value = true;
         try {
-            mounts.value = await Api.get('mounts');
+            [mounts.value, mountOptions.value] = await Promise.all([Api.get('mounts'), Api.get('mounts/options')]);
         } catch (e) {
             console.error(e);
             setMountMessage('error', e.message || (t('mount_load_failed') || 'Failed to load mounts'));
@@ -106,6 +115,10 @@ function useProfileMounts(t) {
                 mountErrors.user = t('mount_error_user') || 'Username is required.';
                 valid = false;
             }
+            if (needsFingerprint()) {
+                mountErrors.fingerprint = t('mount_error_fingerprint');
+                valid = false;
+            }
             const keyAuth = mountForm.type === 'sftp' && mountForm.config.auth_method === 'private_key';
             if (!keyAuth && !mountForm.config.pass.trim() && !mountForm.hasStoredPass) {
                 mountErrors.pass = t('mount_error_pass') || 'Password is required.';
@@ -123,7 +136,7 @@ function useProfileMounts(t) {
     const canSubmitMount = computed(() => {
         if (!mountForm.name.trim()) return false;
         if (mountForm.type === 'local') return !!mountForm.config.path.trim();
-        if (!mountForm.config.host.trim() || !mountForm.config.user.trim()) return false;
+        if (!mountForm.config.host.trim() || !mountForm.config.user.trim() || needsFingerprint()) return false;
         const keyAuth = mountForm.type === 'sftp' && mountForm.config.auth_method === 'private_key';
         if (!keyAuth && !mountForm.config.pass.trim() && !mountForm.hasStoredPass) return false;
         if (keyAuth && ((!mountForm.config.private_key.trim() && !mountForm.hasPrivateKey) || (!mountForm.config.public_key.trim() && !mountForm.hasPublicKey))) return false;
@@ -197,7 +210,7 @@ function useProfileMounts(t) {
             await loadMounts();
             store.reload();
         } catch (e) {
-            setMountMessage('error', e.message || (t('mount_save_failed') || 'Failed to save mount'));
+            if (!e.cancelled) setMountMessage('error', e.message || (t('mount_save_failed') || 'Failed to save mount'));
         } finally {
             mountSaving.value = false;
         }
@@ -223,6 +236,7 @@ function useProfileMounts(t) {
                 mountForm.config.path = res.config.path;
             }
         } catch (e) {
+            if (e.cancelled) return;
             mountTestResult.type = 'error';
             mountTestResult.text = e.message || (t('mount_test_failed') || 'Connection failed.');
         } finally {
@@ -249,7 +263,7 @@ function useProfileMounts(t) {
             await loadMounts();
             store.reload();
         } catch (e) {
-            setMountMessage('error', e.message || (t('mount_remove_failed') || 'Failed to remove mount'));
+            if (!e.cancelled) setMountMessage('error', e.message || (t('mount_remove_failed') || 'Failed to remove mount'));
         } finally {
             mountRemovingId.value = '';
         }
@@ -287,5 +301,5 @@ function useProfileMounts(t) {
             mountForm.hasPrivateKey = false;
         }
     });
-    return { mounts, mountsLoading, mountSaving, mountTesting, mountRemovingId, mountMode, editingMountId, mountMessage, mountTestResult, mountErrors, mountForm, clearMountErrors, resetMountMessages, resetMountForm, setMountMessage, loadMounts, validateMountForm, canSubmitMount, canTestMount, startEditMount, cancelEditMount, saveMount, testMount, removeMount, mountSummary, mountTypeLabel };
+    return { mountOptions, allowedTargets, mounts, mountsLoading, mountSaving, mountTesting, mountRemovingId, mountMode, editingMountId, mountMessage, mountTestResult, mountErrors, mountForm, clearMountErrors, resetMountMessages, resetMountForm, setMountMessage, loadMounts, validateMountForm, canSubmitMount, canTestMount, startEditMount, cancelEditMount, saveMount, testMount, removeMount, mountSummary, mountTypeLabel };
 }

@@ -69,18 +69,32 @@ final class AdminDelegationPolicy
      */
     public function mayActFor(string $actorName, string $ownerName): bool
     {
-        if ($actorName === '') return false;
-        if ($actorName === $ownerName) return true;
+        return $this->mayActForEach($actorName, [$ownerName])[$ownerName];
+    }
+
+    /** @param list<string> $ownerNames @return array<array-key, bool> */
+    public function mayActForEach(string $actorName, array $ownerNames): array
+    {
+        $result = [];
+        foreach ($ownerNames as $name) $result[$name] = $actorName !== '' && $actorName === $name;
+        if ($actorName === '' || !in_array(false, $result, true)) return $result;
 
         $state = (new AuthorizationState())->snapshot();
         $users = array_column($state['users'], null, 'username');
         $actor = $users[$actorName] ?? null;
-        if ($actor === null || !empty($actor['disabled'])) return false;
+        if ($actor === null || !empty($actor['disabled'])) return $result;
         $permissions = AuthorizationState::permissions($actor, $state['roles'], $state['groups']);
-        if (in_array('*', $permissions, true)) return true;
-        if (!in_array('admin_users', $permissions, true) || !isset($users[$ownerName])) return false;
+        if (in_array('*', $permissions, true)) return array_map(static fn(): bool => true, $result);
+        if (!in_array('admin_users', $permissions, true)) return $result;
 
-        $owner = $users[$ownerName];
+        foreach ($ownerNames as $name) {
+            if (!$result[$name] && isset($users[$name])) $result[$name] = $this->contains($actor, $permissions, $users[$name], $state);
+        }
+        return $result;
+    }
+
+    private function contains(array $actor, array $permissions, array $owner, array $state): bool
+    {
         try {
             $this->assertSubset($this->userPermissions($owner, $state), $permissions);
         } catch (AdminDelegationException) {

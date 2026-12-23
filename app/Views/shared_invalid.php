@@ -18,9 +18,9 @@
         $sharedPageTitle = $st('shared_link_unavailable_title', 'Link unavailable') . ' - eXtplorer 3';
         $reasonMessage = $reason === 'expired'
             ? $st('shared_link_expired_desc', 'This shared link has expired. Ask the sender for a new link.')
-            : ($reason === 'removed'
+            : ($reason === 'used_up' ? $st('shared_link_used_up_desc', 'This link has reached its number of downloads. Ask the sender for a new link.') : ($reason === 'missing' ? $st('shared_link_missing_desc', 'The shared content is no longer available. Ask the sender for a new link.') : ($reason === 'removed'
                 ? $st('shared_link_removed_desc', 'This shared link was removed or revoked. Ask the sender for a new link.')
-                : $st('shared_link_invalid_desc', 'This shared link is invalid. Check the address or ask the sender for a new link.'));
+                : $st('shared_link_invalid_desc', 'This shared link is invalid. Check the address or ask the sender for a new link.'))));
     ?>
     <title><?= esc($sharedPageTitle) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">

@@ -25,7 +25,14 @@
     --ext-c-purple: #8e4ec6;
     --ext-c-pink: #d6409f;
     --ext-c-gray: #6b7a90;
+    /* File symbols are thinner than folders and need 3:1 on their tint. */
+    --ext-kind-green: #16874a;
+    --ext-kind-orange: #c9570a;
     --ext-tint: 13%;
+}
+[data-bs-theme="dark"] {
+    --ext-kind-green: #3dd68c;
+    --ext-kind-orange: #ff9a3c;
 }
 [data-bs-theme="dark"] {
     --ext-c-red: #ff6369;
@@ -92,7 +99,7 @@
     font-size: 0.875rem;
     box-shadow: none !important;
 }
-.navbar-search .form-control::placeholder { color: rgba(232, 239, 250, 0.62); }
+.navbar-search .form-control::placeholder { color: rgba(232, 239, 250, 0.8); }
 .navbar-search .input-group:focus-within .form-control { color: var(--bs-body-color) !important; }
 .navbar-search .input-group:focus-within .form-control::placeholder { color: var(--bs-secondary-color); }
 .navbar-search .btn {
@@ -114,6 +121,7 @@
     background: var(--bs-body-bg) !important;
 }
 .app-toolbar .btn-sm { min-height: 2.25rem; }
+.app-toolbar .dropdown-menu { max-height: calc(100dvh - 7.5rem); overflow-y: auto; }
 .app-toolbar .btn-outline-secondary,
 .app-toolbar .btn-outline-success {
     --bs-btn-bg: var(--ext-tonal-bg);
@@ -164,14 +172,14 @@
 .folder-c-gray { --ext-accent: var(--ext-c-gray); }
 
 .ft { --ext-accent: var(--ext-c-gray); color: var(--ext-accent) !important; }
-.ft-image { --ext-accent: var(--ext-c-green); }
+.ft-image { --ext-accent: var(--ext-kind-green); }
 .ft-video { --ext-accent: var(--ext-c-purple); }
 .ft-audio { --ext-accent: var(--ext-c-pink); }
 .ft-pdf { --ext-accent: var(--ext-c-red); }
-.ft-archive { --ext-accent: var(--ext-c-orange); }
+.ft-archive { --ext-accent: var(--ext-kind-orange); }
 .ft-doc { --ext-accent: var(--ext-c-blue); }
-.ft-sheet { --ext-accent: var(--ext-c-green); }
-.ft-slides { --ext-accent: var(--ext-c-orange); }
+.ft-sheet { --ext-accent: var(--ext-kind-green); }
+.ft-slides { --ext-accent: var(--ext-kind-orange); }
 .ft-code { --ext-accent: var(--ext-c-indigo); }
 .ft-text { --ext-accent: var(--ext-c-gray); }
 .ft-mount { --ext-accent: var(--ext-c-blue); }
@@ -183,7 +191,7 @@
     place-items: center;
     width: 3.75rem;
     height: 3.75rem;
-    border-radius: 1.1rem;
+    border-radius: var(--app-radius-lg);
     font-size: 1.85rem;
     background: color-mix(in srgb, var(--ext-accent) var(--ext-tint), transparent);
 }
@@ -194,8 +202,8 @@
     background: color-mix(in srgb, var(--ext-accent) var(--ext-tint), transparent);
 }
 .modal-title > i.ft:first-child { background: color-mix(in srgb, var(--ext-accent) var(--ext-tint), transparent); }
-.list-view .file-icon > i.ft { width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; font-size: 1rem; }
-.details-preview-icon.ft { width: 5rem; height: 5rem; border-radius: 1.5rem; font-size: 2.5rem !important; }
+.list-view .file-icon > i.ft { width: 1.75rem; height: 1.75rem; border-radius: var(--app-radius-sm); font-size: 1rem; }
+.details-preview-icon.ft { width: 5rem; height: 5rem; border-radius: var(--app-radius-xl); font-size: 2.5rem !important; }
 .details-preview:has(.details-preview-icon) { background: color-mix(in srgb, var(--ext-accent, var(--ext-folder)) 6%, var(--bs-tertiary-bg)) !important; }
 
 /* Navigation chips: small coloured squircles, as in system settings. */
@@ -204,8 +212,8 @@
     place-items: center;
     width: 1.625rem;
     height: 1.625rem;
-    border-radius: 0.5rem;
-    font-size: 0.95rem;
+    border-radius: var(--app-radius-sm);
+    font-size: 0.9375rem;
     color: #fff !important;
     background: var(--ext-accent);
 }
@@ -224,10 +232,11 @@
 .act-ic--green { --ext-accent: var(--ext-c-green); }
 
 /* Folder colour picker (context menu, details pane, mobile sheet). */
-.folder-color-picker { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+/* Nine colours fit into one row of the details. */
+.folder-color-picker { display: grid; grid-template-columns: repeat(9, minmax(0, 1.75rem)); gap: 0.375rem; }
 .folder-swatch {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 100%;
+    aspect-ratio: 1;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -242,10 +251,10 @@
 .folder-swatch:hover { transform: scale(1.12); }
 .folder-swatch:active { transform: scale(0.92); }
 .folder-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ext-elevated), 0 0 0 4px var(--ext-accent, var(--ext-folder)); }
-.folder-swatch:focus-visible { outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary)); outline-offset: 3px; }
+.folder-swatch:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 3px; }
 .folder-swatch i { animation: ext-fade-in 160ms ease-out; }
-.context-menu .folder-color-picker { flex-wrap: nowrap; gap: 0.3rem; padding-top: 0.15rem; }
-.context-menu .folder-swatch { width: 1.3rem; height: 1.3rem; font-size: 0.8rem; }
+.context-menu .folder-color-picker { display: flex; gap: 0.3rem; padding-top: 0.15rem; }
+.context-menu .folder-swatch { width: 1.3rem; height: 1.3rem; font-size: 0.8125rem; }
 @media (pointer: coarse) {
     /* One even row on phones: nine targets of ~36px, past the 24px minimum. */
     .folder-color-picker:not(.context-menu .folder-color-picker) {
@@ -288,7 +297,7 @@
 .grid-view .file-item:active .file-icon { transform: scale(0.96); }
 .grid-view .file-name { font-size: 0.875rem; font-weight: 600; color: var(--bs-emphasis-color); }
 .grid-file-meta { color: var(--bs-secondary-color); font-variant-numeric: tabular-nums; }
-.grid-view .thumb-grid { border-radius: 10px; }
+.grid-view .thumb-grid { border-radius: var(--app-radius-sm); }
 
 /* Selection: a tinted card with a ring keeps icons and thumbnails legible. */
 .grid-view .file-item.selected,
@@ -406,7 +415,7 @@
 .sidebar .file-item-btn i { flex: 0 0 auto; margin: 0 !important; color: var(--bs-secondary-color); font-size: 1.05rem; }
 .sidebar .file-item-btn:hover { background: var(--ext-row-hover) !important; }
 .sidebar .file-item-btn.active,
-.sidebar .file-item-btn[aria-current] { background: var(--ext-selected-bg); color: var(--bs-primary-text-emphasis); }
+.sidebar .file-item-btn[aria-current] { background: var(--ext-selected-bg) !important; color: var(--bs-primary-text-emphasis); font-weight: 700; }
 .tree-item-interactive { border-radius: var(--app-radius-sm); transition: background-color var(--ext-dur-fast) ease; }
 .tree-item-interactive:hover { background: var(--ext-row-hover); }
 .tree-item-interactive.bg-primary {
@@ -448,10 +457,11 @@
 
 /* --- Context menu, command palette, mobile action sheet ----------------------------- */
 .context-menu { min-width: 15rem; max-height: calc(100dvh - 1rem); overflow-y: auto; }
-.context-menu kbd { font-size: 0.6875rem; opacity: 0.7; }
+.context-menu kbd { font-size: 0.6875rem; }
 .command-palette { border-radius: var(--app-radius-xl); border: 0; box-shadow: var(--ext-overlay-shadow); animation: ext-palette-in 240ms var(--ext-ease-out); }
 .command-palette-backdrop { animation: ext-fade-in 180ms ease-out; }
-.command-palette-item { border-left: 0; border-radius: var(--app-radius-sm); margin: 0 0.35rem; }
+.command-palette-item { width: calc(100% - 0.7rem); border-left: 0; border-radius: var(--app-radius-sm); margin: 0 0.35rem; }
+.command-palette-item.active .command-palette-shortcut { background: transparent; color: #fff; }
 .command-palette-item.active,
 [data-bs-theme="dark"] .command-palette-item.active { outline: 0; border-left: 0; }
 @keyframes ext-palette-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
@@ -483,6 +493,7 @@
     --bs-btn-hover-bg: var(--ext-tonal-bg-hover);
     --bs-btn-hover-border-color: transparent;
 }
+.mobile-actions-grid .btn-outline-primary { --bs-btn-color: var(--bs-primary-text-emphasis); }
 .mobile-actions-group { border-top-color: var(--bs-border-color-translucent); }
 .mobile-actions-grid .btn-outline-danger {
     --bs-btn-bg: var(--bs-danger-bg-subtle);
@@ -530,6 +541,171 @@
     .app-statusbar-pagesize > label { display: none; }
 }
 
+/* Messages stay below the header and the toolbar. */
+.swal2-container.swal2-top-end { padding-top: 7.25rem; }
+
+/* --- Keyboard and target sizes --------------------------------------------------------- */
+.skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1100;
+    padding: 0.6rem 1rem;
+    border-radius: var(--app-radius-sm);
+    background: var(--ext-elevated);
+    color: var(--bs-link-color);
+    font-weight: 600;
+    box-shadow: var(--app-shadow-md);
+    transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+#contentArea h1:focus { outline: 0; }
+.file-tree-item:focus { outline: 0; }
+.file-tree-item:focus-visible > .tree-item-interactive { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.tree-toggle-btn { min-width: 1.5rem; min-height: 1.5rem; }
+.list-sort-btn,
+.tree-select-btn { min-height: 1.5rem; }
+.path-breadcrumb .breadcrumb-item a { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; min-height: 1.5rem; }
+/* The palette has a single field; its row shows the focus. */
+.command-palette-search .form-control:focus-visible { outline: 0; }
+.command-palette-search { border-bottom-width: 2px; }
+.command-palette-search:focus-within { border-bottom-color: var(--bs-primary); }
+.selection-dock-clear { min-width: 1.75rem; min-height: 1.75rem; justify-content: center; }
+.details-pane .btn-close { width: 1.75rem; height: 1.75rem; padding: 0.4rem; }
+.sidebar .btn-link { min-width: 1.5rem; min-height: 1.5rem; }
+@media (pointer: coarse) {
+}
+
+/* --- Phones and tablets ---------------------------------------------------------------- */
+.grid-view .file-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.file-item.is-cut { opacity: 0.55; }
+.pagination { --bs-pagination-active-bg: var(--ext-blue-600); --bs-pagination-active-border-color: var(--ext-blue-600); --bs-pagination-color: var(--bs-body-color); }
+@keyframes selection-dock-in-phone { from { opacity: 0; transform: translateY(1rem); } }
+
+@media (max-width: 991.98px) {
+    /* The button in the middle already shows the folder. */
+    .app-navbar .desktop-path,
+    .app-navbar .navbar-search { display: none !important; }
+    .app-navbar .container-fluid { flex-wrap: nowrap; }
+    .navbar-nav-tools { flex-shrink: 0; }
+    .mobile-search-panel { position: sticky; top: 0; z-index: 4; }
+    .modal-dialog.h-90vh { height: 100vh; height: 100dvh; }
+}
+@media (pointer: coarse) {
+    .app-navbar .btn,
+    .app-toolbar .btn-sm,
+    .app-statusbar .form-select-sm { min-width: 2.75rem; min-height: 2.75rem; }
+    .app-navbar .btn { display: inline-flex; align-items: center; justify-content: center; }
+    .app-navbar .btn-group > .btn-outline-light { min-width: 2.75rem; min-height: 2.75rem; }
+    .app-navbar .navbar-search .form-control { min-height: 2.75rem; }
+}
+/* The size follows the finger, not the width: phones on their side are wide. */
+@media (pointer: coarse) {
+    .selection-dock .selection-dock-actions .btn,
+    .selection-dock .selection-dock-clear,
+    .mobile-search-panel .btn,
+    .upload-dropzone .btn,
+    .undo-bar .btn { min-width: 2.75rem; min-height: 2.75rem; }
+    .selection-dock .selection-dock-clear { display: inline-flex; align-items: center; }
+    .undo-bar .btn-close,
+    .modal-header .btn-close,
+    .details-pane .btn-close { flex: 0 0 auto; box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.875rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-close { width: 2.75rem; height: 2.75rem; }
+    .sidebar .file-item-btn,
+    .tree-item-interactive { min-height: 2.75rem; }
+    .details-pane .btn:not(.btn-close),
+    .modal .btn:not(.btn-close),
+    .modal .nav-link,
+    .modal .form-control,
+    .modal .form-select { min-height: 2.75rem; }
+    .details-pane a.btn,
+    .modal a.btn { display: inline-flex; align-items: center; justify-content: center; }
+    .dropdown-menu .dropdown-item { padding-block: 0.65rem; }
+    .tree-item-interactive .tree-toggle-btn { min-width: 2.75rem; min-height: 2.75rem; }
+    .search-scope .btn { min-height: 2.75rem; display: inline-flex; align-items: center; }
+    .swal2-popup .perm-options .form-check,
+    .swal2-popup .perm-options summary { min-height: 2.75rem; display: flex; align-items: center; gap: 0.5rem; }
+    .swal2-popup .perm-options .form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0; flex: 0 0 auto; }
+    .swal2-popup .perm-options .form-check-label { flex: 1; padding-block: 0.6rem; }
+    .swal2-popup .perm-options .btn { min-height: 2.75rem; }
+    /* Smaller text makes iOS zoom into the page when a field gets the focus. */
+    .form-control, .form-select, .swal2-popup .swal2-input, .ace_editor { font-size: 1rem !important; }
+}
+/* Narrow phones: the upload button gives up its label, so that every tool stays within reach. */
+@media (max-width: 399.98px) {
+    .app-toolbar { gap: 0.25rem !important; }
+    .app-toolbar.is-selecting .app-toolbar-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 339.98px) {
+    .app-toolbar .app-toolbar-primary { flex: 0 1 auto !important; }
+}
+/* Fingers cannot drag files into the page. */
+@media (hover: none) and (pointer: coarse) {
+    .upload-drop-hint { display: none; }
+    .upload-dropzone { padding: 0.75rem !important; }
+    .upload-dropzone > .d-flex { margin-top: 0 !important; }
+}
+@media (max-width: 767.98px) {
+    /* The folder name needs the space. The brand carries .d-flex (!important). */
+    .app-navbar .navbar-brand.d-flex { display: none !important; }
+    .selection-dock { animation-name: selection-dock-in-phone; }
+    /* Equal columns with the label below the icon fit every language. */
+    .selection-dock:not(.paste-dock) .selection-dock-actions {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
+    }
+    .selection-dock:not(.paste-dock) .selection-dock-actions .btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.1rem;
+        padding: 0.35rem 0.15rem;
+        font-size: 0.6875rem;
+        line-height: 1.15;
+    }
+    .selection-dock-actions .btn i { font-size: 1.15rem; }
+    .selection-dock:not(.paste-dock) .selection-dock-label { max-width: 100%; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+    /* A tap on the file already opens the editor. */
+    .selection-dock .selection-dock-edit { display: none; }
+    .app-toolbar .app-toolbar-primary { flex: 1 0 auto; }
+    .paste-dock { flex-wrap: nowrap; }
+    .paste-dock .selection-dock-count { min-width: 0; font-size: 0.8125rem; line-height: 1.25; white-space: normal; }
+    .paste-dock .btn-primary { flex: 0 0 auto; }
+    .paste-dock .btn-primary { min-height: 2.75rem; white-space: nowrap; }
+
+    /* Names that differ only at the end stay distinguishable. */
+    .file-items .file-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; }
+    .file-items .file-result-path { white-space: normal !important; overflow-wrap: anywhere; }
+
+    .app-statusbar-pagination .pagination { gap: 0.125rem !important; flex-wrap: nowrap !important; }
+    .app-statusbar-pagination .page-link { min-width: 2.75rem; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
+
+    .swal2-container.swal2-bottom { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+    /* The buttons at the foot of a dialog stay free. */
+    body.modal-open .swal2-container.swal2-bottom { padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)); }
+    body:has(.undo-bar) .swal2-container.swal2-bottom { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px)); }
+    body:has(.selection-dock) .swal2-container.swal2-bottom { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
+}
+/* Very little height (phone on its side, strong zoom): the whole page scrolls instead of a small window in it. */
+@media (max-height: 480px) {
+    html, body { height: auto; min-height: 100%; overflow: auto; }
+    #app { height: auto; min-height: 100vh; }
+    .main-container, .content-area { overflow: visible; }
+    html { scroll-padding-block: 3rem 5rem; }
+    .content-area.has-selection-dock { padding-bottom: 5rem; }
+    /* The rules for .undo-bar follow below, so this one needs more weight. */
+    .app-footer .undo-bar,
+    .app-footer .selection-dock ~ .undo-bar { position: fixed; bottom: 4rem; }
+    .selection-dock { position: fixed; bottom: 0.5rem; flex-wrap: nowrap; padding: 0.3rem 0.4rem 0.3rem 0.75rem; }
+    .selection-dock .selection-dock-actions { width: auto; flex: 0 1 auto; margin-left: auto; }
+    .selection-dock .selection-dock-actions .selection-dock-label,
+    .selection-dock .selection-dock-clear-label { display: none; }
+    .preview-modal-body { min-height: 0; }
+    .preview-stage { height: calc(100dvh - 4.5rem); }
+}
+
 /* --- Reduced motion --------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
     .file-items > .file-item,
@@ -539,4 +715,222 @@
     .details-pane,
     .command-palette,
     .mobile-actions-sheet { animation: ext-fade-in 160ms linear; }
+}
+
+/* Upload queue outside of its dialog */
+.upload-tray {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.upload-tray-text { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-tray .progress { min-width: 6rem; }
+.upload-dropzone { cursor: pointer; }
+
+/* Offer to undo the last change */
+.undo-bar {
+    position: absolute;
+    right: 1rem;
+    bottom: calc(100% + 0.75rem);
+    z-index: 991;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(28rem, calc(100vw - 1rem));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--app-radius);
+    background: var(--ext-elevated);
+    box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, 0.18);
+}
+.undo-bar-text { min-width: 0; overflow-wrap: anywhere; }
+.undo-bar .btn { flex: 0 0 auto; white-space: nowrap; }
+.selection-dock ~ .undo-bar { bottom: calc(100% + 4.5rem); }
+.main-container:has(+ .app-footer .undo-bar) .content-area { padding-bottom: 5rem; scroll-padding-bottom: 5rem; }
+.main-container:has(+ .app-footer .selection-dock ~ .undo-bar) .content-area { padding-bottom: 8.5rem; scroll-padding-bottom: 8.5rem; }
+@media (max-width: 767.98px) {
+    .undo-bar { right: 0.5rem; left: 0.5rem; max-width: none; }
+    .undo-bar-text { flex: 1 1 auto; }
+    .undo-bar .btn { min-width: 2.75rem; min-height: 2.75rem; }
+    .undo-bar .btn-close { flex: 0 0 auto; box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.75rem; }
+    .selection-dock ~ .undo-bar { bottom: calc(100% + 8rem); }
+    .main-container:has(+ .app-footer .selection-dock ~ .undo-bar) .content-area { padding-bottom: 13rem; scroll-padding-bottom: 13rem; }
+    .grid-view .trash-restore-btn { max-width: 100%; justify-content: center; font-size: 0.75rem; }
+}
+/* Seven labelled actions do not fit beside each other on smaller screens. */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+    .selection-dock-actions .btn:not(.btn-primary) .selection-dock-label { display: none; }
+}
+/* The details pane takes 320 px from the list. */
+@media (min-width: 992px) and (max-width: 1599.98px) {
+    .main-container:has(> .details-pane) + .app-footer .selection-dock-actions .btn:not(.btn-primary) .selection-dock-label { display: none; }
+}
+/* One line per entry in the recycle bin, as in other folders */
+@media (min-width: 768px) {
+    .list-view .file-name:has(> .trash-item-meta) { flex-wrap: nowrap; gap: 1rem; }
+    .list-view .file-name:has(> .trash-item-meta) .file-name-text { flex: 0 1 40%; }
+    .list-view .trash-item-meta { display: flex; flex: 1 1 60%; gap: 1rem; min-width: 0; }
+    .list-view .trash-item-meta > :first-child { order: 1; flex: none; margin-left: auto; font-weight: 400 !important; }
+    .list-view .trash-restore-btn { flex: none; }
+}
+
+/* List view: selection marks have their own place beside the icon. */
+.list-view.is-selecting { --list-icon: 60px; }
+.list-view.is-selecting .file-icon { width: 56px; justify-content: flex-end; gap: 0.4rem; flex-direction: row-reverse; }
+.list-view.is-selecting .file-select-mark { position: static; box-shadow: none; }
+
+.file-result-path { padding: 0; border: 0; background: none; text-align: left; }
+.file-result-path:hover { text-decoration: underline; }
+.context-menu .dropdown-header:first-child { max-width: 16rem; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+
+/* Places at the lower end of the sidebar stay in view while the tree is long. */
+.sidebar-places { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding-block: 0.5rem; border-top: 1px solid var(--bs-border-color); background: var(--bs-body-bg); }
+@media (min-width: 992px) {
+    .sidebar .offcanvas-body { min-height: 100%; }
+    .sidebar-places { bottom: -0.75rem; }
+}
+
+/* The whole cell switches a permission. */
+.perm-cell { display: flex; align-items: center; justify-content: center; min-height: 2rem; cursor: pointer; }
+.perm-cell .form-check-input { margin: 0; }
+@media (pointer: coarse) {
+    .perm-cell { min-height: 2.75rem; }
+    .perm-cell .form-check-input { width: 1.5rem; height: 1.5rem; }
+    .editor-hint { display: none; }
+}
+
+/* Phones: the name needs the space, a dot shows the state. */
+@media (max-width: 575.98px) {
+    .editor-state { flex: 0 0 auto; width: 0.75rem; height: 0.75rem; padding: 0; border-radius: 50%; }
+    .editor-state > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Line numbers of the dark editor belong to the navy palette and stay readable. */
+#editorModal .ace_editor.ace-monokai .ace_gutter { background: #17233b; color: #a9b9d6; }
+
+/* Groups of the menu that lost their entries leave no lines behind. */
+.context-menu > .dropdown-divider:last-child,
+.context-menu > .dropdown-divider:has(+ .dropdown-divider),
+.context-menu > .dropdown-header + .dropdown-divider,
+.context-menu > .dropdown-divider:first-child { display: none; }
+
+/* Phones on their side: pictures and films use the whole height. */
+@media (max-height: 480px) {
+    #previewModal .modal-dialog { min-height: 100dvh; margin-block: 0; }
+    #previewModal .modal-content { max-height: 100dvh; }
+    #previewModal .max-h-80vh { max-height: calc(100dvh - 3.5rem); }
+}
+
+/* A shadow at the edge shows that a menu goes on. The upper layers move with the content and cover it at the ends. */
+.context-menu,
+.app-toolbar .dropdown-menu {
+    --menu-shadow: rgba(15, 23, 42, 0.28);
+    background:
+        linear-gradient(var(--ext-elevated) 40%, transparent) top / 100% 2.5rem no-repeat local,
+        linear-gradient(transparent, var(--ext-elevated) 60%) bottom / 100% 2.5rem no-repeat local,
+        linear-gradient(var(--menu-shadow), transparent) top / 100% 0.875rem no-repeat scroll,
+        linear-gradient(transparent, var(--menu-shadow)) bottom / 100% 0.875rem no-repeat scroll,
+        var(--ext-elevated);
+}
+[data-bs-theme="dark"] .context-menu,
+[data-bs-theme="dark"] .app-toolbar .dropdown-menu { --menu-shadow: rgba(148, 163, 184, 0.4); }
+
+/* What an archive contains, in the question before extracting it */
+.archive-contents { max-height: min(16rem, 40dvh); margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; overflow-y: auto; border: 1px solid var(--bs-border-color); border-radius: var(--app-radius); }
+.archive-contents li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.125rem; }
+
+/* The editor: tools above the text, room around it */
+.editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--bs-border-color); }
+.editor-view-menu { width: 17rem; max-width: calc(100vw - 2rem); }
+#aceEditor { font-family: var(--bs-font-monospace); line-height: 1.5; }
+@media (max-width: 575.98px) {
+    .editor-toolbar { gap: 0.375rem; padding-inline: 0.5rem; }
+}
+
+/* The dark editor uses the surfaces of the application. */
+.ace_editor.editor-dark.editor-dark { background: var(--ext-canvas); color: var(--bs-body-color); }
+.editor-dark .ace_gutter { background: var(--ext-surface) !important; color: var(--bs-secondary-color) !important; }
+.editor-dark .ace_gutter-active-line,
+.editor-dark .ace_marker-layer .ace_active-line { background: var(--ext-tonal-bg) !important; }
+.editor-dark .ace_marker-layer .ace_selection { background: rgba(96, 165, 250, 0.32) !important; }
+
+/* Frame for selecting with the mouse */
+.selection-frame { position: fixed; z-index: 1040; border: 1px solid var(--bs-primary); border-radius: 0.25rem; background: rgba(var(--bs-primary-rgb), 0.14); pointer-events: none; }
+
+/* Long names lose their middle; the end holds dates, versions and the extension. */
+.file-name-text.file-name-split { display: inline-flex; min-width: 0; max-width: 100%; white-space: pre; }
+.file-name-split .file-name-start { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.file-name-split .file-name-end { flex: none; }
+.grid-view .file-name-text.file-name-split { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sidebar-section-toggle { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 1.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; }
+.sidebar-section-toggle:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: 0.25rem; }
+
+/* An own arrow, because a flex summary has none. */
+.perm-options summary { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; list-style: none; }
+.perm-options summary::-webkit-details-marker { display: none; }
+.perm-options summary::before { content: ''; width: 0.45rem; height: 0.45rem; margin-inline: 0.2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.perm-options details[open] > summary::before { transform: rotate(45deg); }
+
+/* Line numbers of the comparison */
+#diffViewer .d2h-code-linenumber,
+#diffViewer .d2h-code-side-linenumber { color: var(--bs-body-color); }
+
+.profile-readonly.form-control-plaintext:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: var(--app-radius-sm); }
+@media (pointer: coarse) {
+    .context-menu .folder-color-picker { display: grid; grid-template-columns: repeat(5, 2.75rem); gap: 0.25rem; }
+    .context-menu .folder-swatch { width: 2.75rem; height: 2.75rem; font-size: 1.15rem; }
+}
+@media (max-width: 575.98px) {
+    /* Symbols alone have to be guessed. */
+    .app-toolbar { flex-wrap: nowrap !important; }
+    .app-toolbar .btn-icon-label { flex-direction: column; justify-content: center; gap: 0.05rem; min-width: 2.75rem; height: 100%; padding: 0.3rem 0.25rem; font-size: 0.6875rem; line-height: 1.15; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+    .app-toolbar > .dropdown { align-self: stretch; }
+    .app-toolbar .btn-icon-label > span.d-none { display: inline !important; }
+    .app-toolbar .btn-icon-label i { font-size: 1.1rem; }
+    .app-toolbar .btn-icon-label.dropdown-toggle::after { display: none; }
+    .grid-view .trash-restore-btn { min-width: 0; padding-inline: 0.25rem; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+}
+/* With the keyboard of a phone in landscape only a strip is left for a dialog. */
+@media (max-height: 320px) {
+    .swal2-popup:not(.swal2-toast) .swal2-title { padding-block: 0.4rem 0; font-size: 1rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-html-container,
+    .swal2-popup:not(.swal2-toast) .swal2-input-label { margin-block: 0; }
+    .swal2-popup:not(.swal2-toast) .swal2-input { margin-block: 0.15rem 0.3rem; min-height: 2.5rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-actions { margin-block: 0; padding-block: 0.2rem 0.3rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-styled { min-height: 2.5rem; padding-block: 0.3rem; }
+    .swal2-container { padding-block: 0.25rem; }
+}
+@media (max-width: 767.98px) {
+    /* The bar reaches from edge to edge. */
+    .selection-dock { width: auto; }
+}
+body.is-framing { user-select: none; }
+/* A tile has no room for the words; the symbol keeps its title. */
+.grid-view .shared-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 399.98px) {
+    /* The menu of an entry shows the details as well. */
+    .app-toolbar.is-selecting [data-testid="toolbar-details"] { display: none; }
+}
+@media (max-width: 575.98px) and (min-height: 481px) {
+    /* Six words fit in two rows of three, not beside each other. */
+    .selection-dock:not(.paste-dock) .selection-dock-actions { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .selection-dock:not(.paste-dock) .selection-dock-actions .btn { flex-direction: row; gap: 0.3rem; min-height: 2.75rem; font-size: 0.75rem; }
+    .content-area.has-selection-dock { padding-bottom: 12rem; scroll-padding-bottom: 12rem; }
+    .selection-dock:not(.paste-dock) ~ .undo-bar { bottom: calc(100% + 11rem); }
+    .main-container:has(+ .app-footer .selection-dock:not(.paste-dock) ~ .undo-bar) .content-area { padding-bottom: 16rem; scroll-padding-bottom: 16rem; }
+    body:has(.selection-dock:not(.paste-dock)) .swal2-container.swal2-bottom { padding-bottom: calc(15rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Phones: three answers do not fit side by side. */
+@media (max-width: 575.98px) {
+    .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) { flex-direction: column; align-items: stretch; width: 100%; padding-inline: 1.25rem; }
+    .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) > button { width: 100%; margin: 0.25rem 0; }
+    /* Below the answers, where people look for it */
+    .swal2-popup:not(.swal2-toast) .swal2-actions:has(> .swal2-deny:not([style*="none"])) > .swal2-cancel { order: 1; }
 }

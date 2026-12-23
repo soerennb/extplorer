@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Models\UserModel;
 use App\Services\AuthenticationService;
+use App\Services\DeviceSessionService;
+use App\Services\BookmarkService;
 use App\Services\FolderLabelService;
 use App\Services\LogService;
 use App\Services\PasswordPolicy;
@@ -14,6 +16,7 @@ use App\Services\WebDavCredentialService;
 class ProfileController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
     use JsonInputTrait;
 
     private function externalSecurityDenied()
@@ -21,14 +24,6 @@ class ProfileController extends BaseController
         $user = (new UserModel())->getUser((string)SessionAccount::localUsername());
         return ($user['auth_source'] ?? 'local') === 'external'
             ? $this->fail(lang('ExternalAuth.managed'), 403, 'external_account_managed') : null;
-    }
-
-    private function requireStepUp(string $action)
-    {
-        if ((new StepUpAuthenticationService())->consume($this->request, $action)) {
-            return true;
-        }
-        return $this->fail(['error' => 'Additional authentication is required.', 'action' => $action], 428, 'step_up_required');
     }
 
     private function webDavSecurityDenied()
@@ -58,9 +53,68 @@ class ProfileController extends BaseController
         try {
             $labels = (new FolderLabelService())->update($username, $json['labels']);
         } catch (\RuntimeException | \InvalidArgumentException $exception) {
-            return $this->fail($exception->getMessage(), 422);
+            return $this->failWith($exception, 422);
         }
         return $this->respond(['stored' => true, 'labels' => (object)$labels]);
+    }
+
+    public function bookmarks()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $this->response->setHeader('Cache-Control', 'no-store');
+        return $this->respondBookmarks((new BookmarkService())->forUser($username));
+    }
+
+    public function updateBookmarks()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        if (!is_array($json) || !is_array($json['bookmarks'] ?? null)) return $this->fail('Invalid value for: bookmarks', 422);
+        try {
+            return $this->respondBookmarks((new BookmarkService())->update($username, $json['bookmarks']));
+        } catch (\RuntimeException | \InvalidArgumentException $exception) {
+            return $this->failWith($exception, 422);
+        }
+    }
+
+    /** @param array<string, string>|null $bookmarks null until the account has stored bookmarks */
+    private function respondBookmarks(?array $bookmarks)
+    {
+        $items = [];
+        // A list keeps the order in the browser, also for names that are numbers.
+        foreach (array_reverse($bookmarks ?? [], true) as $path => $type) $items[] = ['path' => (string)$path, 'type' => $type];
+        return $this->respond(['stored' => $bookmarks !== null, 'items' => $items]);
+    }
+
+    /** Where the account is signed in. */
+    public function sessions()
+    {
+        $username = SessionAccount::localUsername();
+        $user = $username === null ? null : (new UserModel())->getUser($username);
+        if ($user === null) return $this->failForbidden('Not logged in');
+        $this->response->setHeader('Cache-Control', 'no-store');
+        return $this->respond(['items' => (new DeviceSessionService())->forUser($username, (int)($user['auth_version'] ?? 1))]);
+    }
+
+    public function endSession(string $id)
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        if ($id === DeviceSessionService::currentId()) return $this->fail('Sign out to end the current session.', 409, 'current_session');
+        if (!(new DeviceSessionService())->end($username, $id)) return $this->failNotFound('Session not found');
+        LogService::log('End Session');
+        return $this->respond(['status' => 'success']);
+    }
+
+    public function endOtherSessions()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        (new DeviceSessionService())->endOthers($username);
+        LogService::log('End Other Sessions');
+        return $this->respond(['status' => 'success']);
     }
 
     public function webDavCredentials()
@@ -80,13 +134,13 @@ class ProfileController extends BaseController
         $json = $this->request->getJSON(true);
         try {
             $created = (new WebDavCredentialService())->create($username, (string)($json['label'] ?? ''));
-            LogService::log('Create WebDAV credential', $created['credential']['id']);
+            LogService::log('Create WebDAV credential', $created['credential']['label']);
             $this->response->setHeader('Cache-Control', 'no-store');
             return $this->respondCreated($created);
         } catch (\InvalidArgumentException $exception) {
-            return $this->fail($exception->getMessage(), 422);
+            return $this->failWith($exception, 422);
         } catch (\RuntimeException $exception) {
-            return $this->fail($exception->getMessage(), 409);
+            return $this->failWith($exception, 409);
         }
     }
 
@@ -96,8 +150,10 @@ class ProfileController extends BaseController
         if (($stepUp = $this->requireStepUp('webdav-credential.delete')) !== true) return $stepUp;
         if (!is_string($id) || preg_match('/\A[a-f0-9]{32}\z/', $id) !== 1) return $this->failNotFound();
         $username = (string)SessionAccount::localUsername();
-        if (!(new WebDavCredentialService())->delete($username, $id)) return $this->failNotFound();
-        LogService::log('Delete WebDAV credential', $id);
+        $credentials = new WebDavCredentialService();
+        $label = array_column($credentials->listForUser($username), 'label', 'id')[$id] ?? $id;
+        if (!$credentials->delete($username, $id)) return $this->failNotFound();
+        LogService::log('Delete WebDAV credential', $label);
         return $this->respondDeleted(['status' => 'success']);
     }
 
@@ -121,7 +177,7 @@ class ProfileController extends BaseController
                 '2fa_enabled' => false,
                 'allowed_extensions' => '',
                 'blocked_extensions' => '',
-                'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd'],
+                'system_blocklist' => (new \App\Services\FileNamePolicy())->blockedNames(),
             ] + $this->uploadLimits());
         }
 
@@ -142,11 +198,13 @@ class ProfileController extends BaseController
             'webdav_enabled' => (new \App\Services\SettingsService())->get('webdav_enabled', true)
                 && \App\Services\ExternalAuth\ExternalWebDavPolicy::forUser($user)['enabled'],
             'webdav_username' => $user['username'],
+            'email' => $user['email'],
             'home_dir' => $user['home_dir'],
             '2fa_enabled' => $user['2fa_enabled'] ?? false,
+            'recovery_codes_left' => empty($user['2fa_enabled']) ? 0 : count($userModel->getRecoveryCodes($username)),
             'allowed_extensions' => $user['allowed_extensions'] ?? '',
             'blocked_extensions' => $user['blocked_extensions'] ?? '',
-            'system_blocklist' => ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'pl', 'py', 'rb', 'cgi', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd']
+            'system_blocklist' => (new \App\Services\FileNamePolicy())->blockedNames()
         ] + $this->uploadLimits());
     }
 
@@ -155,6 +213,8 @@ class ProfileController extends BaseController
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
         $username = SessionAccount::localUsername();
         if (!$username) return $this->failForbidden('Not logged in');
+        // Asked first, so that the code of the new device does not run out meanwhile.
+        if (($stepUp = $this->requireStepUp('two-factor.enable')) !== true) return $stepUp;
 
         $service = new \App\Services\TwoFactorService();
         $secret = $service->generateSecret();
@@ -166,6 +226,7 @@ class ProfileController extends BaseController
 
         return $this->respond([
             'secret' => $secret,
+            'uri' => $service->provisioningUri($username, $secret),
             'qr' => $qr
         ]);
     }
@@ -221,6 +282,26 @@ class ProfileController extends BaseController
         return $this->fail('Invalid verification code');
     }
 
+    /** Replaces the unused recovery codes. */
+    public function renewRecoveryCodes()
+    {
+        if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
+        $username = SessionAccount::localUsername();
+        if (!$username) return $this->failForbidden('Not logged in');
+        if (($stepUp = $this->requireStepUp('two-factor.recovery-codes')) !== true) return $stepUp;
+
+        $userModel = new UserModel();
+        if (empty($userModel->getUser($username)['2fa_enabled'])) return $this->fail('Two-factor authentication is not enabled');
+        $codes = (new \App\Services\TwoFactorService())->generateRecoveryCodes();
+        if (!$userModel->updateUser($username, ['recovery_codes' => $codes])) return $this->fail('Failed to save the recovery codes');
+        session()->set('auth_version', (int)$userModel->getUser($username)['auth_version']);
+        StepUpAuthenticationService::clearGrant();
+        (new AuthenticationService($userModel))->revokeUserTokens($username);
+        LogService::log('Renew recovery codes');
+
+        return $this->respond(['status' => 'success', 'recovery_codes' => $codes]);
+    }
+
     public function disable2fa()
     {
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
@@ -233,7 +314,7 @@ class ProfileController extends BaseController
         $code = trim((string)($json->code ?? ''));
 
         if ($password === '' && $code === '') {
-            return $this->fail('Password or authenticator code is required');
+            return $this->fail('Password or authenticator code is required', 400, 'credentials_required');
         }
 
         $userModel = new UserModel();
@@ -276,6 +357,31 @@ class ProfileController extends BaseController
         return $this->respond(['status' => 'success']);
     }
 
+    /** Address for replies to sent files and for notifications. It is not used to sign in. */
+    public function updateEmail()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        $email = is_array($json) ? UserModel::normalizeEmail($json['email'] ?? null) : null;
+        if ($email === null) return $this->fail('Please enter a valid email address.', 400, 'email_invalid');
+        if (!(new UserModel())->updateUser($username, ['email' => $email])) return $this->failNotFound('User not found');
+        LogService::log('Update Email', $username);
+        return $this->respond(['status' => 'success', 'email' => $email]);
+    }
+
+    /** Language of the interface on every device. */
+    public function updateLocale()
+    {
+        $username = SessionAccount::localUsername();
+        if ($username === null) return $this->failForbidden('Not logged in');
+        $json = $this->request->getJSON(true);
+        $locale = is_array($json) ? $json['locale'] ?? null : null;
+        if (!in_array($locale, config('I18n')->supportedLocales(), true)) return $this->fail('Invalid value for: locale', 422);
+        if (!(new UserModel())->updateUser($username, ['locale' => $locale])) return $this->failNotFound('User not found');
+        return $this->respond(['status' => 'success', 'locale' => $locale]);
+    }
+
     public function updatePassword()
     {
         if (($managed = $this->externalSecurityDenied()) !== null) return $managed;
@@ -284,12 +390,12 @@ class ProfileController extends BaseController
         $password = $json->password ?? '';
         $oldPassword = $json->old_password ?? '';
 
-        if (!$password) return $this->fail('Password required');
-        if (!$oldPassword) return $this->fail('Current password required');
+        if (!$password) return $this->fail('Password required', 400, 'credentials_required');
+        if (!$oldPassword) return $this->fail('Current password required', 400, 'credentials_required');
 
         $passwordError = PasswordPolicy::validate((string)$password);
         if ($passwordError !== null) {
-            return $this->fail($passwordError);
+            return $this->fail($passwordError, 400, 'password_policy');
         }
 
         $username = SessionAccount::localUsername();
@@ -298,6 +404,9 @@ class ProfileController extends BaseController
         $userModel = new UserModel();
         if (!(new AuthenticationService($userModel))->verifyPassword($this->request, $username, $oldPassword)) {
             return $this->fail('Current password is incorrect', 400, 'current_password_incorrect');
+        }
+        if (hash_equals((string)$oldPassword, (string)$password)) {
+            return $this->fail('The new password must differ from the current one.', 400, 'password_unchanged');
         }
         if ($userModel->updateUser($username, [
             'password' => $password,

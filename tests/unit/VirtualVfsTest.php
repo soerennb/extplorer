@@ -19,6 +19,52 @@ class VirtualVfsTest extends CIUnitTestCase
         }
     }
 
+    public function testAnUnreadableFolderDoesNotEndTheSearch(): void
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) $this->markTestSkipped('Permissions do not limit root.');
+        $root = sys_get_temp_dir() . '/extplorer-search-' . bin2hex(random_bytes(6));
+        mkdir($root . '/closed', 0700, true);
+        mkdir($root . '/open');
+        file_put_contents($root . '/open/report.txt', 'x');
+        chmod($root . '/closed', 0);
+        try {
+            $vfs = new VirtualAdapter();
+            $vfs->mount('Home', new LocalAdapter($root));
+            foreach (['', 'Home'] as $path) {
+                $this->assertSame(['Home/open/report.txt'], array_column($vfs->search('report', $path), 'path'));
+                $this->assertSame(['Home/closed'], $vfs->unsearched());
+            }
+        } finally {
+            chmod($root . '/closed', 0700);
+            $this->deleteTree($root);
+        }
+    }
+
+    public function testPermissionsOfALockedFolderCanBeGivenBack(): void
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) $this->markTestSkipped('Permissions do not limit root.');
+        $root = sys_get_temp_dir() . '/extplorer-chmod-' . bin2hex(random_bytes(6));
+        mkdir($root . '/folder', 0700, true);
+        try {
+            $vfs = new VirtualAdapter();
+            $vfs->mount('Home', new LocalAdapter($root));
+            $this->assertTrue($vfs->chmod('Home/folder', 0));
+            clearstatcache();
+            $this->assertTrue($vfs->chmod('Home/folder', 0755));
+            clearstatcache();
+            $this->assertSame(0755, fileperms($root . '/folder') & 0777);
+            try {
+                $vfs->chmod('Home', 0055);
+                $this->fail('The storage must stay accessible.');
+            } catch (\App\Services\PublicException $error) {
+                $this->assertSame('storage_root_locked', $error->errorKey);
+            }
+        } finally {
+            chmod($root . '/folder', 0700);
+            $this->deleteTree($root);
+        }
+    }
+
     private function deleteTree(string $path): void
     {
         if (!file_exists($path)) {
@@ -65,7 +111,7 @@ class VirtualVfsTest extends CIUnitTestCase
         // So passed 'sub', returns 'sub/file.txt'.
         // VirtualAdapter prefixes 'Test/' -> 'Test/sub/file.txt'.
         $this->assertEquals('Test/sub/file.txt', $items[0]['path']);
-        
+
         // Test Read
         $content = $vfs->readFile('Test/sub/file.txt');
         $this->assertEquals('hello', $content);
@@ -91,6 +137,26 @@ class VirtualVfsTest extends CIUnitTestCase
             $this->expectException(RuntimeException::class);
             $this->expectExceptionMessage('already exists');
             $vfs->mount('files', new LocalAdapter($root));
+        } finally {
+            $this->deleteTree($root);
+        }
+    }
+
+    public function testSearchCanBeLimitedToAFolder(): void
+    {
+        $root = sys_get_temp_dir() . '/test_vfs_search_' . uniqid('', true);
+        mkdir($root . '/projects/deep', 0755, true);
+        foreach (['contacts.txt', 'projects/contacts.csv', 'projects/deep/contacts.md'] as $file) file_put_contents("$root/$file", 'x');
+
+        try {
+            $vfs = new VirtualAdapter();
+            $vfs->mount('Home', new LocalAdapter($root));
+            $paths = static function (array $items): array { $list = array_column($items, 'path'); sort($list); return $list; };
+            $this->assertCount(3, $vfs->search('contacts'));
+            $this->assertSame(['Home/projects/contacts.csv', 'Home/projects/deep/contacts.md'], $paths($vfs->search('contacts', 'Home/projects')));
+            $this->assertCount(3, $vfs->search('contacts', 'Home'));
+            $this->expectException(\Exception::class);
+            $vfs->search('contacts', 'Home/../..');
         } finally {
             $this->deleteTree($root);
         }

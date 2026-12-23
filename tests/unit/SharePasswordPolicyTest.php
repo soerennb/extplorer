@@ -22,7 +22,7 @@ final class SharePasswordPolicyTest extends CIUnitTestCase
         $this->sandbox = new StorageSandbox();
         (new UserModel())->saveUsers([['username' => 'pia', 'role' => 'user', 'home_dir' => '/pia', 'auth_version' => 1]]);
         mkdir(config('Storage')->fileManagerRoot . '/pia/report', 0700, true);
-        session()->set(['isLoggedIn' => true, 'username' => 'pia', 'permissions' => ['read'], 'auth_version' => 1,
+        session()->set(['isLoggedIn' => true, 'username' => 'pia', 'permissions' => ['read', 'share'], 'auth_version' => 1,
             'connection' => ['mode' => 'local']]);
     }
 
@@ -42,6 +42,19 @@ final class SharePasswordPolicyTest extends CIUnitTestCase
         $this->assertSame([], (new ShareService())->listUserShares('pia'));
         $this->assertSame(200, $this->create(['path' => 'Home/report', 'password' => 'correct horse']));
         $this->assertSame(200, $this->create(['path' => 'Home/report']));
+    }
+
+    public function testAnExpiredLinkCanBeRenewed(): void
+    {
+        $shares = new ShareService();
+        $hash = $shares->createShare('Home/report', 'pia', null, time() - 60)['hash'];
+        $this->assertNull($shares->getShare($hash));
+        $request = Services::request(null, false);
+        $request->setBody(json_encode(['hash' => $hash, 'expires' => time() + 3600]));
+        $controller = new ApiShareController();
+        $controller->initController($request, Services::response(null, false), Services::logger());
+        $this->assertSame(200, $controller->shareUpdate()->getStatusCode());
+        $this->assertNotNull($shares->getShare($hash));
     }
 
     public function testMalformedPasswordSubmissionIsAnOrdinaryFailure(): void

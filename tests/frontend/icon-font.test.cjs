@@ -9,3 +9,10 @@ test('the reduced icon font contains every icon the application uses', () => {
   const missing = usedIcons().filter((name) => !css.includes(`.${name}:before {`) && !css.includes(`.${name} {`));
   assert.deepEqual(missing, [], 'run `npm run build:icons`');
 });
+
+test('the address of the icon font changes with its content', () => {
+    const { createHash } = require('node:crypto');
+    const { readFileSync } = require('node:fs');
+    const hash = createHash('sha256').update(readFileSync('public/assets/fonts/remixicon.woff2')).digest('hex').slice(0, 8);
+    assert.ok(readFileSync('public/assets/css/remixicon.css', 'utf8').includes(`remixicon.woff2?v=${hash}"`));
+});

@@ -64,6 +64,46 @@ class ShareServiceTest extends CIUnitTestCase
         $this->assertNotNull($service->getShareRaw($share2['hash']));
     }
 
+    public function testAStoppedLinkComesBackUnchangedForAWhile(): void
+    {
+        $service = new ShareService($this->testFile);
+        $share = $service->createShare('Secret', 'admin', 'mysecret');
+        $this->assertTrue($service->stopShare($share['hash']));
+        $this->assertNull($service->getShareRaw($share['hash']));
+        $this->assertSame($share, $service->restoreShare($share['hash']));
+        $this->assertSame($share, $service->getShareRaw($share['hash']));
+        $this->assertNull($service->restoreShare($share['hash']));
+
+        $service->stopShare($share['hash']);
+        $stopped = str_replace('.php', '_stopped.php', $this->testFile);
+        \App\Services\AtomicFileStore::transaction($stopped, static function (array &$all): void {
+            foreach ($all as &$entry) $entry['stopped_at'] -= 3600;
+        });
+        $this->assertNull($service->restoreShare($share['hash']));
+        unlink($stopped);
+    }
+
+    public function testDeletingAnOwnerRemovesOnlyTheirLinks(): void
+    {
+        $service = new ShareService($this->testFile);
+        $first = $service->createShare('A', 'anna');
+        $stopped = $service->createShare('B', 'anna');
+        $other = $service->createShare('A', 'ben');
+        $service->stopShare($stopped['hash']);
+        $path = bin2hex(random_bytes(8));
+        $directory = $service->resolveTransferDirectory($path);
+        mkdir($directory, 0700, true);
+        file_put_contents($directory . '/file.txt', 'content');
+        $service->createShare($path, 'anna', null, null, 'read', ['source' => 'transfer', 'is_transfer' => true]);
+
+        $this->assertSame(2, $service->deleteOwner('anna'));
+        $this->assertNull($service->getShareRaw($first['hash']));
+        $this->assertNull($service->restoreShare($stopped['hash']));
+        $this->assertNotNull($service->getShareRaw($other['hash']));
+        $this->assertDirectoryDoesNotExist($directory);
+        unlink(str_replace('.php', '_stopped.php', $this->testFile));
+    }
+
     public function testPasswordProtection()
     {
         $service = new ShareService($this->testFile);
@@ -124,7 +164,18 @@ class ShareServiceTest extends CIUnitTestCase
         $publicView = $service->publicView($share);
         $this->assertArrayNotHasKey('path', $publicView);
         $this->assertArrayNotHasKey('password_hash', $publicView);
-        $this->assertSame('internal', $publicView['display_name']);
+        // The folder of a transfer is named by a random hash, which tells visitors nothing.
+        $this->assertSame('', $publicView['display_name']);
+        $this->assertSame([1, 42], [$publicView['file_count'], $publicView['total_size']]);
+        $this->assertSame('a', $service->publicView(['path' => 'Home/a'])['display_name']);
+        $this->assertSame('Home/a', ShareService::auditName(['hash' => 'abc', 'path' => 'Home/a']));
+        $this->assertSame('Plans', ShareService::auditName(['hash' => 'abc', 'path' => '.transfers/abc', 'source' => 'transfer', 'subject' => 'Plans']));
+        $this->assertSame('abc', ShareService::auditName(['hash' => 'abc', 'path' => '.transfers/abc', 'source' => 'transfer']));
+        // Only recipients of a transfer see who sent it, unless the administrator shows the account of every link.
+        $this->assertArrayNotHasKey('sender', $service->publicView(['path' => 'Home/a', 'created_by' => 'alice', 'sender_name' => 'x', 'message' => 'y']));
+        $sent = $service->publicView(['source' => 'transfer', 'created_by' => 'alice', 'sender_name' => 'Erika', 'sender_email' => 'e@example.test', 'message' => 'Hello', 'recipients' => ['r@example.test']]);
+        $this->assertSame(['Erika', 'Hello'], [$sent['sender'], $sent['message']]);
+        $this->assertArrayNotHasKey('recipients', $sent);
 
         $transferView = $service->transferView($share);
         $this->assertSame(1, $transferView['recipient_count']);
@@ -156,5 +207,36 @@ class ShareServiceTest extends CIUnitTestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('not active');
         $service->resolveSharePaths(['path' => 'Home/file.txt', 'created_by' => 'share-owner']);
+    }
+
+    public function testReceivedFilesAreCounted(): void
+    {
+        $service = new ShareService($this->testFile);
+        $hash = $service->createShare('Home/inbox', 'alice', null, null, 'upload')['hash'];
+        $service->countUpload($hash);
+        $service->countUpload($hash);
+        $this->assertSame(2, $service->getShareRaw($hash)['uploads']);
+        $service->countUpload('unknown');
+        $this->assertNull($service->getShareRaw('unknown'));
+    }
+
+    public function testALinkEndsWithItsLastDownload(): void
+    {
+        $service = new ShareService($this->testFile);
+        $hash = $service->createShare('Home/a.txt', 'alice', null, null, 'read', ['max_downloads' => 2])['hash'];
+        $this->assertFalse($service->publicView($service->getShare($hash))['preview']);
+        $this->assertTrue($service->claimDownload($hash));
+        $this->assertTrue($service->claimDownload($hash));
+        $this->assertFalse($service->claimDownload($hash));
+        $this->assertNull($service->getShare($hash));
+        $this->assertSame(2, $service->getShareRaw($hash)['downloads']);
+        // A download that could not start does not count, and the owner can raise the number.
+        $service->releaseDownload($hash);
+        $this->assertNotNull($service->getShare($hash));
+        $service->claimDownload($hash);
+        $service->updateShare($hash, ['max_downloads' => 3]);
+        $this->assertNotNull($service->getShare($hash));
+        $unlimited = $service->createShare('Home/b.txt', 'alice');
+        for ($i = 0; $i < 5; $i++) $this->assertTrue($service->claimDownload($unlimited['hash']));
     }
 }

@@ -106,6 +106,19 @@ final class SettingsControllerTest extends CIUnitTestCase
         $this->assertSame([], (new SettingsService())->get('remote_endpoint_allowlist'));
     }
 
+    public function testOnlyFullAdministratorsAllowProgramFiles(): void
+    {
+        foreach ([[['admin_settings'], 403, false], [['*', 'admin_settings'], 200, true]] as [$permissions, $status, $stored]) {
+            session()->set('permissions', $permissions);
+            $this->authorizeStepUp();
+            Services::request()->setBody(json_encode(['allow_program_files' => true]));
+            $controller = new SettingsController();
+            $this->initController($controller);
+            $this->assertSame($status, $controller->update()->getStatusCode());
+            $this->assertSame($stored, (new SettingsService())->get('allow_program_files'));
+        }
+    }
+
     public function testWhitespaceOnlyEndpointTextClearsAllowlist(): void
     {
         $this->authorizeStepUp();

@@ -4,37 +4,48 @@ namespace App\Services\VFS;
 
 use App\Services\AccountFilePolicy;
 use App\Services\FileNamePolicy;
+use App\Services\PublicException;
 use App\Services\RemoteEndpointPolicy;
 use App\Services\RemoteSecurityPolicy;
 use App\Services\ResourcePolicy;
 use Exception;
 
-class FtpAdapter implements IFileSystem, StreamWritableFileSystem
+class FtpAdapter implements RemoteFileSystem
 {
-    private FtpTransport $transport;
+    use ObservesConnection;
+
+    private ?FtpTransport $transport = null;
     private string $root;
-    private bool $secure;
 
     public function __construct(
-        string $host,
-        string $user,
-        string $pass,
-        int $port = 21,
+        private readonly string $host,
+        private readonly string $user,
+        private readonly string $pass,
+        private readonly int $port = 21,
         string $root = '/',
-        bool $secure = false,
-        string $tlsSpkiPin = ''
+        private readonly bool $secure = false,
+        private readonly string $tlsSpkiPin = ''
     )
     {
-        $this->secure = $secure;
         $this->root = RemotePathPolicy::normalizeRoot($root);
+    }
 
-        $endpoint = (new RemoteEndpointPolicy())->authorize($secure ? 'ftps' : 'ftp', $host, $port);
-        $policy = new ResourcePolicy();
-        $this->transport = $secure
-            ? new CurlFtpsTransport($endpoint['host'], $endpoint['connect_host'], $port, $user, $pass, $policy->remoteTimeoutSeconds(),
-                $policy->maxDirectoryEntries(), (new RemoteSecurityPolicy())->requireTlsSpkiPin($tlsSpkiPin),
-                trim((string)(getenv('EXTPLORER_FTPS_CA_FILE') ?: '')))
-            : new NativeFtpTransport($host, $endpoint['connect_host'], $port, $user, $pass, $policy->remoteTimeoutSeconds());
+    public function connect(): void
+    {
+        $this->transport();
+    }
+
+    private function transport(): FtpTransport
+    {
+        return $this->transport ??= $this->observed(function (): FtpTransport {
+            $endpoint = (new RemoteEndpointPolicy())->authorize($this->protocol(), $this->host, $this->port);
+            $policy = new ResourcePolicy();
+            return $this->secure
+                ? new CurlFtpsTransport($endpoint['host'], $endpoint['connect_host'], $this->port, $this->user, $this->pass, $policy->remoteTimeoutSeconds(),
+                    $policy->maxDirectoryEntries(), (new RemoteSecurityPolicy())->requireTlsSpkiPin($this->tlsSpkiPin),
+                    trim((string)(getenv('EXTPLORER_FTPS_CA_FILE') ?: '')))
+                : new NativeFtpTransport($endpoint['connect_host'], $this->port, $this->user, $this->pass, $policy->remoteTimeoutSeconds());
+        });
     }
 
     private function resolvePath(string $path): string
@@ -42,9 +53,9 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         return $this->remotePath($path);
     }
 
-    public function isSecure(): bool
+    public function protocol(): string
     {
-        return $this->secure;
+        return $this->secure ? 'ftps' : 'ftp';
     }
 
     private function remotePath(string $path): string
@@ -57,7 +68,7 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
     {
         $budget = (new ResourcePolicy())->startOperation();
         $fullPath = $this->resolvePath($path);
-        $raw = $this->transport->listLines($fullPath);
+        $raw = $this->transport()->listLines($fullPath);
         if ($raw === null) return [];
         (new ResourcePolicy())->assertDirectoryEntries(count($raw));
 
@@ -86,19 +97,32 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         return $results;
     }
 
+    /** Null for links, special files and lines that are not entries, such as the "total" line. */
     private function parseRawList(string $line): ?array
     {
-        // Simple Linux-style parser (DRWXRWXRWX ...)
-        // Example: drwxr-xr-x    2 1000     1000         4096 Jan 01 12:34 Documents
-        if (preg_match('/^([d-][rwx-]{9})\s+(\d+)\s+(\w+)\s+(\w+)\s+(\d+)\s+(\w+\s+\d+\s+[\d:]+)\s+(.*)$/', $line, $matches)) {
+        // drwxr-xr-x    2 www-data www-data     4096 Jan 01 12:34 Documents
+        if (preg_match('/^([d-][rwxsStT-]{9})[+.@]?\s+\d+\s+(\S+)\s+(\S+)\s+(\d+)\s+(\w+\s+\d+\s+[\d:]+)\s+(.*)$/', $line, $matches)) {
             return [
                 'perms' => $matches[1],
-                'owner' => $matches[3],
-                'group' => $matches[4],
+                'owner' => $matches[2],
+                'group' => $matches[3],
+                'size' => (int)$matches[4],
+                'mtime' => strtotime($matches[5]),
+                'name' => $matches[6],
+                'type' => $matches[1][0] === 'd' ? 'dir' : 'file'
+            ];
+        }
+        // 01-31-26  12:34PM       <DIR>          Documents
+        if (preg_match('/^(\d{2})-(\d{2})-(\d{2}|\d{4})\s+(\d{2}:\d{2}(?:[AP]M)?)\s+(<DIR>|\d+)\s+(.*)$/', $line, $matches)) {
+            $year = strlen($matches[3]) === 2 ? '20' . $matches[3] : $matches[3];
+            return [
+                'perms' => '',
+                'owner' => 'unknown',
+                'group' => 'unknown',
                 'size' => (int)$matches[5],
-                'mtime' => strtotime($matches[6]),
-                'name' => $matches[7],
-                'type' => str_starts_with($matches[1], 'd') ? 'dir' : 'file'
+                'mtime' => strtotime("{$year}-{$matches[1]}-{$matches[2]} {$matches[4]}"),
+                'name' => $matches[6],
+                'type' => $matches[5] === '<DIR>' ? 'dir' : 'file'
             ];
         }
         return null;
@@ -122,7 +146,7 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         $temp = tmpfile();
         if ($temp === false) throw new Exception('Unable to allocate FTP download stream.');
         try {
-            $this->transport->download($this->resolvePath($path), $temp, $limit);
+            $this->transport()->download($this->resolvePath($path), $temp, $limit);
             rewind($temp);
             return $temp;
         } catch (\Throwable $error) {
@@ -153,13 +177,13 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         $activated = false;
         try {
             (new ResourcePolicy())->copyStream($source, $buffer);
-            if (!$this->transport->upload($this->remotePath($temporary), $buffer)) throw new Exception('Unable to write remote staging file.');
-            if (!$this->transport->rename($this->remotePath($temporary), $this->remotePath($relative))) throw new Exception('Remote server could not activate the staged file.');
+            if (!$this->transport()->upload($this->remotePath($temporary), $buffer)) throw new Exception('Unable to write remote staging file.');
+            if (!$this->transport()->rename($this->remotePath($temporary), $this->remotePath($relative))) throw new Exception('Remote server could not activate the staged file.');
             return $activated = true;
         } finally {
             fclose($buffer);
             if (!$activated) {
-                try { $this->transport->delete($this->remotePath($temporary)); } catch (\Throwable) {}
+                try { $this->transport()->delete($this->remotePath($temporary)); } catch (\Throwable) {}
             }
         }
     }
@@ -174,23 +198,23 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
         $budget->tick();
         $metadata = $this->getMetadata($path);
         if ($metadata === null) return false;
-        if ($metadata['type'] !== 'dir') return $this->transport->delete($this->remotePath($path));
+        if ($metadata['type'] !== 'dir') return $this->transport()->delete($this->remotePath($path));
         foreach ($this->listDirectory($path) as $item) {
             if (!$this->deleteTree($item['path'], $budget)) return false;
         }
-        return $this->transport->removeDirectory($this->remotePath($path));
+        return $this->transport()->removeDirectory($this->remotePath($path));
     }
 
     public function createDirectory(string $path): bool
     {
         $this->assertWritableTarget($path);
-        return $this->transport->createDirectory($this->resolvePath($path));
+        return $this->transport()->createDirectory($this->resolvePath($path));
     }
 
     public function rename(string $from, string $to): bool
     {
         $this->assertWritableTarget($to);
-        return $this->transport->rename($this->remotePath($from), $this->remotePath($to));
+        return $this->transport()->rename($this->remotePath($from), $this->remotePath($to));
     }
 
     public function move(string $from, string $to): bool
@@ -275,18 +299,18 @@ class FtpAdapter implements IFileSystem, StreamWritableFileSystem
 
     public function chmod(string $path, int $mode, bool $recursive = false): bool
     {
-        if ($recursive) throw new Exception("Recursive chmod not supported on FTP");
-        return $this->transport->chmod($this->remotePath($path), $mode);
+        if ($recursive) throw new PublicException("Recursive chmod not supported on FTP", 'unsupported_operation');
+        return $this->transport()->chmod($this->remotePath($path), $mode);
     }
 
     public function chown(string $path, $user, $group, bool $recursive = false): bool
     {
         // Most FTP servers don't support chown via standard commands.
-        throw new Exception("FTP chown not supported");
+        throw new PublicException("FTP chown not supported", 'unsupported_operation');
     }
 
-    public function archive(array $sources, string $destination): bool { throw new Exception("Archive not supported on FTP"); }
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool { throw new Exception("Extract not supported on FTP"); }
-    public function search(string $query): array { throw new Exception("Search not supported on FTP"); }
+    public function archive(array $sources, string $destination): bool { throw new PublicException("Archive not supported on FTP", 'unsupported_operation'); }
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool { throw new PublicException("Extract not supported on FTP", 'unsupported_operation'); }
+    public function search(string $query, string $path = ''): array { throw new PublicException("Search not supported on FTP", 'unsupported_operation'); }
     public function getDirectorySize(string $path): int { return 0; }
 }

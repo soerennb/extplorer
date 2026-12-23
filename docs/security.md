@@ -84,11 +84,11 @@ operations run. File operations, downloads, public shares, archives, the
 recycle bin and version history detect the swap. Thumbnails and archives are
 built from private copies in the runtime directory, so creating an archive
 temporarily needs free space for its uncompressed contents there. Some windows
-remain: moves between folders protect only the receiving folder, a file replaced
-by a link at the very moment its permissions change is followed, and approving
-a quarantined share upload uses the path after the check. Exploiting them
-requires write access to the storage outside the application. Do not give
-untrusted local accounts such access.
+remain: moves between folders protect only the receiving folder, and a file replaced
+by a link at the very moment its permissions change is followed. PHP offers
+neither a rename between two open folders nor a change of permissions that
+ignores links. Exploiting this requires write access to the storage outside the
+application. Do not give untrusted local accounts such access.
 
 Run `sh scripts/security-source.sh` for pinned Semgrep and reviewed local PHP
 and JavaScript rules. The rule fixtures test positive and negative matches.

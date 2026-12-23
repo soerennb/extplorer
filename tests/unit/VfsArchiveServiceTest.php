@@ -35,6 +35,20 @@ final class VfsArchiveServiceTest extends CIUnitTestCase
         $this->assertTrue($zip->close());
     }
 
+    public function testSourcesWithTheSameNameAreAllKept(): void
+    {
+        mkdir($this->root . '/other');
+        file_put_contents($this->root . '/other/large.txt', 'second');
+        $destination = $this->root . '/same.zip';
+        (new VfsArchiveService())->createZip(new LocalAdapter($this->root), ['folder/large.txt', 'other/large.txt'], $destination);
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($destination) === true);
+        $this->assertSame(str_repeat('archive-data', 32), $zip->getFromName('large.txt'));
+        $this->assertSame('second', $zip->getFromName('large (2).txt'));
+        $zip->close();
+    }
+
     private function removeTree(string $path): void
     {
         if (!is_dir($path)) {

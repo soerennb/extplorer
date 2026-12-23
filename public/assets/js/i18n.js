@@ -83,6 +83,8 @@ const i18n = Vue.reactive({
         }
     },
     preferredLocale() {
+        // The choice for the account applies on every device.
+        if (this.availableLocales.includes(window.accountLocale)) return window.accountLocale;
         try {
             const stored = localStorage.getItem(this.storageKey);
             if (stored && this.availableLocales.includes(stored)) {
@@ -91,7 +93,13 @@ const i18n = Vue.reactive({
         } catch (e) {
             // Ignore storage failures
         }
-        return 'en';
+        // Without a choice of the user, take the first language of the browser that is available.
+        const languages = typeof navigator === 'undefined' ? [] : (navigator.languages || [navigator.language]);
+        for (const language of languages) {
+            const code = String(language || '').toLowerCase().split('-')[0];
+            if (this.availableLocales.includes(code)) return code;
+        }
+        return this.fallbackLocale;
     },
     async init() {
         await this.loadManifest();
@@ -101,6 +109,10 @@ const i18n = Vue.reactive({
     },
     async setLocale(locale) {
         await this.load(locale);
+        // A direct remote sign-in has no account, so the choice stays in this browser.
+        if (window.remoteSession) return this.locale;
+        await Api.put('profile/locale', { locale: this.locale });
+        window.accountLocale = this.locale;
         return this.locale;
     },
 
@@ -109,10 +121,7 @@ const i18n = Vue.reactive({
         if (str === key && typeof window !== 'undefined' && window.appEnvironment === 'development') {
             console.warn(`Missing translation: ${key}`);
         }
-        Object.keys(params).forEach(k => {
-            str = str.split(`{${k}}`).join(params[k]);
-        });
-        return str;
+        return formatMessage(str, params, this.locale);
     },
     formatDate(timestamp, options = {}) {
         const value = Number(timestamp);
@@ -121,7 +130,7 @@ const i18n = Vue.reactive({
         try {
             return new Intl.DateTimeFormat(this.locale || 'en', {
                 dateStyle: 'medium',
-                timeStyle: 'medium',
+                timeStyle: 'short',
                 ...options
             }).format(date);
         } catch (e) {

@@ -49,5 +49,5 @@ module.exports = async function verifyMailBoundary(page, password) {
     await page.getByRole('combobox', { name: 'Protocol', exact: true }).selectOption('sendmail');
     await expect(page.getByText('The server operator configures this program. It cannot be changed here.')).toBeVisible();
     await expect(page.locator('input[aria-label="Sendmail Path"]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Validate', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Check settings', exact: true })).toBeDisabled();
 };

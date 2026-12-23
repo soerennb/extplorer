@@ -97,3 +97,72 @@ test('chunk uploads use binary PUT and abort the session after a failed chunk', 
     await assert.rejects(client.upload({ name: 'big.txt', size: 2097152, slice() { return {}; } }, { path: 'Home' }), /connection lost/);
     assert.deepEqual(calls, ['upload/session', 'upload/session/session/chunk/0', 'upload/session/session']);
 });
+
+test('a token replaced by another tab is renewed once', async () => {
+    const tokens = [];
+    const answers = [response('fresh', { error: 'csrf_mismatch' }, 403), response('next', { status: 'success' })];
+    const { api } = transport(async (url, options) => { tokens.push(options.headers['X-CSRF-TOKEN']); return answers.shift(); });
+    assert.equal((await api.post('mkdir')).status, 'success');
+    assert.deepEqual(tokens, ['initial', 'fresh']);
+
+    let calls = 0;
+    const refused = transport(async () => { calls++; return response('other', { error: 'csrf_mismatch', message: 'outdated' }, 403); });
+    await assert.rejects(refused.api.post('mkdir'), { code: 'csrf_mismatch' });
+    assert.equal(calls, 2);
+    calls = 0;
+    const forbidden = transport(async () => { calls++; return response('other', { error: 'forbidden' }, 403); });
+    await assert.rejects(forbidden.api.post('mkdir'), { code: 'forbidden' });
+    assert.equal(calls, 1);
+});
+
+test('dropped entries are taken before the browser empties the list', async () => {
+    const context = vm.createContext({});
+    vm.runInContext(fs.readFileSync('public/assets/js/file-upload-client.js', 'utf8'), context);
+    const dropped = vm.runInContext('DroppedFiles', context);
+    const file = (name) => ({ isFile: true, name, file: (done) => setImmediate(() => done({ name })) });
+    const folder = (name, children) => ({ isDirectory: true, name, createReader: () => {
+        const parts = [children.slice(0, 1), children.slice(1)].filter((part) => part.length);
+        return { readEntries: (done) => setImmediate(() => done(parts.shift() || [])) };
+    } });
+    const broken = { isFile: true, name: 'broken.txt', file: (done, fail) => fail(new Error('gone')) };
+    const items = [file('a.txt'), file('b.txt'), folder('docs', [file('c.txt'), folder('empty', []), broken])]
+        .map((entry) => ({ kind: 'file', webkitGetAsEntry: () => entry }));
+    const reading = dropped.collect({ items });
+    items.length = 0;
+    const result = JSON.parse(JSON.stringify(await reading));
+    assert.deepEqual(result.files, [
+        { file: { name: 'a.txt' }, relativePath: '' }, { file: { name: 'b.txt' }, relativePath: '' },
+        { file: { name: 'c.txt' }, relativePath: 'docs/c.txt' }
+    ]);
+    assert.deepEqual([result.emptyFolders, result.unreadable], [['docs/empty'], ['docs/broken.txt']]);
+});
+
+test('a wrong password can be corrected in the identity check, and the change is repeated once', async () => {
+    const answers = [
+        response('a', { error: 'step_up_required', action: 'user.update' }, 428),
+        response('b', { message: 'Wrong <password>' }, 401),
+        response('c', { token: 'grant' }),
+        response('d', { status: 'success' })
+    ];
+    const sent = [];
+    const { window } = transport();
+    const messages = [];
+    const attempts = [];
+    const swal = {
+        showValidationMessage: (text) => messages.push(text),
+        fire: async (options) => {
+            attempts.push(await options.preConfirm(), await options.preConfirm());
+            return { isConfirmed: true };
+        }
+    };
+    const context = vm.createContext({ window, fetch: async (url) => { sent.push(url.split('/api/')[1]); return answers.shift(); }, URL, DOMException, console,
+        Swal: swal, document: { getElementById: (id) => ({ value: id === 'step-up-password' ? 'secret' : '' }) } });
+    window.Swal = swal;
+    vm.runInContext(fs.readFileSync('public/assets/js/api.js', 'utf8'), context);
+    const result = await vm.runInContext('Api', context).put('users/anna', { role: 'user' });
+    assert.equal(result.status, 'success');
+    assert.deepEqual(attempts, [false, true]);
+    assert.equal(messages.length, 1);
+    assert.doesNotMatch(messages[0], /<password>/);
+    assert.deepEqual(sent, ['users/anna', 'security/step-up', 'security/step-up', 'users/anna']);
+});

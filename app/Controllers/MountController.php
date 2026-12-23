@@ -4,11 +4,11 @@ namespace App\Controllers;
 
 use App\Services\MountService;
 use App\Services\LogService;
-use App\Services\StepUpAuthenticationService;
 
 class MountController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
 
     private MountService $mountService;
 
@@ -24,6 +24,17 @@ class MountController extends BaseController
         return $this->respond(array_values($mounts));
     }
 
+    /** What this server allows for new mounts. */
+    public function options()
+    {
+        if (!can('mount_external') && !can('admin_users')) return $this->failForbidden();
+        try {
+            return $this->respond($this->mountService->getMountOptions());
+        } catch (\Throwable $exception) {
+            return $this->failWith($exception);
+        }
+    }
+
     public function show($id = null)
     {
         if (!$id) {
@@ -34,7 +45,7 @@ class MountController extends BaseController
             $mount = $this->mountService->getMountForUser($id, session('username'), false);
             return $this->respond($mount);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -44,7 +55,7 @@ class MountController extends BaseController
         try {
             return $this->respond($this->mountService->getMountHealth($id, (string)session('username')));
         } catch (\Throwable $exception) {
-            return $this->fail($exception->getMessage());
+            return $this->failWith($exception);
         }
     }
 
@@ -65,7 +76,7 @@ class MountController extends BaseController
             LogService::log('Add Mount', $name, "Type: $type");
             return $this->respond(['status' => 'success', 'id' => $id]);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -90,7 +101,7 @@ class MountController extends BaseController
             LogService::log('Update Mount', $name, "Type: $type");
             return $this->respond(['status' => 'success', 'mount' => $mount]);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -114,7 +125,7 @@ class MountController extends BaseController
             if ($id !== null) {
                 $this->mountService->recordMountHealth($id, (string)session('username'), false, $e->getMessage());
             }
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
     }
 
@@ -128,19 +139,7 @@ class MountController extends BaseController
             LogService::log('Remove Mount', $id);
             return $this->respond(['status' => 'success']);
         } catch (\Exception $e) {
-            return $this->fail($e->getMessage());
+            return $this->failWith($e);
         }
-    }
-
-    private function requireStepUp(string $action)
-    {
-        if ((new StepUpAuthenticationService())->consume($this->request, $action)) {
-            return true;
-        }
-
-        return $this->fail([
-            'error' => 'Additional authentication is required.',
-            'action' => $action,
-        ], 428, 'step_up_required');
     }
 }

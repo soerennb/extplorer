@@ -20,10 +20,12 @@ final class StepUpAuthenticationService
         'user.create',
         'user.update',
         'user.delete',
+        'user.reset_2fa',
         'role.save',
         'role.delete',
         'group.save',
         'group.delete',
+        'share.stop',
         'settings.update',
         'settings.email.test',
         'settings.email.validate',
@@ -34,6 +36,7 @@ final class StepUpAuthenticationService
         'webdav-credential.create',
         'webdav-credential.delete',
         'two-factor.enable',
+        'two-factor.recovery-codes',
     ];
 
     public function __construct(private ?UserModel $userModel = null, private ?TwoFactorService $twoFactorService = null)

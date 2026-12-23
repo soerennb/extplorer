@@ -155,13 +155,13 @@ final class RemoteFileSystemTest extends CIUnitTestCase
             'password' => [['pass' => 'wrong-password'], 'Login failed'],
         ] as [$change, $message]) {
             try {
-                VfsFactory::createAdapter('ftps', $change + $this->connection);
+                VfsFactory::createAdapter('ftps', $change + $this->connection)->connect();
                 $this->fail('The FTPS connection must be refused.');
             } catch (\RuntimeException $error) { $this->assertStringContainsString($message, $error->getMessage()); }
         }
         putenv('EXTPLORER_FTPS_CA_FILE');
         $this->expectExceptionMessage('certificate verification failed');
-        VfsFactory::createAdapter('ftps', $this->connection);
+        VfsFactory::createAdapter('ftps', $this->connection)->connect();
     }
 
     public function testMountReconfigurationAndEndpointRevocationRetainPendingPayload(): void
@@ -222,7 +222,7 @@ final class RemoteFileSystemTest extends CIUnitTestCase
         $connection['host_key_fingerprint'] = 'SHA256:' . base64_encode(str_repeat('x', 32));
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('fingerprint');
-        VfsFactory::createAdapter('sftp', $connection);
+        VfsFactory::createAdapter('sftp', $connection)->connect();
     }
 
     public function testSftpRejectsIncorrectPassword(): void
@@ -232,7 +232,7 @@ final class RemoteFileSystemTest extends CIUnitTestCase
         $connection['pass'] = 'intentionally-wrong-password';
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('SSH authentication failed');
-        VfsFactory::createAdapter('sftp', $connection);
+        VfsFactory::createAdapter('sftp', $connection)->connect();
     }
 
     public function testSftpMutationAndMissingFileContracts(): void

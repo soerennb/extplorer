@@ -6,11 +6,11 @@ use App\Services\SettingsService;
 use App\Services\EmailService;
 use App\Services\LogService;
 use App\Services\RemoteEndpointPolicy;
-use App\Services\StepUpAuthenticationService;
 
 class SettingsController extends BaseController
 {
     use ApiResponseTrait;
+    use StepUpTrait;
 
     private SettingsService $settingsService;
 
@@ -26,18 +26,6 @@ class SettingsController extends BaseController
             return $this->failForbidden('Access denied');
         }
         return true;
-    }
-
-    private function requireStepUp(string $action)
-    {
-        if ((new StepUpAuthenticationService())->consume($this->request, $action)) {
-            return true;
-        }
-
-        return $this->fail([
-            'error' => 'Additional authentication is required.',
-            'action' => $action,
-        ], 428, 'step_up_required');
     }
 
     public function index()
@@ -68,6 +56,10 @@ class SettingsController extends BaseController
         ));
         $settings['share_upload_allowed_extensions_text'] = implode("\n", $settings['share_upload_allowed_extensions'] ?? []);
 
+        // The upload limit of PHP matters here, too, and api/system needs another permission.
+        $settings['php_upload_max_filesize'] = (string)ini_get('upload_max_filesize');
+        $settings['php_post_max_size'] = (string)ini_get('post_max_size');
+
         return $this->respond($settings);
     }
 
@@ -87,10 +79,16 @@ class SettingsController extends BaseController
             return $this->fail($error->getMessage(), $error->getCode(), $error->errorKey);
         }
 
-        $this->settingsService->saveSettings($json);
-        LogService::log('Update Settings', 'System Settings Updated');
+        // Whoever may only change settings must not open the way to running code on the server.
+        if (!can('*') && ($json['allow_program_files'] ?? $currentSettings['allow_program_files']) !== $currentSettings['allow_program_files']) {
+            return $this->fail('Only administrators with all permissions can change whether program files are allowed.', 403);
+        }
 
+        $this->settingsService->saveSettings($json);
         $savedSettings = $this->settingsService->getSettings();
+        $areas = $this->changedAreas($currentSettings, $savedSettings);
+        LogService::log('Update Settings', '', $areas === [] ? '' : 'Areas: ' . implode(', ', $areas));
+
         $deliveryStatus = (new EmailService())->deliveryStatus($savedSettings);
 
         return $this->respond([
@@ -100,6 +98,27 @@ class SettingsController extends BaseController
         ]);
     }
 
+    /** The tabs with changed values; the values themselves may be secret. @return list<string> */
+    private function changedAreas(array $before, array $after): array
+    {
+        $areas = [];
+        foreach ($after as $key => $value) {
+            if (($before[$key] ?? null) === $value) continue;
+            $area = match (true) {
+                str_starts_with($key, 'smtp_') || in_array($key, ['email_protocol', 'email_from', 'email_from_name'], true) => 'email',
+                str_starts_with($key, 'transfer_') || $key === 'default_transfer_expiry' => 'transfers',
+                str_starts_with($key, 'share_') || $key === 'allow_public_uploads' => 'sharing',
+                in_array($key, ['upload_max_file_mb', 'quota_per_user_mb'], true) => 'governance',
+                str_starts_with($key, 'mount_') => 'mounts',
+                str_starts_with($key, 'remote_') || in_array($key, ['session_idle_timeout_minutes', 'webdav_enabled', 'allow_program_files'], true) => 'security',
+                $key === 'log_retention_count' => 'logging',
+                default => null
+            };
+            if ($area !== null) $areas[$area] = true;
+        }
+        return array_keys($areas);
+    }
+
     public function testEmail()
     {
         if (($check = $this->checkAdmin()) !== true) return $check;
@@ -107,7 +126,7 @@ class SettingsController extends BaseController
         if (($check = $this->checkMailProbeLimit()) !== true) return $check;
 
         $payload = $this->request->getJSON(true) ?? [];
-        if (!is_array($payload) || array_diff(array_keys($payload), ['email']) !== []) {
+        if (!is_array($payload) || array_diff(array_keys($payload), ['email', 'locale']) !== []) {
             return $this->fail(lang('Mail.email_saved_settings_only'), 422, 'email_saved_settings_only');
         }
         $email = $payload['email'] ?? null;
@@ -117,7 +136,7 @@ class SettingsController extends BaseController
 
         $settings = $this->settingsService->getSettings();
         $svc = new EmailService();
-        $result = $svc->sendTestEmailWithConfig($email, $settings);
+        $result = $svc->sendTestEmailWithConfig($email, $settings, is_string($payload['locale'] ?? null) ? $payload['locale'] : null);
         LogService::event('Mail Test', $result['ok'] ? 'success' : 'failed', ['reason' => $result['error']]);
         if ($result['ok']) {
             $verifiedAt = $svc->markDeliveryVerified($settings);

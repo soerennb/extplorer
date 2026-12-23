@@ -162,7 +162,7 @@ class App extends BaseConfig
     | DO NOT CHANGE THIS UNLESS YOU FULLY UNDERSTAND THE REPERCUSSIONS!!
     |
     */
-    public string $permittedURIChars = 'a-z 0-9~%.:_\-';
+    public string $permittedURIChars = 'a-z 0-9~%.:_\-\p{L}\p{N}'; // Letters: names of roles and groups
 
     /**
      * --------------------------------------------------------------------------
@@ -303,7 +303,7 @@ class App extends BaseConfig
      * Application Version
      * --------------------------------------------------------------------------
      */
-    public string $version = '3.2.5';
+    public string $version = '3.3.0';
 
     private function configureTrustedProxies(): void
     {

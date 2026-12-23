@@ -27,9 +27,9 @@ class UploadSessionServiceTest extends CIUnitTestCase
     {
         $service = new UploadSessionService($this->root, 'test-key');
         $created = $service->create('alice', '/', '', 'file.txt', null, 64 * 1024, 2);
-        $first = $service->chunkPath($created['id'], 0);
-        file_put_contents($first, 'abc');
-        $service->storeChunk($created['id'], 0, 3);
+        $chunk0 = $service->stagingPath($created['id']);
+        file_put_contents($chunk0, 'abc');
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 3);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('incomplete');
@@ -40,12 +40,12 @@ class UploadSessionServiceTest extends CIUnitTestCase
     {
         $service = new UploadSessionService($this->root, 'test-key');
         $created = $service->create('alice', '/', '', 'file.txt', null, 64 * 1024, 2);
-        $first = $service->chunkPath($created['id'], 0);
-        $second = $service->chunkPath($created['id'], 1);
-        file_put_contents($first, 'abc');
-        file_put_contents($second, 'def');
-        $service->storeChunk($created['id'], 0, 3);
-        $service->storeChunk($created['id'], 1, 3);
+        $chunk0 = $service->stagingPath($created['id']);
+        $chunk1 = $service->stagingPath($created['id']);
+        file_put_contents($chunk0, 'abc');
+        file_put_contents($chunk1, 'def');
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 3);
+        $service->storeChunkFromPath($created['id'], 1, $chunk1, 3);
 
         $manifest = $service->get($created['id']);
         $service->assertOwner($manifest, 'alice');
@@ -57,10 +57,10 @@ class UploadSessionServiceTest extends CIUnitTestCase
     {
         $service = new UploadSessionService($this->root, 'test-key');
         $created = $service->create('alice', '/', '', 'file.txt', null, 64 * 1024, 2);
-        file_put_contents($service->chunkPath($created['id'], 0), 'abc');
-        file_put_contents($service->chunkPath($created['id'], 1), 'def');
-        $service->storeChunk($created['id'], 0, 3);
-        $service->storeChunk($created['id'], 1, 3);
+        file_put_contents($chunk0 = $service->stagingPath($created['id']), 'abc');
+        file_put_contents($chunk1 = $service->stagingPath($created['id']), 'def');
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 3);
+        $service->storeChunkFromPath($created['id'], 1, $chunk1, 3);
 
         $destination = $this->root . '/result.txt';
         $this->assertSame(6, $service->assemble($created['id'], $destination));
@@ -79,18 +79,35 @@ class UploadSessionServiceTest extends CIUnitTestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('already stored');
-        $service->storeChunk($created['id'], 0, 3);
+        $service->storeChunkFromPath($created['id'], 0, $staging, 3);
+    }
+
+    public function testChunksBeyondTheDeclaredSizeAreDiscarded(): void
+    {
+        $service = new UploadSessionService($this->root, 'test-key');
+        $created = $service->create('alice', '/', '', 'file.txt', 3, 64 * 1024, 1);
+        foreach (['abcd' => 'exceed', 'abc' => null] as $content => $error) {
+            file_put_contents($staging = $service->stagingPath($created['id']), $content);
+            try {
+                $service->storeChunkFromPath($created['id'], 0, $staging, strlen($content));
+                $this->assertNull($error);
+            } catch (RuntimeException $exception) {
+                $this->assertStringContainsString((string)$error, $exception->getMessage());
+                $this->assertFileDoesNotExist($service->chunkPath($created['id'], 0));
+            }
+        }
+        $this->assertSame([], $service->missingChunks($service->get($created['id'])));
     }
 
     public function testChunkSizeCannotExceedManifestLimit(): void
     {
         $service = new UploadSessionService($this->root, 'test-key');
         $created = $service->create('alice', '/', '', 'file.txt', 3, 64 * 1024, 1);
-        file_put_contents($service->chunkPath($created['id'], 0), 'abc');
+        file_put_contents($chunk0 = $service->stagingPath($created['id']), 'abc');
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('metadata');
-        $service->storeChunk($created['id'], 0, 64 * 1024 + 1);
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 64 * 1024 + 1);
     }
 
     public function testCleanupRemovesExpiredSessionsButKeepsActiveSessions(): void
@@ -120,8 +137,8 @@ class UploadSessionServiceTest extends CIUnitTestCase
 
         $service = new UploadSessionService($this->root, 'test-key');
         $created = $service->create('alice', '/', '', 'file.txt', 3, 64 * 1024, 1);
-        file_put_contents($service->chunkPath($created['id'], 0), 'abc');
-        $service->storeChunk($created['id'], 0, 3);
+        file_put_contents($chunk0 = $service->stagingPath($created['id']), 'abc');
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 3);
         $outside = $this->root . '/outside';
         mkdir($outside, 0700, true);
         $link = $this->root . '/linked-destination';
@@ -140,10 +157,10 @@ class UploadSessionServiceTest extends CIUnitTestCase
 
         $service = new UploadSessionService($this->root, 'test-key');
         $created = $service->create('alice', '/', '', 'file.txt', null, 64 * 1024, 2);
-        file_put_contents($service->chunkPath($created['id'], 0), 'abc');
-        file_put_contents($service->chunkPath($created['id'], 1), 'def');
-        $service->storeChunk($created['id'], 0, 3);
-        $service->storeChunk($created['id'], 1, 3);
+        file_put_contents($chunk0 = $service->stagingPath($created['id']), 'abc');
+        file_put_contents($chunk1 = $service->stagingPath($created['id']), 'def');
+        $service->storeChunkFromPath($created['id'], 0, $chunk0, 3);
+        $service->storeChunkFromPath($created['id'], 1, $chunk1, 3);
         $childDestination = $this->root . '/child-result.txt';
         $childResult = $this->root . '/child-assembly-result';
 

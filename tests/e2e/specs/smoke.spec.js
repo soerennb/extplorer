@@ -9,6 +9,16 @@ const updatedPassword = "E2e-New-Password!2026";
 const verifyMailBoundary = require('../mail-security.cjs');
 const fixturePath = path.resolve(__dirname, "../fixtures/smoke-upload.txt");
 
+/** A dialog that is still opening ignores the request to close. */
+async function closeUpload(page) {
+  await expect(page.getByTestId("upload-close")).toBeVisible();
+  await expect(async () => {
+    const close = page.getByTestId("upload-close");
+    if (await close.isVisible()) await close.click();
+    await expect(page.locator("#uploadModal")).toBeHidden({ timeout: 1_000 });
+  }).toPass();
+}
+
 async function monitorPage(page) {
   const pageErrors = [];
   const failedResponses = [];
@@ -77,7 +87,7 @@ async function completeRequiredPasswordChange(page) {
   await page.locator("#profile-current-password").fill(password);
   await newPasswordInput.fill(updatedPassword);
   await page.locator("#profile-confirm-password").fill(updatedPassword);
-  await page.locator("#profile-panel-security button").filter({ hasText: "Update" }).click();
+  await page.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
   await expect(page.locator("#profile-new-password")).toHaveValue("");
   password = updatedPassword;
   await page.locator("#userProfileModal .btn-close").click();
@@ -85,6 +95,8 @@ async function completeRequiredPasswordChange(page) {
 }
 
 async function restoreInitialPassword(page) {
+  // The current password is not accepted as a new one.
+  if (password === initialPassword) return;
   await page.getByTestId("user-menu").click();
   await page.locator(".dropdown-menu.show a.dropdown-item").first().click();
   await page.locator("#profile-tab-security").click();
@@ -92,7 +104,7 @@ async function restoreInitialPassword(page) {
   await page.locator("#profile-current-password").fill(password);
   await page.locator("#profile-new-password").fill(initialPassword);
   await page.locator("#profile-confirm-password").fill(initialPassword);
-  await page.locator("#profile-panel-security button").filter({ hasText: "Update" }).click();
+  await page.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
   await expect(page.locator("#profile-new-password")).toHaveValue("");
   password = initialPassword;
   await page.locator("#userProfileModal .btn-close").click();
@@ -114,9 +126,8 @@ async function uploadTextFile(page, name, content) {
     mimeType: "text/plain",
     buffer: Buffer.from(content),
   });
-  await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
-  await page.getByTestId("upload-close").click();
+  await expect(page.getByTestId("undo-bar")).toContainText("uploaded to");
+  await closeUpload(page);
   await expect(fileItem(page, name)).toBeVisible();
 }
 
@@ -213,7 +224,7 @@ test("local user can reject invalid credentials, sign in, and sign out", async (
   await page.locator("#profile-current-password").fill("incorrect-password");
   await page.locator("#profile-new-password").fill(updatedPassword);
   await page.locator("#profile-confirm-password").fill(updatedPassword);
-  await page.locator("#profile-panel-security button").filter({ hasText: "Update" }).click();
+  await page.locator("#profile-panel-security form:has(#profile-new-password) button[type=submit]").click();
   await expect(page.locator("#profile-panel-security .alert-danger")).toContainText(
     "Current password is incorrect.",
   );
@@ -289,6 +300,9 @@ test("admin can save settings after current-password confirmation", async ({
   await expect(page.getByRole("button", { name: "Save Settings" })).toBeDisabled();
 
   await verifyMailBoundary(page, password);
+  // The administration links to the profile this way.
+  await page.goto("/?open=profile");
+  await expect(page.locator("#profile-tab-general")).toBeVisible();
   await assertCleanBrowser();
 });
 
@@ -313,9 +327,8 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
-  await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
-  await page.getByTestId("upload-close").click();
+  await expect(page.getByTestId("undo-bar")).toContainText("uploaded to");
+  await closeUpload(page);
   await expect(fileItem(page, originalName)).toBeVisible();
 
   await fileItem(page, originalName).dblclick();
@@ -334,11 +347,11 @@ test("local user can edit, compare, download, and restore files", async ({ page 
       response.url().endsWith("/api/save") &&
       response.request().method() === "POST",
   );
-  await page.locator("#editorModal .modal-footer .btn-primary").click();
+  await page.locator("#aceEditor .ace_text-input").press("Control+s");
   expect((await saveResponsePromise).status()).toBe(200);
+  await expect(page.locator("#editorModalTitle").locator("..")).toContainText("Saved");
+  await page.locator("#editorModal .btn-close").click();
   await expect(page.locator("#editorModal")).toBeHidden();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
 
   await fileItem(page, originalName).click();
   await page.getByTestId("toolbar-more-actions").click();
@@ -374,7 +387,6 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await fileItem(page, comparisonName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, comparisonName)).toHaveCount(0);
 
   await fileItem(page, originalName).click();
@@ -394,27 +406,23 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await fileItem(page, renamedName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, renamedName)).toHaveCount(0);
 
   await page.getByTestId("trash-toggle").click();
   await expect(fileItem(page, renamedName)).toBeVisible();
   await fileItem(page, renamedName).click();
   await page.getByTestId("selection-restore").click();
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.locator(".swal2-toast")).toBeVisible();
   await expect(fileItem(page, renamedName)).toHaveCount(0);
 
   await page.getByTestId("trash-toggle").click();
   await expect(fileItem(page, renamedName)).toBeVisible();
   await fileItem(page, renamedName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await page.getByTestId("go-up").click();
   await expect(fileItem(page, folderName)).toBeVisible();
   await fileItem(page, folderName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await page.getByTestId("trash-toggle").click();
   await page.getByTestId("empty-trash").click();
   await confirmDialog(page);
@@ -422,6 +430,49 @@ test("local user can edit, compare, download, and restore files", async ({ page 
 
   await assertCleanBrowser();
 });
+
+/** Context menu, command palette and shortcuts start the same actions on the selected folder. */
+async function verifyActionMenus(page, folderName) {
+  const dialog = page.locator(".swal2-popup");
+  const contextMenu = page.locator(".context-menu");
+  await fileItem(page, folderName).click({ button: "right" });
+  await expect(contextMenu).toBeVisible();
+  await expect(contextMenu.getByTestId("context-edit")).toHaveCount(0);
+  await contextMenu.getByRole("menuitem", { name: "Permissions" }).click();
+  await expect(contextMenu).toHaveCount(0);
+  await dialog.locator("#swal-perms-advanced summary").click();
+  await dialog.locator('[data-perm-preset="700"]').click();
+  await expect(dialog.locator("#swal-perms-mode")).toHaveValue("700");
+  await expect(dialog.locator("#swal-perms-preview")).toContainText("rwx");
+  await dialog.locator(".swal2-cancel").click();
+  await expect(dialog).toHaveCount(0);
+
+  const runCommand = async (label) => {
+    await page.keyboard.press("Control+k");
+    await page.locator("#commandPaletteSearch").fill(label);
+    await expect(page.locator(".command-palette-item").first()).toContainText(label);
+    await page.locator("#commandPaletteSearch").press("Enter");
+    await expect(page.locator(".command-palette")).toHaveCount(0);
+  };
+  await runCommand("Properties");
+  await expect(page.locator("#propModal")).toBeVisible();
+  await page.locator("#propModal .btn-close").click();
+  await expect(page.locator("#propModal")).toBeHidden();
+
+  await runCommand("Rename");
+  await expect(dialog.locator(".swal2-input")).toHaveValue(folderName);
+  await dialog.locator(".swal2-cancel").click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.keyboard.press("F2");
+  await expect(dialog.locator(".swal2-input")).toHaveValue(folderName);
+  await dialog.locator(".swal2-cancel").click();
+  await expect(dialog).toHaveCount(0);
+  await page.keyboard.press("?");
+  await expect(dialog).toContainText("Ctrl+K");
+  await confirmDialog(page);
+  await expect(dialog).toHaveCount(0);
+}
 
 test("local user can copy a folder with nested contents", async ({ page }) => {
   const assertCleanBrowser = await monitorPage(page);
@@ -443,13 +494,13 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
   await page.getByTestId("upload").click();
   await page.locator("#uploadFileInput").setInputFiles(fixturePath);
-  await page.getByTestId("upload-submit").click();
-  await expect(page.locator(".swal2-toast")).toContainText("Uploaded!");
-  await page.getByTestId("upload-close").click();
+  await expect(page.getByTestId("undo-bar")).toContainText("uploaded to");
+  await closeUpload(page);
   await expect(fileItem(page, nestedFileName)).toBeVisible();
 
   await page.getByTestId("go-up").click();
   await expect(fileItem(page, sourceName)).toBeVisible();
+  await verifyActionMenus(page, sourceName);
   await fileItem(page, sourceName).click();
   await page.getByTestId("selection-copy").click();
 
@@ -475,8 +526,7 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
   );
   await page.locator('button[title="Paste"]').click();
   await copyResponse;
-  await expect(page.locator(".swal2-success")).toBeVisible();
-  await confirmDialog(page);
+  await expect(page.getByTestId("undo-bar")).toContainText("copied.");
   await expect(fileItem(page, sourceName)).toBeVisible();
 
   await fileItem(page, sourceName).dblclick();
@@ -489,12 +539,10 @@ test("local user can copy a folder with nested contents", async ({ page }) => {
 
   await fileItem(page, targetName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, targetName)).toHaveCount(0);
 
   await fileItem(page, sourceName).click();
   await page.getByTestId("selection-delete").click();
-  await confirmDialog(page);
   await expect(fileItem(page, sourceName)).toHaveCount(0);
 
   await page.getByTestId("trash-toggle").click();

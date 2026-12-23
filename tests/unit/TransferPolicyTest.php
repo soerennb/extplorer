@@ -21,6 +21,11 @@ class TransferPolicyTest extends CIUnitTestCase
         $this->assertSame(['user@example.com', 'second@example.com'], $result);
     }
 
+    public function testDomainsWithUmlautsAreAccepted(): void
+    {
+        $this->assertSame(['erika@xn--mller-kva.example'], (new TransferPolicy())->recipients(['Erika@Müller.example']));
+    }
+
     public function testNormalizeRecipientsCapsAt25(): void
     {
         $controller = new TransferPolicy();

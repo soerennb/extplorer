@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use App\Services\SettingsService;
+use App\Services\DeviceSessionService;
 use App\Services\RememberMeService;
 use App\Services\RemoteEndpointPolicy;
 use App\Services\SessionAccount;
@@ -71,7 +72,7 @@ class AuthFilter implements FilterInterface
         }
 
         $fileRoutes = ['ls', 'content', 'save', 'rm', 'mkdir', 'mv', 'cp', 'upload', 'upload_chunk',
-            'download', 'search', 'dirsize', 'archive', 'extract', 'chmod'];
+            'download', 'download/selection', 'search', 'dirsize', 'archive', 'extract', 'chmod'];
         if (preg_match('#\Aapi/(?:' . implode('|', array_map('preg_quote', $fileRoutes)) . ')\z#', $path) === 1) {
             return true;
         }
@@ -142,16 +143,23 @@ class AuthFilter implements FilterInterface
         $currentVersion = (int)($user['auth_version'] ?? 1);
         if ($sessionVersion <= 0) {
             session()->set('auth_version', $currentVersion);
-            return true;
+            $sessionVersion = $currentVersion;
         }
 
-        return $sessionVersion === $currentVersion;
+        // Sessions from before the permission `share` existed do not contain it yet.
+        $permissions = (array)(session('permissions') ?? []);
+        if (in_array('read', $permissions, true) && array_intersect(['*', 'share'], $permissions) === [] && $sessionVersion === $currentVersion) {
+            session()->set('permissions', (new UserModel())->getPermissions($username));
+        }
+
+        return $sessionVersion === $currentVersion && (new DeviceSessionService())->touch($username, $currentVersion);
     }
 
     private function terminateSession(RequestInterface $request): void
     {
         $remember = new RememberMeService();
         $remember->forget($request, Services::response());
+        (new DeviceSessionService())->endCurrent();
         StepUpAuthenticationService::clearGrant();
         session()->remove([
             'isLoggedIn',
@@ -229,6 +237,7 @@ class AuthFilter implements FilterInterface
                     'status' => 'error',
                     'code' => 'password_change_required',
                     'message' => 'Password change is required before continuing.',
+                    'message_key' => 'password_change_required_api',
                 ]);
         }
 

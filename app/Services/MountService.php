@@ -2,22 +2,15 @@
 
 namespace App\Services;
 
-use App\Services\VFS\FtpAdapter;
 use App\Services\VFS\PathPolicy;
-use App\Services\VFS\Ssh2Adapter;
-use App\Services\RemoteSecurityPolicy;
-use CodeIgniter\Encryption\EncrypterInterface;
 
 class MountService
 {
     private string $mountsFile;
-    private bool $encryptionRawData;
 
     public function __construct()
     {
         $this->mountsFile = config('Storage')->state . '/mounts.php';
-        $this->encryptionRawData = (bool)config('Encryption')->rawData;
-
     }
 
     private function getMounts(): array
@@ -36,15 +29,15 @@ class MountService
         }
 
         AtomicFileStore::transaction($this->mountsFile, function (array &$mounts): void {
+            $credentials = new RemoteCredentialService();
             foreach ($mounts as $id => $mount) {
-                $type = strtolower((string)($mount['type'] ?? ''));
-                if (!in_array($type, ['ftp', 'ftps', 'sftp', 'ssh2'], true)) {
+                if (!RemoteConnection::isRemote((string)($mount['type'] ?? ''))) {
                     continue;
                 }
-                foreach (['pass', 'private_key', 'public_key', 'private_key_passphrase'] as $secretName) {
+                foreach (RemoteConnection::SECRETS as $secretName) {
                     $secret = $mount['config'][$secretName] ?? null;
-                    if (is_string($secret) && $secret !== '' && !$this->isEncryptedSecret($secret)) {
-                        $mounts[$id]['config'][$secretName] = $this->encryptSecret($secret);
+                    if (is_string($secret) && $secret !== '' && !$credentials->isProtected($secret)) {
+                        $mounts[$id]['config'][$secretName] = $credentials->protect($secret);
                     }
                 }
             }
@@ -122,6 +115,16 @@ class MountService
         });
     }
 
+    /** @return array{local_paths: list<string>, endpoints: list<array{protocol: string, host: string, port: int}>, strict: bool} */
+    public function getMountOptions(): array
+    {
+        return [
+            'local_paths' => $this->allowedRoots(),
+            'endpoints' => (new RemoteEndpointPolicy())->allowlistedEndpoints(),
+            'strict' => (new RemoteSecurityPolicy())->mode() === RemoteSecurityPolicy::STRICT,
+        ];
+    }
+
     public function addMount(string $username, string $name, string $type, array $config): string
     {
         // Permission Check
@@ -130,8 +133,7 @@ class MountService
         }
 
         $name = $this->sanitizeMountName($name);
-        [$type, $config] = $this->validateAndNormalizeMount($type, $config);
-        $this->validateConnectivity($type, $config);
+        [$type, $config] = $this->verifiedStorage($type, $config);
 
         return AtomicFileStore::transaction($this->mountsFile, function (array &$mounts) use ($username, $name, $type, $config): string {
             $this->assertMountNameAvailable($mounts, $username, $name);
@@ -167,9 +169,7 @@ class MountService
 
         $name = $this->sanitizeMountName($name);
         $this->assertMountNameAvailable($mounts, $existing['user'], $name, $id);
-        $existingConfig = is_array($existing['config'] ?? null) ? $existing['config'] : [];
-        [$type, $config] = $this->validateAndNormalizeMount($type, $config, $existingConfig, true, (string)($existing['type'] ?? ''));
-        $this->validateConnectivity($type, $config);
+        [$type, $config] = $this->verifiedStorage($type, $config, $existing);
 
         $updated = AtomicFileStore::transaction($this->mountsFile, function (array &$mounts) use ($id, $username, $name, $type, $config, $existing): array {
             if (!isset($mounts[$id])) {
@@ -206,24 +206,10 @@ class MountService
             throw new \Exception("Permission denied: Cannot mount external paths.");
         }
 
-        $existingConfig = [];
-        $existingType = '';
-        if ($id) {
-            $existing = $this->getStoredMountForUser($id, $username);
-            $existingConfig = is_array($existing['config'] ?? null) ? $existing['config'] : [];
-            $existingType = (string)($existing['type'] ?? '');
-        }
-
+        $existing = $id ? $this->getStoredMountForUser($id, $username) : null;
         $name = $this->sanitizeMountName($name);
-        $mounts = $this->getMounts();
-        $this->assertMountNameAvailable($mounts, $username, $name, $id);
-        [$type, $config] = $this->validateAndNormalizeMount($type, $config, $existingConfig, true, $existingType);
-        $this->validateConnectivity($type, $config);
-
-        $configForResponse = $config;
-        foreach (['pass', 'private_key', 'public_key', 'private_key_passphrase'] as $secretName) {
-            unset($configForResponse[$secretName]);
-        }
+        $this->assertMountNameAvailable($this->getMounts(), (string)($existing['user'] ?? $username), $name, $id);
+        [$type, $config] = $this->verifiedStorage($type, $config, $existing);
 
         if ($id !== null) {
             $this->recordMountHealth($id, $username, true);
@@ -233,7 +219,7 @@ class MountService
             'status' => 'success',
             'name' => $name,
             'type' => $type,
-            'config' => $configForResponse,
+            'config' => array_diff_key($config, array_flip(RemoteConnection::SECRETS)),
             'has_pass' => !empty($config['pass']),
             'has_private_key' => !empty($config['private_key']),
             'has_public_key' => !empty($config['public_key']),
@@ -255,29 +241,6 @@ class MountService
         });
     }
 
-    /** Stored credentials may only be reused for the endpoint they were entered for. */
-    private function sameRemoteEndpoint(string $type, string $host, int $port, string $user, array $config, string $existingType, array $existingConfig): bool
-    {
-        $existingType = strtolower($existingType) === 'ssh2' ? 'sftp' : strtolower($existingType);
-        if ($existingType !== $type
-            || $host !== strtolower(trim((string)($existingConfig['host'] ?? '')))
-            || $port !== (int)($existingConfig['port'] ?? ($type === 'sftp' ? 22 : 21))
-            || $user !== trim((string)($existingConfig['user'] ?? ''))) {
-            return false;
-        }
-
-        $security = new RemoteSecurityPolicy();
-        if ($type === 'sftp') {
-            return $security->normalizeFingerprint((string)($config['host_key_fingerprint'] ?? ''))
-                === $security->normalizeFingerprint((string)($existingConfig['host_key_fingerprint'] ?? ''));
-        }
-        if ($type === 'ftps') {
-            return $security->normalizeTlsSpkiPin(trim((string)($config['tls_spki_pin'] ?? '')))
-                === $security->normalizeTlsSpkiPin(trim((string)($existingConfig['tls_spki_pin'] ?? '')));
-        }
-        return true;
-    }
-
     /** Owners manage their mounts; administrators only within their delegated authority. */
     private function mayManage(array $mount, string $username): bool
     {
@@ -288,11 +251,6 @@ class MountService
     {
         $key = (string)config('Encryption')->key;
         return $key !== '';
-    }
-
-    private function getEncrypter(): EncrypterInterface
-    {
-        return \Config\Services::encrypter();
     }
 
     private function getStoredMountForUser(string $id, string $username): array
@@ -310,62 +268,14 @@ class MountService
         return $mount;
     }
 
-    private function isEncryptedSecret($value): bool
-    {
-        return is_string($value) && str_starts_with($value, 'enc:');
-    }
-
-    private function encodeCiphertext(string $ciphertext): string
-    {
-        return $this->encryptionRawData ? base64_encode($ciphertext) : $ciphertext;
-    }
-
-    private function decodeCiphertext(string $ciphertext): string
-    {
-        if ($this->encryptionRawData) {
-            $decoded = base64_decode($ciphertext, true);
-            return $decoded === false ? '' : $decoded;
-        }
-        return $ciphertext;
-    }
-
-    private function encryptSecret(string $value): string
-    {
-        if ($value === '') return '';
-        $encrypted = $this->getEncrypter()->encrypt($value);
-        return 'enc:' . $this->encodeCiphertext($encrypted);
-    }
-
-    private function decryptSecret(string $value): string
-    {
-        if (!$this->isEncryptedSecret($value)) return $value;
-        $payload = substr($value, 4);
-        $decoded = $this->decodeCiphertext($payload);
-        if ($decoded === '') {
-            log_message('error', 'Failed to decode encrypted mount secret');
-            return '';
-        }
-        try {
-            return (string)$this->getEncrypter()->decrypt($decoded);
-        } catch (\Throwable $e) {
-            log_message('error', 'Failed to decrypt mount secret: ' . $e->getMessage());
-            return '';
-        }
-    }
-
     private function decryptMountSecrets(array $mounts): array
     {
         foreach ($mounts as $id => $mount) {
-            $type = strtolower((string)($mount['type'] ?? ''));
-            if (!in_array($type, ['ftp', 'ftps', 'sftp', 'ssh2'], true)) continue;
-            $pass = $mount['config']['pass'] ?? null;
-            if (is_string($pass) && $pass !== '') {
-                $mounts[$id]['config']['pass'] = $this->decryptSecret($pass);
-            }
-            foreach (['private_key', 'public_key', 'private_key_passphrase'] as $secretName) {
+            if (!RemoteConnection::isRemote((string)($mount['type'] ?? ''))) continue;
+            foreach (RemoteConnection::SECRETS as $secretName) {
                 $secret = $mount['config'][$secretName] ?? null;
                 if (is_string($secret) && $secret !== '') {
-                    $mounts[$id]['config'][$secretName] = $this->decryptSecret($secret);
+                    $mounts[$id]['config'][$secretName] = (new RemoteCredentialService())->reveal($secret);
                 }
             }
         }
@@ -440,13 +350,14 @@ class MountService
         }
     }
 
-    private function validateAndNormalizeMount(
-        string $type,
-        array $config,
-        array $existingConfig = [],
-        bool $allowExistingPass = false,
-        string $existingType = ''
-    ): array {
+    /**
+     * Validate the settings and make sure that the storage can be reached.
+     *
+     * @param array<string, mixed>|null $existing Stored mount whose credentials may be kept
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private function verifiedStorage(string $type, array $config, ?array $existing = null): array
+    {
         $type = strtolower($type);
 
         if ($type === 'local') {
@@ -463,132 +374,15 @@ class MountService
             return [$type, $config];
         }
 
-        if ($type === 'ssh2') {
-            $type = 'sftp';
-        }
-
-        if (in_array($type, ['ftp', 'ftps', 'sftp'], true)) {
-            $host = strtolower(trim((string)($config['host'] ?? '')));
-            $user = trim((string)($config['user'] ?? ''));
-            $passInput = (string)($config['pass'] ?? '');
-            $authMethod = strtolower(trim((string)($config['auth_method'] ?? ($existingConfig['auth_method'] ?? 'password'))));
-            $privateKeyInput = (string)($config['private_key'] ?? '');
-            $publicKeyInput = (string)($config['public_key'] ?? '');
-            $passphraseInput = (string)($config['private_key_passphrase'] ?? '');
-            $portDefault = $type === 'sftp' ? 22 : 21;
-            $port = (int)($config['port'] ?? $portDefault);
-            $root = trim((string)($config['root'] ?? '/'));
-
-            if ($host === '') {
-                throw new \Exception("Remote host is required.");
-            }
-            if ($user === '') {
-                throw new \Exception("Remote username is required.");
-            }
-            if (!in_array($authMethod, ['password', 'private_key'], true)) {
-                throw new \Exception('Remote authentication method is invalid.');
-            }
-            if ($type !== 'sftp' && $authMethod !== 'password') {
-                throw new \Exception('Private-key authentication is only supported for SFTP.');
-            }
-            if ($port < 1 || $port > 65535) {
-                throw new \Exception("Remote port is invalid.");
-            }
+        if (RemoteConnection::isRemote($type)) {
             if (!$this->canEncrypt()) {
                 throw new \Exception("Encryption key not configured. Set Config\\Encryption::\$key before adding remote mounts.");
             }
-
-            if ($allowExistingPass && !$this->sameRemoteEndpoint($type, $host, $port, $user, $config, $existingType, $existingConfig)) {
-                // Saved secrets were entered for one endpoint. Never send them
-                // to another host, port, account, protocol or host identity.
-                $existingConfig = [];
-            }
-
-            $storedPass = (string)($existingConfig['pass'] ?? '');
-            $storedPrivateKey = (string)($existingConfig['private_key'] ?? '');
-            $storedPublicKey = (string)($existingConfig['public_key'] ?? '');
-            $storedPassphrase = (string)($existingConfig['private_key_passphrase'] ?? '');
-
-            $plainPass = $passInput;
-            $encryptedPass = '';
-            if ($plainPass !== '') {
-                $encryptedPass = $this->encryptSecret($plainPass);
-            } elseif ($allowExistingPass && $storedPass !== '') {
-                $plainPass = $this->decryptSecret($storedPass);
-                $encryptedPass = $storedPass;
-            }
-
-            $plainPrivateKey = $privateKeyInput;
-            $encryptedPrivateKey = '';
-            if ($plainPrivateKey !== '') {
-                $encryptedPrivateKey = $this->encryptSecret($plainPrivateKey);
-            } elseif ($allowExistingPass && $storedPrivateKey !== '') {
-                $plainPrivateKey = $this->decryptSecret($storedPrivateKey);
-                $encryptedPrivateKey = $storedPrivateKey;
-            }
-
-            $plainPublicKey = $publicKeyInput;
-            $encryptedPublicKey = '';
-            if ($plainPublicKey !== '') {
-                $encryptedPublicKey = $this->encryptSecret($plainPublicKey);
-            } elseif ($allowExistingPass && $storedPublicKey !== '') {
-                $plainPublicKey = $this->decryptSecret($storedPublicKey);
-                $encryptedPublicKey = $storedPublicKey;
-            }
-
-            $plainPassphrase = $passphraseInput;
-            $encryptedPassphrase = '';
-            if ($plainPassphrase !== '') {
-                $encryptedPassphrase = $this->encryptSecret($plainPassphrase);
-            } elseif ($allowExistingPass && $storedPassphrase !== '') {
-                $plainPassphrase = $this->decryptSecret($storedPassphrase);
-                $encryptedPassphrase = $storedPassphrase;
-            }
-
-            if ($authMethod === 'password' && $plainPass === '') {
-                throw new \Exception($allowExistingPass && $existingType !== '' ? lang('Remote.credentials_required') : "Remote password is required.");
-            }
-            if ($authMethod === 'private_key' && ($plainPrivateKey === '' || $plainPublicKey === '')) {
-                throw new \Exception($allowExistingPass && $existingType !== '' ? lang('Remote.credentials_required') : 'SFTP private and public keys are required.');
-            }
-            if (strlen($plainPrivateKey) > 1024 * 1024 || strlen($plainPublicKey) > 1024 * 1024) {
-                throw new \Exception('SFTP key material is too large.');
-            }
-
-            $config['host'] = $host;
-            $config['user'] = $user;
-            $config['port'] = $port;
-            $config['root'] = $root === '' ? '/' : $root;
-            $config['auth_method'] = $authMethod;
-            if ($type === 'sftp') {
-                $config['host_key_fingerprint'] = trim((string)($config['host_key_fingerprint'] ?? ''));
-                $config['tls_spki_pin'] = '';
-            } elseif ($type === 'ftps') {
-                $rawPin = trim((string)($config['tls_spki_pin'] ?? ''));
-                $config['tls_spki_pin'] = (new RemoteSecurityPolicy())->normalizeTlsSpkiPin($rawPin);
-                if ($rawPin !== '' && $config['tls_spki_pin'] === '') {
-                    throw new \Exception('FTPS SPKI pin must be a SHA-256 fingerprint or sha256/ base64 pin.');
-                }
-                unset($config['host_key_fingerprint']);
-            } else {
-                unset($config['host_key_fingerprint']);
-                unset($config['tls_spki_pin']);
-            }
-            (new RemoteEndpointPolicy())->authorize(
-                $type,
-                $host,
-                $port,
-                (string)($config['host_key_fingerprint'] ?? '')
-            );
-            $config['pass'] = $encryptedPass;
-            $config['private_key'] = $encryptedPrivateKey;
-            $config['public_key'] = $encryptedPublicKey;
-            $config['private_key_passphrase'] = $encryptedPassphrase;
-            $config['__plain_pass'] = $plainPass;
-            $config['__plain_private_key'] = $plainPrivateKey;
-            $config['__plain_public_key'] = $plainPublicKey;
-            $config['__plain_passphrase'] = $plainPassphrase;
-            return [$type, $config];
+            $existingType = (string)($existing['type'] ?? '');
+            $saved = RemoteConnection::isRemote($existingType) ? RemoteConnection::fromStored($existingType, (array)($existing['config'] ?? [])) : null;
+            $connection = RemoteConnection::fromInput($type, $config, $saved);
+            $connection->fileSystem()->connect();
+            return [$connection->protocol, $connection->toConfig()];
         }
 
         throw new \Exception("Unknown mount type.");
@@ -600,7 +394,7 @@ class MountService
         if ($path === '') {
             throw new \Exception('Local path is required.');
         }
-        $this->assertNoSymlinkComponents($path);
+        PrivateFileTree::assertNoSymlinks($path, 'Local mount path uses a symbolic link.');
 
         $realPath = realpath($path);
         if (!$realPath || !is_dir($realPath)) {
@@ -611,17 +405,16 @@ class MountService
         return $realPath;
     }
 
+    /** @return list<string> */
+    private function allowedRoots(): array
+    {
+        $roots = array_merge(config('App')->mountRootAllowlist ?? [], (new SettingsService())->get('mount_root_allowlist', []));
+        return array_values(array_unique(array_filter($roots, static fn($root) => is_string($root) && $root !== '')));
+    }
+
     private function assertLocalPathAllowlisted(string $realPath): void
     {
-        $settingsService = new SettingsService();
-        $allowedRoots = array_merge(
-            config('App')->mountRootAllowlist ?? [],
-            $settingsService->get('mount_root_allowlist', [])
-        );
-        $allowedRoots = array_values(array_filter(
-            $allowedRoots,
-            static fn($root) => is_string($root) && $root !== ''
-        ));
+        $allowedRoots = $this->allowedRoots();
         if (empty($allowedRoots)) {
             throw new \Exception("External mounts are disabled. Configure mountRootAllowlist.");
         }
@@ -651,7 +444,7 @@ class MountService
         foreach ($this->protectedSystemPaths() as $protectedPath) {
             $protectedReal = realpath($protectedPath);
             if ($protectedReal && $this->pathsOverlap($realPath, $protectedReal)) {
-                throw new \Exception('Local mount path overlaps a protected system or secret path.');
+                throw new PublicException('Local mount path overlaps a protected system or secret path.', 'mount_path_protected');
             }
         }
 
@@ -695,52 +488,4 @@ class MountService
     {
         return $this->isWithin($left, $right) || $this->isWithin($right, $left);
     }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new \Exception('Local mount path uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
-    }
-
-    private function validateConnectivity(string $type, array &$config): void
-    {
-        if ($type === 'local') {
-            return;
-        }
-
-        $plainPass = (string)($config['__plain_pass'] ?? '');
-        $plainPrivateKey = (string)($config['__plain_private_key'] ?? '');
-        $plainPublicKey = (string)($config['__plain_public_key'] ?? '');
-        $plainPassphrase = (string)($config['__plain_passphrase'] ?? '');
-        unset($config['__plain_pass']);
-        unset($config['__plain_private_key'], $config['__plain_public_key'], $config['__plain_passphrase']);
-
-        $host = (string)($config['host'] ?? '');
-        $user = (string)($config['user'] ?? '');
-        $port = (int)($config['port'] ?? ($type === 'sftp' ? 22 : 21));
-        $root = (string)($config['root'] ?? '/');
-
-        if ($type === 'ftp' || $type === 'ftps') {
-            new FtpAdapter($host, $user, $plainPass, $port, $root, $type === 'ftps', (string)($config['tls_spki_pin'] ?? ''));
-            return;
-        }
-
-        new Ssh2Adapter(
-            $host,
-            $user,
-            $plainPass,
-            $port,
-            $root,
-            (string)($config['host_key_fingerprint'] ?? ''),
-            $plainPrivateKey,
-            $plainPublicKey,
-            $plainPassphrase
-        );
-    }
-
 }

@@ -55,6 +55,13 @@ class UploadTargetResolver
         return [VfsFactory::createLocalAdapter($alias, $user), $relative];
     }
 
+    /** The path of a local target as its owner sees it, for example in the recycle bin. */
+    public function virtualPath(UploadTarget $target): string
+    {
+        if ($target->kind !== 'mount') return $target->path;
+        return (new MountService())->getMountForUser($target->identity, $target->owner)['name'] . '/' . $target->path;
+    }
+
     public function assertContext(UploadTarget $target, string $owner, array $connection): void
     {
         if ($target->owner !== $owner) throw new RuntimeException('Upload target does not belong to this user.');

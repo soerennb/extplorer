@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\VFS;
 
+use App\Services\PublicException;
 use Exception;
 
 /** Plain FTP through PHP's ftp extension. It cannot verify a TLS peer, so FTPS never uses it. */
@@ -11,13 +12,13 @@ final class NativeFtpTransport implements FtpTransport
 {
     private \FTP\Connection $conn;
 
-    public function __construct(string $host, string $connectHost, int $port, string $user, string $pass, int $timeout)
+    public function __construct(string $connectHost, int $port, string $user, string $pass, int $timeout)
     {
         if (!function_exists('ftp_connect')) {
             throw new Exception("FTP extension not installed");
         }
-        $conn = ftp_connect($connectHost, $port, $timeout);
-        if (!$conn) throw new Exception("Could not connect to FTP host: $host");
+        $conn = @ftp_connect($connectHost, $port, $timeout);
+        if (!$conn) throw new PublicException('Could not connect to the FTP server.', 'remote_connect_failed');
         $this->conn = $conn;
 
         ftp_set_option($this->conn, FTP_TIMEOUT_SEC, $timeout);
@@ -28,11 +29,11 @@ final class NativeFtpTransport implements FtpTransport
         }
 
         if (!@ftp_login($this->conn, $user, $pass)) {
-            throw new Exception("FTP Login failed for user: $user");
+            throw new PublicException('FTP Login failed.', 'remote_login_rejected');
         }
 
         if (!ftp_pasv($this->conn, true)) {
-            throw new Exception('Could not enable passive FTP mode.');
+            throw new PublicException('Could not enable passive FTP mode.', 'remote_connect_failed');
         }
     }
 

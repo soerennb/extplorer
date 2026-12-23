@@ -211,6 +211,49 @@ final class MailSecurityTest extends CIUnitTestCase
             (new EmailService())->validateConfig(array_replace($this->smtp(), ['smtp_host' => '192.0.2.25'])));
     }
 
+    public static function deliveryLogs(): iterable
+    {
+        yield 'refused' => ['fsockopen(): Unable to connect to mail.example.test:587 (Connection refused)', 'email_failed_connection'];
+        yield 'unknown host' => ['fsockopen(): php_network_getaddresses: getaddrinfo for mail.example.test failed', 'email_failed_connection'];
+        yield 'certificate' => ['stream_socket_enable_crypto(): SSL operation failed with code 1. certificate verify failed', 'email_failed_encryption'];
+        yield 'login' => ["hello: 250-STARTTLS\n250 AUTH LOGIN\nFailed to authenticate password. Error: 535 5.7.8 rejected", 'email_failed_login'];
+        yield 'recipient' => ["hello: 250-STARTTLS\nfrom: 250 ok\nto: 550 no such user", 'email_failed_recipient'];
+        yield 'sender' => ["hello: 250-STARTTLS\nfrom: 553 not allowed", 'email_failed_address'];
+        yield 'something else' => ["hello: 250-STARTTLS\n250 AUTH LOGIN\ndata: 451 try later", 'email_delivery_failed'];
+    }
+
+    #[DataProvider('deliveryLogs')]
+    public function testAFailedDeliveryNamesTheStepWithoutTheReply(string $log, string $expected): void
+    {
+        $class = new \ReflectionMethod(EmailService::class, 'failureClass');
+        $this->assertSame($expected, $class->invoke(new EmailService(), new Email(), new \RuntimeException($log), 'email_delivery_failed'));
+        $this->assertNotSame('Mail.' . $expected, lang('Mail.' . $expected));
+    }
+
+    public function testMessagesUseTheLanguageOfTheSender(): void
+    {
+        $settings = new \App\Services\SettingsService();
+        // A public address literal keeps the test independent of DNS.
+        $settings->saveSettings(array_replace($this->smtp(), ['smtp_host' => '192.0.2.25']));
+        $email = $this->getMockBuilder(Email::class)->onlyMethods(['send', 'setSubject', 'setMessage'])->getMock();
+        $email->method('send')->willReturn(true);
+        $sent = [];
+        foreach (['setSubject', 'setMessage'] as $method) {
+            $email->method($method)->willReturnCallback(function (string $text) use (&$sent, $email): Email { $sent[] = $text; return $email; });
+        }
+        Services::injectMock('email', $email);
+        $service = new EmailService();
+        $service->markDeliveryVerified($settings->getSettings());
+        $transfer = ['sender_name' => 'erin', 'recipient_email' => 'recipient@example.test', 'subject' => '', 'message' => '', 'locale' => 'de', 'expires_at' => 1798000000];
+        $this->assertTrue($service->sendTransferNotification($transfer, 'https://example.test/s/1'));
+        $this->assertSame('Dateien für Sie', $sent[0]);
+        $this->assertStringContainsString('erin hat Ihnen Dateien gesendet.', $sent[1]);
+        $this->assertStringContainsString('2026', $sent[1]);
+        $this->assertStringNotContainsString('Nachricht', $sent[1]);
+        $this->assertTrue($service->sendExpiryReminder(['sender_email' => 'erin@example.test', 'subject' => 'Fotos', 'locale' => 'xx']));
+        $this->assertStringContainsString('subject “Fotos”', $sent[3]);
+    }
+
     private function smtp(): array
     {
         return ['email_protocol' => 'smtp', 'smtp_host' => 'smtp.example.test', 'smtp_port' => 587,

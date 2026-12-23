@@ -57,6 +57,20 @@ final class UserUpdateValidationTest extends CIUnitTestCase
         $this->assertTrue((new UserModel())->getUser('vic')['disabled']);
     }
 
+    public function testNewAccountKeepsItsRoleAndGroups(): void
+    {
+        $model = new UserModel();
+        $model->saveRoles($model->getRoles() + ['viewer' => ['read']]);
+        $model->saveGroups(['Guests' => ['viewer']]);
+        $account = ['username' => 'nora', 'password' => 'a-long-password', 'home_dir' => '/nora', 'role' => 'viewer'];
+
+        $this->assertSame(400, $this->create($account + ['groups' => ['Missing']]));
+        $this->assertSame(201, $this->create($account + ['groups' => ['Guests']]));
+        $user = (new UserModel())->getUser('nora');
+        $this->assertSame('viewer', $user['role']);
+        $this->assertSame(['Guests'], $user['groups']);
+    }
+
     public function testStoredListPolicyDoesNotBreakSignIn(): void
     {
         $users = (new UserModel())->getUsers();
@@ -68,14 +82,24 @@ final class UserUpdateValidationTest extends CIUnitTestCase
         $this->assertSame('jpg,png', session('allowed_extensions'));
     }
 
+    private function create(array $body): int
+    {
+        return $this->controller('user.create', $body)->create()->getStatusCode();
+    }
+
     private function update(string $username, array $body): int
+    {
+        return $this->controller('user.update', $body)->update($username)->getStatusCode();
+    }
+
+    private function controller(string $action, array $body): UserAdminController
     {
         Services::resetSingle('request');
         $request = Services::request();
-        $request->setHeader('X-Extplorer-Step-Up', (new StepUpAuthenticationService())->issue('user.update', 'correct-password'));
+        $request->setHeader('X-Extplorer-Step-Up', (new StepUpAuthenticationService())->issue($action, 'correct-password'));
         $request->setBody(json_encode($body));
         $controller = new UserAdminController();
         $controller->initController($request, Services::response(null, false), Services::logger());
-        return $controller->update($username)->getStatusCode();
+        return $controller;
     }
 }

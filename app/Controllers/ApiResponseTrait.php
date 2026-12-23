@@ -2,7 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Services\ApiErrorCatalog;
 use App\Services\ApiErrorResponder;
+use App\Services\PublicException;
+use App\Services\StorageFullDetector;
 use CodeIgniter\API\ResponseTrait;
 
 /**
@@ -11,6 +14,17 @@ use CodeIgniter\API\ResponseTrait;
 trait ApiResponseTrait
 {
     use ResponseTrait { fail as protected responseTraitFail; }
+
+    protected function failWith(\Throwable $exception, int $status = 400)
+    {
+        if (!$exception instanceof PublicException && StorageFullDetector::caused($exception)) {
+            log_message('critical', 'Storage is full: {message}', ['message' => $exception->getMessage()]);
+            return $this->fail(StorageFullDetector::MESSAGE, 507, StorageFullDetector::CODE);
+        }
+        if (!$exception instanceof PublicException) return $this->fail($exception->getMessage(), $status);
+        $message = $exception->details === [] ? $exception->getMessage() : ['message' => $exception->getMessage(), 'details' => $exception->details];
+        return $this->fail($message, $exception->getCode() ?: $status, $exception->errorKey);
+    }
 
     protected function fail($messages, int $status = 400, ?string $code = null, string $customMessage = '')
     {
@@ -30,7 +44,7 @@ trait ApiResponseTrait
         ));
 
         $publicMessages = [
-            'error' => ApiErrorResponder::message($messages, $status, $errorCode),
+            'error' => ApiErrorResponder::message($messages, $status, $code),
         ];
 
         // Preserve intentionally structured, non-exception details for clients
@@ -53,8 +67,15 @@ trait ApiResponseTrait
             'messages' => $publicMessages,
             'request_id' => $requestId,
         ];
+        $translation = ApiErrorCatalog::identify($rawMessage, $code)
+            ?? ($status >= 500 ? ['key' => 'unexpected_error_generic', 'params' => []] : null);
+        if ($translation !== null) {
+            $payload['message_key'] = $translation['key'];
+            if ($translation['params'] !== []) $payload['message_params'] = $translation['params'];
+        }
         if (is_array($messages) && isset($messages['action']) && is_string($messages['action'])) {
             $payload['action'] = $messages['action'];
+            if (isset($messages['two_factor'])) $payload['two_factor'] = (bool)$messages['two_factor'];
         }
 
         return $this->respond($payload, $status, $customMessage)->setHeader('X-Request-ID', $requestId);

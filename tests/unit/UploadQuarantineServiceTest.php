@@ -39,6 +39,25 @@ final class UploadQuarantineServiceTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testFinishedItemsAreForgottenAfterTheRetentionPeriod(): void
+    {
+        $service = new UploadQuarantineService($this->root);
+        $ids = [];
+        foreach (['old', 'recent'] as $name) {
+            file_put_contents($this->root . '/incoming.bin', $name);
+            $ids[$name] = $service->stage($this->root . '/incoming.bin', $this->targetRoot . "/{$name}.bin", ['owner' => 'alice'])['id'];
+            $service->markResult($ids[$name], 'infected');
+        }
+        $manifest = $this->root . '/' . $ids['old'] . '.json';
+        file_put_contents($manifest, json_encode(['result_at' => time() - 90000] + $service->get($ids['old'])));
+        touch($this->root . '/.item-' . $ids['old'] . '.lock', time() - 90000);
+
+        $this->assertSame(0, $service->cleanupExpired());
+        $this->assertFileDoesNotExist($manifest);
+        $this->assertFileDoesNotExist($this->root . '/.item-' . $ids['old'] . '.lock');
+        $this->assertSame('infected', $service->get($ids['recent'])['status']);
+    }
+
     public function testCleanResultPromotesOnlyAfterApproval(): void
     {
         $source = $this->root . '/incoming.bin';

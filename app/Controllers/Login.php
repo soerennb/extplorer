@@ -7,15 +7,13 @@ use App\Services\RememberMeService;
 use App\Services\AuthenticationService;
 use App\Services\DeviceTrustService;
 use App\Services\LogService;
+use App\Services\PublicException;
+use App\Services\RemoteConnection;
 use App\Services\RemoteEndpointPolicy;
+use App\Services\SecondFactorStep;
 
 class Login extends BaseController
 {
-    private function protectConnectionSecret(string $secret): string
-    {
-        return (new \App\Services\RemoteCredentialService())->protect($secret);
-    }
-
     public function index()
     {
         if (session()->get('isLoggedIn')) {
@@ -23,6 +21,17 @@ class Login extends BaseController
         }
         $locale = $this->preferredLoginLocale();
         $translations = $this->loginTranslations($locale);
+        if ($this->request->getGet('restart') === '1') SecondFactorStep::clear();
+        $step = SecondFactorStep::current();
+        if ($step !== null) {
+            return view('login', [
+                'second_step' => (string)$step['user']['username'],
+                'recovery' => $this->request->getGet('recovery') === '1',
+                'return_to' => $step['return'],
+                'login_locale' => $locale,
+                'login_t' => $translations,
+            ]);
+        }
         $remoteLoginEnabled = (new RemoteEndpointPolicy())->directLoginEnabled();
         $externalProviders = [];
         try {
@@ -57,8 +66,7 @@ class Login extends BaseController
     {
         $loginMessages = $this->loginTranslations($this->preferredLoginLocale());
         $throttler = \Config\Services::throttler();
-        $ipKey = 'login_ip_' . hash('sha256', $this->request->getIPAddress());
-        if ($throttler->check($ipKey, 5, 60) === false) {
+        if ($throttler->check($this->addressKey(), 5, 60) === false) {
             return redirect()->back()->with('error', $loginMessages['login_too_many_attempts']);
         }
 
@@ -69,7 +77,9 @@ class Login extends BaseController
         $username = is_string($usernameValue) ? $usernameValue : '';
         $password = is_string($passwordValue) ? $passwordValue : '';
         $rememberRequested = $this->request->getPost('remember_me') === '1';
-        $returnTo = self::returnUrl((string)($this->request->getPost('return') ?? self::defaultReturnPath()));
+        $returnValue = $this->request->getPost('return');
+        $returnPath = self::safeReturnPath(is_string($returnValue) ? $returnValue : self::defaultReturnPath());
+        $returnTo = self::returnUrl($returnPath);
 
         $usernameKey = trim((string)$username);
         // A trusted device has its own failure limit; anonymous guessing
@@ -83,54 +93,18 @@ class Login extends BaseController
         }
 
         if (in_array($mode, ['ftp', 'ftps', 'sftp'], true)) {
-            $hostValue = $this->request->getPost('remote_host');
-            $portValue = $this->request->getPost('remote_port');
-            $fingerprintValue = $this->request->getPost('remote_host_key_fingerprint');
-            $tlsPinValue = $this->request->getPost('remote_tls_spki_pin');
-            $authMethodValue = $this->request->getPost('remote_auth_method');
-            $privateKeyValue = $this->request->getPost('remote_private_key');
-            $publicKeyValue = $this->request->getPost('remote_public_key');
-            $passphraseValue = $this->request->getPost('remote_private_key_passphrase');
-            $host = is_string($hostValue) ? strtolower(trim($hostValue)) : '';
-            $port = is_scalar($portValue) ? (int)$portValue : 0;
-            $username = trim($username);
-            $fingerprint = is_string($fingerprintValue) ? trim($fingerprintValue) : '';
-            $tlsPin = is_string($tlsPinValue) ? trim($tlsPinValue) : '';
-            $authMethod = is_string($authMethodValue) ? trim($authMethodValue) : 'password';
-            $privateKey = is_string($privateKeyValue) ? $privateKeyValue : '';
-            $publicKey = is_string($publicKeyValue) ? $publicKeyValue : '';
-            $passphrase = is_string($passphraseValue) ? $passphraseValue : '';
-
             try {
                 (new RemoteEndpointPolicy())->assertDirectLoginEnabled();
-                $this->validateRemoteConnectionInput($mode, $host, $port, $username, $password, $authMethod, $privateKey, $publicKey);
-            } catch (\Throwable $e) {
-                return redirect()->back()->with('error', $this->remoteConnectionErrorMessage($e, $loginMessages));
-            }
-
-            try {
-                $this->openRemoteConnection($mode, $host, $username, $password, $port, $fingerprint, $tlsPin, $authMethod, $privateKey, $publicKey, $passphrase);
-
-                $auth = new AuthenticationService();
-                $auth->startRemoteSession($username, [
-                    'mode' => $mode,
-                    'host' => $host,
-                    'port' => $port,
-                    'user' => $username,
-                    'pass' => $this->protectConnectionSecret($password),
-                    'host_key_fingerprint' => $fingerprint,
-                    'tls_spki_pin' => $tlsPin,
-                    'auth_method' => $authMethod,
-                    'private_key' => $this->protectConnectionSecret($privateKey),
-                    'public_key' => $this->protectConnectionSecret($publicKey),
-                    'private_key_passphrase' => $this->protectConnectionSecret($passphrase),
-                    'direct_login' => true,
-                ]);
+                $connection = $this->requestedConnection();
+                $connection->fileSystem()->connect();
+                $this->forgiveAttempt();
+                (new AuthenticationService())->startRemoteSession(trim($username),
+                    ['mode' => $connection->protocol, 'direct_login' => true] + $connection->toConfig());
                 $remember = new RememberMeService();
                 $response = redirect()->to($returnTo);
                 $remember->forget($this->request, $response);
                 return $response;
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 LogService::log('Remote Login Failed', '', 'Remote authentication or connection failed.');
                 return redirect()->back()->with('error', $this->remoteConnectionErrorMessage($e, $loginMessages));
             }
@@ -140,46 +114,98 @@ class Login extends BaseController
         $user = (new AuthenticationService($userModel))->verifyPassword($this->request, $username, $password);
 
         if ($user) {
-            // 2FA Check
+            $this->forgiveAttempt();
+            // After the correct password only the code can still be guessed, which has limits of its own.
+            if (!$trustedDevice) $this->forgiveAttempt('login_user_' . hash('sha256', strtolower($usernameKey)), 300);
             if (!empty($user['2fa_enabled'])) {
+                SecondFactorStep::start($user, $rememberRequested, $returnPath);
                 $code = $this->request->getPost('2fa_code');
-                if (!$code) {
-                    return redirect()->back()->withInput()->with('2fa_required', '1');
-                }
-
-                $service = new \App\Services\TwoFactorService();
-                $secret = $userModel->get2faSecret($username);
-
-                if (!$service->verifyCode($secret, $code)) {
-                     $validRecovery = $userModel->consumeRecoveryCode($username, trim((string)$code), (int)($user['auth_version'] ?? 1));
-                     if ($validRecovery) {
-                         $user['auth_version'] = (int)($user['auth_version'] ?? 1) + 1;
-                         LogService::log('Use recovery code', '', 'Recovery code consumed', $username);
-                     }
-
-                     if (!$validRecovery) {
-                         return redirect()->back()->withInput()->with('2fa_required', '1')->with('error', $loginMessages['login_invalid_2fa']);
-                     }
-                }
+                return is_string($code) && trim($code) !== '' ? $this->finishSecondStep($userModel, $code, $loginMessages) : redirect()->to(site_url('login'));
             }
 
-            if (!(new AuthenticationService($userModel))->startLocalSession($user)) {
-                return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
-            }
-
-            $remember = new RememberMeService();
-            $response = redirect()->to($returnTo);
-            (new DeviceTrustService())->trust((string)$user['username'], $response, $this->request);
-            if ($rememberRequested) {
-                $remember->remember($user['username'], $response);
-            } else {
-                $remember->forget($this->request, $response);
-            }
-
-            return $response;
+            return $this->completeLogin($userModel, $user, $rememberRequested, $returnTo) ?? redirect()->back()
+                ->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
         } else {
+            // An unknown name may be a password typed into the wrong field.
+            $known = $userModel->getUser($username) !== null;
+            LogService::log('Login Failed', '', $known ? 'Wrong password or blocked account' : 'Unknown username', $known ? $username : 'Public');
             return redirect()->back()->with('login_username', $username)->with('error', $loginMessages['login_invalid_credentials']);
         }
+    }
+
+    /** The second step: the password was correct, only the code is missing. */
+    public function verify()
+    {
+        $loginMessages = $this->loginTranslations($this->preferredLoginLocale());
+        $userModel = new UserModel();
+        $step = SecondFactorStep::current($userModel);
+        if ($step === null) return redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+
+        $throttler = \Config\Services::throttler();
+        $username = (string)$step['user']['username'];
+        $recovery = $this->request->getPost('recovery') === '1';
+        if ($throttler->check($this->addressKey(), 5, 60) === false
+            || $throttler->check('login_code_' . hash('sha256', strtolower($username)), 5, 300) === false) {
+            return redirect()->to(self::secondStepUrl($recovery))->with('error', $loginMessages['login_too_many_attempts']);
+        }
+        $code = $this->request->getPost('2fa_code');
+        return $this->finishSecondStep($userModel, is_string($code) ? $code : '', $loginMessages, $recovery);
+    }
+
+    private function finishSecondStep(UserModel $userModel, string $code, array $loginMessages, bool $recovery = false)
+    {
+        $step = SecondFactorStep::current($userModel);
+        if ($step === null) return redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+        $user = $step['user'];
+        $username = (string)$user['username'];
+        $code = trim($code);
+        $accepted = (new \App\Services\TwoFactorService())->verifyCode((string)$userModel->get2faSecret($username), (string)preg_replace('/\s+/', '', $code));
+        if (!$accepted && $userModel->consumeRecoveryCode($username, $code, (int)($user['auth_version'] ?? 1))) {
+            $accepted = true;
+            $user['auth_version'] = (int)($user['auth_version'] ?? 1) + 1;
+            LogService::log('Use recovery code', '', 'Recovery code consumed', $username);
+        }
+        if (!$accepted) {
+            LogService::log('Login Failed', '', 'Wrong two-factor code', $username);
+            return SecondFactorStep::recordFailure()
+                ? redirect()->to(self::secondStepUrl($recovery))->with('error', $loginMessages['login_invalid_2fa'])
+                : redirect()->to(site_url('login') . '?' . http_build_query(['return' => $step['return']]))
+                    ->with('login_username', $username)->with('error', $loginMessages['login_second_step_failed']);
+        }
+        SecondFactorStep::clear();
+        $this->forgiveAttempt();
+        return $this->completeLogin($userModel, $user, $step['remember'], self::returnUrl($step['return']))
+            ?? redirect()->to(site_url('login'))->with('error', $loginMessages['login_second_step_expired']);
+    }
+
+    private function addressKey(): string
+    {
+        return 'login_ip_' . hash('sha256', $this->request->getIPAddress());
+    }
+
+    /** Only failures count, so that colleagues behind one address can all sign in. */
+    private function forgiveAttempt(?string $key = null, int $seconds = 60): void
+    {
+        $name = 'throttler_' . ($key ?? $this->addressKey());
+        $left = cache()->get($name);
+        if (is_numeric($left)) cache()->save($name, min(5, $left + 1), $seconds);
+    }
+
+    private static function secondStepUrl(bool $recovery): string
+    {
+        return site_url('login') . ($recovery ? '?recovery=1' : '');
+    }
+
+    /** Null when the account changed since the password was checked. */
+    private function completeLogin(UserModel $userModel, array $user, bool $rememberRequested, string $returnTo): ?\CodeIgniter\HTTP\RedirectResponse
+    {
+        if (!(new AuthenticationService($userModel))->startLocalSession($user)) return null;
+        $remember = new RememberMeService();
+        $response = redirect()->to($returnTo);
+        (new DeviceTrustService())->trust((string)$user['username'], $response, $this->request);
+        $remember->forget($this->request, $response);
+        if ($rememberRequested) $remember->remember($user['username'], $response);
+        return $response;
     }
 
     public function testRemote()
@@ -196,33 +222,9 @@ class Login extends BaseController
                 ]);
         }
 
-        $modeValue = $this->request->getPost('mode');
-        $hostValue = $this->request->getPost('remote_host');
-        $portValue = $this->request->getPost('remote_port');
-        $usernameValue = $this->request->getPost('username');
-        $passwordValue = $this->request->getPost('password');
-        $fingerprintValue = $this->request->getPost('remote_host_key_fingerprint');
-        $tlsPinValue = $this->request->getPost('remote_tls_spki_pin');
-        $authMethodValue = $this->request->getPost('remote_auth_method');
-        $privateKeyValue = $this->request->getPost('remote_private_key');
-        $publicKeyValue = $this->request->getPost('remote_public_key');
-        $passphraseValue = $this->request->getPost('remote_private_key_passphrase');
-        $mode = is_string($modeValue) ? trim($modeValue) : '';
-        $host = is_string($hostValue) ? strtolower(trim($hostValue)) : '';
-        $port = is_scalar($portValue) ? (int)$portValue : 0;
-        $username = is_string($usernameValue) ? trim($usernameValue) : '';
-        $password = is_string($passwordValue) ? $passwordValue : '';
-        $fingerprint = is_string($fingerprintValue) ? trim($fingerprintValue) : '';
-        $tlsPin = is_string($tlsPinValue) ? trim($tlsPinValue) : '';
-        $authMethod = is_string($authMethodValue) ? trim($authMethodValue) : 'password';
-        $privateKey = is_string($privateKeyValue) ? $privateKeyValue : '';
-        $publicKey = is_string($publicKeyValue) ? $publicKeyValue : '';
-        $passphrase = is_string($passphraseValue) ? $passphraseValue : '';
-
         try {
             (new RemoteEndpointPolicy())->assertDirectLoginEnabled();
-            $this->validateRemoteConnectionInput($mode, $host, $port, $username, $password, $authMethod, $privateKey, $publicKey);
-            $this->openRemoteConnection($mode, $host, $username, $password, $port, $fingerprint, $tlsPin, $authMethod, $privateKey, $publicKey, $passphrase);
+            $this->requestedConnection()->fileSystem()->connect();
 
             return $this->response->setJSON([
                 'ok' => true,
@@ -302,50 +304,7 @@ class Login extends BaseController
 
     private function preferredLoginLocale(): string
     {
-        $i18n = config('I18n');
-        $fallback = $i18n->fallbackLocale ?? 'en';
-        $supported = $i18n->supportedLocales();
-        $acceptLanguage = (string)$this->request->getHeaderLine('Accept-Language');
-
-        foreach ($this->parseAcceptLanguage($acceptLanguage) as $candidate) {
-            if (in_array($candidate, $supported, true)) {
-                return $candidate;
-            }
-
-            $base = strtolower(strtok($candidate, '-'));
-            if ($base !== '' && in_array($base, $supported, true)) {
-                return $base;
-            }
-        }
-
-        return in_array($fallback, $supported, true) ? $fallback : 'en';
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function parseAcceptLanguage(string $header): array
-    {
-        $locales = [];
-        foreach (explode(',', $header) as $part) {
-            $segments = array_map('trim', explode(';', $part));
-            $locale = strtolower(str_replace('_', '-', $segments[0]));
-            if ($locale === '' || !preg_match('/\A[a-z]{2,3}(?:-[a-z0-9]{2,8})?\z/', $locale)) {
-                continue;
-            }
-
-            $quality = 1.0;
-            foreach (array_slice($segments, 1) as $segment) {
-                if (str_starts_with($segment, 'q=')) {
-                    $quality = max(0.0, min(1.0, (float)substr($segment, 2)));
-                }
-            }
-
-            $locales[] = ['locale' => $locale, 'quality' => $quality];
-        }
-
-        usort($locales, static fn(array $a, array $b): int => $b['quality'] <=> $a['quality']);
-        return array_map(static fn(array $entry): string => $entry['locale'], $locales);
+        return \App\Services\RequestLocale::preferred($this->request);
     }
 
     /**
@@ -369,10 +328,6 @@ class Login extends BaseController
             'login_invalid_credentials',
             'login_welcome_back',
             'login_intro',
-            'login_tag_versioned_edits',
-            'login_tag_smart_sharing',
-            'login_tag_mounts_webdav',
-            'login_security_note',
             'login_sign_in',
             'login_subtitle',
             'login_subtitle_local',
@@ -409,12 +364,22 @@ class Login extends BaseController
             'login_remote_disabled',
             'login_remote_protocol_disabled',
             'login_remote_host_key_fingerprint_required',
+            'login_remote_key_invalid',
             'login_remote_rejected',
             'login_remote_connect_failed',
             'login_remote_certificate_failed',
             'login_remote_test_failed_generic',
             'login_two_factor_code',
             'login_two_factor_hint',
+            'login_second_step_title',
+            'login_second_step_subtitle',
+            'login_second_step_recovery_link',
+            'login_second_step_app_link',
+            'login_second_step_recovery_code',
+            'login_second_step_recovery_hint',
+            'login_second_step_restart',
+            'login_second_step_expired',
+            'login_second_step_failed',
             'remember_me',
             'remember_me_hint',
             'remember_me_local_only',
@@ -449,113 +414,32 @@ class Login extends BaseController
         return is_array($decoded) ? $decoded : [];
     }
 
-    private function validateRemoteConnectionInput(
-        string $mode,
-        string $host,
-        int $port,
-        string $username,
-        string $password,
-        string $authMethod = 'password',
-        string $privateKey = '',
-        string $publicKey = ''
-    ): void
+    private function requestedConnection(): RemoteConnection
     {
-        if (!in_array($mode, ['ftp', 'ftps', 'sftp'], true)) {
-            throw new \InvalidArgumentException('Select FTP, FTPS or SFTP before testing the connection.');
-        }
-
-        if ($host === '' || $username === '') {
-            throw new \InvalidArgumentException('Remote host and username are required.');
-        }
-        if (!in_array($authMethod, ['password', 'private_key'], true)) {
-            throw new \InvalidArgumentException('Remote authentication method is invalid.');
-        }
-        if ($authMethod === 'password' && $password === '') {
-            throw new \InvalidArgumentException('Remote password is required.');
-        }
-        if ($authMethod === 'private_key' && ($mode !== 'sftp' || $privateKey === '' || $publicKey === '')) {
-            throw new \InvalidArgumentException('SFTP private and public keys are required.');
-        }
-        if (strlen($privateKey) > 1024 * 1024 || strlen($publicKey) > 1024 * 1024) {
-            throw new \InvalidArgumentException('SFTP key material is too large.');
-        }
-
-        if ($port < 1 || $port > 65535) {
-            throw new \InvalidArgumentException('Port must be between 1 and 65535.');
-        }
-    }
-
-    private function openRemoteConnection(
-        string $mode,
-        string $host,
-        string $username,
-        string $password,
-        int $port,
-        string $fingerprint = '',
-        string $tlsPin = '',
-        string $authMethod = 'password',
-        string $privateKey = '',
-        string $publicKey = '',
-        string $passphrase = ''
-    ): void
-    {
-        if ($mode === 'ftp' || $mode === 'ftps') {
-            new \App\Services\VFS\FtpAdapter($host, $username, $password, $port, '/', $mode === 'ftps', $tlsPin);
-            return;
-        }
-
-        new \App\Services\VFS\Ssh2Adapter($host, $username, $password, $port, '/', $fingerprint, $authMethod === 'private_key' ? $privateKey : '', $authMethod === 'private_key' ? $publicKey : '', $passphrase);
+        $fields = ['host' => 'remote_host', 'port' => 'remote_port', 'user' => 'username', 'pass' => 'password',
+            'host_key_fingerprint' => 'remote_host_key_fingerprint', 'tls_spki_pin' => 'remote_tls_spki_pin', 'auth_method' => 'remote_auth_method',
+            'private_key' => 'remote_private_key', 'public_key' => 'remote_public_key', 'private_key_passphrase' => 'remote_private_key_passphrase'];
+        $mode = $this->request->getPost('mode');
+        return RemoteConnection::fromInput(is_string($mode) ? $mode : '', array_map($this->request->getPost(...), $fields));
     }
 
     private function remoteConnectionErrorMessage(\Throwable $e, ?array $messages = null): string
     {
         $messages ??= $this->loginTranslations($this->preferredLoginLocale());
-        $message = $e->getMessage();
-
-        if (str_contains($message, 'Select FTP')) {
-            return $messages['login_remote_select_protocol'];
-        }
-
-        if (str_contains($message, 'Remote host and username') || str_contains($message, 'Remote password') || str_contains($message, 'private and public keys')) {
-            return $messages['login_remote_required'];
-        }
-
-        if (str_contains($message, 'Port must be')) {
-            return $messages['login_remote_port_range'];
-        }
-
-        if (str_contains($message, 'not allowlisted')) {
-            return $messages['login_remote_host_not_allowed'];
-        }
-
-        if (str_contains($message, 'private') || str_contains($message, 'reserved')) {
-            return $messages['login_remote_private_host'];
-        }
-
-        if (str_contains($message, 'Direct remote login is disabled')) {
-            return $messages['login_remote_disabled'];
-        }
-
-        if (str_contains($message, 'Plain FTP is disabled')) {
-            return $messages['login_remote_protocol_disabled'];
-        }
-
-        if (str_contains($message, 'FTPS certificate')) {
-            return $messages['login_remote_certificate_failed'];
-        }
-
-        if (str_contains($message, 'fingerprint')) {
-            return $messages['login_remote_host_key_fingerprint_required'];
-        }
-
-        if (stripos($message, 'login failed') !== false || stripos($message, 'authentication') !== false) {
-            return $messages['login_remote_rejected'];
-        }
-
-        if (stripos($message, 'connect') !== false || stripos($message, 'Could not') !== false) {
-            return $messages['login_remote_connect_failed'];
-        }
-
-        return $messages['login_remote_test_failed_generic'];
+        return $messages[match ($e instanceof PublicException ? $e->errorKey : '') {
+            'remote_protocol_required' => 'login_remote_select_protocol',
+            'remote_credentials_required' => 'login_remote_required',
+            'remote_port_invalid' => 'login_remote_port_range',
+            'remote_not_allowlisted' => 'login_remote_host_not_allowed',
+            'remote_private_target' => 'login_remote_private_host',
+            'remote_login_disabled' => 'login_remote_disabled',
+            'remote_protocol_disabled' => 'login_remote_protocol_disabled',
+            'remote_certificate_failed' => 'login_remote_certificate_failed',
+            'remote_fingerprint_required' => 'login_remote_host_key_fingerprint_required',
+            'remote_key_invalid' => 'login_remote_key_invalid',
+            'remote_login_rejected' => 'login_remote_rejected',
+            'remote_connect_failed' => 'login_remote_connect_failed',
+            default => 'login_remote_test_failed_generic',
+        }];
     }
 }

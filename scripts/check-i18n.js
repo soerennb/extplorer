@@ -8,6 +8,11 @@ const sourceDir = path.join(root, 'resources', 'i18n');
 const outputDir = path.join(root, 'public', 'assets', 'i18n');
 const manifestPath = path.join(sourceDir, 'locales.json');
 const fallbackLocale = 'en';
+// Names and sample values that read the same in every language.
+const sameInEveryLanguage = new Set(['app_name', 'login_tag_mounts_webdav', 'admin_settings_email_protocol_mail',
+    'admin_settings_mounts_remote_allowlist_placeholder', 'admin_settings_mounts_allowlist_placeholder',
+    'admin_settings_remote_endpoint_allowlist_placeholder', 'admin_settings_sharing_allowed_types_placeholder',
+    'log_detail_mode', 'log_detail_type', 'log_detail_version']);
 const placeholderPattern = /\{[A-Za-z0-9_]+\}/g;
 
 let failed = false;
@@ -101,6 +106,17 @@ function placeholders(value) {
     return [...new Set(value.match(placeholderPattern) || [])].sort();
 }
 
+// {count|item|items}: one word form for each plural category of the language.
+function checkWordForms(locale, key, value) {
+    const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+    const expected = categories.includes('few') ? 3 : 2;
+    for (const [match, name, list] of value.matchAll(/\{([A-Za-z0-9_]+)((?:\|[^{}|]*)+)\}/g)) {
+        const forms = list.slice(1).split('|');
+        if (forms.length !== expected || forms.some((form) => form === '')) fail(`${locale}.${key} needs ${expected} word forms in ${match}`);
+        if (!value.includes(`{${name}}`)) fail(`${locale}.${key} does not show the number of ${match}`);
+    }
+}
+
 const locales = localeCodes();
 const built = Object.fromEntries(locales.map((locale) => [locale, buildLocale(locale)]));
 const reference = built[fallbackLocale] || {};
@@ -123,6 +139,10 @@ for (const locale of locales) {
         if (!Object.prototype.hasOwnProperty.call(messages, key)) {
             continue;
         }
+        if (locale !== fallbackLocale && messages[key] === reference[key] && /\S\s+\S/.test(reference[key]) && !sameInEveryLanguage.has(key)) {
+            fail(`${locale}.${key} is still the English text`);
+        }
+        checkWordForms(locale, key, messages[key]);
         const expected = placeholders(reference[key]).join(',');
         const actual = placeholders(messages[key]).join(',');
         if (expected !== actual) {

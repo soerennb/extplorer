@@ -19,7 +19,7 @@ class TrashService
         // Trash root per user: writable/trash/{username}
         $this->trashRoot = $this->storage->trash . DIRECTORY_SEPARATOR . $username;
 
-        $this->assertNoSymlinkComponents($this->trashRoot);
+        PrivateFileTree::assertNoSymlinks($this->trashRoot, 'Trash storage uses a symbolic link.');
         if (!is_dir($this->trashRoot)) {
             mkdir($this->trashRoot, 0755, true);
         }
@@ -98,12 +98,12 @@ class TrashService
     }
 
     /**
-     * Restores an item from the trash to its original location.
+     * Restores an item from the trash to its original location, or next to it under a free name. Returns its path.
      */
-    public function restore(string $id, \App\Services\VFS\IFileSystem $fs): void
+    public function restore(string $id, \App\Services\VFS\IFileSystem $fs): string
     {
         $this->assertId($id);
-        AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id, $fs): void {
+        return AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id, $fs): string {
             if (!isset($index[$id])) {
                 throw new Exception("Item not found in trash index.");
             }
@@ -118,18 +118,16 @@ class TrashService
             $targetPath = \App\Services\VFS\FileCapabilities::localPath($fs, $originalPath) ?? throw new Exception('Recycle bin is unavailable for this storage.');
 
             if (file_exists($targetPath)) {
-                $info = pathinfo($targetPath);
-                $ext = isset($info['extension']) ? '.' . $info['extension'] : '';
-                $base = $info['filename'];
-                $targetPath = $info['dirname'] . DIRECTORY_SEPARATOR . $base . ' (Restored)' . $ext;
+                $originalPath = TargetConflictService::unusedPath($fs, str_replace('\\', '/', $originalPath), is_dir($trashPath));
+                $targetPath = \App\Services\VFS\FileCapabilities::localPath($fs, $originalPath) ?? throw new Exception('Recycle bin is unavailable for this storage.');
             }
 
             $parentDir = dirname($targetPath);
-            $this->assertNoSymlinkComponents($parentDir);
+            PrivateFileTree::assertNoSymlinks($parentDir, 'Trash storage uses a symbolic link.');
             if (!is_dir($parentDir) && !DirectoryAnchor::makeDirectory($parentDir)) {
                 throw new Exception("Failed to create restore directory.");
             }
-            $this->assertNoSymlinkComponents($parentDir);
+            PrivateFileTree::assertNoSymlinks($parentDir, 'Trash storage uses a symbolic link.');
 
             $name = DirectoryAnchor::name($targetPath);
             if (!DirectoryAnchor::within($parentDir, static fn(): bool => rename($trashPath, './' . $name))) {
@@ -137,21 +135,25 @@ class TrashService
             }
 
             unset($index[$id]);
+            $folder = dirname(str_replace('\\', '/', $originalPath));
+            return ($folder === '.' ? '' : rtrim($folder, '/') . '/') . basename($targetPath);
         });
     }
 
     /**
-     * Permanently deletes an item from the trash.
+     * Permanently deletes an item from the trash. Returns the path it had, if known.
      */
-    public function deletePermanently(string $id): void
+    public function deletePermanently(string $id): ?string
     {
         $this->assertId($id);
-        AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id): void {
+        return AtomicFileStore::transaction($this->getIndexFile(), function (array &$index) use ($id): ?string {
+            $path = $index[$id]['originalPath'] ?? null;
             $trashPath = $this->trashRoot . DIRECTORY_SEPARATOR . $id;
             if (file_exists($trashPath)) {
                 $this->recursiveDelete($trashPath);
             }
             unset($index[$id]);
+            return $path;
         });
     }
 
@@ -201,17 +203,6 @@ class TrashService
     {
         if (preg_match('/\A[a-f0-9]{13,64}\z/i', $id) !== 1) {
             throw new Exception('Invalid trash item ID.');
-        }
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new Exception('Trash storage uses a symbolic link.');
-            }
-            $current = dirname($current);
         }
     }
 }

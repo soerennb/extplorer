@@ -37,6 +37,13 @@ final class SessionAccount
         return $username;
     }
 
+    /** The language chosen for the account, or an empty string. */
+    public static function locale(): string
+    {
+        $username = self::localUsername();
+        return $username === null ? '' : (string)((new \App\Models\UserModel())->getUser($username)['locale'] ?? '');
+    }
+
     /** Name recorded in audit logs; remote identities are kept distinguishable from local accounts. */
     public static function auditName(): ?string
     {

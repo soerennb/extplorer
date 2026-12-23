@@ -134,9 +134,10 @@ interface IFileSystem
      * @param string $archive Relative path to archive
      * @param string $destination Relative path to destination directory
      * @param AccountFilePolicy|null $policy Account policy every extracted file must satisfy
+     * @param bool $overwrite Whether files of the archive may replace existing ones; otherwise nothing is extracted
      * @return bool True on success
      */
-    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null): bool;
+    public function extract(string $archive, string $destination, ?AccountFilePolicy $policy = null, bool $overwrite = true, ?\Closure $setAside = null): bool;
 
     /**
      * Search for files matching the query.
@@ -144,5 +145,5 @@ interface IFileSystem
      * @param string $query Search term
      * @return array List of matching files with metadata
      */
-    public function search(string $query): array;
+    public function search(string $query, string $path = ''): array;
 }

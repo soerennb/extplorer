@@ -41,7 +41,7 @@ Replace `www-data` with the web-server user used by the installation.
 
 ### Step 3: Migrate and initialize
 
-Run the versioned migration once from the application root. It converts legacy root-level JSON/PHP state into protected files
+Run the versioned migration from the application root, on the first setup and after every update. It converts legacy root-level JSON/PHP state into protected files
 below `writable/config/` and creates a backup below `writable/backups/` before removing a migrated legacy file:
 
 ```bash
@@ -81,6 +81,9 @@ fresh installation, open `/install` once; the application creates
 `writable/.extplorer-install-token` with restrictive permissions. Read that
 file directly on the server and enter the token in the installer form. It is
 not displayed in the browser, is accepted once, and expires after 24 hours.
+With a custom `EXTPLORER_WRITE_PATH` the file is in that folder. If another
+field is wrong, the installer remembers that the token was correct and does
+not ask for it again. The installer uses the language of the browser.
 Do not place the token in a URL, ticket, access log or shell history. Once
 installation succeeds, `/install` is permanently unavailable unless the
 persistent state is repaired through the CLI.

@@ -1,32 +1,32 @@
+/** Extensions of files shown as text */
+const TEXT_FILES = ['txt', 'md', 'markdown', 'csv', 'json', 'xml', 'log', 'html', 'css', 'js', 'php', 'sql', 'yml', 'yaml', 'ini', 'conf'];
 function createSharedApp(config) {
-    const { createApp, ref, reactive, computed, onMounted } = Vue;
-    const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMaxFileMb, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareCreatedBy, filename, size } = config;
+    const { createApp, ref, computed, nextTick, onMounted } = Vue;
+    const { hash, baseUrl, csrfTokenName, csrfHash, isFile, share, locale, translations, uploadMode, uploadPolicy, shareTitle, shareModeLabel, shareExpiresAt, shareExpiresDate, shareSender, shareMessage, filename, size } = config;
     window.routeBaseUrl = baseUrl;
     window.csrfTokenName = csrfTokenName;
     window.csrfHash = csrfHash;
-    window.i18n = { t: (key, fallback) => translations[key] || fallback || key };
-    const t = (key, fallback = '', params = null) => {
+        const t = (key, fallback = '', params = null) => {
         let value = translations[key];
         if (typeof value !== 'string' || value.length === 0) {
             value = fallback || key;
         }
-        if (params && typeof params === 'object') {
-            for (const [paramKey, paramValue] of Object.entries(params)) {
-                value = value.replaceAll(`{${paramKey}}`, String(paramValue));
-            }
-        }
-        return value;
+        return formatMessage(value, params, locale);
     };
+    window.i18n = { t: (key, params) => t(key, '', params) };
 
     createApp({
         render: sharedAppTemplateRender,
         setup() {
             const files = ref([]);
             const loading = ref(false);
+            const loadError = ref('');
+            const filePreviewFailed = ref(false);
+            let requestedPath = '';
+            let loadCount = 0;
             const currentPath = ref('');
             const searchQuery = ref('');
             const sortKey = ref('type_name');
-            const previewState = reactive({ src: '', type: '', filename: '' });
             const textPreview = ref('');
             const textPreviewLoading = ref(false);
             const textPreviewLoaded = ref(false);
@@ -39,21 +39,40 @@ function createSharedApp(config) {
             const uploadPolicyState = ref(uploadPolicy && typeof uploadPolicy === 'object' ? uploadPolicy : {});
             const uploadQueue = ref([]);
             const uploadProcessing = ref(false);
-            let previewModal = null;
 
-            const loadPath = async (path = '') => {
-                loading.value = true;
+            const pathInAddress = () => (new URLSearchParams(window.location.search).get('path') || '').replace(/^\/+|\/+$/g, '');
+            /** Open a folder. `record` adds it to the browser history. */
+            const loadPath = async (path = '', record = true) => {
+                const load = ++loadCount;
+                requestedPath = path;
+                // The upload page stays in place while its limits are refreshed.
+                loading.value = !uploadMode;
+                loadError.value = '';
                 try {
                     const res = await Api.read('s/' + hash + '/ls', { path });
+                    if (load !== loadCount) return;
                     files.value = Array.isArray(res.items) ? res.items : [];
                     if (res?.upload_policy && typeof res.upload_policy === 'object') {
                         uploadPolicyState.value = res.upload_policy;
                     }
                     currentPath.value = path;
+                    if (record && path !== pathInAddress()) {
+                        window.history.pushState(null, '', window.location.pathname + (path ? '?path=' + encodeURIComponent(path).replaceAll('%2F', '/') : ''));
+                    }
                     searchQuery.value = '';
-                } catch(e) { console.error(e); }
-                finally { loading.value = false; }
+                } catch (e) {
+                    if (load === loadCount && !uploadMode) loadError.value = e.message;
+                } finally {
+                    if (load === loadCount) {
+                        loading.value = false;
+                        // The entry that was used is gone; without this the focus would start over at the top of the page.
+                        if (record) nextTick(() => {
+                            if (document.activeElement === document.body) document.querySelector('.shared-file-open, .shared-breadcrumbs button:last-of-type')?.focus();
+                        });
+                    }
+                }
             };
+            const retryLoad = () => loadPath(requestedPath);
 
             const resetUploadState = () => {
                 uploadMessage.value = '';
@@ -65,18 +84,8 @@ function createSharedApp(config) {
                 return Number.isFinite(n) ? n : 0;
             };
 
-            const policyMaxFileMb = computed(() => {
-                const fromPolicy = toNumber(uploadPolicyState.value?.max_file_mb);
-                if (fromPolicy > 0) return fromPolicy;
-                return toNumber(uploadMaxFileMb);
-            });
-
-            const policyMaxFileBytes = computed(() => {
-                const bytes = toNumber(uploadPolicyState.value?.max_file_bytes);
-                if (bytes > 0) return bytes;
-                const mb = policyMaxFileMb.value;
-                return mb > 0 ? mb * 1024 * 1024 : 0;
-            });
+            const acceptsUploads = computed(() => uploadPolicyState.value?.accepts_uploads !== false);
+            const policyMaxFileBytes = computed(() => toNumber(uploadPolicyState.value?.max_file_bytes));
 
             const allowedExtensions = computed(() => {
                 const raw = uploadPolicyState.value?.allowed_extensions;
@@ -108,6 +117,9 @@ function createSharedApp(config) {
                 if (!hasFileCountLimit.value) return 0;
                 return Math.max(0, maxFiles.value - filesUsed.value);
             });
+
+            const uploadFull = computed(() => (hasFileCountLimit.value && filesRemaining.value === 0)
+                || (hasQuotaLimit.value && quotaRemainingBytes.value === 0));
 
             const openFilePicker = () => {
                 if (!fileInput.value) return;
@@ -239,8 +251,8 @@ function createSharedApp(config) {
                         item.status = 'skipped';
                         item.error = t(
                             'shared_upload_error_too_large',
-                            'Some files exceed the maximum size of {max} MB.',
-                            { max: policyMaxFileMb.value }
+                            'This file exceeds the maximum size of {size}.',
+                            { size: formatSize(policyMaxFileBytes.value) }
                         );
                         items.push(item);
                         return;
@@ -320,7 +332,7 @@ function createSharedApp(config) {
                     }
 
                     if (successes > 0) {
-                        uploadMessage.value = t('shared_upload_success_count', 'Uploaded {count} files.', { count: successes });
+                        uploadMessage.value = successes === 1 ? t('shared_upload_success_one', 'Uploaded 1 file.') : t('shared_upload_success_count', 'Uploaded {count} files.', { count: successes });
                     }
                     if (failures > 0) {
                         uploadError.value = t('shared_upload_error_partial', 'Some uploads failed.');
@@ -338,7 +350,7 @@ function createSharedApp(config) {
             };
 
             const handleFiles = async (fileList) => {
-                if (!uploadMode || !fileList?.length) return;
+                if (!uploadMode || !acceptsUploads.value || uploadFull.value || !fileList?.length) return;
                 resetUploadState();
 
                 const filesArray = Array.from(fileList);
@@ -366,6 +378,11 @@ function createSharedApp(config) {
                 return Math.round(total / active.length);
             });
 
+            /** Only the start and the end of an upload are read out, not every percent. */
+            const uploadAnnouncement = computed(() => {
+                const current = uploadQueue.value.find((item) => item.status === 'uploading');
+                return current ? t('shared_status_uploading', 'Uploading') + ': ' + current.name : uploadMessage.value;
+            });
             const queueCounts = computed(() => uploadQueue.value.reduce((acc, item) => {
                 acc.total += 1;
                 acc[item.status] = (acc[item.status] || 0) + 1;
@@ -380,7 +397,7 @@ function createSharedApp(config) {
                 if (counts.done > 0) parts.push(t('shared_queue_done', 'Done: {count}', { count: counts.done }));
                 if (counts.error > 0) parts.push(t('shared_queue_error', 'Errors: {count}', { count: counts.error }));
                 if (parts.length === 0) {
-                    return t('shared_queue_total', '{count} files', { count: counts.total });
+                    return counts.total === 1 ? t('shared_queue_total_one', '1 file') : t('shared_queue_total', '{count} files', { count: counts.total });
                 }
                 return parts.join(' · ');
             });
@@ -391,55 +408,28 @@ function createSharedApp(config) {
                 uploadQueue.value = uploadQueue.value.filter((item) => item.status !== 'done' && item.status !== 'skipped');
             };
 
-            const previewableExts = new Set(['jpg','jpeg','png','gif','webp','svg','mp4','webm','ogv','mp3','wav','ogg','pdf']);
             const getExt = (name) => (name.split('.').pop() || '').toLowerCase();
-
-            const isPreviewable = (file) => {
-                if (!file || file.type === 'dir') return false;
-                return previewableExts.has(getExt(file.name || ''));
-            };
 
             const buildPath = (file) => currentPath.value ? `${currentPath.value}/${file.name}` : file.name;
 
+            const downloadUrl = (file) => Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(buildPath(file));
             const downloadItem = (file) => {
                 if (!file || file.type === 'dir') return;
-                const path = buildPath(file);
-                window.location.href = Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(path);
+                window.location.href = downloadUrl(file);
             };
 
-            const previewItem = (file) => {
-                open(file);
-            };
+            const { previewState, openPreview, nextPreview, prevPreview, previewError, isPreviewable: hasPreview } = useFilePreview(() => filteredFiles.value, {
+                source: (file) => downloadUrl(file) + '&inline=1',
+                download: downloadUrl,
+                texts: TEXT_FILES
+            });
+            const isPreviewable = (file) => share.preview !== false && hasPreview(file);
 
             const open = (file) => {
-                if (file.type === 'dir') {
-                    const newPath = buildPath(file);
-                    loadPath(newPath);
-                } else {
-                    if (uploadMode) {
-                        return;
-                    }
-                    const ext = getExt(file.name || '');
-                    const imgExts = ['jpg','jpeg','png','gif','webp','svg'];
-                    const vidExts = ['mp4','webm','ogv'];
-                    const audExts = ['mp3','wav','ogg'];
-
-                    if (imgExts.includes(ext) || vidExts.includes(ext) || audExts.includes(ext) || ext === 'pdf') {
-                        previewState.filename = file.name;
-                        const path = buildPath(file);
-                        previewState.src = Api.route('s/' + hash) + '/download?path=' + encodeURIComponent(path) + '&inline=1';
-
-                        if (imgExts.includes(ext)) previewState.type = 'image';
-                        else if (vidExts.includes(ext)) previewState.type = 'video';
-                        else if (audExts.includes(ext)) previewState.type = 'audio';
-                        else if (ext === 'pdf') previewState.type = 'pdf';
-
-                        previewModal.show();
-                    } else {
-                        // Download file
-                        downloadItem(file);
-                    }
-                }
+                if (file.type === 'dir') loadPath(buildPath(file));
+                else if (uploadMode) return;
+                else if (isPreviewable(file)) openPreview(file);
+                else downloadItem(file);
             };
 
             const goUp = () => {
@@ -450,7 +440,7 @@ function createSharedApp(config) {
             };
 
             const navigateTo = (path) => {
-                loadPath(path || '');
+                return loadPath(path || '');
             };
 
             const breadcrumbs = computed(() => {
@@ -507,13 +497,15 @@ function createSharedApp(config) {
             });
 
             const summaryText = computed(() => {
-                if (isFile) return '';
+                // Visitors who may only upload do not see what is stored, so there is nothing to count.
+                if (isFile || uploadMode) return '';
+                // The email counts the files of a transfer, also those in folders.
+                if (share?.file_count > 0 && !currentPath.value && !searchQuery.value.trim()) {
+                    return (share.file_count === 1 ? t('shared_queue_total_one', '1 file') : t('shared_queue_total', '{count} files', { count: share.file_count })) + ` · ${formatSize(share.total_size)}`;
+                }
                 const count = filteredFiles.value.length;
                 const size = filteredFiles.value.reduce((acc, f) => acc + (f.type === 'dir' ? 0 : (Number(f.size) || 0)), 0);
-                const countLabel = count === 1
-                    ? t('shared_item_singular', 'item')
-                    : t('shared_item_plural', 'items');
-                return `${count} ${countLabel} · ${formatSize(size)}`;
+                return (count === 1 ? t('shared_items_count_one', '1 item') : t('shared_items_count', '{count} items', { count })) + (size > 0 ? ` · ${formatSize(size)}` : '');
             });
 
             const fileExtLabel = (name) => {
@@ -540,13 +532,14 @@ function createSharedApp(config) {
             };
 
             const filePreviewKind = computed(() => {
+                if (share.preview === false) return '';
                 if (!isFile) return '';
                 const ext = getExt(filename || '');
                 if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return 'image';
                 if (['mp4', 'webm', 'mov', 'ogv'].includes(ext)) return 'video';
                 if (['mp3', 'wav', 'ogg', 'flac', 'm4a'].includes(ext)) return 'audio';
                 if (ext === 'pdf') return 'pdf';
-                if (['txt', 'md', 'markdown', 'csv', 'json', 'xml', 'log', 'html', 'css', 'js', 'php', 'sql', 'yml', 'yaml', 'ini', 'conf'].includes(ext)) return 'text';
+                if (TEXT_FILES.includes(ext)) return 'text';
                 return '';
             });
             const filePreviewUrl = computed(() => {
@@ -593,20 +586,15 @@ function createSharedApp(config) {
             };
 
             const getIcon = (f) => {
-                if (f.type === 'dir') return 'ri-folder-fill text-warning';
+                if (f.type === 'dir') return 'ri-folder-fill shared-folder-icon';
                 const ext = f.name.split('.').pop().toLowerCase();
-                if (['jpg','jpeg','png','gif','svg','webp'].includes(ext)) return 'ri-image-fill text-success';
-                if (['mp4','webm','ogv'].includes(ext)) return 'ri-movie-fill text-info';
-                if (['pdf'].includes(ext)) return 'ri-file-pdf-line text-danger';
+                if (['jpg','jpeg','png','gif','svg','webp'].includes(ext)) return 'ri-image-fill shared-kind-image';
+                if (['mp4','webm','ogv'].includes(ext)) return 'ri-movie-fill shared-kind-video';
+                if (['pdf'].includes(ext)) return 'ri-file-pdf-line shared-kind-pdf';
                 return 'ri-file-line text-secondary';
             };
 
-            const formatSize = (b) => {
-                if (b === 0 || !b) return t('shared_none', '-');
-                const k = 1024, sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-                const i = Math.floor(Math.log(b) / Math.log(k));
-                return parseFloat((b / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-            };
+            const formatSize = (bytes) => bytes || bytes === 0 ? formatBytes(bytes, locale) : t('shared_none', '-');
             const formatDate = (t) => {
                 try {
                     return new Intl.DateTimeFormat(locale || 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(t * 1000));
@@ -617,13 +605,24 @@ function createSharedApp(config) {
 
             onMounted(() => {
                 if (!isFile) {
-                    loadPath();
+                    loadPath(pathInAddress(), false);
+                    // Back closes the preview instead of leaving the page.
+                    const preview = document.getElementById('previewModal');
+                    let closing = false;
+                    preview?.addEventListener('shown.bs.modal', () => window.history.pushState({ preview: true }, ''));
+                    preview?.addEventListener('hidden.bs.modal', () => {
+                        if (!window.history.state?.preview) return;
+                        closing = true;
+                        window.history.back();
+                    });
+                    window.addEventListener('popstate', () => {
+                        if (closing) { closing = false; return; }
+                        const open = preview?.classList.contains('show') && window.bootstrap.Modal.getInstance(preview);
+                        if (open) open.hide();
+                        else loadPath(pathInAddress(), false);
+                    });
                 }
                 loadFilePreview();
-                const previewEl = document.getElementById('previewModal');
-                if (previewEl) {
-                    previewModal = new bootstrap.Modal(previewEl);
-                }
             });
 
             return {
@@ -636,19 +635,23 @@ function createSharedApp(config) {
                 shareExpiresAt,
                 shareExpiresDate,
                 shareSender,
-                shareCreatedBy,
+                shareMessage,
                 filename,
                 size,
                 locale,
                 t,
                 uploadMode,
-                uploadMaxFileMb,
                 fileInput,
                 dropzoneActive,
                 uploading,
-                uploadMessage,
+                uploadMessage, uploadAnnouncement,
                 uploadError,
-                policyMaxFileMb,
+                policyMaxFileBytes,
+                acceptsUploads,
+                uploadFull,
+                loadError,
+                retryLoad,
+                formatBytes,
                 hasAllowedExtensions,
                 allowedExtensionsLabel,
                 hasQuotaLimit,
@@ -683,13 +686,16 @@ function createSharedApp(config) {
                 getIcon,
                 isPreviewable,
                 downloadItem,
-                previewItem,
+                nextPreview,
+                prevPreview,
+                previewError,
                 formatSize,
                 formatDate,
                 formatRelativeDate,
                 fileExtLabel,
                 previewState,
                 filePreviewKind,
+                filePreviewFailed,
                 filePreviewUrl,
                 textPreview,
                 textPreviewLoading,

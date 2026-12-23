@@ -39,12 +39,22 @@ async function build() {
   const unknown = icons.filter((name) => !glyphs.has(name));
   if (unknown.length) throw new Error(`Remix Icon has no ${unknown.join(', ')}`);
 
+  // Project stylesheets may also draw an icon directly through `content`.
+  const known = new Set(glyphs.values());
+  const direct = ['app.css', 'app-experience.css', 'ui.css'].flatMap((file) => [...fs.readFileSync(path.join(root, 'public/assets/css', file), 'utf8')
+    .matchAll(/content: "\\([a-f0-9]{4})"/g)].map((m) => m[1])).filter((code) => known.has(code));
+  const codes = new Set([...icons.map((name) => glyphs.get(name)), ...direct]);
+  const text = [...codes].map((code) => String.fromCodePoint(parseInt(code, 16))).join('');
+  const font = await subsetFont(fs.readFileSync(path.join(source, 'remixicon.woff2')), text, { targetFormat: 'woff2' });
+  // A browser that kept the font of an older version would show gaps for new icons.
+  const fontVersion = crypto.createHash('sha256').update(font).digest('hex').slice(0, 8);
+
   const banner = css.slice(0, css.indexOf('*/') + 2);
   const output = `${banner}
 /* Reduced to the icons in use by scripts/build-icon-font.js. Do not edit. */
 @font-face {
   font-family: "remixicon";
-  src: url("../fonts/remixicon.woff2") format("woff2");
+  src: url("../fonts/remixicon.woff2?v=${fontVersion}") format("woff2");
   font-display: swap;
 }
 
@@ -59,13 +69,6 @@ ${helpers.join('\n')}
 
 ${icons.map((name) => `.${name}:before { content: "\\${glyphs.get(name)}"; }`).join('\n')}
 `;
-  // Project stylesheets may also draw an icon directly through `content`.
-  const known = new Set(glyphs.values());
-  const direct = ['app-experience.css', 'ui.css'].flatMap((file) => [...fs.readFileSync(path.join(root, 'public/assets/css', file), 'utf8')
-    .matchAll(/content: "\\([a-f0-9]{4})"/g)].map((m) => m[1])).filter((code) => known.has(code));
-  const codes = new Set([...icons.map((name) => glyphs.get(name)), ...direct]);
-  const text = [...codes].map((code) => String.fromCodePoint(parseInt(code, 16))).join('');
-  const font = await subsetFont(fs.readFileSync(path.join(source, 'remixicon.woff2')), text, { targetFormat: 'woff2' });
   fs.writeFileSync(path.join(root, cssPath), output);
   fs.writeFileSync(path.join(root, fontPath), font);
 

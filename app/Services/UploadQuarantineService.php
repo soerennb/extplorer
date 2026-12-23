@@ -4,6 +4,7 @@ namespace App\Services;
 
 use RuntimeException;
 use App\Services\VFS\UploadTarget;
+use App\Services\VFS\DirectoryAnchor;
 use App\Services\VFS\FileCapabilities;
 
 /**
@@ -207,7 +208,7 @@ final class UploadQuarantineService
                         // Public uploads add files; they never replace content,
                         // including manifests staged by older releases.
                         $conflict = $shareHash !== '' ? 'keep_both' : (string)$manifest['conflict'];
-                        $manifest['activated_path'] = $this->promote($payload, $path, $id, $conflict);
+                        $manifest['activated_path'] = $this->promote($payload, $path, $conflict);
                     }
                 }
                 if ($status === 'clean') $manifest['promoted_at'] = time();
@@ -233,7 +234,12 @@ final class UploadQuarantineService
             $removed += OperationLock::run($this->root . '/.item-' . $id . '.lock', function () use ($id): int {
                 try { $manifest = $this->get($id); }
                 catch (RuntimeException) { return 0; }
-                if (($manifest['status'] ?? '') !== 'pending' || (int)($manifest['expires_at'] ?? 0) > time()) return 0;
+                if (($manifest['status'] ?? '') !== 'pending') {
+                    // Results stay readable for one more retention period.
+                    if ((int)($manifest['result_at'] ?? 0) <= time() - $this->ttl()) unlink($this->manifestPath($id));
+                    return 0;
+                }
+                if ((int)($manifest['expires_at'] ?? 0) > time()) return 0;
                 $payload = $this->payloadPath($id);
                 if (is_file($payload)) unlink($payload);
                 $manifest['status'] = 'expired';
@@ -252,6 +258,7 @@ final class UploadQuarantineService
                 }
             }
         });
+        OperationLock::removeUnused($this->root . '/.item-*.lock');
         (new RemoteUploadCredentials())->cleanupExpired();
         return $removed;
     }
@@ -272,7 +279,7 @@ final class UploadQuarantineService
         }
     }
 
-    private function promote(string $payload, string $target, string $id, string $conflict = 'replace'): string
+    private function promote(string $payload, string $target, string $conflict = 'replace'): string
     {
         if ($conflict !== 'replace') {
             $target = $this->unusedTarget($target);
@@ -281,25 +288,21 @@ final class UploadQuarantineService
             throw new RuntimeException('Upload target is not a regular file.');
         }
 
-        $old = null;
         if ($conflict !== 'replace' && file_exists($target)) {
             throw new RuntimeException('Upload target appeared during activation.');
         }
-        if (is_file($target)) {
-            $old = $target . '.pre-scan-' . $id;
-            if (!rename($target, $old)) {
-                throw new RuntimeException('Unable to protect the previous upload target.');
-            }
+        $input = fopen($payload, 'rb');
+        if ($input === false) throw new RuntimeException('Unable to activate scanned upload.');
+        try {
+            // The previous file stays in place until the complete upload replaces it.
+            $activated = DirectoryAnchor::replace($target, static function ($output) use ($input): void {
+                if (stream_copy_to_stream($input, $output) !== fstat($input)['size']) throw new RuntimeException('Unable to activate scanned upload.');
+            });
+        } finally {
+            fclose($input);
         }
-        if (!rename($payload, $target)) {
-            if ($old !== null) {
-                @rename($old, $target);
-            }
-            throw new RuntimeException('Unable to activate scanned upload.');
-        }
-        if ($old !== null) {
-            @unlink($old);
-        }
+        if (!$activated) throw new RuntimeException('Unable to activate scanned upload.');
+        unlink($payload);
 
         return $target;
     }
@@ -336,7 +339,7 @@ final class UploadQuarantineService
         } catch (\Throwable $exception) {
             throw new RuntimeException('Upload target filename is not allowed.', 0, $exception);
         }
-        $this->assertNoSymlinkComponents(dirname($target));
+        PrivateFileTree::assertNoSymlinks(dirname($target), 'Upload target uses a symbolic link.');
         $parent = realpath(dirname($target));
         if ($parent === false || !$this->isAllowedTarget($parent)) {
             throw new RuntimeException('Upload target is outside the managed file roots.');
@@ -362,17 +365,6 @@ final class UploadQuarantineService
             }
         }
         return false;
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new RuntimeException('Upload target uses a symbolic link.');
-            }
-            $current = dirname($current);
-        }
     }
 
     private function assertPendingBudget(int $additionalBytes): void
@@ -405,11 +397,11 @@ final class UploadQuarantineService
 
     private function ensureRoot(): void
     {
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload target uses a symbolic link.');
         if (!is_dir($this->root) && !mkdir($this->root, 0700, true) && !is_dir($this->root)) {
             throw new RuntimeException('Unable to create upload quarantine storage.');
         }
-        $this->assertNoSymlinkComponents($this->root);
+        PrivateFileTree::assertNoSymlinks($this->root, 'Upload target uses a symbolic link.');
         if (is_link($this->root) || !is_writable($this->root)) {
             throw new RuntimeException('Upload quarantine storage is not safe or writable.');
         }

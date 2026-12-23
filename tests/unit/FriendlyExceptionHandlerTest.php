@@ -28,6 +28,16 @@ final class FriendlyExceptionHandlerTest extends CIUnitTestCase
         $this->assertStringNotContainsString('internal detail', (string)$response->getBody());
     }
 
+    public function testAnOutdatedTokenIsNotAMissingPermission(): void
+    {
+        $request = Services::request(null, false);
+        $request->setHeader('X-Requested-With', 'XMLHttpRequest');
+        $response = $this->handle(new \App\Filters\CsrfMismatchException('The action you requested is not allowed.', 403), $request);
+        $payload = json_decode((string)$response->getBody(), true);
+        $this->assertSame([403, 'csrf_mismatch', 'error_csrf_mismatch'], [$response->getStatusCode(), $payload['error'], $payload['message_key']]);
+        $this->assertNotSame('', $response->getHeaderLine('X-CSRF-HASH'));
+    }
+
     private function handle(\Throwable $exception, $request)
     {
         $response = Services::response(null, false);

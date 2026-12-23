@@ -12,6 +12,7 @@ $routes->get('login', 'Login::index');
 $routes->get('login/external/(:segment)', 'ExternalLogin::begin/$1');
 $routes->get('login/external/(:segment)/callback', 'ExternalLogin::callback/$1');
 $routes->post('login/auth', 'Login::auth');
+$routes->post('login/verify', 'Login::verify');
 $routes->post('login/test-remote', 'Login::testRemote');
 $routes->post('logout', 'Login::logout');
 $routes->post('logout/provider', 'ExternalLogout::begin');
@@ -47,10 +48,12 @@ $routes->group('api', function($routes) {
     $routes->post('upload/session/(:segment)/complete', 'ApiTransferController::uploadSessionComplete/$1');
     $routes->delete('upload/session/(:segment)', 'ApiTransferController::uploadSessionAbort/$1');
     $routes->get('download', 'ApiDownloadController::download');
+    $routes->post('download/selection', 'ApiDownloadController::prepareSelection');
     $routes->get('thumb', 'ApiDownloadController::thumb');
     $routes->get('search', 'ApiDownloadController::search');
     $routes->get('dirsize', 'ApiDownloadController::dirsize');
     $routes->post('archive', 'ApiDownloadController::archive');
+    $routes->get('archive/contents', 'ApiDownloadController::archiveContents');
     $routes->post('extract', 'ApiDownloadController::extract');
     $routes->post('chmod', 'ApiDownloadController::chmod');
     $routes->post('chown', 'ApiFileController::chown');
@@ -60,6 +63,8 @@ $routes->group('api', function($routes) {
     $routes->post('share/update', 'ApiShareController::shareUpdate');
     $routes->post('share/delete', 'ApiShareController::shareDelete');
     $routes->get('share/list', 'ApiShareController::shareList');
+    $routes->get('share/all', 'ApiShareController::shareListAll');
+    $routes->post('share/restore', 'ApiShareController::shareRestore');
     $routes->get('share/policy', 'ApiShareController::sharePolicy');
 
     // Trash
@@ -70,10 +75,12 @@ $routes->group('api', function($routes) {
 
     // Versions
     $routes->get('versions/list', 'ApiFileController::versionList');
+    $routes->get('versions/content', 'ApiFileController::versionContent');
     $routes->post('versions/restore', 'ApiFileController::versionRestore');
 
     // Mounts
     $routes->get('mounts', 'MountController::index');
+    $routes->get('mounts/options', 'MountController::options');
     $routes->get('mounts/(:segment)', 'MountController::show/$1');
     $routes->get('mounts/(:segment)/health', 'MountController::health/$1');
     $routes->post('mounts', 'MountController::create');
@@ -85,8 +92,10 @@ $routes->group('api', function($routes) {
     $routes->post('users', 'UserAdminController::create');
     $routes->put('users/(:segment)', 'UserAdminController::update/$1');
     $routes->delete('users/(:segment)', 'UserAdminController::delete/$1');
+    $routes->post('users/(:segment)/reset-2fa', 'UserAdminController::resetTwoFactor/$1');
     $routes->get('users/(:segment)/permissions', 'UserAdminController::userPermissions/$1');
     
+    $routes->post('shares/stop-without-right', 'UserAdminController::stopLinksWithoutRight');
     $routes->get('roles', 'UserAdminController::getRoles');
     $routes->post('roles', 'UserAdminController::saveRole');
     $routes->get('roles/(:segment)/usage', 'UserAdminController::roleUsage/$1');
@@ -120,15 +129,24 @@ $routes->group('api', function($routes) {
     $routes->post('transfer/send', 'TransferController::send');
     $routes->get('transfer/history', 'TransferController::history');
     $routes->delete('transfer/(:segment)', 'TransferController::delete/$1');
+    $routes->post('transfer/(:segment)/extend', 'TransferController::extend/$1');
 
     // Profile
     $routes->get('profile/details', 'ProfileController::getDetails');
     $routes->put('profile/password', 'ProfileController::updatePassword');
-    $routes->get('profile/2fa/setup', 'ProfileController::setup2fa');
+    $routes->put('profile/email', 'ProfileController::updateEmail');
+    $routes->put('profile/locale', 'ProfileController::updateLocale');
+    $routes->post('profile/2fa/setup', 'ProfileController::setup2fa');
     $routes->post('profile/2fa/enable', 'ProfileController::enable2fa');
+    $routes->post('profile/2fa/recovery-codes', 'ProfileController::renewRecoveryCodes');
     $routes->post('profile/2fa/disable', 'ProfileController::disable2fa');
     $routes->get('profile/folder-labels', 'ProfileController::folderLabels');
     $routes->put('profile/folder-labels', 'ProfileController::updateFolderLabels');
+    $routes->get('profile/bookmarks', 'ProfileController::bookmarks');
+    $routes->put('profile/bookmarks', 'ProfileController::updateBookmarks');
+    $routes->get('profile/sessions', 'ProfileController::sessions');
+    $routes->delete('profile/sessions', 'ProfileController::endOtherSessions');
+    $routes->delete('profile/sessions/(:segment)', 'ProfileController::endSession/$1');
     $routes->get('profile/webdav-credentials', 'ProfileController::webDavCredentials');
     $routes->post('profile/webdav-credentials', 'ProfileController::createWebDavCredential');
     $routes->delete('profile/webdav-credentials/(:segment)', 'ProfileController::deleteWebDavCredential/$1');

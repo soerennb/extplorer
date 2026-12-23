@@ -221,6 +221,11 @@ final class StorageArchiveService
                 }
                 $moved[] = [$target, $old];
             }
+            // The backup may come from an earlier release. Other state drivers keep accounts and roles outside of it.
+            if ($storage->stateDriver === 'file') {
+                $record = 'writable/' . substr($storage->state . '/migrations.php', strlen(rtrim($storage->root, '/\\')) + 1);
+                (new DataMigrationService())->run(!in_array($record, array_column($manifest['files'], 'path'), true));
+            }
         } catch (\Throwable $exception) {
             $zip->close();
             $this->rollback($moved);
@@ -394,11 +399,11 @@ final class StorageArchiveService
 
     private function ensureDirectory(string $path): void
     {
-        $this->assertNoSymlinkComponents($path);
+        PrivateFileTree::assertNoSymlinks($path, "Storage archive path uses a symbolic link: {$path}");
         if (!is_dir($path) && !mkdir($path, 0700, true) && !is_dir($path)) {
             throw new RuntimeException("Unable to create directory: {$path}");
         }
-        $this->assertNoSymlinkComponents($path);
+        PrivateFileTree::assertNoSymlinks($path, "Storage archive path uses a symbolic link: {$path}");
         if (is_link($path)) {
             throw new RuntimeException("Unsafe symbolic link directory: {$path}");
         }
@@ -435,16 +440,5 @@ final class StorageArchiveService
             }
         }
         @rmdir($path);
-    }
-
-    private function assertNoSymlinkComponents(string $path): void
-    {
-        $current = rtrim($path, '/\\');
-        while ($current !== dirname($current)) {
-            if (is_link($current)) {
-                throw new RuntimeException("Storage archive path uses a symbolic link: {$path}");
-            }
-            $current = dirname($current);
-        }
     }
 }

@@ -3,10 +3,12 @@
 namespace Tests\Unit;
 
 use App\Controllers\ApiShareController;
+use App\Controllers\TransferController;
 use App\Models\UserModel;
 use App\Services\AtomicFileStore;
 use App\Services\AuthorizationState;
 use App\Services\MountService;
+use App\Services\RemoteCredentialService;
 use App\Services\ShareService;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
@@ -52,7 +54,7 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
         ]);
 
         $service = new MountService();
-        $secret = (fn(string $value): string => $this->encryptSecret($value))->call($service, 'stored-secret');
+        $secret = (new RemoteCredentialService())->protect('stored-secret');
         AtomicFileStore::transaction(config('Storage')->state . '/mounts.php', function (array &$mounts) use ($secret): void {
             foreach (['mnt_root' => 'root', 'mnt_bob' => 'bob'] as $id => $owner) {
                 $mounts[$id] = [
@@ -155,6 +157,116 @@ final class MountDelegationSecurityTest extends CIUnitTestCase
 
         $this->assertSame(403, $response->getStatusCode());
         $this->assertNotNull((new ShareService())->getShareRaw($share['hash']));
+    }
+
+    public function testTheListOfAllLinksEndsWhereTheAuthorityEnds(): void
+    {
+        $service = new ShareService();
+        $service->createShare('Home/a', 'root');
+        $bob = $service->createShare('Home/b', 'bob');
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(403, $this->shareController([])->shareListAll()->getStatusCode());
+
+        $this->actAs('dana', ['read', 'admin_users']);
+        $response = $this->shareController([])->shareListAll();
+        $items = json_decode($response->getBody(), true)['items'];
+        $this->assertSame([$bob['hash']], array_column($items, 'hash'));
+        $this->assertSame(['bob', false], [$items[0]['owner'], $items[0]['reachable']]);
+        $this->assertStringNotContainsString('password_hash', $response->getBody());
+    }
+
+    public function testOnlyTheOwnStoppedLinkComesBack(): void
+    {
+        $service = new ShareService();
+        $hash = $service->createShare('Home/b', 'bob')['hash'];
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(200, $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode());
+        $this->actAs('dana', ['read', 'share', 'admin_users']);
+        $this->assertSame(404, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+        $this->actAs('bob', ['read']);
+        $this->assertSame(403, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(200, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+        $this->assertNotNull($service->getShareRaw($hash));
+
+        // What an administrator stops stays stopped.
+        $this->actAs('dana', ['read', 'share', 'admin_users']);
+        $this->assertSame(200, $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode());
+        $this->actAs('bob', ['read', 'share']);
+        $this->assertSame(404, $this->shareController(['hash' => $hash])->shareRestore()->getStatusCode());
+    }
+
+    public function testTheOwnTransfersCanBeEndedWithoutThePermissionToDeleteFiles(): void
+    {
+        $service = new ShareService();
+        foreach (['share', 'transfer'] as $endpoint) {
+            $relative = bin2hex(random_bytes(8));
+            $directory = $service->resolveTransferDirectory($relative);
+            mkdir($directory, 0700, true);
+            file_put_contents($directory . '/file.txt', 'content');
+            $hash = $service->createShare($relative, 'bob', null, null, 'read', ['source' => 'transfer', 'is_transfer' => true])['hash'];
+
+            $this->actAs('bob', ['write']);
+            $this->assertSame(403, $this->deleteTransfer($endpoint, $hash), $endpoint);
+            $this->assertFileExists($directory . '/file.txt');
+
+            $this->actAs('bob', ['read']);
+            $this->assertSame(200, $this->deleteTransfer($endpoint, $hash), $endpoint);
+            $this->assertNull($service->getShareRaw($hash));
+            $this->assertDirectoryDoesNotExist($directory);
+        }
+    }
+
+    public function testATransferCanStayOnlineLongerButOnlyForItsSender(): void
+    {
+        $service = new ShareService();
+        $expires = time() + 86400;
+        $hash = $service->createShare('aaaaaaaaaaaaaaaa', 'bob', null, $expires, 'read', ['source' => 'transfer', 'is_transfer' => true])['hash'];
+        $extend = function (int $days) use ($hash): int {
+            $request = Services::request();
+            $request->setBody(json_encode(['days' => $days]));
+            $controller = new TransferController();
+            $controller->initController($request, Services::response(), Services::logger());
+            return $controller->extend($hash)->getStatusCode();
+        };
+
+        $this->actAs('bob', ['read']);
+        $this->assertSame(403, $extend(7));
+        $this->actAs('dana', ['share']);
+        $this->assertSame(404, $extend(7));
+        $this->assertSame($expires, $service->getShareRaw($hash)['expires_at']);
+
+        $this->actAs('bob', ['share']);
+        $this->assertSame(200, $extend(7));
+        $extended = $service->getShareRaw($hash)['expires_at'];
+        $this->assertEqualsWithDelta(time() + 7 * 86400, $extended, 5);
+        $this->assertSame(200, $extend(1));
+        $this->assertSame($extended, $service->getShareRaw($hash)['expires_at'], 'never sooner than before');
+    }
+
+    public function testOnlyExistingEntriesCanBeShared(): void
+    {
+        $this->actAs('root', ['*', 'admin_settings']);
+        $response = $this->shareController(['path' => 'Home/missing.txt'])->shareCreate();
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertSame([], (new ShareService())->getAllShares());
+    }
+
+    public function testLinksOfOthersToAnEntryAreKnown(): void
+    {
+        file_put_contents(config('Storage')->shared . '/plan.txt', 'x');
+        $service = new ShareService();
+        $service->createShare('Shared/plan.txt', 'root', null, null, 'read');
+        $this->assertCount(1, $service->pathsSharedByOthers('bob'));
+        $this->assertSame([], $service->pathsSharedByOthers('root'));
+    }
+
+    private function deleteTransfer(string $endpoint, string $hash): int
+    {
+        if ($endpoint === 'share') return $this->shareController(['hash' => $hash])->shareDelete()->getStatusCode();
+        $controller = new TransferController();
+        $controller->initController(Services::request(), Services::response(), Services::logger());
+        return $controller->delete($hash)->getStatusCode();
     }
 
     private function endpoint(): array

@@ -34,3 +34,45 @@ const FileUploadClient = {
         }
     }
 };
+
+/** Files and folders that were dropped from the computer. */
+const DroppedFiles = {
+    /**
+     * Browsers empty the drop data as soon as the handler waits for anything, so every entry is taken first.
+     * @returns {Promise<{files: {file: File, relativePath: string}[], emptyFolders: string[], unreadable: string[]}>}
+     */
+    collect(dataTransfer) {
+        const entries = [...dataTransfer.items]
+            .filter((item) => item.kind === 'file')
+            .map((item) => item.webkitGetAsEntry?.() || item.getAsFile())
+            .filter(Boolean);
+        return this.read(entries);
+    },
+    async read(entries) {
+        const result = { files: [], emptyFolders: [], unreadable: [] };
+        const visit = async (entry, folder) => {
+            const path = folder + entry.name;
+            try {
+                if (entry.isDirectory) {
+                    const children = await this.children(entry.createReader());
+                    if (!children.length) result.emptyFolders.push(path);
+                    for (const child of children) await visit(child, path + '/');
+                } else {
+                    const file = entry.isFile ? await new Promise((resolve, reject) => entry.file(resolve, reject)) : entry;
+                    result.files.push({ file, relativePath: folder ? path : '' });
+                }
+            } catch (error) { result.unreadable.push(path); }
+        };
+        for (const entry of entries) await visit(entry, '');
+        return result;
+    },
+    /** A reader returns large folders in parts. */
+    async children(reader) {
+        const entries = [];
+        while (true) {
+            const part = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+            if (!part.length) return entries;
+            entries.push(...part);
+        }
+    }
+};
