@@ -143,7 +143,7 @@ class ContentSecurityPolicy extends BaseConfig
     /**
      * @var list<string>|string|null
      */
-    public $manifestSrc;
+    public $manifestSrc = 'self';
 
     /**
      * Limits the kinds of plugins a page may invoke.

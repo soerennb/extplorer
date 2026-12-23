@@ -64,7 +64,15 @@ Navigate to **Admin > Users**.
     *   **Groups:** Add the permissions of further roles. Groups never remove permissions.
 *   **Roles:** Define sets of permissions. For a read-only role, select only `read`; it includes downloading. `share` allows public links, sharing folders with other accounts and sending files by email. Whoever has it can find other accounts by part of their name, unless **Settings → Sharing** turns that off. Without it, users can still see and stop their existing links, which keep working until then. Actions an account may not use are hidden in the file manager, and text files open in a read-only view.
 
-## 5. WebDAV Access
+## 5. eXtplorer as an App
+
+Over HTTPS, eXtplorer can be installed on phones and computers and then opens in a window of its own.
+
+*   **Installing:** Choose **Install as an app** in the user menu. On an iPhone or iPad, tap the share button in Safari and then **Add to Home Screen**. The entry is missing in browsers that cannot install apps and when the app is already open.
+*   **Sharing to eXtplorer:** On Android, and with Chrome or Edge on computers that support it, eXtplorer appears in the share menu of other apps. Choose the folder and then **Upload here**. Links and text arrive as a text file. Until you have chosen a folder, the files stay on your device: they also survive signing in and are removed after the upload, when you discard them, when you sign out, or when you open eXtplorer after 24 hours.
+*   **Without a connection** the app says so. It does not keep copies of your files on the device and does not upload photos by itself.
+
+## 6. WebDAV Access
 You can mount your eXtplorer files as a network drive on your computer. **WebDAV** in the user menu shows the address.
 
 *   **URL:** `https://your-site.com/dav`

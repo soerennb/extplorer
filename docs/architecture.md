@@ -70,6 +70,12 @@ log names owner and path instead. The API is `GET folder-shares`,
 `POST folder-shares/save|end|leave|seen`. Deleting an entry there answers with
 `trash_owner`, replacing one with `replaced_trash_owner`, instead of an ID.
 
+`WebApp::manifest` builds the manifest of the installed app from the configured
+base URL and index page, so that it also fits subdirectories and servers without
+rewriting. `public/sw.js` lies beside `index.php` because a worker only controls
+the folder it is in. Its address carries the release, which replaces it with every
+update. `npm run build:app-icons` draws the PNG icons from `favicon.svg`.
+
 Upload HTTP endpoints share `FileUploadPolicy` and `FileUploadService`. Resumable
 sessions retain chunks after activation failure, and consume them after successful
 activation or acceptance into quarantine. Frozen `UploadTarget` references bind the

@@ -91,6 +91,7 @@
         },
         shareModal: { scripts: [components + 'FolderRecipients.js', components + 'ShareModal.js'], component: () => ShareModal },
         sharedLinksModal: { scripts: [components + 'SharedLinks.js'], component: () => SharedLinksModal },
+        receiveModal: { scripts: [components + 'ReceiveModal.js'], component: () => ReceiveModal },
         uploadModal: { scripts: [...uploads, components + 'UploadModal.js'], component: () => UploadModal },
         fileHistoryModal: { scripts: [components + 'FileHistoryModal.js'], component: () => FileHistoryModal },
         transferModal: { scripts: [...uploads, components + 'TransferModal.js'], component: () => TransferModal },

@@ -86,6 +86,7 @@
                             <li v-if="isAdmin"><a class="dropdown-item" :href="routeBaseUrl + 'admin'"><i class="ri-settings-3-line me-2"></i>{{ t('admin_console') || 'Admin Console' }}</a></li>
                             <li><button type="button" class="dropdown-item" @click="openSharedLinks" data-testid="open-shared-links"><i class="ri-links-line me-2" aria-hidden="true"></i>{{ t('shared_links') || 'Shared links' }}</button></li>
                             <li v-if="webdavEnabled"><button type="button" class="dropdown-item" @click="showWebDav" data-testid="open-webdav"><i class="ri-link me-2" aria-hidden="true"></i>{{ t('webdav_connect') }}</button></li>
+                            <li v-if="installable"><button type="button" class="dropdown-item" @click="installApp" data-testid="install-app"><i class="ri-download-line me-2" aria-hidden="true"></i>{{ t('app_install') }}</button></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><button type="button" class="dropdown-item d-flex align-items-center" @click="openHelp"><i class="ri-question-line me-2" aria-hidden="true"></i><span class="flex-grow-1">{{ t('help') || 'Help' }} &amp; {{ t('keyboard_shortcuts') || 'Keyboard shortcuts' }}</span><kbd class="ms-3">?</kbd></button></li>
                             <li><hr class="dropdown-divider"></li>
@@ -1186,6 +1187,7 @@
         <component :is="dialogComponents.sharedLinksModal" v-if="dialogComponents.sharedLinksModal" ref="sharedLinksModal" @edit-share="openShareFromRecord" @change="markShared"></component>
         <component :is="dialogComponents.uploadModal" v-if="dialogComponents.uploadModal" ref="uploadModal"></component>
         <component :is="dialogComponents.fileHistoryModal" v-if="dialogComponents.fileHistoryModal" ref="fileHistoryModal" :compare="compareVersion"></component>
+        <component :is="dialogComponents.receiveModal" v-if="dialogComponents.receiveModal" ref="receiveModal" @upload="uploadReceived"></component>
         <component :is="dialogComponents.transferModal" v-if="dialogComponents.transferModal" ref="transferModal"></component>
 
         <!-- Mobile action sheet -->

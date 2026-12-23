@@ -16,10 +16,11 @@ const app = createApp({
         const theme = ref(localStorage.getItem('extplorer_theme') || 'auto');
         const mobileActionsOpen = ref(false);
         const sharedLinksModal = ref(null);
+        const receiveModal = ref(null);
 
         // Dialog components are fetched and mounted when they are first opened.
         const dialogComponents = Vue.shallowReactive({});
-        const dialogRefs = { userProfile, shareModal, sharedLinksModal, uploadModal, fileHistoryModal, transferModal };
+        const dialogRefs = { userProfile, shareModal, sharedLinksModal, receiveModal, uploadModal, fileHistoryModal, transferModal };
         const withDialog = async (name, use) => {
             try {
                 if (!dialogComponents[name]) dialogComponents[name] = Vue.markRaw(await LazyAssets.dialog(name));
@@ -158,6 +159,7 @@ const app = createApp({
                 { id: 'hidden', label: i18n.t('show_hidden'), icon: 'ri-eye-line', enabled: !store.isTrashMode, reason: unavailable, action: () => store.toggleHidden() },
                 { id: 'help', label: i18n.t('help'), icon: 'ri-question-line', shortcut: '?', enabled: true, action: openHelp },
                 { id: 'admin-console', label: i18n.t('command_open_admin_console'), icon: 'ri-settings-3-line', enabled: isAdmin.value, reason: unavailable, action: () => { window.location.href = Api.route('admin'); } },
+                ...(installable.value ? [{ id: 'install-app', label: i18n.t('app_install'), icon: 'ri-download-line', enabled: true, action: () => WebApp.install() }] : []),
                 { id: 'logout', label: i18n.t('logout'), icon: 'ri-logout-box-r-line', enabled: true, action: () => logout() }
             ].filter((command) => permitted(command.id)).map((command) => (
                 { ...command, words: COMMANDS_WITH_WORDS.includes(command.id) ? i18n.t('command_words_' + command.id.replaceAll('-', '_')) : '' }
@@ -536,6 +538,21 @@ const app = createApp({
             withDialog('uploadModal', (dialog) => dialog.open());
         };
         const queueUpload = (dropped, target) => withDialog('uploadModal', (dialog) => dialog.enqueue(dropped, target));
+        /** Files from other apps stay in the browser until they have arrived. */
+        const offerReceived = async (failed) => {
+            if (failed) AppDialogs.showToast(i18n.t('received_failed'), 'error', 8000);
+            const received = await ReceivedFiles.load();
+            if (received.files.length) await withDialog('receiveModal', (dialog) => dialog.open(received));
+        };
+        const uploadReceived = async ({ files, keys, target }) => {
+            await store.loadPath(target);
+            await queueUpload({ files: files.map((file) => ({ file, relativePath: '' })), emptyFolders: [], unreadable: [] }, target);
+            // They may have joined an upload that was running already.
+            if (store.uploadQueue.active) await new Promise((resolve) => { const stop = watch(() => store.uploadQueue.active, (active) => { if (!active) { stop(); resolve(); } }); });
+            if (!store.uploadQueue.failed) await ReceivedFiles.remove(keys);
+        };
+        const installable = ref(WebApp.installable());
+        WebApp.onChange(() => { installable.value = WebApp.installable(); });
         const cancelUpload = () => withDialog('uploadModal', (dialog) => dialog.cancelAll());
 
         const openShare = () => {
@@ -639,6 +656,8 @@ const app = createApp({
                     confirmButtonText: i18n.t('external_logout_continue'), cancelButtonText: i18n.t('cancel') });
                 if (!result.isConfirmed) return;
             }
+            // The next person at this browser must not find what was shared.
+            await ReceivedFiles.clear().catch(() => {});
             const form = document.createElement('form');
             form.method = 'post';
             form.action = Api.route(provider === true ? 'logout/provider' : 'logout');
@@ -660,6 +679,7 @@ const app = createApp({
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme.value === 'auto') applyTheme(); });
             // Read first: the history replaces the address.
             const openParam = new URLSearchParams(window.location.search).get('open');
+            const receivedParam = new URLSearchParams(window.location.search).get('received');
             const adminDenied = new URLSearchParams(window.location.search).get('notice') === 'admin-denied';
             const { start, guard } = useBrowserHistory([
                 { isOpen: () => commandPaletteOpen.value, close: () => closeCommandPalette() },
@@ -674,6 +694,7 @@ const app = createApp({
             for (const event of ['show.bs.modal', 'show.bs.offcanvas', 'show.bs.dropdown']) document.addEventListener(event, guard);
             new MutationObserver(() => { if (document.querySelector('body > .swal2-container .swal2-popup:not(.swal2-toast)')) guard(); }).observe(document.body, { childList: true });
             loadTransferCapability();
+            WebApp.register().catch((e) => console.warn('App worker unavailable', e));
             if (adminDenied) AppDialogs.showToast(i18n.t('admin_denied'), 'info');
 
             webdavModal = new bootstrap.Modal(document.getElementById('webdavModal'));
@@ -699,6 +720,7 @@ const app = createApp({
                     return;
                 }
                 if (openParam === 'profile') openProfile();
+                offerReceived(receivedParam === 'failed').catch((e) => console.warn('Shared files unavailable', e));
             });
 
             window.addEventListener('keydown', handleShortcut, true);
@@ -723,7 +745,7 @@ const app = createApp({
             transferAvailable, transferSetupUrl, transferHistoryOnly, openTransferHistory,
             mobileSearchOpen, openMobileSearch, closeMobileSearch,
             runSearch, onSearchInput, clearSearch, openHelp, itemsCountLabel, editorTabs, editorTab, editorFiles, showTab, closeTab, tabFolder, editorWrap, toggleEditorWrap, editorTools, findInEditor, commandPaletteTooltip,
-            newSharedFolders, startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
+            newSharedFolders, receiveModal, uploadReceived, installable, installApp: WebApp.install, startMarquee, nameParts, recentOpen, toggleRecent, mayRead: hasPermission('read'),
             contextMenu, showContextMenu, hideContextMenu, startSelecting, touchOnly, pasteDockVisible, logout, externalLogoutEnabled: !!window.externalLogoutEnabled, can, permitted, run,
             previewState, nextPreview, prevPreview, previewError, showWebDav, copyWebDavUrl, webDavUrl,
             dragIndicatorMode, dropTarget, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop,

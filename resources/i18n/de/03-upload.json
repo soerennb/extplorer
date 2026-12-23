@@ -50,5 +50,14 @@
     "uploaded_to": "{count} {count|Datei|Dateien} nach „{folder}“ hochgeladen.",
     "upload_summary_done": "{count} hochgeladen",
     "upload_summary_failed": "{count} fehlgeschlagen",
-    "upload_summary_canceled": "{count} abgebrochen"
+    "upload_summary_canceled": "{count} abgebrochen",
+    "received_title": "Dateien aus einer anderen App",
+    "received_choose_folder": "Wohin sollen sie?",
+    "received_no_folders": "Hier gibt es keine Ordner.",
+    "received_discard": "Verwerfen",
+    "received_upload": "Hier hochladen",
+    "received_no_permission": "Ihr Konto darf keine Dateien hochladen.",
+    "received_failed": "Die geteilten Dateien konnten nicht übernommen werden. Bitte teilen Sie sie noch einmal.",
+    "received_file_name": "Geteilte Datei",
+    "received_text_name": "Geteilter Text"
 }

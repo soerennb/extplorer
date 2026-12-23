@@ -50,5 +50,14 @@
     "uploaded_to": "Nahrané do „{folder}“: {count} {count|súbor|súbory|súborov}.",
     "upload_summary_done": "nahrané: {count}",
     "upload_summary_failed": "zlyhalo: {count}",
-    "upload_summary_canceled": "zrušené: {count}"
+    "upload_summary_canceled": "zrušené: {count}",
+    "received_title": "Súbory z inej aplikácie",
+    "received_choose_folder": "Kam ich uložiť?",
+    "received_no_folders": "Nie sú tu žiadne priečinky.",
+    "received_discard": "Zahodiť",
+    "received_upload": "Nahrať sem",
+    "received_no_permission": "Váš účet nemôže nahrávať súbory.",
+    "received_failed": "Zdieľané súbory sa nepodarilo prevziať. Zdieľajte ich znova.",
+    "received_file_name": "Zdieľaný súbor",
+    "received_text_name": "Zdieľaný text"
 }
