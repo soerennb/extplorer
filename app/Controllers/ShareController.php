@@ -155,6 +155,7 @@ class ShareController extends BaseController
             session()->set('share_verified_' . $hash, [
                 'verified_at' => time(),
                 'expires_at' => $verifiedUntil,
+                'password' => $this->passwordFingerprint($share),
             ]);
             return redirect()->to('/s/' . $hash);
         }
@@ -622,7 +623,19 @@ class ShareController extends BaseController
             return false;
         }
 
+        // A changed password also ends the access of visitors who entered the previous one.
+        if (!hash_equals($this->passwordFingerprint($share), (string)($value['password'] ?? ''))) {
+            session()->remove('share_verified_' . $hash);
+            return false;
+        }
+
         return true;
+    }
+
+    /** Identifies the password of a link in the session without storing its hash there. */
+    private function passwordFingerprint(array $share): string
+    {
+        return hash('sha256', (string)($share['password_hash'] ?? ''));
     }
 
     /** Hidden entries (dotfiles and dot-directories) are never served from a shared folder. */

@@ -4,6 +4,10 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- Changing the password of a shared link also ends the access of visitors who entered the previous one. Until now they kept it for up to 30 minutes. After the update, visitors enter the password once more.
+
 ### Added
 
 - Folders can be shared with other accounts and groups, for reading only or for editing. They appear under **Shared with me**; recycle bin, versions and storage limit are those of the owner. Administrators see and end these shares, and can turn off finding accounts by part of their name.
