@@ -281,5 +281,7 @@
     "help_concept_colors": "Right-click a folder to give it a colour. Only you see it.",
     "help_search": "Search in help",
     "help_no_match": "The help has nothing about this.",
-    "more_short": "More"
+    "more_short": "More",
+    "app_install": "Install as an app",
+    "app_install_ios": "In Safari, tap the share button and then “Add to Home Screen”."
 }

@@ -750,3 +750,80 @@ test("a folder shared with another account can be read, then edited, then no lon
     await page.evaluate((path) => Api.post("rm", { path }), `Home/${folder}`);
   }
 });
+
+/** What the system does when another app shares something with the installed app. */
+async function shareWithApp(page, { files = [], text = "" }) {
+  await page.evaluate(({ items, message }) => {
+    const form = document.createElement("form");
+    Object.assign(form, { method: "post", enctype: "multipart/form-data", action: `${window.routeBaseUrl}share-target` });
+    const input = Object.assign(document.createElement("input"), { type: "file", name: "files", multiple: true });
+    const transfer = new DataTransfer();
+    for (const [name, content] of items) transfer.items.add(new File([content], name, { type: "text/plain" }));
+    input.files = transfer.files;
+    form.append(...(items.length ? [input] : []), Object.assign(document.createElement("input"), { name: "text", value: message }));
+    document.body.append(form);
+    form.submit();
+  }, { items: files, message: text });
+}
+
+test("the installed app receives shared files, also before signing in, and explains a missing connection", async ({ page, context }) => {
+  const assertCleanBrowser = await monitorPage(page);
+  const name = `e2e-received-${Date.now()}`;
+  const folder = `Home/${name}`;
+  const waiting = () => page.evaluate(async () => (await ReceivedFiles.load()).files.length);
+  await login(page);
+  await page.evaluate((path) => Api.post("mkdir", { path }), folder);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+
+  const client = await context.newCDPSession(page);
+  const { errors, data } = await client.send("Page.getAppManifest");
+  expect(errors).toEqual([]);
+  for (const { src, sizes } of JSON.parse(data).icons) {
+    const width = await page.evaluate(async (url) => (await createImageBitmap(await (await fetch(url)).blob())).width, src);
+    expect(`${width}x${width}`).toBe(sizes);
+  }
+
+  // Files go to the chosen folder and leave the browser.
+  await page.goto(`/?path=${folder}`);
+  await shareWithApp(page, { files: [["Foto ä.txt", "one"], ["zwei.txt", "two"]], text: "caption" });
+  await expect(page.locator("#receiveModal")).toBeVisible();
+  await expect(page.getByTestId("received-files").locator("li")).toHaveCount(2);
+  while ((await page.getByTestId("received-path").textContent()) !== `/${folder}`) {
+    const current = await page.getByTestId("received-path").textContent();
+    const next = current === "/" ? "Home" : name;
+    await page.locator("#receiveModal .receive-folders button", { hasText: next }).click();
+    await expect(page.getByTestId("received-path")).not.toHaveText(current);
+  }
+  await page.getByTestId("received-upload").click();
+  await expect(fileItem(page, "zwei.txt")).toBeVisible();
+  const { content } = await page.evaluate((path) => Api.get("content", { path }), `${folder}/Foto ä.txt`);
+  expect(content).toBe("one");
+  await expect.poll(waiting).toBe(0);
+
+  // A link shared while signed out is still there after signing in; the folder used last is offered.
+  // The answer to a request that is still running would bring the session back.
+  await page.goto("/?path=Home");
+  await page.waitForLoadState("networkidle");
+  await context.clearCookies();
+  await shareWithApp(page, { text: "https://example.com/article" });
+  await page.locator("#login_username").fill(username);
+  await page.locator("#login_password").fill(password);
+  await page.getByTestId("login-submit").click();
+  await expect(page.locator("#receiveModal")).toBeVisible();
+  await expect(page.getByTestId("received-files")).toContainText("Shared text");
+  await expect(page.getByTestId("received-path")).toHaveText(`/${folder}`);
+  await page.locator("#receiveModal").getByRole("button", { name: "Discard" }).click();
+  await expect(page.locator("#receiveModal")).toBeHidden();
+  await expect.poll(waiting).toBe(0);
+  await page.evaluate((path) => Api.post("rm", { path }), folder);
+  await assertCleanBrowser();
+
+  await context.setOffline(true);
+  await page.goto("/?path=Home");
+  await expect(page.getByRole("heading", { name: "No connection" })).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).display)).toBe("grid");
+  await context.setOffline(false);
+  await page.goto("/?path=Home");
+  await expect(page.getByTestId("app-shell")).toBeVisible();
+});

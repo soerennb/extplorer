@@ -9,6 +9,9 @@
     <meta name="description" content="eXtplorer 3 web file manager">
     <title>eXtplorer</title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
+    <link rel="apple-touch-icon" href="<?= base_url('assets/icons/apple-touch-icon.png?v=' . config('App')->version) ?>">
+    <link rel="manifest" href="<?= site_url('manifest.webmanifest') ?>">
+    <meta name="theme-color" content="#0c1933">
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css?v=' . config('App')->version) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/remixicon.css?v=' . config('App')->version) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/sweetalert2.min.css?v=' . config('App')->version) ?>">
@@ -53,6 +56,7 @@
     <script src="<?= base_url('assets/js/store.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/format.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/i18n.js?v=' . config('App')->version) ?>"></script>
+    <script src="<?= base_url('assets/js/web-app.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/components/FileTree.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/compiled/app-render.js?v=' . config('App')->version) ?>"></script>
     <script src="<?= base_url('assets/js/app-dialogs.js?v=' . config('App')->version) ?>"></script>

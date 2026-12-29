@@ -281,5 +281,7 @@
     "help_concept_colors": "Un clic droit sur un dossier permet de lui donner une couleur. Vous seul la voyez.",
     "help_search": "Rechercher dans l’aide",
     "help_no_match": "L’aide ne contient rien à ce sujet.",
-    "more_short": "Plus"
+    "more_short": "Plus",
+    "app_install": "Installer comme application",
+    "app_install_ios": "Dans Safari, touchez le bouton de partage, puis « Sur l’écran d’accueil »."
 }

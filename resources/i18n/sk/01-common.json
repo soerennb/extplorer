@@ -281,5 +281,7 @@
     "help_concept_colors": "Pravým kliknutím priradíte priečinku farbu. Vidíte ju iba vy.",
     "help_search": "Hľadať v pomocníkovi",
     "help_no_match": "Pomocník o tom nič neobsahuje.",
-    "more_short": "Viac"
+    "more_short": "Viac",
+    "app_install": "Nainštalovať ako aplikáciu",
+    "app_install_ios": "V Safari ťuknite na tlačidlo zdieľania a potom na „Pridať na plochu“."
 }

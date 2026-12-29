@@ -76,9 +76,10 @@ class Filters extends BaseFilters
         'before' => [
             'install',
             // 'honeypot',
-            'csrf' => ['except' => ['dav', 'dav/*']],
+            // share-target only sends the browser back to the start page.
+            'csrf' => ['except' => ['dav', 'dav/*', 'share-target']],
             'invalidchars',
-            'auth' => ['except' => ['health', 'login', 'login/*', 'assets/*', 'dav', 'dav/*', 'install', 'install/*', 's', 's/*']],
+            'auth' => ['except' => ['health', 'manifest.webmanifest', 'share-target', 'login', 'login/*', 'assets/*', 'dav', 'dav/*', 'install', 'install/*', 's', 's/*']],
         ],
         'after' => [
             // 'honeypot',

@@ -50,5 +50,14 @@
     "uploaded_to": "{count} {count|fichier téléversé|fichiers téléversés} dans « {folder} ».",
     "upload_summary_done": "{count} {count|téléversé|téléversés}",
     "upload_summary_failed": "{count} en échec",
-    "upload_summary_canceled": "{count} {count|annulé|annulés}"
+    "upload_summary_canceled": "{count} {count|annulé|annulés}",
+    "received_title": "Fichiers d’une autre application",
+    "received_choose_folder": "Où faut-il les enregistrer ?",
+    "received_no_folders": "Aucun dossier ici.",
+    "received_discard": "Abandonner",
+    "received_upload": "Téléverser ici",
+    "received_no_permission": "Votre compte ne peut pas téléverser de fichiers.",
+    "received_failed": "Les fichiers partagés n’ont pas pu être reçus. Veuillez les partager de nouveau.",
+    "received_file_name": "Fichier partagé",
+    "received_text_name": "Texte partagé"
 }

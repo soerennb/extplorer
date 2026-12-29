@@ -988,3 +988,4 @@ body.is-framing { user-select: none; }
 .has-news { position: relative; }
 .has-news::after { content: ''; position: absolute; top: -0.25rem; right: -0.25rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--bs-warning); }
 .folder-recipient-option.active { background: var(--bs-primary); border-color: var(--bs-primary); }
+.receive-folders { max-height: 16rem; overflow-y: auto; }

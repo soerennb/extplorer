@@ -281,5 +281,7 @@
     "help_concept_colors": "Mit einem Rechtsklick geben Sie einem Ordner eine Farbe. Nur Sie sehen sie.",
     "help_search": "In der Hilfe suchen",
     "help_no_match": "Dazu steht nichts in der Hilfe.",
-    "more_short": "Mehr"
+    "more_short": "Mehr",
+    "app_install": "Als App installieren",
+    "app_install_ios": "Tippen Sie in Safari auf die Teilen-Schaltfläche und dann auf „Zum Home-Bildschirm“."
 }
