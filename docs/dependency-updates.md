@@ -56,7 +56,7 @@ the resulting lockfile. Do not use `npm audit fix --force`.
 
 ## Copied browser asset inventory
 
-Inventory checked on 2026-12-18. These files are shipped to browsers, but only
+Inventory checked on 2026-12-29. These files are shipped to browsers, but only
 Vue's active runtime is currently generated from an NPM-locked dependency.
 Composer and NPM audits alone do not cover all shipped browser libraries or
 dependencies embedded in their bundles.
@@ -66,13 +66,13 @@ dependencies embedded in their bundles.
 | Vue, active runtime | 3.5.48 | `public/assets/js/vue.runtime.global.prod.js`; `npm run build:js` copies it from the locked `vue` package and uses the locked compiler. |
 | Vue, legacy full builds | Removed | The unused 3.5.41 full builds are no longer shipped; only the locked 3.5.48 runtime used by the application remains. The audit advisory applied to the package's server-renderer dependency, which was not present in those browser files. |
 | Bootstrap | 5.3.9 | `bootstrap.bundle.min.js` and `bootstrap.min.css`; obtain matching JS/CSS from the [Bootstrap package](https://www.npmjs.com/package/bootstrap). |
-| SweetAlert2 | 11.26.28 | `sweetalert2.min.js` and `sweetalert2.all.min.js`; use matching files from the [publisher release](https://github.com/sweetalert2/sweetalert2/releases). |
-| SweetAlert2, copied stylesheet | 11.26.28 | `sweetalert2.min.css` is byte-for-byte identical to the CSS shipped by `sweetalert2@11.26.28`. |
+| SweetAlert2 | 11.26.43 | `sweetalert2.min.js` and `sweetalert2.all.min.js`; use matching files from the [publisher release](https://github.com/sweetalert2/sweetalert2/releases). |
+| SweetAlert2, copied stylesheet | 11.26.43 | `sweetalert2.min.css` is byte-for-byte identical to the CSS shipped by `sweetalert2@11.26.43`. |
 | Remix Icon | 4.9.1 | `remixicon.css` and `remixicon.woff2`; `npm run build:icons` reduces both to the icons in use, from the locked `remixicon` package. |
 | Plus Jakarta Sans (`@fontsource-variable/plus-jakarta-sans`) | 5.3.1 | `public/assets/fonts/plus-jakarta-sans-latin*-wght-normal.woff2` and `public/assets/licenses/plus-jakarta-sans.txt` (OFL-1.1); byte-for-byte from the package. The `@font-face` rules are in `ui.css`. |
 | Ace | 1.45.2 | `public/assets/vendor/ace/`; `scripts/ensure-ace-assets.sh` verifies the pinned `ace-builds` tarball's SHA-512 SRI before copying modes, workers and themes. |
 | jsdiff (`diff` npm package) | 9.0.0 | `public/assets/js/diff.min.js`; byte-for-byte identical to the publisher's package bundle. |
-| diff2html | 3.8.17 | `diff2html-ui.min.js` and `diff2html.min.css`; byte-for-byte identical to the publisher's npm bundle. The UI bundle includes `diff@9.0.0`, `@profoundlogic/hogan@3.0.4` and `highlight.js@11.12.0`. |
+| diff2html | 3.8.34 | `diff2html-ui.min.js` and `diff2html.min.css`; byte-for-byte identical to the publisher's npm bundle. The UI bundle includes `diff@9.0.0`, `@profoundlogic/hogan@3.0.4` and `highlight.js@11.12.0`. |
 
 The machine-readable [vendor asset manifest](../scripts/vendor-assets.json)
 records the exact npm package version, registry tarball URL, publisher SRI and

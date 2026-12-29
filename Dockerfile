@@ -84,7 +84,7 @@ RUN apk add --no-cache \
         sqlite-dev \
         mariadb-connector-c-dev \
     && cd /tmp \
-    && printf '\n\n\n\n\n' | pecl install redis-6.3.0 \
+    && printf '\n\n\n\n\n' | pecl install redis-6.4.0 \
     && docker-php-ext-enable redis \
     && docker-php-ext-configure ftp --with-ftp-ssl \
     && docker-php-ext-install -j"$(nproc)" \
