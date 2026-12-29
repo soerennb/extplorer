@@ -58,6 +58,17 @@ final class DavAuthenticationServiceTest extends CIUnitTestCase
         $this->assertSame('dav-user', $service->authenticate('dav-user', $secret)['username']);
     }
 
+    public function testRequiredPasswordChangeBlocksWebDav(): void
+    {
+        $users = new UserModel();
+        $users->updateUser('dav-user', ['2fa_enabled' => false, 'must_change_password' => true]);
+        $service = new DavAuthenticationService($users);
+        $this->assertNull($service->authenticate('dav-user', 'account-password'));
+
+        $users->updateUser('dav-user', ['must_change_password' => false]);
+        $this->assertSame('dav-user', $service->authenticate('dav-user', 'account-password')['username']);
+    }
+
     private function restore(string $path, string|false $contents): void
     {
         if ($contents === false) @unlink($path);

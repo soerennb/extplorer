@@ -29,6 +29,19 @@ final class AuthorizationState
         return $this->decode(AtomicFileStore::readMany($this->defaults()));
     }
 
+    /** Read recipient memberships and their grants at one authorization boundary. */
+    public function snapshotWithFolderShares(): array
+    {
+        $path = $this->folderSharesPath();
+        $documents = AtomicFileStore::readMany($this->defaults() + [$path => []]);
+        return [$this->decode($documents), $documents[$path]];
+    }
+
+    private function folderSharesPath(): string
+    {
+        return dirname($this->paths['groups']) . '/folder_shares.php';
+    }
+
     public function replaceRoles(array $roles): void
     {
         $this->mutate(function (array &$state) use ($roles): void { $state['roles'] = $roles; });
@@ -36,7 +49,7 @@ final class AuthorizationState
 
     public function replaceGroups(array $groups): void
     {
-        $this->mutate(function (array &$state) use ($groups): void { $state['groups'] = $groups; });
+        $this->mutate(function (array &$state) use ($groups): void { $state['groups'] = $groups; }, updatesGroups: true);
     }
 
     public function saveRole(string $name, array $permissions, ?string $actor = null, bool $create = false): void
@@ -77,7 +90,7 @@ final class AuthorizationState
                 if (in_array($name, $user['groups'] ?? [], true)) throw new RuntimeException('Group is still assigned to users.');
             }
             unset($state['groups'][$name]);
-        }, $actor);
+        }, $actor, updatesGroups: true);
     }
 
     public static function permissions(array $user, array $roles, array $groups): array
@@ -95,12 +108,20 @@ final class AuthorizationState
         return in_array(mb_strtolower($name), array_map(static fn($key): string => mb_strtolower((string)$key), array_keys($existing)), true);
     }
 
-    private function mutate(callable $callback, ?string $actor = null): void
+    private function mutate(callable $callback, ?string $actor = null, bool $updatesGroups = false): void
     {
-        AtomicFileStore::transactionMany($this->defaults(), function (array &$documents) use ($callback, $actor): void {
+        $defaults = $this->defaults();
+        $folderShares = $this->folderSharesPath();
+        if ($updatesGroups) $defaults[$folderShares] = [];
+        AtomicFileStore::transactionMany($defaults, function (array &$documents) use ($callback, $actor, $updatesGroups, $folderShares): void {
             $state = $before = $this->decode($documents);
             $callback($state);
             if ($actor !== null) (new AdminDelegationPolicy())->assertMutation($before, $state, $actor);
+            if ($updatesGroups) {
+                foreach (array_keys(array_diff_key($before['groups'], $state['groups'])) as $name) {
+                    FolderShareService::removeGroupRecipients($documents[$folderShares], (string)$name);
+                }
+            }
             $changedRoles = $this->changedKeys($before['roles'], $state['roles']);
             $changedGroups = $this->changedKeys($before['groups'], $state['groups']);
             foreach ($state['users'] as &$user) {

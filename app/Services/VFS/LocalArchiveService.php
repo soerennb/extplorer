@@ -53,7 +53,7 @@ final class LocalArchiveService
         $input = @fopen($finished, 'rb');
         if ($input === false) throw new Exception("Cannot create archive: $destination");
         try {
-            return DirectoryAnchor::replace($fullDest, static function ($output) use ($input): void {
+            return $this->fs->replaceFile($fullDest, static function ($output) use ($input): void {
                 if (stream_copy_to_stream($input, $output) !== fstat($input)['size']) throw new Exception('Unable to write archive.');
             }, DirectoryAnchor::modeFor($fullDest));
         } finally {
@@ -360,7 +360,7 @@ final class LocalArchiveService
             ($this->setAside)(ltrim($this->destination . '/' . $entryPath, '/'));
             $newFile = true;
         }
-        $written = DirectoryAnchor::replace($targetPath, function ($handle) use ($read, $entryPath): void {
+        $written = $this->fs->replaceFile($targetPath, function ($handle) use ($read, $entryPath): void {
             while (($chunk = $read()) !== null) {
                 $this->operationBudget?->tick();
                 if ($chunk === false) {

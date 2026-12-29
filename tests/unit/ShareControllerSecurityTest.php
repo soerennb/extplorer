@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Controllers\ShareController;
+use App\Services\SharePolicy;
 use CodeIgniter\Test\CIUnitTestCase;
 
 class ShareControllerSecurityTest extends CIUnitTestCase
@@ -50,13 +51,9 @@ class ShareControllerSecurityTest extends CIUnitTestCase
         }
 
         try {
-            $reflection = new \ReflectionClass(new ShareController());
-            $method = $reflection->getMethod('collectUsageStats');
-            $method->setAccessible(true);
-
             $this->expectException(\RuntimeException::class);
             $this->expectExceptionMessage('quota');
-            $method->invoke(new ShareController(), $root);
+            (new SharePolicy([]))->uploadLimitsForPath('upload', $root);
         } finally {
             @unlink($root . '/link');
             @unlink($outside . '/secret.txt');

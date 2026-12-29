@@ -180,7 +180,11 @@ final class FolderShareTest extends CIUnitTestCase
         $this->assertSame([false, false, false, true], [$entry['capabilities']['write'], $entry['capabilities']['upload'], $entry['capabilities']['share'], $entry['capabilities']['versions']]);
         $this->assertSame('eins', $this->request('cleo', ApiFileController::class, 'content', [], ['path' => $alias . '/a.txt'])[1]['content']);
 
-        $this->shares->deleteGroup('Team');
+        $model = new UserModel();
+        $model->updateUser('cleo', ['groups' => []]);
+        $model->deleteGroup('Team');
+        $model->saveGroup('Team', [], create: true);
+        $model->updateUser('cleo', ['groups' => ['Team']]);
         $this->assertSame([[], []], [(new FolderShareService())->incoming('cleo'), $this->shares->ownedBy('anna')]);
     }
 
@@ -210,6 +214,32 @@ final class FolderShareTest extends CIUnitTestCase
         rename($this->files . '/anna/privat/Pläne', $this->files . '/anna/weg');
         $this->assertSame([], $this->shares->incoming('ben'), 'A folder that is gone is not offered.');
         $this->assertTrue($this->shares->ownedBy('anna')[0]['missing']);
+    }
+
+    public function testAReplacementFolderDoesNotInheritTheShare(): void
+    {
+        $alias = $this->share([['type' => 'user', 'name' => 'ben', 'level' => 'read']]);
+        $folder = $this->files . '/anna/Pläne 2027';
+        $id = (new TrashService('anna'))->moveToTrash($folder, 'Home/Pläne 2027');
+        mkdir($folder);
+        $this->assertNull($this->shares->incomingFrom($alias, 'ben'));
+        $this->assertTrue($this->shares->ownedBy('anna')[0]['missing']);
+
+        rmdir($folder);
+        (new TrashService('anna'))->restore($id, VfsFactory::createFileSystem('anna', ['mode' => 'local']));
+        $this->assertSame($alias, $this->shares->incomingFrom($alias, 'ben')['alias']);
+    }
+
+    public function testEditorCannotExceedTheFolderOwnersQuota(): void
+    {
+        $alias = $this->share([['type' => 'user', 'name' => 'ben', 'level' => 'write']]);
+        (new SettingsService())->saveSettings(['quota_per_user_mb' => 1]);
+        file_put_contents($this->files . '/anna/privat/fill.bin', str_repeat('x', 1024 * 1024 - 20));
+        $response = $this->request('ben', ApiFileController::class, 'save', [
+            'path' => $alias . '/a.txt', 'content' => str_repeat('x', 100),
+        ]);
+        $this->assertGreaterThanOrEqual(400, $response[0]);
+        $this->assertSame('eins', file_get_contents($this->files . '/anna/Pläne 2027/a.txt'));
     }
 
     public function testRecipientsLeaveAndComeBackWhenTheyAreNamedAgain(): void

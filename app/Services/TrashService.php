@@ -193,6 +193,7 @@ class TrashService
             foreach ($files as $file) {
                 $this->recursiveDelete($path . DIRECTORY_SEPARATOR . $file);
             }
+            (new FolderShareService())->forgetDirectory($path);
             rmdir($path);
         } else {
             unlink($path);

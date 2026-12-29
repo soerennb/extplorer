@@ -95,6 +95,8 @@ final class MailSecurityTest extends CIUnitTestCase
 
     public function testActualIpv6SmtpDelivery(): void
     {
+        Services::resetSingle('email');
+        $this->assertInstanceOf(\App\Services\PolicyEmail::class, Services::email());
         $capture = $this->sandbox->root . '/smtp-message';
         $process = proc_open([PHP_BINARY, ROOTPATH . 'tests/Support/smtp-fixture.php', $capture],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
@@ -104,7 +106,6 @@ final class MailSecurityTest extends CIUnitTestCase
             $address = trim((string)fgets($pipes[1]));
             $this->assertMatchesRegularExpression('/^\[::1\]:[0-9]+$/', $address, 'The real IPv6 loopback fixture must start.');
             $port = (int)substr($address, strrpos($address, ':') + 1);
-            Services::injectMock('email', new Email());
             $settings = array_replace($this->smtp(), ['smtp_host' => '::1', 'smtp_port' => $port,
                 'smtp_crypto' => '', 'smtp_user' => '', 'smtp_pass' => '']);
             $previous = getenv('EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS');
@@ -116,7 +117,6 @@ final class MailSecurityTest extends CIUnitTestCase
                 $this->assertFileDoesNotExist($capture);
 
                 putenv('EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS=1');
-                Services::injectMock('email', new Email());
                 $result = (new EmailService())->sendTestEmailWithConfig('recipient@example.test', $settings);
             } finally {
                 putenv($previous === false ? 'EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS' : 'EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS=' . $previous);

@@ -87,7 +87,7 @@ final class DirectoryAnchor
      * @param string $target Canonical path from PathPolicy::resolve()
      * @param callable(resource): void $write
      */
-    public static function replace(string $target, callable $write, int $mode = 0600): bool
+    public static function replace(string $target, callable $write, int $mode = 0600, ?callable $activate = null): bool
     {
         $directory = dirname($target);
         $name = self::name($target);
@@ -100,9 +100,13 @@ final class DirectoryAnchor
         try {
             $output = self::open($directory . DIRECTORY_SEPARATOR . $temporary, $name, 'r+b');
             $write($output);
+            $size = ftell($output);
             fclose($output);
             $output = null;
-            return $activated = self::within($directory, static fn(): bool => rename('./' . $temporary, './' . $name));
+            $publish = static fn(): bool => self::within($directory, static fn(): bool => rename('./' . $temporary, './' . $name));
+            if ($activate === null) return $activated = $publish();
+            if ($size === false) throw new RuntimeException('Unable to verify write size.');
+            return $activated = $activate($size, $publish);
         } finally {
             if (is_resource($output)) fclose($output);
             if (!$activated) {

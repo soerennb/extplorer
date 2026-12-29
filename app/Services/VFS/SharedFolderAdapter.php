@@ -16,7 +16,7 @@ final class SharedFolderAdapter implements IFileSystem, StreamWritableFileSystem
     /** @param string $folder Path of the shared folder as its owner sees it */
     public function __construct(string $root, public readonly string $owner, private readonly string $folder, public readonly bool $writable)
     {
-        $this->files = new LocalAdapter($root);
+        $this->files = new LocalAdapter($root, quotaOwner: $owner);
     }
 
     public function ownerPath(string $path): string

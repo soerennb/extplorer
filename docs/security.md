@@ -39,7 +39,9 @@ read-only folders, to the folder itself and to server permissions. Code that
 writes to a physical path without the adapter must ask `FileOwner::forChange()`
 first; it also names the account whose recycle bin and versions are used.
 Recipients can read earlier versions of files in the folder, including versions
-from before it was shared.
+from before it was shared. Folder grants created before directory identity was recorded
+require the owner to share the folder again. This also applies when a storage
+restore changes the filesystem identity of the folder.
 
 Treat operating-system users with write access to application code, operator
 environment, private state or runtime configuration as trusted operators.

@@ -50,15 +50,22 @@ final class FolderShareService
     {
         $path = PathPolicy::normalizeRelative($path);
         if (preg_match('#\AHome/.#s', $path) !== 1) throw new PublicException('Only folders in your own files can be shared with other accounts.', 'folder_share_place', null, 422);
-        $recipients = $this->recipients($owner, $recipients);
-        if ($recipients !== [] && !is_dir($this->root($owner, $path) ?? '')) throw new PublicException('Only existing folders can be shared with other accounts.', 'folder_share_place', null, 422);
-
-        return AtomicFileStore::transaction($this->file, static function (array &$shares) use ($owner, $path, $recipients): ?array {
+        return AtomicFileStore::transaction($this->file, function (array &$shares) use ($owner, $path, $recipients): ?array {
+            $this->accounts = null;
+            $recipients = $this->recipients($owner, $recipients);
+            $identity = $recipients === [] ? null : $this->identity($this->root($owner, $path));
+            if ($recipients !== [] && $identity === null) {
+                throw new PublicException('Only existing folders can be shared with other accounts.', 'folder_share_place', null, 422);
+            }
             $id = null;
             foreach ($shares as $key => $share) if ($share['owner'] === $owner && $share['path'] === $path) $id = (string)$key;
             if ($recipients === []) {
                 if ($id !== null) unset($shares[$id]);
                 return null;
+            }
+            if ($id !== null && ($shares[$id]['identity'] ?? null) !== $identity) {
+                unset($shares[$id]);
+                $id = null;
             }
             while ($id === null || $id === '') {
                 $id = bin2hex(random_bytes(6));
@@ -69,7 +76,7 @@ final class FolderShareService
             $named = static fn(array $list): array => array_column(array_filter($list, static fn(array $entry): bool => $entry['type'] === 'user'), 'name');
             // Naming an account again brings the folder back to someone who had removed it.
             $added = array_diff($named($recipients), $named($before['recipients']));
-            $shares[$id] = ['recipients' => $recipients, 'left' => array_values(array_diff($before['left'], $added)),
+            $shares[$id] = ['recipients' => $recipients, 'identity' => $identity, 'left' => array_values(array_diff($before['left'], $added)),
                 'seen' => array_values(array_diff($before['seen'], $added))] + $before;
             return $shares[$id];
         });
@@ -105,7 +112,8 @@ final class FolderShareService
     public function incoming(string $username): array
     {
         $found = [];
-        foreach ($this->all() as $id => $share) {
+        [$this->accounts, $shares] = (new AuthorizationState())->snapshotWithFolderShares();
+        foreach ($shares as $id => $share) {
             $entry = $this->access((string)$id, $share, $username);
             if ($entry !== null) $found[(string)$id] = $entry;
         }
@@ -117,8 +125,9 @@ final class FolderShareService
     public function incomingFrom(string $alias, string $username): ?array
     {
         $id = self::idOf($alias);
-        $share = $id === null ? null : ($this->all()[$id] ?? null);
-        return $share === null ? null : $this->access($id, $share, $username);
+        if ($id === null) return null;
+        [$this->accounts, $shares] = (new AuthorizationState())->snapshotWithFolderShares();
+        return isset($shares[$id]) ? $this->access($id, $shares[$id], $username) : null;
     }
 
     /** @return array{id: string, alias: string, name: string, owner: string, path: string, level: string, new: bool, root: string}|null */
@@ -129,14 +138,21 @@ final class FolderShareService
         $groups = array_map('strval', (array)($this->user($username)['groups'] ?? []));
         $levels = [];
         foreach ($share['recipients'] as $entry) {
-            if ($entry['type'] === 'user' ? $entry['name'] === $username : in_array($entry['name'], $groups, true)) $levels[] = $entry['level'];
+            if ($entry['type'] === 'user') {
+                if ($entry['name'] === $username) $levels[] = $entry['level'];
+                continue;
+            }
+            $name = $entry['name'];
+            if (in_array($name, $groups, true) && isset($this->accounts()['groups'][$name])) {
+                $levels[] = $entry['level'];
+            }
         }
         if ($levels === [] || $this->user($username) === null) return null;
         // Nobody can give more than the own account still has.
         $rights = $this->rights($owner);
         if (array_diff(['read', 'share'], $rights) !== [] && !in_array('*', $rights, true)) return null;
         $root = $this->root($owner, $share['path']);
-        if ($root === null || !is_dir($root)) return null;
+        if ($root === null || !isset($share['identity']) || $this->identity($root) !== $share['identity']) return null;
         $writable = in_array(self::WRITE, $levels, true) && array_intersect(['*', 'write'], $rights) !== [];
         return ['id' => $id, 'alias' => self::alias($id), 'name' => basename($share['path']), 'owner' => $owner, 'path' => $share['path'],
             'level' => $writable ? self::WRITE : self::READ, 'new' => !in_array($username, $share['seen'], true), 'root' => $root];
@@ -165,7 +181,7 @@ final class FolderShareService
     {
         $root = $this->root($share['owner'], $share['path']);
         return ['id' => $share['id'], 'path' => $share['path'], 'created_at' => $share['created_at'], 'recipients' => $share['recipients'],
-            'missing' => $root === null || !is_dir($root)];
+            'missing' => !isset($share['identity']) || $this->identity($root) !== $share['identity']];
     }
 
     public function find(string $id): ?array
@@ -226,23 +242,28 @@ final class FolderShareService
     /** A later account with the same name must not inherit anything. */
     public function deleteUser(string $username): void
     {
-        $this->forget('user', $username);
+        $this->forgetUser($username);
     }
 
-    public function deleteGroup(string $name): void
+    /** Group removal and grant cleanup commit as a single authorization mutation. */
+    public static function removeGroupRecipients(array &$shares, string $name): void
     {
-        $this->forget('group', $name);
+        foreach ($shares as $id => $share) {
+            $kept = array_values(array_filter($share['recipients'],
+                static fn(array $entry): bool => $entry['type'] !== 'group' || $entry['name'] !== $name));
+            if ($kept === []) unset($shares[$id]);
+            else $shares[$id]['recipients'] = $kept;
+        }
     }
 
-    private function forget(string $type, string $name): void
+    private function forgetUser(string $name): void
     {
         if ($this->all() === []) return;
-        AtomicFileStore::transaction($this->file, static function (array &$shares) use ($type, $name): void {
+        AtomicFileStore::transaction($this->file, static function (array &$shares) use ($name): void {
             foreach ($shares as $id => $share) {
-                $kept = array_values(array_filter($share['recipients'], static fn(array $entry): bool => $entry['type'] !== $type || $entry['name'] !== $name));
-                if ($kept === [] || ($type === 'user' && $share['owner'] === $name)) { unset($shares[$id]); continue; }
+                $kept = array_values(array_filter($share['recipients'], static fn(array $entry): bool => $entry['type'] !== 'user' || $entry['name'] !== $name));
+                if ($kept === [] || $share['owner'] === $name) { unset($shares[$id]); continue; }
                 $shares[$id]['recipients'] = $kept;
-                if ($type !== 'user') continue;
                 foreach (['seen', 'left'] as $list) $shares[$id][$list] = array_values(array_diff($share[$list], [$name]));
             }
         });
@@ -272,6 +293,28 @@ final class FolderShareService
             $share = ($shares ??= (new self())->all())[$match[1]] ?? null;
             return $share === null ? $match[0] : $share['owner'] . ':' . $share['path'];
         }, $text);
+    }
+
+    /** Revoke grants before a managed directory can be destroyed and its inode reused. */
+    public function forgetDirectory(string $path): void
+    {
+        $identity = $this->identity($path);
+        if ($identity === null || !in_array($identity, array_column($this->all(), 'identity'), true)) return;
+        AtomicFileStore::transaction($this->file, static function (array &$shares) use ($identity): void {
+            foreach ($shares as $id => $share) {
+                if (($share['identity'] ?? null) === $identity) unset($shares[$id]);
+            }
+        });
+    }
+
+    /** @return array{device: int, inode: int}|null */
+    private function identity(?string $path): ?array
+    {
+        if ($path === null) return null;
+        clearstatcache(true, $path);
+        $stat = @lstat($path);
+        if ($stat === false || ($stat['mode'] & 0170000) !== 0040000 || $stat['ino'] === 0) return null;
+        return ['device' => $stat['dev'], 'inode' => $stat['ino']];
     }
 
     private function root(string $owner, string $path): ?string

@@ -37,7 +37,8 @@ final class MailEndpointPolicy
         return filter_var(getenv('EXTPLORER_SMTP_ALLOW_PRIVATE_TARGETS') ?: '0', FILTER_VALIDATE_BOOLEAN);
     }
 
-    public function assertAllowed(string $host): void
+    /** @return list<string> */
+    public function allowedAddresses(string $host): array
     {
         $host = trim($host, '[] ');
         $addresses = $this->normalizeIp($host) !== null ? [$this->normalizeIp($host)] : $this->resolve($host);
@@ -48,6 +49,12 @@ final class MailEndpointPolicy
         foreach ($addresses as $address) {
             $this->assertAddressAllowed($address);
         }
+        return $addresses;
+    }
+
+    public function assertAllowed(string $host): void
+    {
+        $this->allowedAddresses($host);
     }
 
     /** Save-time feedback for address literals; host names are checked when connecting. */

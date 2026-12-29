@@ -265,8 +265,6 @@ class UserAdminController extends BaseController
         try { $this->userModel->deleteGroup($name, (string)session('username')); }
         catch (AdminDelegationException) { return $this->delegationDenied(); }
         catch (\RuntimeException $exception) { return $this->failWith($exception, 409); }
-        // A later group with the same name must not inherit shared folders.
-        (new \App\Services\FolderShareService())->deleteGroup((string)$name);
         LogService::log('Delete Group', $name);
         return $this->respond(['status' => 'success']);
     }

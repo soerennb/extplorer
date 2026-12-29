@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\UserModel;
 use App\Services\ShareService;
+use App\Services\SettingsService;
 use App\Services\UploadQuarantineService;
 use CodeIgniter\Test\CIUnitTestCase;
 use Tests\Support\StorageSandbox;
@@ -29,6 +30,7 @@ final class PublicShareQuarantineTest extends CIUnitTestCase
             putenv("{$key}={$value}");
         }
         $this->sandbox = new StorageSandbox();
+        (new SettingsService())->saveSettings(['allow_public_uploads' => true]);
         (new UserModel())->saveUsers([['username' => 'owen', 'role' => 'user', 'home_dir' => '/owen', 'auth_version' => 1]]);
         $this->inbox = config('Storage')->fileManagerRoot . '/owen/inbox';
         mkdir($this->inbox, 0700, true);
@@ -57,6 +59,18 @@ final class PublicShareQuarantineTest extends CIUnitTestCase
         $this->assertSame('clean', $result['status']);
         $this->assertSame('owner content', file_get_contents($this->inbox . '/report.pdf'));
         $this->assertSame('anonymous content', file_get_contents($this->inbox . '/report (1).pdf'));
+    }
+
+    public function testApprovalUsesTheRemainingFileAllowance(): void
+    {
+        (new SettingsService())->saveSettings(['allow_public_uploads' => true, 'share_upload_max_files' => 2]);
+        $service = new UploadQuarantineService();
+        $first = $service->stage($this->incoming('first'), $this->inbox . '/first.pdf', $this->metadata('keep_both'));
+        $second = $service->stage($this->incoming('second'), $this->inbox . '/second.pdf', $this->metadata('keep_both'));
+
+        $this->assertSame('clean', $service->markResult($first['id'], 'clean')['status']);
+        $this->assertSame('error', $service->markResult($second['id'], 'clean')['status']);
+        $this->assertFileDoesNotExist($this->inbox . '/second.pdf');
     }
 
     public function testRevokedShareDiscardsPendingUpload(): void
