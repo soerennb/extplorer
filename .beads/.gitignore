@@ -78,3 +78,12 @@ bd.db
 # They would override fork protection in .git/info/exclude.
 # Config files (metadata.json, config.yaml) are tracked by git by default
 # since no pattern above ignores them.
+
+# machine-local files (bd 1.5.0)
+http_target.json
+http_local_metadata.json
+dolt-backup.json
+dolt-backup-state.json
+dolt-config.log
+.auto-import-issues.jsonl
+dolt-mode-migration.json
