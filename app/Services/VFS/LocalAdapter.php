@@ -4,6 +4,7 @@ namespace App\Services\VFS;
 
 use App\Services\AccountFilePolicy;
 use App\Services\FileNamePolicy;
+use App\Services\FileUploadPolicy;
 use App\Services\PublicException;
 use App\Services\ResourcePolicy;
 use Exception;
@@ -15,7 +16,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
     /** @var list<string> */
     private array $unsearched = [];
 
-    public function __construct(string $rootPath, ?ResourcePolicy $resourcePolicy = null)
+    public function __construct(string $rootPath, ?ResourcePolicy $resourcePolicy = null, private ?string $quotaOwner = null)
     {
         $this->resourcePolicy = $resourcePolicy ?? new ResourcePolicy();
         // Normalize WSL paths on Windows
@@ -43,7 +44,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
     public function writeStream(string $path, $source): bool
     {
         $this->assertWritableTarget($path);
-        return DirectoryAnchor::replace($this->resolvePath($path), function ($output) use ($source): void {
+        return $this->replaceFile($this->resolvePath($path), function ($output) use ($source): void {
             $this->resourcePolicy->copyStream($source, $output);
         });
     }
@@ -116,9 +117,21 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
             return false;
         }
 
-        return DirectoryAnchor::replace($fullPath, static function ($output) use ($content): void {
+        return $this->replaceFile($fullPath, static function ($output) use ($content): void {
             if (fwrite($output, $content) !== strlen($content)) throw new Exception('Unable to write file.');
         });
+    }
+
+    /** Publish a finished local write, applying the storage owner's quota if configured. */
+    public function replaceFile(string $target, callable $write, int $mode = 0600): bool
+    {
+        $activate = null;
+        if ($this->quotaOwner !== null) {
+            $relative = substr($target, strlen($this->rootPath) + 1);
+            $activate = fn(int $bytes, callable $publish): bool =>
+                (new FileUploadPolicy())->withAccountQuota($this->quotaOwner, $this, $relative, $bytes, $publish, true);
+        }
+        return DirectoryAnchor::replace($target, $write, $mode, $activate);
     }
 
     public function delete(string $path): bool
@@ -150,6 +163,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
         foreach ($folders as $folder) {
             $this->deleteDirectory($dir . DIRECTORY_SEPARATOR . $folder);
         }
+        (new \App\Services\FolderShareService())->forgetDirectory($dir);
         $name = DirectoryAnchor::name($dir);
         return DirectoryAnchor::within(dirname($dir), static fn(): bool => rmdir('./' . $name));
     }
@@ -202,7 +216,7 @@ class LocalAdapter implements IFileSystem, StreamWritableFileSystem, LocalPathFi
     {
         $source = DirectoryAnchor::open($from, basename($from));
         try {
-            return DirectoryAnchor::replace($to, static function ($output) use ($source): void {
+            return $this->replaceFile($to, static function ($output) use ($source): void {
                 if (stream_copy_to_stream($source, $output) === false) throw new Exception('Unable to copy file.');
             }, DirectoryAnchor::modeFor($to));
         } finally {

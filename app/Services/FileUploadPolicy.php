@@ -55,7 +55,7 @@ final class FileUploadPolicy
         if ($bytes < 0 || $this->exceedsSize($bytes, (new SettingsService())->getSettings())) throw new RuntimeException('Upload exceeds the configured size limit.', 413);
     }
 
-    public function withAccountQuota(string $owner, IFileSystem $fs, string $path, int $bytes, callable $callback): mixed
+    public function withAccountQuota(string $owner, IFileSystem $fs, string $path, int $bytes, callable $callback, bool $stagedInHome = false): mixed
     {
         // Files in a shared folder count for the account that shares it.
         if ($fs instanceof \App\Services\VFS\SharedFolderAdapter) $owner = $fs->owner;
@@ -67,13 +67,13 @@ final class FileUploadPolicy
         // Shared and external storage have their own capacity; an account's
         // home quota must not classify unrelated remote or shared trees.
         if (!PathPolicy::isWithinRoot($root, $physical)) return $callback();
-        return OperationLock::run(config('Storage')->cache . '/dav/quota-' . hash('sha256', $owner) . '.lock', function () use ($root, $physical, $bytes, $callback): mixed {
+        return OperationLock::run(config('Storage')->cache . '/dav/quota-' . hash('sha256', $owner) . '.lock', function () use ($root, $physical, $bytes, $callback, $stagedInHome): mixed {
             $quota = max(0, (int)(new SettingsService())->get('quota_per_user_mb', 0)) * 1024 * 1024;
             if ($quota > 0) {
                 clearstatcache();
                 $existing = is_file($physical) ? (int)filesize($physical) : 0;
                 $usage = (new LocalAdapter($root))->getDirectorySize('');
-                if ($usage - $existing + $bytes > $quota) throw new RuntimeException('Upload would exceed the configured per-user storage quota.');
+                if ($usage - $existing + ($stagedInHome ? 0 : $bytes) > $quota) throw new RuntimeException('Upload would exceed the configured per-user storage quota.');
             }
             return $callback();
         });

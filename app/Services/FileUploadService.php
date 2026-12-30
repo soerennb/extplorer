@@ -96,10 +96,14 @@ final class FileUploadService
                 if ($conflict === 'keep_both') $path = TargetConflictService::unusedPath($fs, $path);
             }
             $replaced = $existing !== null && $conflict === 'replace' ? FileCapabilities::localPath($fs, $path) : null;
-            return $this->policy->withAccountQuota($target->owner, $fs, $path, $size, function () use ($fs, $path, $payload, $target, $replaced): array {
+            $write = function () use ($fs, $path, $payload, $target, $replaced): array {
                 if ($replaced !== null) return $this->replaceLocal($target, $replaced, fn(): array => $this->write($fs, $path, $payload));
                 return $this->write($fs, $path, $payload);
-            });
+            };
+            // Shared-folder writes enforce the owner's quota at publication in the local adapter.
+            return $fs instanceof \App\Services\VFS\SharedFolderAdapter
+                ? $write()
+                : $this->policy->withAccountQuota($target->owner, $fs, $path, $size, $write);
         });
     }
 

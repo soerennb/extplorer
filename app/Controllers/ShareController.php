@@ -155,6 +155,7 @@ class ShareController extends BaseController
             session()->set('share_verified_' . $hash, [
                 'verified_at' => time(),
                 'expires_at' => $verifiedUntil,
+                'password' => $this->passwordFingerprint($share),
             ]);
             return redirect()->to('/s/' . $hash);
         }
@@ -404,7 +405,7 @@ class ShareController extends BaseController
             }
 
             $pending = [];
-            $lock = config('Storage')->runtime . '/share-upload-' . $hash . '.lock';
+            $lock = SharePolicy::uploadLock($basePath);
             $rejected = OperationLock::run($lock, function () use ($sharePolicy, $basePath, $share, $fileSize, $subPath, $name, $file, $hash, &$pending): ?ResponseInterface {
                 $policy = $this->uploadLimits($sharePolicy, $basePath, $share);
                 $quotaBytes = (int)$policy['quota_bytes'];
@@ -506,57 +507,7 @@ class ShareController extends BaseController
     /** @return array<string, mixed> */
     private function uploadLimits(SharePolicy $policy, string $basePath, array $share): array
     {
-        return $policy->uploadLimits((string)($share['mode'] ?? 'read'), $this->collectUsageStats($basePath));
-    }
-
-    /**
-     * Collect recursive usage stats for a share directory.
-     *
-     * @return array{bytes: int, files: int}
-     */
-    private function collectUsageStats(string $basePath): array
-    {
-        if (!file_exists($basePath)) {
-            return ['bytes' => 0, 'files' => 0];
-        }
-
-        if (is_file($basePath)) {
-            return [
-                'bytes' => (int)@filesize($basePath),
-                'files' => 1,
-            ];
-        }
-
-        $bytes = 0;
-        $files = 0;
-        $entries = 0;
-        $resourcePolicy = new ResourcePolicy();
-        $budget = $resourcePolicy->startOperation();
-
-        try {
-            $iterator = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS)
-            );
-
-            foreach ($iterator as $item) {
-                $budget->tick();
-                if (++$entries > $resourcePolicy->maxDirectoryEntries()) {
-                    throw new \RuntimeException('Share usage exceeds the configured resource limit.');
-                }
-                if ($item->isLink()) {
-                    throw new \RuntimeException('Share usage cannot be calculated for symbolic links.');
-                }
-                if (!$item->isFile()) {
-                    continue;
-                }
-                $files++;
-                $bytes += (int)$item->getSize();
-            }
-        } catch (\Throwable $e) {
-            throw new \RuntimeException('Unable to verify share upload quota.', 0, $e);
-        }
-
-        return ['bytes' => $bytes, 'files' => $files];
+        return $policy->uploadLimitsForPath((string)($share['mode'] ?? 'read'), $basePath);
     }
 
     /** Hidden entries are not listed, so they are neither checked nor published. */
@@ -622,7 +573,19 @@ class ShareController extends BaseController
             return false;
         }
 
+        // A changed password also ends the access of visitors who entered the previous one.
+        if (!hash_equals($this->passwordFingerprint($share), (string)($value['password'] ?? ''))) {
+            session()->remove('share_verified_' . $hash);
+            return false;
+        }
+
         return true;
+    }
+
+    /** Identifies the password of a link in the session without storing its hash there. */
+    private function passwordFingerprint(array $share): string
+    {
+        return hash('sha256', (string)($share['password_hash'] ?? ''));
     }
 
     /** Hidden entries (dotfiles and dot-directories) are never served from a shared folder. */

@@ -25,6 +25,13 @@ class Services extends BaseService
         return new \App\Services\WebDavRouteCollection(static::get('locator'), new Modules(), config(Routing::class));
     }
 
+    public static function email($config = null, bool $getShared = true): \CodeIgniter\Email\Email
+    {
+        if ($getShared) return static::getSharedInstance('email', $config);
+        if (!$config instanceof Email && (!is_array($config) || $config === [])) $config = config(Email::class);
+        return new \App\Services\PolicyEmail($config);
+    }
+
     /*
      * public static function example($getShared = true)
      * {

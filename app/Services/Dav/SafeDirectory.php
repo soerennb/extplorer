@@ -75,6 +75,12 @@ final class SafeDirectory extends Directory
         parent::setName($name);
     }
 
+    public function delete()
+    {
+        (new \App\Services\FolderShareService())->forgetDirectory($this->path);
+        parent::delete();
+    }
+
     public function childExists($name)
     {
         $path = $this->path . '/' . $name;

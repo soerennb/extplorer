@@ -4,6 +4,13 @@ All notable changes to eXtplorer 3 are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- Changing the password of a shared link also ends the access of visitors who entered the previous one. Until now they kept it for up to 30 minutes. After the update, visitors enter the password once more.
+- Folder shares follow the original directory. Existing folder shares must be confirmed again by their owners after upgrading. Group removal also revokes folder grants in the same operation.
+- Writes to shared folders and releases from public upload quarantine enforce the applicable storage limits.
+- WebDAV respects required password changes. SMTP connects only to a checked destination address and verifies the configured server name with TLS.
+
 ### Added
 
 - Folders can be shared with other accounts and groups, for reading only or for editing. They appear under **Shared with me**; recycle bin, versions and storage limit are those of the owner. Administrators see and end these shares, and can turn off finding accounts by part of their name.

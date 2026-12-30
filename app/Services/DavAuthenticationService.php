@@ -20,7 +20,7 @@ final class DavAuthenticationService
     public function authenticate(string $username, string $password): ?array
     {
         $user = $this->users->getUser($username);
-        if (!is_array($user) || !\App\Services\ExternalAuth\ExternalState::accountAllowed($user)) {
+        if (!is_array($user) || !empty($user['must_change_password']) || !\App\Services\ExternalAuth\ExternalState::accountAllowed($user)) {
             return null;
         }
 
@@ -34,6 +34,7 @@ final class DavAuthenticationService
 
         if (($user['auth_source'] ?? 'local') !== 'local') return null;
 
-        return $this->users->verifyUser($username, $password);
+        $verified = $this->users->verifyUser($username, $password);
+        return empty($verified['must_change_password']) ? $verified : null;
     }
 }

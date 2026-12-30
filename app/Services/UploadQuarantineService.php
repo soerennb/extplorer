@@ -198,17 +198,27 @@ final class UploadQuarantineService
                     $path = (string)($manifest['target_path'] ?? '');
                     $this->assertTarget($path);
                     $shareHash = (string)($manifest['metadata']['share_hash'] ?? '');
-                    if ($shareHash !== '' && !$this->publicShareAccepts($shareHash, $path)) {
-                        // The share was revoked, expired or narrowed while the
-                        // scanner ran. Its capability no longer covers this file.
-                        unlink($payload);
-                        $status = 'error';
-                        $reason = 'Public share no longer accepts this upload.';
+                    if ($shareHash === '') {
+                        $manifest['activated_path'] = $this->promote($payload, $path, (string)$manifest['conflict']);
                     } else {
-                        // Public uploads add files; they never replace content,
-                        // including manifests staged by older releases.
-                        $conflict = $shareHash !== '' ? 'keep_both' : (string)$manifest['conflict'];
-                        $manifest['activated_path'] = $this->promote($payload, $path, $conflict);
+                        $base = $this->publicShareBase($shareHash, $path);
+                        $activated = $base === null ? null : OperationLock::run(SharePolicy::uploadLock($base),
+                            function () use ($shareHash, $path, $base, $payload, $manifest): ?string {
+                                if ($this->publicShareBase($shareHash, $path) !== $base) return null;
+                                $policy = SharePolicy::current();
+                                if (!$policy->allowsUploads()) return null;
+                                $limits = $policy->uploadLimitsForPath('upload', $base);
+                                if (($limits['quota_bytes'] > 0 && $limits['quota_used_bytes'] + (int)$manifest['size'] > $limits['quota_bytes'])
+                                    || ($limits['max_files'] > 0 && $limits['files_used'] + 1 > $limits['max_files'])) return null;
+                                return $this->promote($payload, $path, 'keep_both');
+                            });
+                        if ($activated === null) {
+                            unlink($payload);
+                            $status = 'error';
+                            $reason = 'Public share no longer accepts this upload.';
+                        } else {
+                            $manifest['activated_path'] = $activated;
+                        }
                     }
                 }
                 if ($status === 'clean') $manifest['promoted_at'] = time();
@@ -263,19 +273,19 @@ final class UploadQuarantineService
         return $removed;
     }
 
-    private function publicShareAccepts(string $hash, string $target): bool
+    private function publicShareBase(string $hash, string $target): ?string
     {
         try {
             $shares = new ShareService();
             $share = $shares->getShare($hash);
-            if ($share === null || ($share['mode'] ?? 'read') !== 'upload') return false;
+            if ($share === null || ($share['mode'] ?? 'read') !== 'upload') return null;
             [, $base] = $shares->resolveSharePaths($share);
             $base = realpath($base);
             $parent = realpath(dirname($target));
             return $base !== false && $parent !== false && is_dir($base)
-                && ($parent === $base || str_starts_with($parent, rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR));
+                && ($parent === $base || str_starts_with($parent, rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) ? $base : null;
         } catch (\Throwable) {
-            return false;
+            return null;
         }
     }
 
